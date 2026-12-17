@@ -92,5 +92,5 @@ trail(684,10,9.3,6.6,3.5,3.5,3.5);
 trail(700,9.3,9.2,7,6.7,6.7,7.5,9.2,9.1,7.1,4.8,4.8);
 const kites=[[55,11.7],[324.4,13.4],[512,13.5]];
 const items=[...rings.map(r=>({...r,kind:'ring'})), ...kites.map(([x,y])=>({x,y,kind:'kite'}))];
-export const cinder={id:5,name:'Cinderfall Caldera',spans,flags,springs,strikes,spores,finish,floorAt,
+export const cinder={id:5,name:'Cinderfall Caldera',hazard:'meteor',spans,flags,springs,strikes,spores,finish,floorAt,
   tunnels,rings,items,caveAmount,obstruction,breakAfter:BREAK_AFTER,rebuildAfter:REBUILD_AFTER};

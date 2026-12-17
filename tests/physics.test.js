@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Group, Vector3 } from 'three';
 import { Run } from '../game/run.js';
-import { WARNING_TIME, IMPACT_TIME } from '../game/hazards.js';
+import { WARNING_TIME, IMPACT_TIME, updateProjectile } from '../game/hazards.js';
+import { createProjectile } from '../game/projectile.js';
 import { bay, caveAmount, obstruction } from '../game/stage.js';
 import { hollow } from '../game/hollow-stage.js';
 import { frost } from '../game/frost-stage.js';
@@ -138,7 +140,36 @@ for (const [stage, driver] of [[bay, route], [hollow, hollowRoute], [neon, neonR
   }
 }
 
-test('a meteor warns, falls, hits once and resets at the flag with pickups intact',()=>{
+test('each stage shows its own falling object over the shared warning target',()=>{
+  const parent=new Group(), draw=createProjectile(parent);
+  const names=['coconut','spore drop','pulse bomb','snowball','meteor'];
+  const render=(run,reduced)=>{
+    draw(run,reduced);
+    const nodes=[];
+    parent.traverseVisible(node=>nodes.push(node));
+    return nodes;
+  };
+  for(const reduced of [false,true]) for(const stage of [bay,hollow,neon,frost,cinder]) {
+    const run=new Run(()=>{},stage), [trigger,x]=stage.strikes[0];
+    run.player.x=trigger;
+    updateProjectile(run,trigger-1,dt);
+    const markers=render(run,reduced).filter(n=>n.isMesh);
+    assert.equal(markers.length,2); // Target and pin only.
+    updateProjectile(run,trigger,IMPACT_TIME-dt);
+    const falling=render(run,reduced);
+    assert.equal(markers.filter(n=>falling.includes(n)).length,1); // Pin clears on approach.
+    const models=falling.filter(n=>names.includes(n.name));
+    assert.deepEqual(models.map(n=>n.name),[names[stage.id-1]]);
+    assert.equal(models[0].name,stage.hazard);
+    const position=models[0].getWorldPosition(new Vector3());
+    assert.ok(position.distanceTo(new Vector3(x,run.projectile.y,0))<1e-6);
+    assert.ok(falling.some(n=>n.isMesh && !markers.includes(n)));
+    updateProjectile(run,trigger,2*dt);
+    assert.ok(!render(run,reduced).some(n=>n.isMesh));
+  }
+});
+
+test('a coconut warns, falls, hits once and resets at the flag with pickups intact',()=>{
   for (const hard of [false,true]) {
     const events=[];
     const run=new Run((name,x)=>events.push([name,x]),bay,hard);
@@ -150,7 +181,7 @@ test('a meteor warns, falls, hits once and resets at the flag with pickups intac
     const idle={axis:0};
     for (let i=0;i<2/dt;i++) run.tick(dt,idle);
     assert.equal(run.projectile,null);
-    // Stop under the next marker. No hit until the rock reaches Pip.
+    // Stop under the next marker. No hit until the coconut reaches Pip.
     let lastY=Infinity;
     for (let i=0;i<2/dt && !run.falls;i++) {
       run.tick(dt,p.x<target-.5 ? right : idle);
@@ -171,7 +202,7 @@ test('a meteor warns, falls, hits once and resets at the flag with pickups intac
     for (let i=0;i<1/dt && run.wait>0;i++) run.tick(dt,idle);
     assert.equal(p.x,flag);
     assert.deepEqual([...run.taken],pickups);
-    // Cross at speed on retry and let the same meteor hit the ground.
+    // Cross at speed on retry and let the same coconut hit the ground.
     for (let i=0;i<1.4/dt;i++) run.tick(dt,right);
     assert.equal(run.falls,1);
     assert.equal(run.projectile,null);
@@ -180,7 +211,7 @@ test('a meteor warns, falls, hits once and resets at the flag with pickups intac
   }
 });
 
-test('jumping into a falling meteor hits Pip before it reaches the platform',()=>{
+test('jumping into a falling coconut hits Pip before it reaches the platform',()=>{
   const drive=route(), [,target]=bay.strikes[0];
   let hitY;
   const run=new Run((name,x,y)=>{if(name==='hit')hitY=y;});

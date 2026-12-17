@@ -6,7 +6,7 @@ const { cos, sin } = Math;
 
 // Static, flat-lit scenery is baked straight into triangle batches. This keeps
 // the hundreds of small props out of both the draw list and the shadow map.
-class Batch {
+export class Batch {
   points = [];
   colors = [];
   ink = new THREE.Color();
@@ -204,7 +204,7 @@ function shadow(batch, x, y, z, size) {
   batch.lathe(x+size*.35, y+.019, z, 8, [[0,size,0x549e34],[.006,size,0x549e34]],{stretch:.58});
 }
 
-function palm(batch, x, y, z, s, lean) {
+export function palm(batch, x, y, z, s, lean) {
   shadow(batch,x,y,z,.62*s);
   batch.lathe(x, y, z, 6, [
     [0,.23*s,0xb36d49], [s,.17*s,0xce8c56,lean*.22], [2*s,.14*s,0xe5a976,lean*.82],
@@ -229,7 +229,7 @@ function flag(batch, x, y, z, size) {
   batch.tri([x,y+1.5*size,z],[x+size*1.18,y+1.28*size,z],[x,y+.94*size,z],0xff5b31);
 }
 
-function lighthouse(batch, x, y, z) {
+export function lighthouse(batch, x, y, z) {
   const red = 0xf44837, white = 0xfffae1, iron = 0x29416a;
   shadow(batch,x,y,z,2.05);
   batch.lathe(x,y,z,14,[
@@ -252,7 +252,7 @@ function lighthouse(batch, x, y, z) {
   flag(batch,x,y+7.92,z,.77);
 }
 
-function cottage(batch, x, y, z, s) {
+export function cottage(batch, x, y, z, s) {
   shadow(batch,x,y,z,1.35*s);
   const p = (a,b,c) => [x+a*s,y+b*s,z+c*s];
   batch.quad(p(-1,0,1), p(1,0,1), p(1,1.45,1), p(-1,1.45,1), 0xffebbe);
@@ -308,7 +308,7 @@ function suspensionBridge(batch, x, y, z) {
   }
 }
 
-function skiff(batch, accent) {
+export function skiff(batch, accent) {
   batch.lathe(0,0,0,8,[[-.12,1.38,0x293e65],[.33,1.7,accent],[.48,1.83,0xfff0d2]],{stretch:.37});
   batch.lathe(0,.46,0,5,[[0,.045,0x704e5c],[3.9,.033]]);
   batch.tri([-.07, .71, 0],[-1.45,.75,0],[-.07,3.86,0],0xfff6dd);

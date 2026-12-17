@@ -1,6 +1,28 @@
 import {chromium} from 'playwright-core';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
+
+// Check actual hit targets after layout and rotation, including any overlaid UI.
+async function checkMap(page,selected) {
+  await page.evaluate(()=>new Promise(requestAnimationFrame));
+  const markers=await page.locator('#choice button').evaluateAll(buttons=>buttons.map(b=>{
+    const {left,top,width,height}=b.getBoundingClientRect();
+    const x=left+width/2,y=top+height/2;
+    const label=b.firstElementChild.getBoundingClientRect();
+    const reachable=b.contains(document.elementFromPoint(x,y)) &&
+      [.1,.5,.9].every(u=>b.contains(document.elementFromPoint(label.x+u*label.width,label.y+label.height/2)));
+    return {id:b.id,x,y,pressed:b.getAttribute('aria-pressed')==='true',reachable};
+  }));
+  assert.ok(markers.length>=5);
+  assert.deepEqual(markers.filter(m=>m.pressed).map(m=>m.id),[selected]);
+  for(const m of markers)assert.ok(m.reachable,'Blocked world map target: '+m.id);
+  for(const axis of ['x','y']) {
+    const positions=markers.map(m=>m[axis]);
+    assert.ok(Math.max(...positions)-Math.min(...positions)>24,'Map needs distinct '+axis+' positions');
+  }
+  assert.ok(await page.isVisible('#stageName'));
+}
+
 const browser=await chromium.launch({channel:'chrome', headless:true, args:['--enable-unsafe-swiftshader']});
 const errors=[];
 try {
@@ -19,9 +41,15 @@ try {
   await page.goto(url);
   await page.waitForFunction(()=>window.game?.mode==='title',null,{timeout:8000});
   await page.evaluate(()=>document.fonts.ready);
+  await checkMap(page,'start');
   await shot('title');
+  await page.click('#previousStage');
+  await checkMap(page,'start5');
+  await page.click('#followingStage');
+  await checkMap(page,'start');
   await page.keyboard.press('Space');
   await page.waitForFunction(()=>game.sound.musicReady===true,null,{timeout:6000});
+  assert.equal(await page.isVisible('#choice'),false);
   await shot('start');
   const verified=await page.evaluate(()=>{
     const s=game.sound;
@@ -63,8 +91,16 @@ try {
   await page.click('#resume');
   await page.setViewportSize({width:844,height:390});
   await shot('small');
-  await page.click('#start');
-  await page.waitForFunction(()=>game.mode==='run');
+  await page.focus('#start2');
+  await page.keyboard.press('ArrowRight');
+  await checkMap(page,'start3');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>game.mode==='run' && game.run.stage.id===3);
+  await page.keyboard.press('Escape');
+  await page.click('#select');
+  await page.waitForFunction(()=>game.mode==='title');
+  await page.click('#playStage');
+  await page.waitForFunction(()=>game.mode==='run' && game.run.stage.id===3);
   assert.equal(await page.evaluate(()=>game.sound.config.muted),true);
   assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
@@ -73,6 +109,7 @@ try {
   phone.on('pageerror',e=>errors.push(String(e)));
   await phone.addInitScript(()=>{window.__kitewakeTest={frame(run){window.run=run;}};});
   await phone.goto(url);
+  await checkMap(phone,'start');
   await phone.tap('#start');
   await phone.tap('[data-control="jump"]');
   await phone.waitForFunction(()=>run.player.y>.22,null,{timeout:3000});
@@ -85,11 +122,14 @@ try {
   await phone.setViewportSize({width:390,height:844});
   await phone.screenshot({path:'output/portrait.png'});
   await phone.tap('#pauseBtn');
-  await phone.tap('#select');
+  await phone.getByRole('button',{name:/^World map$/i}).tap();
+  await checkMap(phone,'start');
+  await phone.screenshot({path:'output/map-portrait.png'});
   await phone.tap('#start4');
   await phone.waitForFunction(()=>run.stage.id===4 && document.body.dataset.mode==='run');
   await phone.tap('#pauseBtn');
   await phone.tap('#select');
+  await checkMap(phone,'start4');
   await phone.tap('#start5');
   await phone.waitForFunction(()=>run.stage.id===5 && document.body.dataset.mode==='run');
   assert.ok(await phone.isVisible('#liveScore'));

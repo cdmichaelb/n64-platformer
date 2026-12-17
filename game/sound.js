@@ -11,7 +11,15 @@ const level = {
   return: .34, click: .26, open: .27, gull: .202, bloom:.309, boost:.39, crack:.345, crumble:.418,
   warning:.36, impact:.32, hit:.5,
 };
-const meteorEffects={warning:'crash',impact:'crumble',hit:'melt'};
+// Ground strikes are short. A direct hit has a heavier accent, but every
+// hazard shares the same warning so the cue stays familiar between stages.
+const hazardEffects={
+  coconut:     {impact:'land-wood',rate:1.52,hit:'crack'},
+  'spore drop':{impact:'splash',   rate:1.86,hit:'splash'},
+  'pulse bomb':{impact:'launch',   rate:.78, hit:'crash'},
+  snowball:    {impact:'land-snow',rate:1.18,hit:'drift'},
+  meteor:      {impact:'crumble',  rate:1.32,hit:'melt'},
+};
 const volcanicEffects={spring:'vent',bloom:'thermal',splash:'melt'};
 const winterEffects={spring:'ski',bloom:'flake',splash:'drift'};
 const cityEffects={spring:'launch',bloom:'gate',splash:'crash'};
@@ -322,7 +330,8 @@ export class Sound {
     const src = c.createBufferSource();
     const alias = this.stage.id===5 ? volcanicEffects[name] : this.stage.id===4 ? winterEffects[name] : this.stage.id===3 ? cityEffects[name] :
                   this.stage.id===2 && name==='spring' ? 'boing' : null;
-    src.buffer = this.pick(meteorEffects[name]??alias??name);
+    const hazard = hazardEffects[this.stage.hazard]??hazardEffects.meteor;
+    src.buffer = this.pick(name==='warning'?'crash':hazard[name]??alias??name);
     if (this.stage.id===2 && key==='jump') intensity*=1-.17*this.room;
     if (this.stage.id===5) {
       if (key==='jump'||key==='dash') intensity*=.84;
@@ -340,8 +349,7 @@ export class Sound {
       if (key==='bloom') intensity*=1.16;
     }
     if (key==='warning' || key==='impact') {
-      // A short falling whistle and a sharper version of the rock break.
-      src.playbackRate.value=key==='warning'?1.45:1.32;
+      src.playbackRate.value=key==='warning'?1.45:hazard.rate;
     } else if (key === 'bloom') {
       // Consecutive lifts ascend from F# to A, then D.
       src.playbackRate.value=chain>1 ? 2**((chain===3?8:3)/12) : 1;

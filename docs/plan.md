@@ -6,9 +6,11 @@ Leap from a wharf, skim over the water and ring the great bell before the last f
 
 This is a 2.5D platformer with a side-on path through a 3D world. Bright polygon silhouettes, bands of grass and rock, nimble arcade movement and a melodic percussion-led score recall early 3D consoles. The cast, scenery, sounds and music are original. The first deliverable targets a local browser on a desktop computer.
 
-## Falling meteors
+## Falling hazards
 
-All five courses mark each incoming meteor with a red target, a warning sign and a sound. Crossing the approach point starts a 0.45-second warning followed by a 0.65-second fall. The target stays put, so Pip can race past or wait for the impact. Only the solid rock can hit Pip. A hit costs the same recovery time as a fall and returns Pip to the last flag with pickups intact.
+The Bay drops coconuts, the Hollow drips luminous green spore drops, the city drops electric pulse bombs, the Pass sheds snowballs and the Caldera rains meteors. Each has its own trail, debris and impact sounds. The Hollow's green drops are dangerous. Its purple lift spores still give Pip a boost.
+
+All five courses mark the landing spot with a red target, a warning sign and a sound. Crossing the approach point starts a 0.45-second warning followed by a 0.65-second fall at normal speed. The target stays put, so Pip can race past or wait for the impact. Only the round core can hit Pip. The trail and debris are harmless. A hit costs the same recovery time as a fall and returns Pip to the last flag with pickups intact.
 
 ## Stage 1 · Bellwind Bay
 
@@ -88,11 +90,13 @@ All 26 orange platforms crack on first contact. They give way after 0.45 seconds
 
 Coins give 100 points each and kites give 2,500. When Pip rings the bell, add a time bonus based on average pace. If T is the playing time in seconds and D the course length, award the nearest integer to `20,000 × D / (D + 8.55 × T)`. This gives 10,000 points at standard running speed on every course. A faster finish improves the bonus. The clock pauses with the game. A fall costs recovery time and leaves collected items in the total.
 
-Use the title screen to start any course or continue directly from one bell to the next. Save fastest times and highest scores independently for each course and difficulty. All five share the mix sliders, voice captions and reduced motion settings.
+The world map connects five islands with a dotted route. Pip marks the selected island. Each miniature shows its course's landmarks, from the striped lighthouse to the smoking caldera. The route continues into the clouds beyond the last playable stop. The map runs across the screen in landscape and climbs from the bottom in portrait.
+
+Start any course from the map or continue directly from one bell to the next. Save fastest times and highest scores independently for each course and difficulty. All five share the mix sliders, voice captions and reduced motion settings.
 
 ## Hard mode
 
-Choose Normal or Hard on stage select. Hard runs 144 physics steps per playing second instead of 120. Each step still simulates 1/120 second, so jumps, skids, launchers and checkpoints line up with the same landmarks. The camera and character animations follow the faster simulation. The timer, captions, music and radio keep their regular pace.
+Choose Normal or Hard on the world map. Hard runs 144 physics steps per playing second instead of 120. Each step still simulates 1/120 second, so jumps, skids, launchers and checkpoints line up with the same landmarks. The camera and character animations follow the faster simulation. The timer, captions, music and radio keep their regular pace.
 
 A 20% speed increase makes a route take five sixths as long. In the Bay test route the two closest jumps are now 174 milliseconds apart, down from 208. Difficulty stays fixed through a run, retry and progression to the next stage. Each difficulty saves its own records.
 

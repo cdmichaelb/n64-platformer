@@ -263,6 +263,15 @@ export function createPickups(scene,items,volcanic=false) {
   };
 }
 
+// Debris from a direct hit and a ground strike use the same material.
+const debris={
+  coconut:{colors:[0x542222,0xb3541f,0xffeeb8,0x7bce26],speed:5.5,size:.19,stretch:1.7},
+  'spore drop':{colors:[0x0dd889,0xabff27,0xefff91,0x62ff33],speed:7,size:.135,stretch:.74},
+  'pulse bomb':{colors:[0x3231ae,0xff32c5,0x30faff,0xffffff],speed:8,size:.1,stretch:3},
+  snowball:{colors:[0x5386d6,0xb7efff,0xfcfeff,0xe9f7ff],speed:4.8,size:.2,stretch:1.32},
+  meteor:{colors:[0x31213f,0xff2847,0xffab29,0xfffced],speed:6,size:.14,stretch:1},
+};
+
 export function particles(scene) {
   const fx=new T.InstancedMesh(gem,new T.MeshBasicMaterial(),220);
   fx.frustumCulled=false;
@@ -271,12 +280,12 @@ export function particles(scene) {
   const sparks=[];
   const single=new T.Object3D(),color=new T.Color();
   function burst(type,x,y,dir) {
-    const meteor=type==='impact'||type==='hit';
+    const pieces=debris[type];
     const lava=type==='lava', drift=type==='drift', glitch=type==='glitch', water=lava||drift||type==='splash'||glitch, star=['ring','kite','flag','win','return'].includes(type);
     const braking=type==='brake-ice', skating=braking||type==='glide-ice';
     const run=type.startsWith('step')||skating, boost=type==='boost', dash=type==='dash'||boost;
-    const n=meteor||type==='crumble'?24:skating?(braking?3:1):type==='step-ice'?5:type==='land-snow'?18:boost?24:type==='bloom'?28:water?44:type==='win'?110:run?2:type==='kite'?30:10;
-    const colors=meteor?[0x31213f,0xff2847,0xffab29,0xfffced]:lava||type==='crumble'||type==='crack'?[0xff7611,0xffdf63,0xff3c18]:
+    const n=pieces||type==='crumble'?24:skating?(braking?3:1):type==='step-ice'?5:type==='land-snow'?18:boost?24:type==='bloom'?28:water?44:type==='win'?110:run?2:type==='kite'?30:10;
+    const colors=pieces?pieces.colors:lava||type==='crumble'||type==='crack'?[0xff7611,0xffdf63,0xff3c18]:
       type.endsWith('crust')?[0xd37c31,0xf9c966]:type.endsWith('basalt')?[0x655272,0x9890ac]:drift||type.endsWith('snow')?[0xfffaff,0xf6fdff,0xadceff]:
       type.endsWith('ice')?[0x73eeff,0xf0fdff,0x9acaff]:glitch?[0xff3292,0x5576ff,0x36fbff]:boost?[0x13ffc4,0xb3fff0,0x00e8ff]:
       type==='bloom' || type.endsWith('cap') ? [0xff7bce,0xd7fff4,0x55fdea] :
@@ -284,13 +293,13 @@ export function particles(scene) {
       star?(type==='win'?[0xf53727,0xffd900,0x69edc2,0xffffff]:[0xffdf26,0xfff8ce,0xffb900]):
       type.endsWith('grass')?[0xe7fa6a,0x8ee226]:[0xfffce4,0xf7ffff];
     for(let i=0;i<n;i++){
-      const speed=meteor?6:skating?(braking?4.4:2.2):water?8:type==='win'?11:star?4.9:run?1.25:2.93;
+      const speed=pieces?pieces.speed:skating?(braking?4.4:2.2):water?8:type==='win'?11:star?4.9:run?1.25:2.93;
       const t=random()*2*PI;
       const life=(skating?.24:type==='win'?1.55:water?.84:run?.16:.39)*(random()*.54+.68);
       sparks.push({x,y,z:.52+random()*.55,vx:skating?-dir*speed*random():dash?-dir*random()*6:cos(t)*speed*random(),
         vy:(star && type!=='win'?sin(t):random())*speed + (type==='win'?4:0),
-        age:0,life, tint:choose(colors),size:(run?.055:star?.123:.14)*(.57+random()*.92),
-        stretch:skating?(braking?1:3):type==='step-ice'?3:boost?7:glitch?2:dash?4:1,gravity:star?11:17});
+        age:0,life, tint:choose(colors),size:(pieces?pieces.size:run?.055:star?.123:.14)*(.57+random()*.92),
+        stretch:pieces?pieces.stretch:skating?(braking?1:3):type==='step-ice'?3:boost?7:glitch?2:dash?4:1,gravity:star?11:17});
     }
   }
   return {

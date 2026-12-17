@@ -1,6 +1,6 @@
 export const WARNING_TIME=.45, IMPACT_TIME=1.1, PROJECTILE_RADIUS=.48;
 
-// Strike locations are spaced for one meteor at a time. Start the warning
+// Strike locations are spaced for one falling object at a time. Start the warning
 // on approach so retries get the same timing regardless of the run clock.
 export function updateProjectile(run,lastX,dt) {
   const {stage,player:p,projectile:shot}=run;
@@ -19,7 +19,7 @@ export function updateProjectile(run,lastX,dt) {
   const t=Math.min(1,(shot.age-WARNING_TIME)/(IMPACT_TIME-WARNING_TIME));
   shot.y=shot.top+9-(9-PROJECTILE_RADIUS)*t*t;
 
-  // Test the solid core against Pip's upright capsule. The plume, scarf
+  // Test the solid core against Pip's upright capsule. The trail, scarf
   // and ears are cosmetic. Hits also count while jumping or dashing.
   const dx=shot.x-p.x, dy=Math.max(0,Math.abs(shot.y-p.y-.82)-.49);
   if (dx*dx+dy*dy < (PROJECTILE_RADIUS+.31)**2) return shot;

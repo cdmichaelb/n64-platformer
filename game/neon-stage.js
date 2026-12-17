@@ -70,5 +70,5 @@ trail(431,9.5,8.2,4.9,4,4);
 trail(443,8.2,9.8,9.7,7.7,7,7,9.1,9.6,8.3,5.1);
 const kites=[[41,10.9],[159.2,10],[333.2,12.1]];
 const items=[...rings.map(r=>({...r,kind:'ring'})), ...kites.map(([x,y])=>({x,y,kind:'kite'}))];
-export const neon={id:3,name:'Neon Overdrive',spans,flags,springs,boosts,strikes,spores,finish,floorAt,
+export const neon={id:3,name:'Neon Overdrive',hazard:'pulse bomb',spans,flags,springs,boosts,strikes,spores,finish,floorAt,
                    tunnels,rings,items,caveAmount,obstruction};

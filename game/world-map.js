@@ -1,0 +1,154 @@
+import * as T from 'three';
+import {createHero} from './hero.js';
+import {Batch,palm,lighthouse,cottage} from './scenery.js';
+import {ocean,route,openWater} from './map-sea.js';
+import {sporelight,frostbell} from './map-wilds.js';
+import {neonCity,caldera} from './map-skyline.js';
+
+const {cos,sin,PI}=Math;
+const $=id=>document.getElementById(id);
+
+function bellwind(b,group,material) {
+  const shape=Array.from({length:24},(_,i)=>1+.044*sin(2.21*i)+.05*cos(.92*i));
+  b.lathe(0,0,0,24,[
+    [-.04,5,0xd68c52],[.13,5,0xffd686],[.31,4.73,0xffe498],[.31,4.23,0xa95b32],
+    [.54,4.26,0xf59243],[.73,4.15,0x508921],[.85,4.26,0x93ca2b],[.98,4.07,0xa6db36],
+  ],{shape,stretch:.73});
+  // Use the actual Bay landmarks, scaled down to the size of the model.
+  const light=new Batch();
+  lighthouse(light,0,0,0);
+  const tower=light.mesh(group,material);
+  tower.scale.setScalar(.54);
+  tower.position.set(.38,.98,-.92);
+  cottage(b,-1.18,.98,.34,.77);
+  palm(b,-2.72,.98,-.54,.93,-.69);
+  palm(b,2.34,.98,-1.01,.82,.8);
+  palm(b,2.49,.98,1.03,.58,-.34);
+  for(let i=0;i<35;i++){
+    const a=i*2.4,r=3.45+.34*sin(7*i),s=.19+.13*cos(i*8);
+    b.lathe(r*cos(a),.97,.67*r*sin(a),6,[
+      [0,s,0x358747],[s*.83,.85*s,0x68b733],[s*1.37,.43*s,i%4?0x9cce2a:0xff6036]
+    ]);
+  }
+  for(let i=0;i<6;i++){
+    const z=1.53+i*.46;
+    b.lathe(-2.8,.85-i*.042,z,4,[[0,.93,0x914f33],[.15,.93,i%2?0xffbe68:0xe6994b]],{phase:PI/4,stretch:.32});
+    if(i%2) for(const side of [-1,1]){
+      b.lathe(-2.8+side*.62,0,z,7,[[0,.104,0x733c27],[.9,.1,0xffdc82],[1,.106,0xc37a3a]]);
+    }
+  }
+}
+
+// One model per course in stage order. Each occupies about 10 × 8 projected
+// units. The chart grows by one column (half a row in portrait) per new stop.
+const islands=[bellwind,sporelight,neonCity,frostbell,caldera];
+
+function marker(scene,material) {
+  const stand=new Batch();
+  stand.lathe(0,0,0,24,[[0,1.05,0x0a3456],[.16,1.15,0xfa8d14],[.33,1.17,0xffda1c],
+    [.46,1.1,0xfffbd0],[.46,.89,0xffcd23],[.48,.79,0xffec71]]);
+  const disc=stand.mesh(scene,material);
+  const hero=createHero();
+  hero.root.scale.setScalar(1.27);
+  hero.root.position.y=.47;
+  hero.root.rotation.set(-.35,-.64,0);
+  disc.add(hero.root);
+  const sun=new T.DirectionalLight(0xfff2d9,2.2);
+  sun.position.set(-4,9,8);
+  scene.add(new T.HemisphereLight(0xfff6e9,0xb6dafa,1.99),sun);
+  return (center,t,dt,age)=>{
+    disc.position.set(center.x,.57,center.y+3.72);
+    hero.root.position.y=.47+.52*sin(PI*Math.min(1,age*4));
+    hero.update(dt,{time:t,grounded:true,facing:1,vx:0,vy:0});
+  };
+}
+
+function islandButton({id,name}) {
+  const button=document.createElement('button');
+  button.id=id===1?'start':'start'+id;
+  button.setAttribute('aria-label','Play Stage '+id+' · '+name);
+  button.innerHTML=`<span class="islandLabel"><b>${id}</b><span>${name}</span></span>`;
+  $('choice').append(button);
+  return button;
+}
+
+export function createWorldMap(stages) {
+  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,500);
+  camera.position.set(0,100,100*Math.sqrt(3));
+  camera.lookAt(0,0,0);
+  const material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+  const centers=stages.map(()=>new T.Vector2());
+  const {span,time}=ocean(scene,centers);
+  const surroundings=openWater(scene,material);
+  const pip=marker(scene,material);
+  const choices=stages.map(islandButton);
+  const stops=stages.map(({id})=>{
+    const group=new T.Group(),b=new Batch();
+    const animate=islands[id-1](b,group,material);
+    b.mesh(group,material);
+    scene.add(group);
+    return {group,animate};
+  });
+  let trail;
+  function resize(){
+    const w=innerWidth,h=innerHeight,tall=w<h;
+    const count=stops.length,across=8.8*count;
+    const unit=tall?Math.min(w/23,h/(10*(count-1)+4)):Math.min(w/across,h/25);
+    span.set(w/unit,h/unit);
+    const width=Math.min(span.x,across*1.22);
+    camera.left=-span.x/2;
+    camera.right=-camera.left;
+    camera.top=span.y/2;
+    camera.bottom=-camera.top;
+    camera.updateProjectionMatrix();
+    $('choice').style.setProperty('--unit',unit+'px');
+    $('choice').classList.toggle('compact',unit<13.8);
+    // Looking down 30 degrees, a unit of depth projects to half a unit of
+    // screen height. HTML controls and scenery share the same anchor.
+    stops.forEach(({group},i)=>{
+      const inset=i===0?.2:i===count-1?-.2:0;
+      const x=tall?(i%2?.24:-.24)*width:((i+.5+inset)/count-.5)*width;
+      const y=span.y*(tall?.253-.454*i/(count-1):i%2?-.142:.139);
+      centers[i].set(x,2*y);
+      group.position.set(x,0,2*y);
+      choices[i].style.left=w/2+unit*x+'px';
+      choices[i].style.top=h/2+unit*y+'px';
+    });
+    if(trail){
+      scene.remove(trail);
+      trail.geometry.dispose();
+    }
+    trail=route(scene,material,centers,tall,span);
+    surroundings.layout(span,tall,count);
+  }
+  addEventListener('resize',resize);
+  resize();
+
+  let current,age=1;
+  function select(stage,record){
+    if(current && current!==stage)age=0;
+    current=stage;
+    choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(stage===stages[i])));
+    $('stageName').textContent=stage.name;
+    $('playStage').setAttribute('aria-label','Play '+stage.name);
+    $('courseBest').textContent=record;
+  }
+  const coarse=matchMedia('(pointer:coarse)');
+  let lastDevice;
+  function draw(renderer,dt,reduced,device){
+    const input=device==='pad'?'pad':coarse.matches?'touch':'keyboard';
+    if(input!==lastDevice) {
+      const pad=input==='pad';
+      $('prompt').innerHTML=input==='touch'?'Tap an island to play':
+        `<span><kbd>←</kbd><kbd>→</kbd> Stage</span><span><kbd>${pad?'Y':'H'}</kbd> Difficulty</span><span><kbd>${pad?'A':'Space'}</kbd> Play</span>`;
+      lastDevice=input;
+    }
+    if(!reduced)time.value+=dt;
+    age=reduced?1:age+dt;
+    for(const stop of stops)stop.animate?.(time.value);
+    surroundings.animate(time.value);
+    pip(centers[current.id-1],time.value,reduced?0:dt,age);
+    renderer.render(scene,camera);
+  }
+  return {choices,select,draw};
+}

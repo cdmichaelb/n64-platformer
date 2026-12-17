@@ -93,11 +93,11 @@ with ZipFile(name, 'w', ZIP_DEFLATED, compresslevel=5) as z:
     z.writestr('Play guide.txt', """KITEWAKE    /    BELLWIND BAY    +    SPORELIGHT HOLLOW    +    NEON OVERDRIVE    +    FROSTBELL PASS    +    CINDERFALL CALDERA
 
 Extract this folder and open Kitewake.html in Chrome. No installation or
-internet connection is needed. Click any stage or use the arrow keys
-and Space to play. You can also press 1, 2, 3, 4 or 5 on the title screen.
+internet connection is needed. Click an island on the world map or use
+the arrow keys and Space to play. You can also press 1, 2, 3, 4 or 5.
 
 Select Normal or Hard at the top left before starting any stage.
-H on the keyboard or Y on the controller toggles difficulty at stage select.
+H on the keyboard or Y on the controller toggles difficulty on the map.
 Hard plays 20% faster. Fastest times and high scores are saved separately
 for each stage and difficulty.
 
@@ -106,8 +106,9 @@ again in the air to double jump. Shift dashes. Springs launch automatically.
 Reach each bell with as many gold coins and sky kites as you can find.
 Each checkpoint saves your position for the current run.
 Each coin earns 100 points and each kite earns 2,500. A faster finish
-gives a bigger time bonus. Watch for falling meteors on every course.
-Run past the red target or wait until the meteor shatters. Hits and falls
+gives a bigger time bonus. Watch for falling coconuts, spore drops,
+pulse bombs, snowballs and meteors on their respective islands.
+Run past the red target or wait for the impact. Hits and falls
 send you back to the last checkpoint with all your pickups.
 
 Stage 1    Bellwind Bay        81 coins, 3 kites, 4 checkpoints

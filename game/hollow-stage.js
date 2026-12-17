@@ -95,6 +95,6 @@ const items=[
   ...[[62.8,11.4],[196,9.56],[348,10.54]].map(([x,y])=>({x,y,kind:'kite'}))
 ];
 export const hollow={
-  id:2, name:'Sporelight Hollow', spans, flags, springs, strikes, spores, finish, floorAt,
+  id:2, name:'Sporelight Hollow', hazard:'spore drop', spans, flags, springs, strikes, spores, finish, floorAt,
   rings, items, caveAmount, obstruction
 };

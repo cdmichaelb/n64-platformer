@@ -33,7 +33,7 @@ export function view() {
   Object.assign(sun.shadow.camera,{left:-15,right:15,top:11,bottom:-11,near:.5,far:51});
   sun.shadow.normalBias=.019;
   sun.shadow.bias=-.00026;
-  // Each course owns its environment. Cache it across retries and stage previews.
+  // Each course owns its environment. Cache it across retries and replays.
   function world(stage){
     const scene=new T.Scene();
     const props=stage.id===5?createBasalt(scene,stage):stage.id===4?createIce(scene,stage):stage.id===3?createCircuit(scene,stage):createProps(scene,stage);
@@ -79,7 +79,7 @@ export function view() {
   let cx=3,cy=2,lead=3,t=0,elevation=0,skateTrail=0;
   const damp=(a,b,s)=>a+(b-a)*s;
   function snap(x,y) {fx.clear();cx=x+3;cy=y+2;elevation=y;lead=3;}
-  function draw(dt,run,mode,reduced) {
+  function draw(dt,run,reduced) {
     const {player:p,stage}=run;
     const {scene,backdrop,terrain,props,coins,lifts}=scenes.get(stage)??world(stage);
     const forest=stage.id===2,city=stage.id===3,winter=stage.id===4,volcano=stage.id===5;
@@ -114,9 +114,8 @@ export function view() {
       shadow.position.set(p.x,under.top+.023,0);
     }
     if (p.grounded) elevation=p.y;
-    const active = mode!=='title' && mode!=='settings';
     const follow=Math.min(1,camera.aspect/1.44);
-    const desired=p.won?0:!active?3:p.vx<-1?-1.84:p.vx>1?3.3:lead;
+    const desired=p.won?0:p.vx<-1?-1.84:p.vx>1?3.3:lead;
     lead=damp(lead,desired,1-Math.exp(-dt*4));
     cx=damp(cx,p.x+lead*follow,1-Math.exp(-dt*(reduced?12:9)));
     const vertical=Math.max(elevation+2,p.y-.78);

@@ -54,7 +54,7 @@
  <button title="Settings" aria-label="Settings" id="settings" class="round"><svg><use href="#tune"/></svg></button>
  <button title="Pause (Esc)" aria-label="Pause" id="pauseBtn" class="round"><svg><use href="#pause"/></svg></button>
 </div>
-<section id="splash">
+<section id="splash" aria-label="World map">
  <div id="difficulty" role="group" aria-label="Difficulty">
   <button id="normal" aria-pressed="true" title="Normal speed">Normal</button>
   <button id="hard" aria-pressed="false" title="Faster gameplay (H)" aria-keyshortcuts="H">
@@ -81,22 +81,19 @@
   </g>
   <path d="M232 172 258 199 228 214 313 212 318 167ZM608 172 583 199 615 214 531 212 522 167Z" fill="#ed4a32" stroke="#10324e" stroke-width="7" stroke-linejoin="round"/>
   <rect x="271" y="151" width="302" height="62" rx="19" fill="#10324e"/>
-  <rect id="banner" x="277" y="155" width="290" height="50" rx="13" fill="#008d91"/>
-  <text id="stageName" x="422" y="190" font-size="31" text-anchor="middle" fill="#fffbe7" font-weight="700" letter-spacing="1.1">Bellwind Bay</text>
+  <rect x="277" y="155" width="290" height="50" rx="13" fill="#007d87"/>
+  <text x="422" y="192" font-size="33" text-anchor="middle" fill="#fffbe7" font-weight="700" letter-spacing="2">WORLD MAP</text>
   <path d="m303 172 7 9-7 9-7-9ZM541 172l7 9-7 9-7-9Z" fill="#ffd22e"/>
   <g fill="#ffdf39" stroke="#fffbdd" stroke-linejoin="round" stroke-width="3"><path d="M32 38l5 18 14 4-14 5-5 16-5-16-14-5 14-4Z"/><path d="M800 172l4 15 14 4-14 4-4 16-5-16-14-4 14-4Z"/></g>
  </svg>
  </h1>
+ <div id="choice" role="group" aria-label="Islands"></div>
  <div id="launch">
-   <div id="choice">
-    <button class="action" id="start" aria-label="Play Stage 1 · Bellwind Bay"><svg><use href="#play"/></svg>Stage 1</button>
-    <button class="action" id="start2" aria-label="Play Stage 2 · Sporelight Hollow"><svg><use href="#mushroom"/></svg>Stage 2</button>
-    <button class="action" id="start3" aria-label="Play Stage 3 · Neon Overdrive"><svg><use href="#bolt"/></svg>Stage 3</button>
-    <button class="action" id="start4" aria-label="Play Stage 4 · Frostbell Pass"><svg><use href="#snowflake"/></svg>Stage 4</button>
-    <button class="action" id="start5" aria-label="Play Stage 5 · Cinderfall Caldera"><svg><use href="#volcano"/></svg>Stage 5</button>
-   </div>
+   <button class="round" id="previousStage" aria-label="Previous stage"><svg viewBox="0 0 32 32"><path d="M20 6 10 16l10 10" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+   <button class="action" id="playStage" aria-live="polite"><svg aria-hidden="true"><use href="#play"/></svg><span id="stageName"></span></button>
+   <button class="round" id="followingStage" aria-label="Next stage"><svg viewBox="0 0 32 32"><path d="m12 6 10 10-10 10" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
    <div id="courseBest"></div>
-   <div id="prompt">← → Stage &nbsp; · &nbsp; H Difficulty &nbsp; · &nbsp; Space to play</div>
+   <div id="prompt"></div>
  </div>
 </section>
 <div id="toast"></div>
@@ -135,7 +132,7 @@
  <p class="controls"><b>Move</b> A / D &nbsp; <b>Jump twice</b> Space &nbsp; <b>Dash</b> Shift</p>
  <button class="action" id="resume">Resume</button>
  <div class="menuLinks"><button class="link" id="restart">Restart stage</button>
- <button class="link" id="select">Stage select</button></div>
+ <button class="link" id="select">World map</button></div>
 </section>
 <section class="dialog" id="victory">
  <div id="stageResult" class="eyebrow">STAGE 1 &nbsp;·&nbsp; BELLWIND BAY</div>
@@ -149,7 +146,7 @@
  <p id="record"></p>
  <button class="action" id="next"><svg><use href="#mushroom"/></svg>Play Stage 2</button>
  <button class="action" id="again">Play again</button>
- <button class="link" id="home">Stage select</button>
+ <button class="link" id="home">World map</button>
 </section>
 <div id="touch">
  <button data-control="left" aria-label="Left">◀</button>

@@ -33,7 +33,7 @@ test('a splash beats a pending dash, expires quickly and gets a callback on reco
   assert.equal(d.next(run,22),undefined);
 });
 
-test('a meteor interrupts pending chatter without counting as a swim',()=>{
+test('a coconut hit interrupts pending chatter without counting as a swim',()=>{
   const d=new Dispatch();
   const run=new Run(()=>{});
   d.event('dash',run,0);

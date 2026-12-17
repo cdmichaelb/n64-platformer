@@ -1,6 +1,7 @@
 import {Run,HARD_SPEED,COIN_POINTS,KITE_POINTS} from './run.js';
 import {Sound} from './sound.js';
 import {view} from './view.js';
+import {createWorldMap} from './world-map.js';
 import {bay} from './stage.js';
 import {cinder} from './cinder-stage.js';
 import {frost} from './frost-stage.js';
@@ -27,7 +28,7 @@ const clock=t=>{
 };
 const stages=[bay,hollow,neon,frost,cinder];
 const points=new Intl.NumberFormat('en-US');
-const choices=[$('start'),$('start2'),$('start3'),$('start4'),$('start5')];
+const map=createWorldMap(stages);
 let stage=stages[Number(document.body.dataset.stage)-1]??bay;
 let mode='title',run,winTime=0,noticeTime=0,device='keyboard';
 const keys=new Set(), touch=new Set();
@@ -43,9 +44,10 @@ function emit(type,x,y,strength) {
   audio.comment(type,run);
   if (type!=='warning' && (!reduced || ['kite','ring','splash','win','bloom','hit'].includes(type))) {
     const fall=stage===cinder?'lava':stage===neon?'glitch':stage===frost?'drift':'splash';
-    scene.burst(type==='splash'?fall:type,x,y,run.player.facing);
+    const effect=type==='hit'||type==='impact'?stage.hazard:type==='splash'?fall:type;
+    scene.burst(effect,x,y,run.player.facing);
   }
-  if (type==='hit') say('Meteor hit!');
+  if (type==='hit') say(stage.hazard[0].toUpperCase()+stage.hazard.slice(1)+' hit!');
   if (type==='flag') say('Checkpoint  ·  '+(stage.flags.indexOf(x)+1)+' / '+stage.flags.length);
   if (type==='kite') say('Sky kite  ·  '+run.kites+' / 3',1.33);
   if (type==='return') scene.snap(x,run.player.y);
@@ -79,12 +81,15 @@ function reset() {
   audio.select(stage);
   document.body.dataset.stage=String(stage.id);
   document.title='Kitewake · '+stage.name;
-  $('stageName').textContent=stage.name;
   $('stageResult').textContent='STAGE '+stage.id+'  ·  '+stage.name.toUpperCase()+(hard?'  ·  HARD':'');
-  choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(stage===stages[i])));
   const best=(hard?prefs.hardBests:prefs)?.highScores?.[stage.id];
-  $('courseBest').textContent=best?'Best score  '+points.format(best):'';
-  if(stages[stage.id]) $('next').innerHTML=choices[stage.id].innerHTML.replace('Stage','Play Stage');
+  map.select(stage,best?'Best score  '+points.format(best):'');
+  const next=stages[stage.id];
+  $('next').hidden=!next;
+  if(next){
+    const icon=['play','mushroom','bolt','snowflake','volcano'][next.id-1]??'play';
+    $('next').innerHTML=`<svg><use href="#${icon}"/></svg>Play Stage ${next.id}`;
+  }
   noticeTime=winTime=0;
   scene.snap(0,0);
 }
@@ -120,6 +125,8 @@ function choose(direction) {
 }
 function preview(target) {
   if (mode!=='title' || stage===target) return;
+  if($('choice').contains(document.activeElement) && document.activeElement!==map.choices[target.id-1])
+    document.activeElement.blur();
   stage=target;
   reset();
 }
@@ -178,12 +185,19 @@ for (const [key,name] of Object.entries({master:'Master',score:'Music',effects:'
 }
 $('settings').onclick=$('resume').onclick=$('pauseBtn').onclick=pause;
 $('sound').onclick=toggle;
-for(const [i,button] of choices.entries()) {
+for(const [i,button] of map.choices.entries()) {
   const target=stages[i];
   button.onclick=()=>begin(target);
   button.onfocus=()=>preview(target);
   button.onpointermove=e=>{if(e.pointerType==='mouse')preview(target);};
 }
+for(const [id,offset] of [['previousStage',-1],['followingStage',1]]){
+  $(id).onclick=e=>{
+    if(e.detail)e.currentTarget.blur();
+    preview(stages[(stage.id-1+offset+stages.length)%stages.length]);
+  };
+}
+$('playStage').onclick=()=>begin();
 $('again').onclick=$('restart').onclick=()=>begin();
 $('next').onclick=()=>begin(stages[stage.id]);
 $('select').onclick=$('home').onclick=()=>{reset();state('title');audio.play('click');};
@@ -200,15 +214,26 @@ addEventListener('keydown',e=>{
     if(!e.repeat)difficulty(!prefs.hard);
     return;
   }
+  if((mode==='title'||mode==='won') && /^Digit[1-9]$/.test(k)){
+    const target=stages[Number(k.at(-1))-1];
+    if(!e.repeat && target)begin(target);
+    return;
+  }
+  if (mode==='title' && (k==='KeyA'||k==='KeyD'||k==='ArrowLeft'||k==='ArrowRight')){
+    e.preventDefault();
+    device='keyboard';
+    if(!e.repeat) {
+      choose(k==='KeyA'||k==='ArrowLeft'?-1:1);
+      if(e.target instanceof HTMLButtonElement) map.choices[stage.id-1].focus();
+    }
+    return;
+  }
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
   device='keyboard';
   if(k==='Space'||k.startsWith('Arrow')) e.preventDefault();
   if(e.repeat) return;
   if(mode==='title'||mode==='won') {
     if(k==='Space'||k==='Enter') confirmStage();
-    if(k==='KeyA'||k==='ArrowLeft') choose(-1);
-    if(k==='KeyD'||k==='ArrowRight') choose(1);
-    if(/^Digit[12345]$/.test(k)) begin(stages[Number(k.at(-1))-1]);
     return;
   }
   if(mode!=='run') return;
@@ -291,9 +316,9 @@ function frame(now) {
     const basics=device==='touch'?'Hold <b>▶</b> to run. Tap <b>Jump</b> at the edge.':
       '<b>'+h[0]+'</b> Move &nbsp; <b>'+h[1]+'</b> Jump &nbsp; <b>'+h[2]+'</b> Dash';
     const [approach,target]=stage.strikes[0];
-    const firstMeteor=(x>approach-3 && x<approach) || run.projectile?.x===target;
+    const firstStrike=(x>approach-3 && x<approach) || run.projectile?.x===target;
     const hint=run.wait>0?'':
-      firstMeteor?'Dodge the meteor! Stay off the <b>red target</b>':
+      firstStrike?'Dodge the '+stage.hazard+'! Stay off the <b>red target</b>':
       stage===cinder && x>14 && x<37?'<b>Dash</b> across orange rock, then jump!':
       stage===cinder && x>39 && x<49?'Ride the <b>steam vent</b> and jump again for the kite':
       stage===cinder && x>117 && x<133?'Jump into a <b>turquoise updraft</b> for a lift':
@@ -318,9 +343,9 @@ function frame(now) {
     if(hint!==lastHint){$('hint').innerHTML=lastHint=hint;$('hint').classList.toggle('show',!!hint);}
     if(run.player.won && (winTime+=dt)>1.48) state('won');
   }
-  if(mode==='title') $('prompt').textContent=device==='pad'?'← → Stage  ·  Y Difficulty  ·  A to play':matchMedia('(pointer:coarse)').matches?'Tap a stage to play':'← → Stage  ·  H Difficulty  ·  Space to play';
   audio.update(run,mode);
-  if(mode!=='paused' && mode!=='settings') scene.draw(mode==='run'?dt*run.speed:dt,run,mode,reduced);
+  if(mode==='title') map.draw(scene.renderer,dt,reduced,device);
+  else if(mode==='run'||mode==='won') scene.draw(mode==='run'?dt*run.speed:dt,run,reduced);
   qa?.frame?.(run,mode,audio,scene);
   requestAnimationFrame(frame);
 }

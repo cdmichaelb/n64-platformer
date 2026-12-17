@@ -76,5 +76,5 @@ trail(542,10.8,10.4,8.1,3.9,3.5,3.5);
 trail(558,8.7,9.5,8.4,6.8,6.8,6.8,8.8,9.5,8.2,5);
 const kites=[[49.1,10.8],[173.4,10.2],[330.2,12.9]];
 const items=[...rings.map(r=>({...r,kind:'ring'})), ...kites.map(([x,y])=>({x,y,kind:'kite'}))];
-export const frost={id:4,name:'Frostbell Pass',spans,flags,springs,strikes,spores,finish,floorAt,
+export const frost={id:4,name:'Frostbell Pass',hazard:'snowball',spans,flags,springs,strikes,spores,finish,floorAt,
                     tunnels,rings,items,caveAmount,obstruction};

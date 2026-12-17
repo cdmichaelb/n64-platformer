@@ -8,11 +8,13 @@ Deliver a parcel across five 3D worlds with Pip, a fox courier and occasional ra
 
 ## Playing
 
-For offline play, run the build below and open **output/Kitewake.html** in a WebGL 2 browser. This single file includes the game, artwork, fonts, room responses, effects, score and voiceovers. It runs directly from disk with no server or network access. Click a stage, press 1, 2, 3, 4 or 5, or use the left and right arrows and press Space. Each course is available immediately. You can continue to the next one after ringing the bell. The dedicated Stage 2, 3, 4 and 5 files open with that course selected.
+For offline play, run the build below and open **output/Kitewake.html** in a WebGL 2 browser. This single file includes the game, artwork, fonts, room responses, effects, score and voiceovers. It runs directly from disk with no server or network access.
 
-**Hard mode** runs every stage 20% faster. Choose **Hard +20%** at the top left of the title screen or toggle with H or the controller's Y button. Normal is the default. Return to Stage select to switch difficulty. The game remembers the choice and keeps separate best times and high scores per stage and difficulty. The timer shows playing time. Music and radio voices keep their original tempo.
+On the **world map**, click or tap an island to start that course. Use the left and right arrows to move Pip along the route, then press Space to play. The number keys 1 through 5 start a course directly. All five islands are open from the start. After ringing a bell you can continue to the next course or return to the map. The dedicated Stage 2, 3, 4 and 5 files open with that island selected.
 
-Ring the great bell at the end of each stage. Flags save your position for this run. Watch for the red target and exclamation mark on all five courses. A meteor drops straight onto the target. Run past it or wait for it to shatter before crossing. A hit or a fall sends you back to the last flag and keeps your pickups.
+**Hard mode** runs every stage 20% faster. Choose **Hard +20%** at the top left of the map or toggle with H or the controller's Y button. Normal is the default. Return to the map to switch difficulty. The game remembers the choice and keeps separate best times and high scores per stage and difficulty. The timer shows playing time. Music and radio voices keep their original tempo.
+
+Ring the great bell at the end of each stage. Flags save your position for this run. Watch for the red target and exclamation mark. The hazard changes with the island, from falling coconuts in the Bay to glowing spore drops in the Hollow, pulse bombs in the city, snowballs in the Pass and meteors at the Caldera. Run past the target or wait for the impact before crossing. A hit or a fall sends you back to the last flag and keeps your pickups.
 
 **Scoring** gives 100 points for a coin and 2,500 for a kite. The counter updates as you collect them. Ring the bell to add a time bonus worth about 10,000 points at normal running pace. A faster delivery earns more. The [results screen](docs/cinder-results.png) shows all three contributions. Each stage and difficulty tracks its highest score independently of its fastest time.
 
@@ -38,7 +40,8 @@ In Stage 5, **dash as you land** on the [orange ledges](docs/cinder-crust.png), 
 
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
-| Toggle difficulty on stage select | H | Y |
+| Choose an island and play | Left / right arrows, then Space or Enter | Left stick or D-pad, then A |
+| Toggle difficulty on the map | H | Y |
 | Move | A / D or left / right arrows | Left stick or D-pad |
 | Jump | Space, W or up arrow | A |
 | Double jump | Press jump again in midair | A again |
@@ -95,7 +98,8 @@ With the supplied bank, skip the audio step for a faster rebuild. On other shell
 | --- | --- |
 | [game/stage.js](game/stage.js), [game/hollow-stage.js](game/hollow-stage.js), [game/neon-stage.js](game/neon-stage.js), [game/frost-stage.js](game/frost-stage.js), [game/cinder-stage.js](game/cinder-stage.js), [game/run.js](game/run.js) | Scoring, routes, portals, collisions, pickups, 120 Hz physics |
 | [game/main.js](game/main.js), [game/view.js](game/view.js) | Input, HUD, game states, follow camera and rendering |
-| [game/hazards.js](game/hazards.js), [game/projectile.js](game/projectile.js) | Meteor timing, collisions, warning markers and rendering |
+| [game/world-map.js](game/world-map.js), [game/map-sea.js](game/map-sea.js), [game/map-wilds.js](game/map-wilds.js), [game/map-skyline.js](game/map-skyline.js) | World map layout, island models, ocean and route. Add each new course's miniature to `islands` in stage order. The map spaces the stops and generates the path and buttons from the course count. |
+| [game/hazards.js](game/hazards.js), [game/projectile.js](game/projectile.js) | Falling hazards, timing, collisions, warning markers and rendering |
 | [game/hero.js](game/hero.js), [game/props.js](game/props.js) | Character rig, poses and interactive scenery |
 | [game/islands.js](game/islands.js), [game/scenery.js](game/scenery.js), [game/grotto.js](game/grotto.js) | Terrain, water, sky, vistas, crystals and effects |
 | [game/fungi.js](game/fungi.js), [game/hollow.js](game/hollow.js), [game/lifts.js](game/lifts.js) | Living mycelium, mushroom platforms, underground forest and lift spores |

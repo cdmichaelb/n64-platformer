@@ -1,8 +1,7 @@
 import * as T from 'three';
 import {neon} from './neon-stage.js';
 
-// The sky sits at infinity. Keep the sun round on portrait displays and leave
-// enough space for the stage select panel at the left edge of the skyline.
+// The sky sits at infinity. Keep the sun round on portrait displays.
 function sunset(scene, uniforms) {
   const material=new T.ShaderMaterial({
     uniforms, depthWrite:false,
