@@ -3405,6 +3405,585 @@
           }
         ]
       }
+    ],
+    "desert": [
+      {
+        "offset": 22775746,
+        "frames": 77232,
+        "text": "Sunscar Sands. Third pyramid on the right.",
+        "replies": [
+          {
+            "offset": 22852978,
+            "frames": 33890,
+            "text": "Counting the little ones?",
+            "comebacks": [
+              {
+                "offset": 22886868,
+                "frames": 32308,
+                "text": "Oh. Good question."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 22919176,
+        "frames": 48425,
+        "text": "Pip, did you remember the water?",
+        "replies": [
+          {
+            "offset": 22967601,
+            "frames": 32344,
+            "text": "I brought a whole bottle.",
+            "comebacks": [
+              {
+                "offset": 22999945,
+                "frames": 36457,
+                "text": "That was for the camel."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 23036402,
+        "frames": 57698,
+        "text": "Your parcel today is an hourglass.",
+        "replies": [
+          {
+            "offset": 23094100,
+            "frames": 25908,
+            "text": "Sounds empty.",
+            "comebacks": [
+              {
+                "offset": 23120008,
+                "frames": 39964,
+                "text": "You fill it on the way."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertStorm": [
+      {
+        "offset": 23159972,
+        "frames": 63561,
+        "text": "Sandstorm ahead. How's visibility?",
+        "replies": [
+          {
+            "offset": 23223533,
+            "frames": 33440,
+            "text": "I can see my nose.",
+            "comebacks": [
+              {
+                "offset": 23256973,
+                "frames": 32033,
+                "text": "Follow that, then."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 23289006,
+        "frames": 41549,
+        "text": "I've lost you in the dust.",
+        "replies": [
+          {
+            "offset": 23330555,
+            "frames": 34535,
+            "text": "I'm the bit that's sneezing.",
+            "comebacks": [
+              {
+                "offset": 23365090,
+                "frames": 27327,
+                "text": "There you are!"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertSpring": [
+      {
+        "offset": 23392417,
+        "frames": 58395,
+        "text": "Excellent view of the ruins from up there.",
+        "replies": [
+          {
+            "offset": 23450812,
+            "frames": 25536,
+            "text": "I found the roof!",
+            "comebacks": [
+              {
+                "offset": 23476348,
+                "frames": 35308,
+                "text": "Mind the pointy bit."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 23511656,
+        "frames": 56429,
+        "text": "They used those to lift the big stones.",
+        "replies": [
+          {
+            "offset": 23568085,
+            "frames": 34791,
+            "text": "How did they get them down?",
+            "comebacks": [
+              {
+                "offset": 23602876,
+                "frames": 42297,
+                "text": "Same way you're about to."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertLift": [
+      {
+        "offset": 23645173,
+        "frames": 50160,
+        "text": "Nice work catching the whirlwind.",
+        "replies": [
+          {
+            "offset": 23695333,
+            "frames": 27498,
+            "text": "It caught me first.",
+            "comebacks": [
+              {
+                "offset": 23722831,
+                "frames": 29461,
+                "text": "Call it a draw."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 23752292,
+        "frames": 42797,
+        "text": "A little tailwind for you.",
+        "replies": [
+          {
+            "offset": 23795089,
+            "frames": 36496,
+            "text": "My tail's still down there!",
+            "comebacks": [
+              {
+                "offset": 23831585,
+                "frames": 30341,
+                "text": "I'll send it on."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertPair": [
+      {
+        "offset": 23861926,
+        "frames": 46352,
+        "text": "Twice round the spin cycle.",
+        "replies": [
+          {
+            "offset": 23908278,
+            "frames": 36862,
+            "text": "Why am I still sandy?",
+            "comebacks": [
+              {
+                "offset": 23945140,
+                "frames": 33069,
+                "text": "You skipped the rinse."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 23978209,
+        "frames": 45809,
+        "text": "Two whirlwinds in a row!",
+        "replies": [
+          {
+            "offset": 24024018,
+            "frames": 37317,
+            "text": "I could use a straight line.",
+            "comebacks": [
+              {
+                "offset": 24061335,
+                "frames": 32560,
+                "text": "Try the horizon."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertTriple": [
+      {
+        "offset": 24093895,
+        "frames": 53897,
+        "text": "Three in a row. Still with me?",
+        "replies": [
+          {
+            "offset": 24147792,
+            "frames": 36447,
+            "text": "Which one of you is talking?",
+            "comebacks": [
+              {
+                "offset": 24184239,
+                "frames": 35516,
+                "text": "The one in the middle."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 24219755,
+        "frames": 57044,
+        "text": "Three perfect lifts. Take a bow.",
+        "replies": [
+          {
+            "offset": 24276799,
+            "frames": 49320,
+            "text": "If I bend over, I'm staying down.",
+            "comebacks": [
+              {
+                "offset": 24326119,
+                "frames": 33495,
+                "text": "A nod will do."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertKite": [
+      {
+        "offset": 24359614,
+        "frames": 55827,
+        "text": "Careful with that kite in this wind.",
+        "replies": [
+          {
+            "offset": 24415441,
+            "frames": 36108,
+            "text": "It's taking me for a walk.",
+            "comebacks": [
+              {
+                "offset": 24451549,
+                "frames": 41247,
+                "text": "Keep it on a short lead."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 24492796,
+        "frames": 54441,
+        "text": "That kite came all the way from the bay.",
+        "replies": [
+          {
+            "offset": 24547237,
+            "frames": 27871,
+            "text": "Can it take me back?",
+            "comebacks": [
+              {
+                "offset": 24575108,
+                "frames": 37846,
+                "text": "Wrong way for the wind."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertFlag": [
+      {
+        "offset": 24612954,
+        "frames": 67052,
+        "text": "Another flag. Any sign of an oasis?",
+        "replies": [
+          {
+            "offset": 24680006,
+            "frames": 38503,
+            "text": "I passed the same one twice.",
+            "comebacks": [
+              {
+                "offset": 24718509,
+                "frames": 37476,
+                "text": "That'll be the mirage."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 24755985,
+        "frames": 52221,
+        "text": "The map says there's a well here.",
+        "replies": [
+          {
+            "offset": 24808206,
+            "frames": 26824,
+            "text": "I found a bucket.",
+            "comebacks": [
+              {
+                "offset": 24835030,
+                "frames": 28468,
+                "text": "That's a start."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertFall": [
+      {
+        "offset": 24863498,
+        "frames": 41632,
+        "text": "You found a soft landing.",
+        "replies": [
+          {
+            "offset": 24905130,
+            "frames": 37272,
+            "text": "I found it with my face.",
+            "comebacks": [
+              {
+                "offset": 24942402,
+                "frames": 31520,
+                "text": "At least it's soft."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 24973922,
+        "frames": 56926,
+        "text": "Pip? I see two ears sticking out.",
+        "replies": [
+          {
+            "offset": 25030848,
+            "frames": 24146,
+            "text": "Give us a hand?",
+            "comebacks": [
+              {
+                "offset": 25054994,
+                "frames": 30134,
+                "text": "I'll get the shovel."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertAgain": [
+      {
+        "offset": 25085128,
+        "frames": 50353,
+        "text": "Another dive into the dunes.",
+        "replies": [
+          {
+            "offset": 25135481,
+            "frames": 35276,
+            "text": "I'm looking for my keys.",
+            "comebacks": [
+              {
+                "offset": 25170757,
+                "frames": 30049,
+                "text": "You don't drive."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 25200806,
+        "frames": 54966,
+        "text": "Leave some sand for the next courier.",
+        "replies": [
+          {
+            "offset": 25255772,
+            "frames": 32057,
+            "text": "Come empty my boots.",
+            "comebacks": [
+              {
+                "offset": 25287829,
+                "frames": 35121,
+                "text": "I'll bring a wheelbarrow."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertBack": [
+      {
+        "offset": 25322950,
+        "frames": 37212,
+        "text": "Did we miss a turning?",
+        "replies": [
+          {
+            "offset": 25360162,
+            "frames": 38023,
+            "text": "I'm following these footprints.",
+            "comebacks": [
+              {
+                "offset": 25398185,
+                "frames": 32671,
+                "text": "Those are yours."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 25430856,
+        "frames": 51359,
+        "text": "The sun was on your other side.",
+        "replies": [
+          {
+            "offset": 25482215,
+            "frames": 37236,
+            "text": "I'm trying to tan evenly.",
+            "comebacks": [
+              {
+                "offset": 25519451,
+                "frames": 28564,
+                "text": "Through the fur?"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertIdle": [
+      {
+        "offset": 25548015,
+        "frames": 45980,
+        "text": "Taking a break in the shade?",
+        "replies": [
+          {
+            "offset": 25593995,
+            "frames": 30849,
+            "text": "I'm waiting for some.",
+            "comebacks": [
+              {
+                "offset": 25624844,
+                "frames": 42726,
+                "text": "Sunset in six hours."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 25667570,
+        "frames": 48060,
+        "text": "Pip, you're becoming a landmark.",
+        "replies": [
+          {
+            "offset": 25715630,
+            "frames": 25634,
+            "text": "Put me on the map.",
+            "comebacks": [
+              {
+                "offset": 25741264,
+                "frames": 30302,
+                "text": "You already are."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertWin": [
+      {
+        "offset": 25771566,
+        "frames": 59436,
+        "text": "Delivery complete. The camel's here.",
+        "replies": [
+          {
+            "offset": 25831002,
+            "frames": 28706,
+            "text": "Can I ride home?",
+            "comebacks": [
+              {
+                "offset": 25859708,
+                "frames": 43817,
+                "text": "He's waiting for a lift too."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 25903525,
+        "frames": 61248,
+        "text": "That's the last delivery before sunset.",
+        "replies": [
+          {
+            "offset": 25964773,
+            "frames": 42827,
+            "text": "Great. Where's the pool?",
+            "comebacks": [
+              {
+                "offset": 26007600,
+                "frames": 41669,
+                "text": "Behind the fourth pyramid."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desertPerfect": [
+      {
+        "offset": 26049269,
+        "frames": 77367,
+        "text": "Every coin and all three kites, even in that dust!",
+        "replies": [
+          {
+            "offset": 26126636,
+            "frames": 33762,
+            "text": "Can I keep the sand?",
+            "comebacks": [
+              {
+                "offset": 26160398,
+                "frames": 42532,
+                "text": "You've earned every grain."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 26202930,
+        "frames": 60121,
+        "text": "A perfect delivery across the desert.",
+        "replies": [
+          {
+            "offset": 26263051,
+            "frames": 33237,
+            "text": "Put that on a monument.",
+            "comebacks": [
+              {
+                "offset": 26296288,
+                "frames": 38745,
+                "text": "How do you draw a fox?"
+              }
+            ]
+          }
+        ]
+      }
     ]
   }
 }

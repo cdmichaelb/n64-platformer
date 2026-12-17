@@ -120,6 +120,7 @@ function checkpoint(scene, stage, x) {
 }
 
 function spring(scene, stage, x) {
+  const desert=stage.id===6;
   const group = anchor(scene, stage, x, 0);
   assemble(group, ({post}) => {
     post(0, 0, 0, .602, .073, navy, .565);
@@ -131,10 +132,10 @@ function spring(scene, stage, x) {
   });
   piston.position.y = .106;
   const cap = assemble(group, ({post, ball}) => {
-    post(0, -.01, 0, .524, .063, 0xcb1d3c, .61);
+    post(0, -.01, 0, .524, .063, desert?navy:0xcb1d3c, .61);
     post(0, .053, 0, .604, .048, ivory);
-    post(0, .101, 0, .615, .068, red, .573);
-    post(0, .169, 0, .57, .029, 0xff5843, .464);
+    post(0, .101, 0, .615, .068, desert?gold:red, .573);
+    post(0, .169, 0, .57, .029, desert?0xffed68:0xff5843, .464);
     post(0, .198, 0, .356, .012, gold);
     for (let i=0;i<8;i++) ball(.57*sin(i*PI/4), .119, .57*cos(i*PI/4), .047, gold);
   });
@@ -260,7 +261,7 @@ function gateway(scene, stage) {
 
 export function createProps(scene,stage) {
   const updates = [...stage.flags.map(x => checkpoint(scene,stage,x)),gateway(scene,stage)];
-  if(stage.id===1) for(const x of stage.springs) updates.push(spring(scene,stage,x));
+  if(stage.id===1 || stage.id===6) for(const x of stage.springs) updates.push(spring(scene,stage,x));
   return (time, run) => {
     for (const update of updates) update(time, run);
   };

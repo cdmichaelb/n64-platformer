@@ -7,8 +7,8 @@ import {chromium} from 'playwright-core';
 
 const driver=name=>`(()=>{${readFileSync('tests/'+name+'.js','utf8')
   .replace('export function route','function route')};return route;})()`;
-const names=['','Bellwind Bay','Sporelight Hollow','Neon Overdrive','Frostbell Pass','Cinderfall Caldera'];
-const routes=['route','hollow-route','neon-route','frost-route','cinder-route'];
+const names=['','Bellwind Bay','Sporelight Hollow','Neon Overdrive','Frostbell Pass','Cinderfall Caldera','Sunscar Sands'];
+const routes=['route','hollow-route','neon-route','frost-route','cinder-route','desert-route'];
 const points=n=>n.toLocaleString('en-US');
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 try {
@@ -90,15 +90,16 @@ try {
     assert.equal(result.beds.includes('skate'),id===4);
     assert.equal(result.beds.includes('magma'),id===5);
     assert.equal(result.beds.includes('fumarole'),id===5);
+    assert.equal(result.beds.includes('sandstorm'),id===6);
     assert.equal(result.beds.includes('breeze'),id!==4);
-    assert.equal(result.beds.filter(b=>b==='pennant').length,[0,5,5,0,8,0][id]);
+    assert.equal(result.beds.filter(b=>b==='pennant').length,[0,5,5,0,8,0,10][id]);
     assert.equal(result.beds.filter(b=>b==='relay').length,id===3?8:0);
   };
   const expected={times:routes.map(()=>null),scores:{}};
   const checkRecords=async()=>{
     const records=await page.evaluate(()=>{
       const prefs=JSON.parse(localStorage.getItem('kitewake.1')||'{}');
-      const times=['best','hollowBest','neonBest','frostBest','cinderBest'].map(key=>prefs[key]??null);
+      const times=['best','hollowBest','neonBest','frostBest','cinderBest','desertBest'].map(key=>prefs[key]??null);
       return {times,scores:prefs.highScores??{}};
     });
     assert.deepEqual(records,expected);
@@ -118,12 +119,12 @@ try {
       return {rings,kites,falls,elapsed,total:score,timeBonus,flags:count('flag'),
         boosts:count('boost'),lifts:count('bloom'),cracks:count('crack'),breaks:count('crumble')};
     });
-    assert.equal(score.rings,[0,81,162,200,250,320][id]);
+    assert.equal(score.rings,[0,81,162,200,250,320,400][id]);
     assert.equal(score.kites,3);
     assert.equal(score.falls,Number(replay));
-    assert.equal(score.flags,id>=3?7:4);
+    assert.equal(score.flags,id===6?9:id>=3?7:4);
     assert.equal(score.boosts,id===3?4:0);
-    assert.equal(score.lifts,[0,0,5,6,8,7][id]);
+    assert.equal(score.lifts,[0,0,5,6,8,7,14][id]);
     assert.equal(score.cracks,id===5?26+Number(replay):0);
     assert.equal(score.breaks,score.cracks);
     assert.ok(score.elapsed>0 && score.timeBonus>0);
@@ -168,9 +169,14 @@ try {
   await state(4,'title');
   await checkAudio(4);
   await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowRight');
   await state(5,'title');
   await checkAudio(5);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await state(6,'title');
+  await checkAudio(6);
+  await page.keyboard.press('ArrowLeft');
+  await state(5,'title');
   await page.keyboard.press('ArrowLeft');
   await state(4,'title');
   await page.keyboard.press('ArrowLeft');
@@ -193,8 +199,8 @@ try {
   }
   assert.equal(new Set(expected.times).size,routes.length);
   await page.click('#home');
-  await state(5,'title');
-  assert.equal(await page.textContent('#courseBest'),'Best score  '+points(expected.scores[5]));
+  await state(6,'title');
+  assert.equal(await page.textContent('#courseBest'),'Best score  '+points(expected.scores[6]));
   await page.click('#start');
   await finish(1,true);
   await page.reload();
@@ -205,9 +211,9 @@ try {
     await state(id,'title');
     assert.equal(await page.textContent('#courseBest'),'Best score  '+points(expected.scores[id]));
   }
-  await page.click('#start5');
-  await state(5,'run');
-  await checkAudio(5);
+  await page.keyboard.press('Digit6');
+  await state(6,'run');
+  await checkAudio(6);
   await checkRecords();
   assert.deepEqual(errors,[]);
   console.log('Stage switching, audio, progression and independent records passed');

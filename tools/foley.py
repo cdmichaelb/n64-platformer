@@ -4,6 +4,10 @@ Only numpy and the Python standard library. No audio inputs.
 from pathlib import Path
 import json, wave
 import numpy as np
+if __package__:
+    from .desert_score import sandstorm
+else:
+    from desert_score import sandstorm
 
 ROOT = Path(__file__).resolve().parents[1]
 BANK = ROOT / "bank"
@@ -106,6 +110,14 @@ def shoe(surface, land):
         s += .128*noise(t,915,3590,-.44)*contact(.96)
         s += .26*offset(tone(t,338*p,-183,.03)*env(t,.002,.028),roll)
         s += .098*grains(t,21,.043,roll,(600,1400),.003,-.58)
+    elif surface == 'sand':
+        s *= .67
+        s += .24*noise(t,510,5300,-.35)*env(t,.007,.045,roll*.4)
+        s += .14*grains(t,172,.144,roll,(1800,8100),.0016,-.12)
+    elif surface == 'sandstone':
+        s += modes(t,248*p,[1,1.67,2.32,3.75,5.91],[.49,.29,.21,.14,.084],.042)
+        s += .21*noise(t,380,2600,-.58)*contact(.91)
+        s += .14*grains(t,36,.096,roll,(1280,5600),.0028,-.21)
     elif surface == 'basalt':
         # Dense cooled lava, bright chipped edges over a dull contact.
         s += modes(t,207*p,[1,1.84,3.31,4.99,8.52],[.44,.27,.21,.14,.09],.051)
@@ -540,6 +552,21 @@ def impulse(grotto):
         outputs.append(x)
     return np.stack(outputs,axis=1)
 
+def desert_effect(kind):
+    t = clock(1.06)
+    if kind == 'scarab':
+        # A brittle ceramic shell with a little lingering metallic ring.
+        s = modes(t,U(480,560),[1,1.49,2.9,4.62,7.7],[.67,.41,.26,.17,.14],.087)
+        s += .32*noise(t,320,6300)*env(t,.001,.032)
+        return s + .26*grains(t,59,.23,.008,(910,5900),.008,-.24)
+    if kind == 'whirlwind':
+        gust = noise(t,360,4700,-.54)*env(t,.068,.134)
+        return .36*gust + sum(offset(tone(t,f,-f*.54,.045)*env(t,.016,.115),i*.064)
+                               for i,f in enumerate((370,554,740)))
+    s = noise(t,130,1600,-.29)*env(t,.014,.111)
+    s += .59*grains(t,300,.34,.018,(680,5100),.0051,-.28)
+    return s + 1.24*tone(t,51,123,.056)*env(t,.002,.085)
+
 def save_wav(path, a):
     with wave.open(str(path),'wb') as f:
         f.setparams((a.ndim,2,R,0,"NONE","NONE"))
@@ -602,6 +629,12 @@ def render():
         add(name,6,lambda:volcanic(name))
     for name,duration in [('magma',10),('fumarole',6)]:
         add(name,2,lambda:bed(name,duration),loop=True)
+    for mat in ('sand','sandstone'):
+        for land in [False,True]:
+            add(('land' if land else 'step')+'-'+mat,6 if land else 9,lambda:shoe(mat,land))
+    for name in ('scarab','whirlwind','quicksand'):
+        add(name,6,lambda:desert_effect(name))
+    add('sandstorm',2,lambda:sandstorm(rng),loop=True)
     manifest={}
     with (BANK/'bay.pcm').open('wb') as f:
         for name,batch in clips.items():
@@ -640,6 +673,9 @@ def render():
         for act,d,g in [('step',.23,.52)]*4+[('land',.75,.77)]]+
         [('crack',.8,.58),('crumble',1.26,.75),('vent',1.04,.68),('thermal',1.1,.7),
          ('melt',1.23,.78),('magma',1.81,.46),('fumarole',2.45,.19)])
+    reel('desert-effects',[(act+'-'+mat,d,g) for mat in ('sand','sandstone')
+        for act,d,g in [('step',.23,.52)]*4+[('land',.75,.77)]]+
+        [('scarab',.8,.63),('whirlwind',1.1,.54),('quicksand',1.24,.63),('sandstorm',4,.4)])
     reel('coast',[(fx,d,g) for fx,d,g in [('surf',.7,.22),('breeze',.33,.09),('gull',2.5,.12),('pennant',3,.11),('drips',6,.29)]])
 
 if __name__=='__main__':

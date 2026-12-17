@@ -8,7 +8,7 @@ const choose = list=>list[Math.floor(random()*list.length)];
 const box=new T.BoxGeometry(), rock=new T.DodecahedronGeometry(1,0), gem=new T.OctahedronGeometry();
 const shapes = new Map();
 const material = new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
-class Batch {
+export class Batch {
   verts=[];
   colors=[];
   add(geo,c,x,y,z,w,h,d,rx=0,ry=0,rz=0) {
@@ -209,15 +209,15 @@ export function createIslands(scene) {
   }
 }
 
-function rewards(volcanic) {
+function rewards(outline) {
   const b=new Batch();
   const rim=new T.TorusGeometry(.297,.079,7,16);
   b.add(rim,0xffac00,0,0,0,1,1,1);
   b.add(new T.TorusGeometry(.3,.029,4,16),0xffef6b,0,0,.064,1,1,1);
   b.add(new T.TorusGeometry(.3,.029,4,16),0xffef6b,0,0,-.064,1,1,1);
   const ring=b.build();
-  // A dark silhouette keeps the gold edge visible against bright magma.
-  if (volcanic) ring.add(new T.Mesh(new T.TorusGeometry(.297,.116,8,16),
+  // A dark silhouette keeps the gold edge visible against bright magma and sunlit sand.
+  if (outline) ring.add(new T.Mesh(new T.TorusGeometry(.297,.116,8,16),
     new T.MeshBasicMaterial({color:0x472135,side:T.BackSide})));
   const d=new Batch();
   const mid=[0,.09,.23], top=[0,.69,0], bot=[0,-.62,0], l=[-.49,.14,0], r=[.49,.14,0];
@@ -233,8 +233,30 @@ function rewards(volcanic) {
   const kite=d.build();
   return {ring,kite};
 }
-export function createPickups(scene,items,volcanic=false) {
-  const models=rewards(volcanic);
+
+// A single translucent surface keeps the route visible through each ring.
+// The deep blue edge reads on snow and sand, the bright center in caves.
+function guideTrail(scene,capacity) {
+  const shape=new T.TorusGeometry(.297,.104,24,24);
+  const {position}=shape.attributes;
+  const colors=[],tint=new T.Color();
+  for(let i=0;i<position.count;i++){
+    const z=position.getZ(i);
+    tint.setHex(z<.055?0x052f92:z<.09?0x007bff:z<.102?0x20bdff:0xaff8ff);
+    tint.toArray(colors,colors.length);
+  }
+  shape.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  const material=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.7,depthWrite:false});
+  const trail=new T.InstancedMesh(shape,material,capacity);
+  trail.count=0;
+  trail.frustumCulled=false;
+  scene.add(trail);
+  return trail;
+}
+
+export function createPickups(scene,items,outline=false) {
+  const models=rewards(outline);
+  const trail=guideTrail(scene,items.length);
   const sparkle=new T.MeshBasicMaterial({color:0xffffdd});
   const all=items.map(item=>{
     const obj=models[item.kind].clone();
@@ -249,17 +271,29 @@ export function createPickups(scene,items,volcanic=false) {
     return {item,obj,shine};
   });
   return (time,run)=>{
+    trail.count=0;
     for(const {item,obj,shine} of all) {
       const {x,y,kind}=item;
-      obj.visible=shine.visible=!run.taken.has(item) && Math.abs(run.player.x-x)<22;
-      if (!obj.visible) continue;
+      const nearby=Math.abs(run.player.x-x)<22;
+      const guide=nearby && run.guideCoins.has(item);
+      obj.visible=shine.visible=nearby && !run.taken.has(item);
+      if (!obj.visible && !guide) continue;
       const t=time*2.62+x*.55;
       obj.position.set(x,y+.086*sin(t),0);
+      if (guide) {
+        // Keep guides facing the player so the jump arc never turns edge-on.
+        obj.rotation.set(0,.24*sin(t),0);
+        obj.updateMatrix();
+        trail.setMatrixAt(trail.count++,obj.matrix);
+        continue;
+      }
       obj.rotation.y=kind==='kite'?.62*sin(t):t;
       obj.rotation.z=kind==='kite'?.15*sin(t*.75):.12;
       shine.position.set(x+.205,obj.position.y+.224,.28);
       shine.scale.setScalar(Math.pow(Math.max(0,sin(t*1.36)),6));
     }
+    trail.visible=trail.count>0;
+    if (trail.visible) trail.instanceMatrix.needsUpdate=true;
   };
 }
 
@@ -269,6 +303,9 @@ const debris={
   'spore drop':{colors:[0x0dd889,0xabff27,0xefff91,0x62ff33],speed:7,size:.135,stretch:.74},
   'pulse bomb':{colors:[0x3231ae,0xff32c5,0x30faff,0xffffff],speed:8,size:.1,stretch:3},
   snowball:{colors:[0x5386d6,0xb7efff,0xfcfeff,0xe9f7ff],speed:4.8,size:.2,stretch:1.32},
+  scarab:{colors:[0x154485,0xfdb918,0x24f9ec,0x752867],speed:6.7,size:.15,stretch:1.32},
+  whirlwind:{colors:[0x00c3d7,0xf7ffff,0x69ffff],speed:5.5,size:.12,stretch:2},
+  quicksand:{colors:[0xbf5e28,0xffcc58,0xffe590,0xfff9da],speed:8.4,size:.19,stretch:1.31},
   meteor:{colors:[0x31213f,0xff2847,0xffab29,0xfffced],speed:6,size:.14,stretch:1},
 };
 
@@ -286,6 +323,7 @@ export function particles(scene) {
     const run=type.startsWith('step')||skating, boost=type==='boost', dash=type==='dash'||boost;
     const n=pieces||type==='crumble'?24:skating?(braking?3:1):type==='step-ice'?5:type==='land-snow'?18:boost?24:type==='bloom'?28:water?44:type==='win'?110:run?2:type==='kite'?30:10;
     const colors=pieces?pieces.colors:lava||type==='crumble'||type==='crack'?[0xff7611,0xffdf63,0xff3c18]:
+      type.endsWith('sand')||type.endsWith('sandstone')?[0xffdfa0,0xd68236,0xffca5a]:
       type.endsWith('crust')?[0xd37c31,0xf9c966]:type.endsWith('basalt')?[0x655272,0x9890ac]:drift||type.endsWith('snow')?[0xfffaff,0xf6fdff,0xadceff]:
       type.endsWith('ice')?[0x73eeff,0xf0fdff,0x9acaff]:glitch?[0xff3292,0x5576ff,0x36fbff]:boost?[0x13ffc4,0xb3fff0,0x00e8ff]:
       type==='bloom' || type.endsWith('cap') ? [0xff7bce,0xd7fff4,0x55fdea] :

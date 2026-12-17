@@ -3,6 +3,7 @@ import {Sound} from './sound.js';
 import {view} from './view.js';
 import {createWorldMap} from './world-map.js';
 import {bay} from './stage.js';
+import {desert} from './desert-stage.js';
 import {cinder} from './cinder-stage.js';
 import {frost} from './frost-stage.js';
 import {neon} from './neon-stage.js';
@@ -26,7 +27,7 @@ const clock=t=>{
   const ticks=Math.round(t*100);
   return Math.floor(ticks/6000)+':'+((ticks%6000)/100).toFixed(2).padStart(5,'0');
 };
-const stages=[bay,hollow,neon,frost,cinder];
+const stages=[bay,hollow,neon,frost,cinder,desert];
 const points=new Intl.NumberFormat('en-US');
 const map=createWorldMap(stages);
 let stage=stages[Number(document.body.dataset.stage)-1]??bay;
@@ -43,8 +44,9 @@ function emit(type,x,y,strength) {
   audio.play(type,x,y,strength,run.spentSpores.size);
   audio.comment(type,run);
   if (type!=='warning' && (!reduced || ['kite','ring','splash','win','bloom','hit'].includes(type))) {
-    const fall=stage===cinder?'lava':stage===neon?'glitch':stage===frost?'drift':'splash';
-    const effect=type==='hit'||type==='impact'?stage.hazard:type==='splash'?fall:type;
+    const fall=stage===desert?'quicksand':stage===cinder?'lava':stage===neon?'glitch':stage===frost?'drift':'splash';
+    const effect=type==='hit'||type==='impact'?stage.hazard:type==='splash'?fall:
+      type==='bloom' && stage===desert?'whirlwind':type;
     scene.burst(effect,x,y,run.player.facing);
   }
   if (type==='hit') say(stage.hazard[0].toUpperCase()+stage.hazard.slice(1)+' hit!');
@@ -53,7 +55,7 @@ function emit(type,x,y,strength) {
   if (type==='return') scene.snap(x,run.player.y);
   if (type==='win') {
     winTime=0;
-    const key=['best','hollowBest','neonBest','frostBest','cinderBest'][stage.id-1];
+    const key=['best','hollowBest','neonBest','frostBest','cinderBest','desertBest'][stage.id-1];
     const records=run.speed>1 ? (prefs.hardBests??={}) : prefs;
     const record=!records[key] || run.elapsed<records[key];
     if(record) records[key]=run.elapsed;
@@ -87,7 +89,7 @@ function reset() {
   const next=stages[stage.id];
   $('next').hidden=!next;
   if(next){
-    const icon=['play','mushroom','bolt','snowflake','volcano'][next.id-1]??'play';
+    const icon=['play','mushroom','bolt','snowflake','volcano','pyramid'][next.id-1]??'play';
     $('next').innerHTML=`<svg><use href="#${icon}"/></svg>Play Stage ${next.id}`;
   }
   noticeTime=winTime=0;
@@ -319,6 +321,14 @@ function frame(now) {
     const firstStrike=(x>approach-3 && x<approach) || run.projectile?.x===target;
     const hint=run.wait>0?'':
       firstStrike?'Dodge the '+stage.hazard+'! Stay off the <b>red target</b>':
+      stage===desert && x>22 && x<35?'Follow the <b>coins</b> through the sandstorm':
+      stage===desert && x>=35 && x<41?'Run over the <b>gold spring</b> to launch':
+      stage===desert && x>53 && x<64?'Jump into the <b>turquoise whirlwind</b> for a lift':
+      stage===desert && x>129 && x<142?'<b>Double jump</b> from the summit for the kite':
+      stage===desert && x>201 && x<217?'Jump at the edge. Hold <b>right</b> through both whirlwinds':
+      stage===desert && ((x>287 && x<303)||(x>554 && x<570)||(x>823 && x<839))?'<b>Jump twice</b>, then <b>dash</b> as you descend':
+      stage===desert && x>458 && x<472?'Jump again at the <b>top of the spring arc</b>':
+      stage===desert && x>745 && x<779?'Ride <b>three whirlwinds</b>, then jump again':
       stage===cinder && x>14 && x<37?'<b>Dash</b> across orange rock, then jump!':
       stage===cinder && x>39 && x<49?'Ride the <b>steam vent</b> and jump again for the kite':
       stage===cinder && x>117 && x<133?'Jump into a <b>turquoise updraft</b> for a lift':

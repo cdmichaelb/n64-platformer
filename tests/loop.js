@@ -4,9 +4,9 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 
-const stage=process.argv.includes('--cinder')?5:process.argv.includes('--frost')?4:process.argv.includes('--neon')?3:process.argv.includes('--hollow')?2:1;
+const stage=process.argv.includes('--desert')?6:process.argv.includes('--cinder')?5:process.argv.includes('--frost')?4:process.argv.includes('--neon')?3:process.argv.includes('--hollow')?2:1;
 const entry=stage===1?'output/Kitewake.html':`output/Kitewake-Stage-${stage}.html`;
-const prefix=['','hollow-','neon-','frost-','cinder-'][stage-1];
+const prefix=['','hollow-','neon-','frost-','cinder-','desert-'][stage-1];
 const cycle=`output/${prefix}cycle.webm`;
 const chrome=await chromium.launch({headless:true,channel:'chrome',args:['--enable-unsafe-swiftshader']});
 try {

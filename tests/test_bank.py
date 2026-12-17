@@ -1,4 +1,4 @@
-"""Check all five stages' locally rendered audio with python tests/test_bank.py."""
+"""Check all six stages' locally rendered audio with python tests/test_bank.py."""
 import json
 from pathlib import Path
 import unittest
@@ -8,9 +8,9 @@ import numpy as np
 
 
 BANK = Path(__file__).resolve().parents[1] / "bank"
-LOOPS = {"surf", "breeze", "pennant", "drips", "crickets", "traffic", "relay", "wind", "skate", "glacier", "magma", "fumarole"}
-EVENTS = set("jump dash sail spring click open ring kite flag start return win splash gull bloom boing boost launch gate crash ski flake drift crack crumble melt vent thermal".split())
-SURFACES = {f"{act}-{mat}" for act in ("step", "land") for mat in ("grass", "wood", "stone", "cap", "moss", "alloy", "grid", "snow", "ice", "basalt", "crust")}
+LOOPS = {"surf", "breeze", "pennant", "drips", "crickets", "traffic", "relay", "wind", "skate", "glacier", "magma", "fumarole", "sandstorm"}
+EVENTS = set("jump dash sail spring click open ring kite flag start return win splash gull bloom boing boost launch gate crash ski flake drift crack crumble melt vent thermal scarab whirlwind quicksand".split())
+SURFACES = {f"{act}-{mat}" for act in ("step", "land") for mat in ("grass", "wood", "stone", "cap", "moss", "alloy", "grid", "snow", "ice", "basalt", "crust", "sand", "sandstone")}
 
 
 class BankTests(unittest.TestCase):
@@ -138,6 +138,9 @@ class BankTests(unittest.TestCase):
             mix += x
         self.assertLess(np.max(abs(mix)), 1, "No headroom with both stems at unity")
         self.check_loop(mix)
+
+    def test_desert_music(self):
+        self.check_music("desert", "sirocco")
 
     def test_cinder_music(self):
         self.check_music("cinder", "eruption")

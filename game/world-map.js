@@ -3,6 +3,7 @@ import {createHero} from './hero.js';
 import {Batch,palm,lighthouse,cottage} from './scenery.js';
 import {ocean,route,openWater} from './map-sea.js';
 import {sporelight,frostbell} from './map-wilds.js';
+import {sunscar} from './map-desert.js';
 import {neonCity,caldera} from './map-skyline.js';
 
 const {cos,sin,PI}=Math;
@@ -41,7 +42,7 @@ function bellwind(b,group,material) {
 
 // One model per course in stage order. Each occupies about 10 × 8 projected
 // units. The chart grows by one column (half a row in portrait) per new stop.
-const islands=[bellwind,sporelight,neonCity,frostbell,caldera];
+const islands=[bellwind,sporelight,neonCity,frostbell,caldera,sunscar];
 
 function marker(scene,material) {
   const stand=new Batch();

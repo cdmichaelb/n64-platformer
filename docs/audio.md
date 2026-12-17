@@ -4,7 +4,7 @@
 
 [Updated banter reel](../output/banter.wav) · [Previous takes](../output/banter-before.wav) · [Bay delivery](../output/bay-natural.mp4) · [Hollow delivery](../output/hollow-natural.mp4) · [Pip caption](../output/pip-caption.png) · [Dispatch comeback](../output/comeback-caption.png) · [Pause mixer](../output/pause.png)
 
-The [original script](../tools/dispatch.py), [Neon Overdrive script](../tools/neon_dialogue.py), [Frostbell Pass script](../tools/frost_dialogue.py) and [Cinderfall Caldera script](../tools/cinder_dialogue.py) contain 165 dispatcher calls in 69 groups, 171 replies from Pip and 183 possible comebacks from the dispatcher. They render to [mono PCM](../bank/dispatch.pcm) at 24 kHz. The [index](../bank/dispatch.json) includes text, offsets and lengths. A 72/28 blend of the bm_george and bm_daniel styles gave the dispatcher a dry delivery with clear consonants. I listened to the individual lines and revised the log and mushroom jokes for pacing. The second half of the echo joke gets quieter.
+The [original script](../tools/dispatch.py), [Neon Overdrive script](../tools/neon_dialogue.py), [Frostbell Pass script](../tools/frost_dialogue.py), [Cinderfall Caldera script](../tools/cinder_dialogue.py) and [Sunscar Sands script](../tools/desert_dialogue.py) contain 194 dispatcher calls in 83 groups, 200 replies from Pip and 212 possible comebacks from the dispatcher. They render to [mono PCM](../bank/dispatch.pcm) at 24 kHz. The [index](../bank/dispatch.json) includes text, offsets and lengths. A 72/28 blend of the bm_george and bm_daniel styles gave the dispatcher a dry delivery with clear consonants. I listened to the individual lines and revised the log and mushroom jokes for pacing. The second half of the echo joke gets quieter.
 
 Pip speaks with a quicker, younger American delivery. I auditioned eight presets and several blends, then chose 58% am_fenrir and 42% bm_fable. A 6.5% pitch and speed lift gives his voice a lighter sound. The first renders rushed through the punchlines. Rendering short sentences separately left a clearer beat before the punchline.
 
@@ -22,7 +22,7 @@ I listened to both complete Chrome recordings. In the Bay, listen to the pause b
 
 The [offline renderer](../tools/prosody.py) reads a local copy of the Kokoro model and separates the duration, pitch and waveform calculations in memory. This lets it change the duration of a stressed vowel and shape the pitch of the last voiced syllable before generating the audio. Only the final PCM goes into the game. The model on disk is unchanged.
 
-The bank contains 519 clips. The `DIRECTION` tables in [dispatch.py](../tools/dispatch.py), [neon_dialogue.py](../tools/neon_dialogue.py), [frost_dialogue.py](../tools/frost_dialogue.py) and [cinder_dialogue.py](../tools/cinder_dialogue.py) give 294 lines individual settings. `rate` controls tempo, `focus` selects a word counting from either end, `beat` adds milliseconds at punctuation, `rise` sets the question's pitch target in Hz before resampling and `aside` lowers the second phrase. Zero leaves each optional effect off. The remaining takes use a restrained default for each character.
+The bank contains 606 clips. The `DIRECTION` tables in [dispatch.py](../tools/dispatch.py), [neon_dialogue.py](../tools/neon_dialogue.py), [frost_dialogue.py](../tools/frost_dialogue.py), [cinder_dialogue.py](../tools/cinder_dialogue.py) and [desert_dialogue.py](../tools/desert_dialogue.py) give 314 lines individual settings. `rate` controls tempo, `focus` selects a word counting from either end, `beat` adds milliseconds at punctuation, `rise` sets the question's pitch target in Hz before resampling and `aside` lowers the second phrase. Zero leaves each optional effect off. The remaining takes use a restrained default for each character.
 
 In [the comparison](../output/voice-comparison.wav) each exchange plays twice, original followed by revised. I compared the original and revised dialogue in sequence. Stretching punctuation in the first pass produced extra vowel sounds after a few words. The revised renderer finds quiet gaps near punctuation and separates short interjections. Listen for the softer admission after “You made the connection!” and for the change in pitch when Pip asks about the bet. A regression test checks both the quiet interval and Pip's rising pitch in the rendered audio.
 
@@ -35,7 +35,7 @@ Playback, HTML builds, packaging and tests use the supplied bank. For new dialog
 uv venv .voice-tools/venv --python 3.12
 uv pip install --python .voice-tools/venv/Scripts/python.exe kokoro-onnx==0.6.1 onnx==1.23.2 onnxruntime==1.32.0
 
-# After editing LINES in tools/dispatch.py, tools/neon_dialogue.py, tools/frost_dialogue.py or tools/cinder_dialogue.py
+# After editing LINES in tools/dispatch.py, tools/neon_dialogue.py, tools/frost_dialogue.py, tools/cinder_dialogue.py or tools/desert_dialogue.py
 .\.voice-tools\venv\Scripts\python.exe tools/dispatch.py
 npm.cmd run build
 npm.cmd test
@@ -51,6 +51,12 @@ The raw takes are cached under `.voice-tools/takes`. The cache key includes the 
 | --- | --- |
 | kokoro-v1.0.int8.onnx | `6E742170D309016E5891A994E1CE1559C702A2CCD0075E67EF7157974F6406CB` |
 | voices-v1.0.bin | `BCA610B8308E8D99F32E6FE4197E7EC01679264EFED0CAC9140FE9C29F1FBF7D` |
+
+## Sunscar Sands
+
+[Race the Mirage](../bank/desert.wav) pairs a plucked lute with a reed flute and hand drums. The [score generator](../tools/desert_score.py) writes a 32-bar loop at 128 BPM. A [second part](../bank/sirocco.wav) grows louder as Pip runs and approaches the finish.
+
+Two independent 12-second sandstorm loops follow Pip, one on either side. The same position curve controls the storm volume and the dust on screen. The [effects reel](../output/desert-effects.wav) contrasts soft steps in loose sand with the harder tap of sandstone. The ceramic scarab shatters with a metallic ring. Each turquoise whirlwind plays a rising whistle. The [radio reel](../output/desert-banter.wav) samples the 29 desert conversations.
 
 ## Cinderfall Caldera
 
@@ -116,7 +122,7 @@ I reviewed the entire revised [MP4](../output/hollow.mp4). The underground jumps
 
 All waveforms originate in local Python generators. The effects and scores use mathematical synthesis and physical modelling. Speech uses the offline voice model described above.
 
-[The effects generator](../tools/foley.py) writes interleaved 16-bit PCM at 44.1 kHz. Each entry in [the index](../bank/bay.json) stores an offset in 16-bit samples, frame count and channel count. The Bay accounts for **107 individual effects takes, eight ambience loops and two stereo impulse responses**. The shared bank holds 337 entries across all five courses. The runtime converts each take to an AudioBuffer once on demand. A shuffled bag per event keeps takes distinct across cycle boundaries.
+[The effects generator](../tools/foley.py) writes interleaved 16-bit PCM at 44.1 kHz. Each entry in [the index](../bank/bay.json) stores an offset in 16-bit samples, frame count and channel count. The Bay accounts for **107 individual effects takes, eight ambience loops and two stereo impulse responses**. The shared bank holds 387 entries across all six courses. The runtime converts each take to an AudioBuffer once on demand. A shuffled bag per event keeps takes distinct across cycle boundaries.
 
 - **Contact.** Each surface has nine running steps and six landings. The sole, heel and toe have separate decays. Short grains and a brushing band suggest grass, coupled modes suggest a bending board on joists, and short bright impacts give stone a hard edge. Ground speed drives the same phase for shoes and footfall triggers. Impact velocity scales landings. A ground jump includes a quieter contact on its takeoff material.
 - **Movement.** Enveloped band-limited noise moves between frequency bands for wind and fabric. Rising FM and a scarf snap mark the second jump. A spring combines a lossy fractional-delay string, metal partials and a changing elastic pitch. Water uses many short upward sweeps with staggered impacts and fine spray.

@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Group, Vector3 } from 'three';
+import { Group, Matrix4, Vector3 } from 'three';
 import { Run } from '../game/run.js';
 import { WARNING_TIME, IMPACT_TIME, updateProjectile } from '../game/hazards.js';
 import { createProjectile } from '../game/projectile.js';
+import { createPickups } from '../game/islands.js';
 import { bay, caveAmount, obstruction } from '../game/stage.js';
 import { hollow } from '../game/hollow-stage.js';
 import { frost } from '../game/frost-stage.js';
@@ -15,6 +16,9 @@ import { route as hollowRoute } from './hollow-route.js';
 
 import { cinder, BREAK_AFTER, REBUILD_AFTER } from '../game/cinder-stage.js';
 import { route as cinderRoute } from './cinder-route.js';
+
+import { desert } from '../game/desert-stage.js';
+import { route as desertRoute } from './desert-route.js';
 
 const dt = 1 / 120;
 const right = { axis: 1 };
@@ -133,23 +137,101 @@ function checkRoute(stage, driver, checkpoint = null) {
   }
 }
 
-for (const [stage, driver] of [[bay, route], [hollow, hollowRoute], [neon, neonRoute], [frost, frostRoute], [cinder, cinderRoute]]) {
+for (const [stage, driver] of [[bay, route], [hollow, hollowRoute], [neon, neonRoute], [frost, frostRoute], [cinder, cinderRoute], [desert, desertRoute]]) {
   test(stage.name + ' full collection without falling', () => checkRoute(stage, driver));
   for (const flag of stage !== bay ? stage.flags : [stage.flags[1]]) {
     test(stage.name + ' full collection after recovery at ' + flag, () => checkRoute(stage, driver, flag));
   }
 }
 
+test('guide coins disappear on contact without scoring twice, and skipped guides clear at the next flag',()=>{
+  let rings=0;
+  const run=new Run(name=>{if(name==='ring') rings++;});
+  assert.equal(run.guideCoins.size,0);
+  // Walk off the first ledge twice. Only the four ground coins have been paid.
+  const ground=new Set(bay.items.slice(0,4));
+  function walkOff() {
+    const before=run.falls;
+    for(let i=0;i<3/dt && (run.falls===before || run.wait>0);i++) run.tick(dt,right);
+    assert.equal(run.player.x,0);
+    assert.deepEqual(run.guideCoins,ground);
+  }
+  walkOff();
+  for(let i=0;i<2/dt && run.player.x<8;i++) run.tick(dt,right);
+  assert.equal(run.guideCoins.size,0);
+  assert.deepEqual(run.taken,ground);
+  assert.deepEqual([rings,run.rings,run.kites,run.score],[4,4,0,400]);
+  walkOff();
+  // Jump over the first guides and take the untouched coins on the normal route.
+  const drive=route();
+  run.tick(dt,{...right,jump:true,held:true});
+  for(let i=0;i<8/dt && run.player.x<46;i++) run.tick(dt,run.player.x<5?{...right,held:true}:drive(run));
+  assert.ok(run.guideCoins.size>0 && run.taken.has(bay.items[4]));
+  for(let i=0;i<1/dt && !run.checkpoint;i++) run.tick(dt,right);
+  assert.equal(run.checkpoint,bay.flags[0]);
+  assert.equal(run.guideCoins.size,0);
+});
+
+test('a shorter retry rebuilds the guide trail only up to the new fall and excludes the cave kite',()=>{
+  const run=new Run(()=>{}), drive=route();
+  // Take the kite, miss the exit, then miss the first jump on the retry.
+  for(let attempt=1;attempt<=2;attempt++){
+    for(let i=0;i<16/dt && run.falls<attempt;i++)
+      run.tick(dt,attempt===1 && run.player.x<104 ? drive(run) : right);
+    const end=run.player.x;
+    for(let i=0;i<1/dt && run.wait>0;i++) run.tick(dt,right);
+    assert.equal(run.player.x,bay.flags[1]);
+    assert.equal(run.kites,2);
+    assert.equal(run.guideCoins.size,attempt===1?7:4);
+    for(const coin of run.guideCoins)
+      assert.ok(coin.kind==='ring' && run.taken.has(coin) && coin.x>run.checkpoint && coin.x<=end);
+  }
+});
+
+test('a guide trail excludes a coin exactly on the flag and includes one at the death position',()=>{
+  const run=new Run(()=>{});
+  const [atFlag,atDeath,ahead]=bay.items;
+  run.taken=new Set([atFlag,atDeath,ahead]);
+  run.checkpoint=atFlag.x;
+  run.player.x=atDeath.x;
+  run.wait=dt;
+  run.tick(dt,right);
+  assert.equal(run.guideCoins.size,1);
+  assert.ok(run.guideCoins.has(atDeath));
+});
+
+test('the retry trail draws translucent blue rings at the original pickups and resets on restart',()=>{
+  const scene=new Group(), draw=createPickups(scene,bay.items);
+  const run=new Run(()=>{});
+  const [first,second]=bay.items;
+  run.taken.add(first);
+  run.guideCoins.add(first);
+  draw(0,run);
+  const trail=scene.children.find(obj=>obj.isInstancedMesh && obj.visible);
+  assert.equal(trail.count,1);
+  assert.ok(trail.material.transparent && trail.material.opacity>0 && trail.material.opacity<1);
+  const tint=trail.geometry.attributes.color;
+  assert.ok(tint.getZ(0)>tint.getX(0));
+  const goldAt=x=>scene.children.some(obj=>obj.isMesh && obj.visible && obj.position.x===x);
+  const pose=new Matrix4();
+  trail.getMatrixAt(0,pose);
+  const position=new Vector3().setFromMatrixPosition(pose);
+  assert.ok(Math.abs(position.x-first.x)<1e-6 && Math.abs(position.y-first.y)<.1);
+  assert.ok(!goldAt(first.x) && goldAt(second.x));
+  draw(0,new Run(()=>{}));
+  assert.ok(!trail.visible && goldAt(first.x));
+});
+
 test('each stage shows its own falling object over the shared warning target',()=>{
   const parent=new Group(), draw=createProjectile(parent);
-  const names=['coconut','spore drop','pulse bomb','snowball','meteor'];
+  const names=['coconut','spore drop','pulse bomb','snowball','meteor','scarab'];
   const render=(run,reduced)=>{
     draw(run,reduced);
     const nodes=[];
     parent.traverseVisible(node=>nodes.push(node));
     return nodes;
   };
-  for(const reduced of [false,true]) for(const stage of [bay,hollow,neon,frost,cinder]) {
+  for(const reduced of [false,true]) for(const stage of [bay,hollow,neon,frost,cinder,desert]) {
     const run=new Run(()=>{},stage), [trigger,x]=stage.strikes[0];
     run.player.x=trigger;
     updateProjectile(run,trigger-1,dt);
@@ -202,8 +284,10 @@ test('a coconut warns, falls, hits once and resets at the flag with pickups inta
     for (let i=0;i<1/dt && run.wait>0;i++) run.tick(dt,idle);
     assert.equal(p.x,flag);
     assert.deepEqual([...run.taken],pickups);
+    assert.deepEqual(run.guideCoins,new Set(pickups.filter(item=>item.x>flag && item.x<=target)));
     // Cross at speed on retry and let the same coconut hit the ground.
     for (let i=0;i<1.4/dt;i++) run.tick(dt,right);
+    assert.equal(run.guideCoins.size,0);
     assert.equal(run.falls,1);
     assert.equal(run.projectile,null);
     assert.deepEqual(events.filter(([e])=>['warning','hit','splash','return','impact'].includes(e)),
@@ -314,7 +398,7 @@ test('Hard advances 20% more physics time and counts real playing seconds', () =
   assert.ok(Math.abs(run.elapsed-1)<1e-6);
 });
 
-for(const [stage,routeForStage] of [[bay,route],[hollow,hollowRoute],[neon,neonRoute],[frost,frostRoute],[cinder,cinderRoute]]) {
+for(const [stage,routeForStage] of [[bay,route],[hollow,hollowRoute],[neon,neonRoute],[frost,frostRoute],[cinder,cinderRoute],[desert,desertRoute]]) {
   test(stage.name+' Hard preserves jump arcs, all pickups and recovery across frame rates',()=>{
     for(const splash of [false,true]){
       const play=(hard,hz)=>{
@@ -338,6 +422,29 @@ for(const [stage,routeForStage] of [[bay,route],[hollow,hollowRoute],[neon,neonR
     }
   });
 }
+
+test('Sunscar Sands has gradual storms, clear checkpoints and a trio of dash crossings',()=>{
+  assert.equal(desert.finish,cinder.finish*1.25);
+  assert.equal(desert.rings.length,400);
+  assert.equal(desert.flags.length,9);
+  for(const x of [0,...desert.flags,desert.finish]) {
+    assert.equal(desert.stormAmount(x),0);
+    assert.ok(desert.floorAt(x));
+  }
+  assert.equal(desert.storms.length,5);
+  for(const [start,end] of desert.storms){
+    const sample=x=>desert.stormAmount(x);
+    assert.deepEqual([start,start+5,(start+end)/2,end-5,end].map(sample),[0,.5,1,.5,0]);
+  }
+  const drive=desertRoute(),dashes=[];
+  const run=new Run((event,x)=>{if(event==='dash')dashes.push(x);},desert);
+  while(!run.player.won && run.clock<110)run.tick(dt,drive(run));
+  assert.equal(dashes.length,3);
+  for(const [i,edge] of [302,569.3,838].entries()) {
+    assert.ok(dashes[i]>edge && dashes[i]<edge+16.5);
+  }
+  assert.ok(dashes.every(x=>!desert.floorAt(x)));
+});
 
 test('Cinderfall adds a quarter to Frostbell and keeps all seven checkpoints on solid rock',()=>{
   assert.equal(cinder.finish,frost.finish*1.25);
@@ -403,7 +510,7 @@ test('the long lava gap is beyond a running double jump even with ledge grace',(
 });
 
 test('each pickup scores once and the finish rewards faster runs at any course length',()=>{
-  for (const stage of [bay,hollow,neon,frost,cinder]){
+  for (const stage of [bay,hollow,neon,frost,cinder,desert]){
     const run=new Run(()=>{},stage);
     assert.equal(run.score,0);
     run.rings++;

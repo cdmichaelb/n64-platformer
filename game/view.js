@@ -7,6 +7,8 @@ import {createProps} from './props.js';
 import {clamp01} from './stage.js';
 import {createHollow} from './hollow.js';
 import {createFungi} from './fungi.js';
+import {createDesert} from './desert.js';
+import {createRuins} from './ruins.js';
 import {createVolcano} from './volcano.js';
 import {createBasalt} from './basalt.js';
 import {createAlps} from './alps.js';
@@ -36,10 +38,12 @@ export function view() {
   // Each course owns its environment. Cache it across retries and replays.
   function world(stage){
     const scene=new T.Scene();
-    const props=stage.id===5?createBasalt(scene,stage):stage.id===4?createIce(scene,stage):stage.id===3?createCircuit(scene,stage):createProps(scene,stage);
-    const coins=createPickups(scene,stage.items,stage.id===5);
+    const props=stage.id===6?createRuins(scene,stage):stage.id===5?createBasalt(scene,stage):stage.id===4?createIce(scene,stage):stage.id===3?createCircuit(scene,stage):createProps(scene,stage);
+    const coins=createPickups(scene,stage.items,stage.id===5||stage.id===6);
     let backdrop,terrain,lifts;
-    if(stage.id===5){
+    if(stage.id===6){
+      backdrop=createDesert(scene,stage);
+    } else if(stage.id===5){
       backdrop=createVolcano(scene,stage);
     } else if(stage.id===4){
       backdrop=createAlps(scene,stage);
@@ -82,12 +86,12 @@ export function view() {
   function draw(dt,run,reduced) {
     const {player:p,stage}=run;
     const {scene,backdrop,terrain,props,coins,lifts}=scenes.get(stage)??world(stage);
-    const forest=stage.id===2,city=stage.id===3,winter=stage.id===4,volcano=stage.id===5;
+    const forest=stage.id===2,city=stage.id===3,winter=stage.id===4,volcano=stage.id===5,desert=stage.id===6;
     if(actors.parent!==scene){
       scene.add(actors);
-      hemi.color.setHex(volcano?0xffefd9:winter?0xe6f9ff:city?0xc9edff:forest?0xfff1e9:0xfff9ef);
-      hemi.groundColor.setHex(volcano?0xff9272:winter?0x99baf6:city?0xb489ff:forest?0x9581d5:0xb5c5ee);
-      sun.color.setHex(volcano?0xffe4b9:winter?0xffefdc:city?0xffe0ce:forest?0xffeacb:0xfff0cc);
+      hemi.color.setHex(desert?0xfff9ed:volcano?0xffefd9:winter?0xe6f9ff:city?0xc9edff:forest?0xfff1e9:0xfff9ef);
+      hemi.groundColor.setHex(desert?0xfbb185:volcano?0xff9272:winter?0x99baf6:city?0xb489ff:forest?0x9581d5:0xb5c5ee);
+      sun.color.setHex(desert?0xffedc2:volcano?0xffe4b9:winter?0xffefdc:city?0xffe0ce:forest?0xffeacb:0xfff0cc);
     }
     t+=dt;
     const shade=stage.caveAmount(p.x);
@@ -126,7 +130,7 @@ export function view() {
     camera.lookAt(cx,cy,0);
     sun.position.set(cx-10,cy+16,8);
     sun.target.position.set(cx,cy,0);
-    backdrop(t,camera,reduced);
+    backdrop(t,camera,reduced,run);
     terrain?.(t,run,reduced);
     lifts?.(t,run,reduced,camera);
     props(t,run,reduced);

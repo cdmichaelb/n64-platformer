@@ -10,10 +10,12 @@ import frostSong from '../bank/frost.wav';
 import flurry from '../bank/flurry.wav';
 import cinderSong from '../bank/cinder.wav';
 import eruption from '../bank/eruption.wav';
+import desertSong from '../bank/desert.wav';
+import sirocco from '../bank/sirocco.wav';
 import speech from '../bank/dispatch.pcm';
 
 export {samples,speech};
-const music=[[song,lift],[hollowSong,bloom],[neonSong,turbo],[frostSong,flurry],[cinderSong,eruption]];
+const music=[[song,lift],[hollowSong,bloom],[neonSong,turbo],[frostSong,flurry],[cinderSong,eruption],[desertSong,sirocco]];
 export function decodeMusic(context,id) {
   return Promise.all(music[id-1].map(data=>context.decodeAudioData(data.slice().buffer)));
 }

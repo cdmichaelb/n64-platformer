@@ -18,8 +18,10 @@ const hazardEffects={
   'spore drop':{impact:'splash',   rate:1.86,hit:'splash'},
   'pulse bomb':{impact:'launch',   rate:.78, hit:'crash'},
   snowball:    {impact:'land-snow',rate:1.18,hit:'drift'},
+  scarab:      {impact:'scarab',   rate:1.09,hit:'quicksand'},
   meteor:      {impact:'crumble',  rate:1.32,hit:'melt'},
 };
+const desertEffects={bloom:'whirlwind',splash:'quicksand'};
 const volcanicEffects={spring:'vent',bloom:'thermal',splash:'melt'};
 const winterEffects={spring:'ski',bloom:'flake',splash:'drift'};
 const cityEffects={spring:'launch',bloom:'gate',splash:'crash'};
@@ -290,7 +292,10 @@ export class Sound {
     };
     const {flags,finish,floorAt,id}=this.stage;
     for (const side of [-1,1]) {
-      if(id===5) {
+      if(id===6) {
+        loop('breeze',[side*4,6,-2],.046,15,.91+side*.044);
+        loop('sandstorm',[side*6,3,-2],.21,17,1+side*.063);
+      } else if(id===5) {
         loop('magma',[side*5,-3.1,-2],.161,14,1+side*.039);
         loop('breeze',[side*4,7,1],.046,15,.85+side*.043);
         for (const [a,b] of this.stage.tunnels)
@@ -328,7 +333,7 @@ export class Sound {
     if (this.voices.size > 20 && (key === 'step' || key === 'gull')) return;
     const ui = ['start','click','open','win','return'].includes(key);
     const src = c.createBufferSource();
-    const alias = this.stage.id===5 ? volcanicEffects[name] : this.stage.id===4 ? winterEffects[name] : this.stage.id===3 ? cityEffects[name] :
+    const alias = this.stage.id===6 ? desertEffects[name] : this.stage.id===5 ? volcanicEffects[name] : this.stage.id===4 ? winterEffects[name] : this.stage.id===3 ? cityEffects[name] :
                   this.stage.id===2 && name==='spring' ? 'boing' : null;
     const hazard = hazardEffects[this.stage.hazard]??hazardEffects.meteor;
     src.buffer = this.pick(name==='warning'?'crash':hazard[name]??alias??name);
@@ -417,12 +422,16 @@ export class Sound {
     this.target(this.returnFx[0].gain,.21*(1-cave));
     this.target(this.returnFx[1].gain,(this.stage.id===2?.51:.685)*cave);
     const fast = Math.min(1,Math.abs(player.vx)/8);
-    const finale=this.stage.id===5?(this.x-491)/104:this.stage.id===4?(this.x-405)/85:this.stage.id===3?(this.x-307)/57:this.stage.id===2?(this.x-274)/52:(this.x-117)/27;
+    const finale=this.stage.id===6?(this.x-721)/132:this.stage.id===5?(this.x-491)/104:this.stage.id===4?(this.x-405)/85:this.stage.id===3?(this.x-307)/57:this.stage.id===2?(this.x-274)/52:(this.x-117)/27;
     this.energy += ((mode==='run'? (.49*fast + .51*clamp(finale,0,1)) : 0)-this.energy)*.053;
     this.target(this.excitement.gain,.98*this.energy*(1-.76*cave),.21);
     for (const {source,name,pos,amp,range,nodes} of this.emitters) {
       let [x,y,z]=pos, mult=1;
       if (name==='magma'||name==='traffic'||name==='surf'||name==='breeze'||name==='crickets') x+=this.x;
+      if (name==='sandstorm') {
+        x+=this.x;
+        mult=this.stage.stormAmount(this.x);
+      }
       if (name==='wind') {
         x+=this.x;
         mult=.72+fast*.46;

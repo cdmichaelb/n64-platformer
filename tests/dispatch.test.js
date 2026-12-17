@@ -5,6 +5,8 @@ import {Dispatch} from '../game/dispatch.js';
 import {Run} from '../game/run.js';
 import {bay} from '../game/stage.js';
 import {hollow} from '../game/hollow-stage.js';
+import {desert} from '../game/desert-stage.js';
+import {route as desertRoute} from './desert-route.js';
 import {cinder} from '../game/cinder-stage.js';
 import {route as cinderRoute} from './cinder-route.js';
 import {frost} from '../game/frost-stage.js';
@@ -79,7 +81,7 @@ test('a quick retry clears pending lines without repeating the opening',()=>{
 });
 
 test('finish has priority and waits for the active line',()=>{
-  for(const stage of [bay,hollow,neon,frost,cinder]){
+  for(const stage of [bay,hollow,neon,frost,cinder,desert]){
     const d=new Dispatch();
     const run=new Run(()=>{},stage);
     d.active={};
@@ -89,22 +91,22 @@ test('finish has priority and waits for the active line',()=>{
     d.event('win',run,1.1);
     assert.equal(d.next(run,3.5),undefined);
     d.active=null;
-    assert.equal(d.next(run,3.6),stage===cinder?'cinderWin':stage===frost?'frostWin':stage===neon?'neonWin':stage===bay?'finishBay':'finishHollow');
+    assert.equal(d.next(run,3.6),stage===desert?'desertWin':stage===cinder?'cinderWin':stage===frost?'frostWin':stage===neon?'neonWin':stage===bay?'finishBay':'finishHollow');
   }
 });
 
 // Drive ordinary inputs, varying clip lengths and using the actual bank.
 // Check that sparse timing survives both a speed run and a slower playthrough.
-for(const stage of [bay,hollow,neon,frost,cinder]){
+for(const stage of [bay,hollow,neon,frost,cinder,desert]){
   test(stage.name+' commentary leaves gaps and recognises full collections',()=>{
     for(const splash of [false,true]) for(let take=0;take<4;take++){
       const d=new Dispatch();
-      const input=[route,hollowRoute,neonRoute,frostRoute,cinderRoute][stage.id-1]({splash,listen:splash,twice:splash});
+      const input=[route,hollowRoute,neonRoute,frostRoute,cinderRoute,desertRoute][stage.id-1]({splash,listen:splash,twice:splash});
       const lines=[];
       let time=0;
       const run=new Run(name=>d.event(name,run,time),stage);
       d.event('start',run,0);
-      for(let frame=0;frame<120*(stage===cinder?100:stage===frost?77:stage===neon?61:54);frame++){
+      for(let frame=0;frame<120*(stage===desert?125:stage===cinder?100:stage===frost?77:stage===neon?61:54);frame++){
         time=frame/120;
         run.tick(1/120,input(run));
         if(frame%4)continue;
@@ -118,10 +120,14 @@ for(const stage of [bay,hollow,neon,frost,cinder]){
         d.lastEnd=time+.055+clip.frames/rate;
         lines.push(cue);
       }
-      assert.equal(lines[0],stage===cinder?'cinder':stage===frost?'frost':stage===neon?'neon':stage===bay?'bay':'hollow');
-      assert.equal(lines.at(-1),stage===cinder?'cinderPerfect':stage===frost?'frostPerfect':stage===neon?'neonPerfect':splash?'haul':'clean');
-      assert.ok(lines.length>=3 && lines.length<=(stage===cinder?17:stage===frost?14:stage===bay?8:10),lines);
+      assert.equal(lines[0],stage===desert?'desert':stage===cinder?'cinder':stage===frost?'frost':stage===neon?'neon':stage===bay?'bay':'hollow');
+      assert.equal(lines.at(-1),stage===desert?'desertPerfect':stage===cinder?'cinderPerfect':stage===frost?'frostPerfect':stage===neon?'neonPerfect':splash?'haul':'clean');
+      assert.ok(lines.length>=3 && lines.length<=(stage===desert?17:stage===cinder?17:stage===frost?14:stage===bay?8:10),lines);
       if(stage===hollow)assert.ok(lines.includes('chain'),lines);
+      if(stage===desert) {
+        assert.ok(lines.every(k=>k.startsWith('desert')),lines);
+        assert.ok(lines.includes('desertStorm') && lines.includes('desertTriple'),lines);
+      }
       if(stage===cinder) {
         assert.ok(lines.every(k=>k.startsWith('cinder')),lines);
         assert.ok(lines.includes('cinderCrack') && lines.includes('cinderPair'),lines);
@@ -244,14 +250,14 @@ test('a comeback can be skipped, interrupted or expire without playing later',()
 });
 
 test('all courses leave time for gameplay between exchanges',()=>{
-  for(const [stage,driver] of [[bay,route],[hollow,hollowRoute],[neon,neonRoute],[frost,frostRoute],[cinder,cinderRoute]]){
+  for(const [stage,driver] of [[bay,route],[hollow,hollowRoute],[neon,neonRoute],[frost,frostRoute],[cinder,cinderRoute],[desert,desertRoute]]){
     for(const roll of [0,1])for(let take=0;take<4;take++){
       let time=0, calls=0;
       const d=new Dispatch(()=>roll), responses=[], comebacks=[];
       const input=driver({listen:true,splash:true,twice:true});
       const run=new Run(name=>d.event(name,run,time),stage);
       d.event('start',run,0);
-      for(let tick=0;tick<120*(stage===cinder?100:stage===frost?77:stage===neon?61:54);tick++){
+      for(let tick=0;tick<120*(stage===desert?125:stage===cinder?100:stage===frost?77:stage===neon?61:54);tick++){
         time=tick/120;
         run.tick(1/120,input(run));
         if(tick%4)continue;
@@ -280,8 +286,8 @@ test('all courses leave time for gameplay between exchanges',()=>{
         else if(cue==='pip')d.planComeback(clip,roll);
       }
       assert.ok(run.player.won && calls>responses.length);
-      if(roll===0)assert.ok(comebacks.length>=1 && comebacks.length<=(stage===cinder?4:stage===frost?3:2),comebacks);
-      assert.ok(responses.length>=2 && responses.length<=(stage===bay?3:stage===hollow?4:stage===neon?5:stage===cinder?8:6),responses);
+      if(roll===0)assert.ok(comebacks.length>=1 && comebacks.length<=(stage===desert?5:stage===cinder?4:stage===frost?3:2),comebacks);
+      assert.ok(responses.length>=2 && responses.length<=(stage===bay?3:stage===hollow?4:stage===neon?5:stage===desert?9:stage===cinder?8:6),responses);
     }
   }
 });

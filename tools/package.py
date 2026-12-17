@@ -1,4 +1,4 @@
-"""Bundle the five playable courses and local listening reels after npm run build."""
+"""Bundle the six playable courses and local listening reels after npm run build."""
 import json
 import wave
 from pathlib import Path
@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 out = ROOT / 'output'
-name = out / 'Kitewake-Stages-1-5.zip'
+name = out / 'Kitewake-Stages-1-6.zip'
 # Assemble the listening reel directly from the shipped takes. Packaging
 # doesn't require a speech model or any of the synthesis dependencies.
 meta = json.loads((ROOT / 'bank/dispatch.json').read_text())
@@ -60,7 +60,14 @@ reel('frost-banter.wav', [('frost', 0), ('frostIce', 1), ('frostFall', 0),
 reel('cinder-banter.wav', [('cinder', 1), ('cinderBreak', 0), ('cinderFall', 0),
                            ('cinderWin', 0)], turns=3)
 
+reel('desert-banter.wav', [('desert', 0), ('desertStorm', 1), ('desertPair', 0),
+                           ('desertFall', 1)], turns=3)
+
 files = {
+    'bank/desert.wav': 'Audio/Race the Mirage.wav',
+    'bank/sirocco.wav': 'Audio/Sunscar Sands - additional layer.wav',
+    'output/desert-effects.wav': 'Audio/Sand, scarabs and wind.wav',
+    'output/desert-banter.wav': 'Audio/Sunscar Sands radio.wav',
     'bank/cinder.wav': 'Audio/Fire on the Rim.wav',
     'bank/eruption.wav': 'Audio/Cinderfall Caldera - additional layer.wav',
     'output/cinder-effects.wav': 'Audio/Basalt, crumbling crust and lava.wav',
@@ -90,11 +97,11 @@ files = {
 with ZipFile(name, 'w', ZIP_DEFLATED, compresslevel=5) as z:
     for source, target in files.items():
         z.write(ROOT / source, target)
-    z.writestr('Play guide.txt', """KITEWAKE    /    BELLWIND BAY    +    SPORELIGHT HOLLOW    +    NEON OVERDRIVE    +    FROSTBELL PASS    +    CINDERFALL CALDERA
+    z.writestr('Play guide.txt', """KITEWAKE    /    BELLWIND BAY    +    SPORELIGHT HOLLOW    +    NEON OVERDRIVE    +    FROSTBELL PASS    +    CINDERFALL CALDERA    +    SUNSCAR SANDS
 
 Extract this folder and open Kitewake.html in Chrome. No installation or
 internet connection is needed. Click an island on the world map or use
-the arrow keys and Space to play. You can also press 1, 2, 3, 4 or 5.
+the arrow keys and Space to play. You can also press a number from 1 to 6.
 
 Select Normal or Hard at the top left before starting any stage.
 H on the keyboard or Y on the controller toggles difficulty on the map.
@@ -105,17 +112,21 @@ Run with A and D or the arrow keys. Hold Space to jump higher and press it
 again in the air to double jump. Shift dashes. Springs launch automatically.
 Reach each bell with as many gold coins and sky kites as you can find.
 Each checkpoint saves your position for the current run.
-Each coin earns 100 points and each kite earns 2,500. A faster finish
+Each gold coin earns 100 points and each kite earns 2,500. A faster finish
 gives a bigger time bonus. Watch for falling coconuts, spore drops,
-pulse bombs, snowballs and meteors on their respective islands.
+pulse bombs, snowballs, meteors and scarabs on their respective islands.
 Run past the red target or wait for the impact. Hits and falls
 send you back to the last checkpoint with all your pickups.
+Collected coins on the stretch you retry come back as translucent blue
+rings. Follow them to line up jumps. Only gold coins add points and count
+toward the coin total.
 
 Stage 1    Bellwind Bay        81 coins, 3 kites, 4 checkpoints
 Stage 2    Sporelight Hollow  162 coins, 3 kites, 4 checkpoints
 Stage 3    Neon Overdrive     200 coins, 3 kites, 7 checkpoints
 Stage 4    Frostbell Pass     250 coins, 3 kites, 7 checkpoints
 Stage 5    Cinderfall Caldera 320 coins, 3 kites, 7 checkpoints
+Stage 6    Sunscar Sands      400 coins, 3 kites, 9 checkpoints
 
 In the Hollow, run over the gold-topped spring mushrooms and jump into
 the floating purple spores to cross wider gaps. Each spore recharges your
@@ -136,6 +147,10 @@ on Hard. After the second kite, dash across the shelf, jump twice and
 dash in midair to clear the long gap.
 Rest on dark basalt, ride steam vents and jump into turquoise updrafts.
 
+In Sunscar Sands, follow the coins through five sandstorms. Ride the
+turquoise whirlwinds across the ravines. At the three wide canyons,
+jump twice and dash as you descend. Dodge the diving scarabs.
+
 Esc pauses and opens the mixer. M toggles sound. R restarts the stage.
 Listen for the occasional comeback when Pip talks back to the dispatcher.
 Use Voice to adjust both speakers together. Zero turns off both.
@@ -143,7 +158,7 @@ Uncheck Voice captions to hide their names and lines while keeping speech.
 On a standard controller use the left stick, A to jump, X to dash and
 Start to pause. Landscape works best with touch controls.
 
-The Audio folder contains all five original themes, the extra layers that build
+The Audio folder contains all six original themes, the extra layers that build
 with speed, and reels of game sounds and dialogue. We generated both
 voices locally with Kokoro v1.0. Dispatch blends bm_george and bm_daniel.
 Pip blends am_fenrir and bm_fable.

@@ -8,9 +8,9 @@ This is a 2.5D platformer with a side-on path through a 3D world. Bright polygon
 
 ## Falling hazards
 
-The Bay drops coconuts, the Hollow drips luminous green spore drops, the city drops electric pulse bombs, the Pass sheds snowballs and the Caldera rains meteors. Each has its own trail, debris and impact sounds. The Hollow's green drops are dangerous. Its purple lift spores still give Pip a boost.
+The Bay drops coconuts, the Hollow drips luminous green spore drops, the city drops electric pulse bombs, the Pass sheds snowballs, the Caldera rains meteors and scarabs dive over the Sands. Each has its own trail, debris and impact sounds. The Hollow's green drops are dangerous. Its purple lift spores still give Pip a boost.
 
-All five courses mark the landing spot with a red target, a warning sign and a sound. Crossing the approach point starts a 0.45-second warning followed by a 0.65-second fall at normal speed. The target stays put, so Pip can race past or wait for the impact. Only the round core can hit Pip. The trail and debris are harmless. A hit costs the same recovery time as a fall and returns Pip to the last flag with pickups intact.
+All six courses mark the landing spot with a red target, a warning sign and a sound. Crossing the approach point starts a 0.45-second warning followed by a 0.65-second fall at normal speed. The target stays put, so Pip can race past or wait for the impact. Only the round core can hit Pip. The trail and debris are harmless. A hit costs the same recovery time as a fall and returns Pip to the last flag with pickups intact.
 
 ## Stage 1 · Bellwind Bay
 
@@ -86,13 +86,30 @@ The delivery crosses a volcano at sunset, passes through an eclipse and ends in 
 
 All 26 orange platforms crack on first contact. They give way after 0.45 seconds of simulation, even if Pip has already jumped. They rebuild after 3.2 seconds when clear, or immediately on a checkpoint return. Each of the eight vents launches Pip automatically. All seven thermals restore the second jump and air dash.
 
+## Stage 6 · Sunscar Sands
+
+From the oasis to the sunset bell, the route spans 903.3203125 units, with nine checkpoints, 400 coins and three sky kites. Wind and sand build over ten units at the start of each storm and recede over the final ten. The storm changes visibility and sound while preserving jump arcs. The 14 turquoise whirlwinds each restore Pip's air dash and second jump.
+
+| Reach | Route |
+| ---: | --- |
+| 90 | Dodge the first jeweled scarab and ride the gold spring into a single whirlwind crossing. |
+| 180 | Climb four sandstone terraces. Double jump from the summit to collect the first kite. |
+| 270 | Hold right through a pair of whirlwinds in the second storm. |
+| 360 | Jump twice and dash on the descent to clear a 16.5-unit canyon. |
+| 450 | Take the staircase into the first triple whirlwind chain. |
+| 540 | Jump at the top of the spring arc for the second kite between the columns. |
+| 630 | Dash across the second canyon, then take two whirlwinds out of the storm. |
+| 720 | Follow the lower trail through the oasis and jump twice from the high ledge. |
+| 810 | Jump after the third whirlwind to collect the last kite over the dunes. |
+| 903.3203125 | Cross the last canyon, ride the spring and catch two whirlwinds before the bell. |
+
 ## Points and records
 
 Coins give 100 points each and kites give 2,500. When Pip rings the bell, add a time bonus based on average pace. If T is the playing time in seconds and D the course length, award the nearest integer to `20,000 × D / (D + 8.55 × T)`. This gives 10,000 points at standard running speed on every course. A faster finish improves the bonus. The clock pauses with the game. A fall costs recovery time and leaves collected items in the total.
 
-The world map connects five islands with a dotted route. Pip marks the selected island. Each miniature shows its course's landmarks, from the striped lighthouse to the smoking caldera. The route continues into the clouds beyond the last playable stop. The map runs across the screen in landscape and climbs from the bottom in portrait.
+The world map connects six islands with a dotted route. Pip marks the selected island. Each miniature shows its course's landmarks, from the striped lighthouse to the golden pyramids. The route continues into the clouds beyond the last playable stop. The map runs across the screen in landscape and climbs from the bottom in portrait.
 
-Start any course from the map or continue directly from one bell to the next. Save fastest times and highest scores independently for each course and difficulty. All five share the mix sliders, voice captions and reduced motion settings.
+Start any course from the map or continue directly from one bell to the next. Save fastest times and highest scores independently for each course and difficulty. All six share the mix sliders, voice captions and reduced motion settings.
 
 ## Hard mode
 
@@ -113,6 +130,6 @@ Pip answers with his own quick, sarcastic observations. Pair each retort with th
 - **Sound pass**. Synthesize the entire bank and score offline. Compare dry foley variations, pitch gestures and the full track by ear. Record the live browser mix during real inputs. Test pause, retry, zone transitions, repeat runs, busy pickup lines and completion. Keep reproduction instructions and listening notes.
 - **Release check**. Package a single offline build. Verify it opens without network access, supports a complete run and retains preferences, best times and high scores. Check frame pacing, controls and mix on target hardware.
 
-## Beyond Cinderfall Caldera
+## Beyond Sunscar Sands
 
 For the next milestone, playtest landing predictability and time-to-first-checkpoint, then tune forgiving and expert routes separately. Try a race against a locally stored best-run ghost, remappable controls, assist speed and a separate no-fall medal. Expand to a windmill ridge with moving sails, then a night market built around bouncing awnings. Give each area its own material set, acoustic spaces, instrumentation and rhythmic variation. Gate further stages on playtests of the first course and real controller and mobile checks.

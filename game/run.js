@@ -24,6 +24,7 @@ export class Run {
     this.emit = emit;
     this.player = spawn(stage,0);
     this.taken = new Set();
+    this.guideCoins = new Set();
     this.clock = this.rings = this.kites = this.checkpoint = this.falls = this.hits = this.wait = 0;
   }
   // The simulation clock drives the physics. Records measure playing time.
@@ -62,6 +63,13 @@ export class Run {
       if (this.wait<=0) {
         this.spentSpores.clear();
         this.crumbling.clear();
+        // Read the death position before moving back to the flag. Missed
+        // coins keep their original value and never need a guide.
+        this.guideCoins.clear();
+        for (const item of this.taken) {
+          if (item.kind==='ring' && item.x>this.checkpoint && item.x<=p.x)
+            this.guideCoins.add(item);
+        }
         Object.assign(p,spawn(this.stage,this.checkpoint));
         event('return');
       }
@@ -203,7 +211,11 @@ export class Run {
       return;
     }
     for (const item of items) {
-      if (this.taken.has(item) || Math.abs(p.x-item.x)>.79 || Math.abs(p.y+.85-item.y)>1.09) continue;
+      if (Math.abs(p.x-item.x)>.79 || Math.abs(p.y+.85-item.y)>1.09) continue;
+      if (this.taken.has(item)) {
+        this.guideCoins.delete(item);
+        continue;
+      }
       this.taken.add(item);
       if (item.kind==='kite') this.kites++;
       else this.rings++;
@@ -212,6 +224,7 @@ export class Run {
     for (const x of flags) {
       if (p.x>=x && x>this.checkpoint) {
         this.checkpoint=x;
+        this.guideCoins.clear();
         event('flag',1,x,floorAt(x).top+1.5);
       }
     }

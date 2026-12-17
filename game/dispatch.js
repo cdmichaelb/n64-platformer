@@ -41,11 +41,11 @@ const beats = new Map([
   ["Yeah. More floor.", .22],
 ]);
 
-const openings=['bay','hollow','neon','frost','cinder'];
+const openings=['bay','hollow','neon','frost','cinder','desert'];
 const ambientCues=[
   ['cave','reverse','idle'], ['cave','reverse','idle'],
   ['neonTunnel','neonBack','neonIdle'], ['frostCave','frostBack','frostIdle'],
-  ['cinderCave','cinderBack','cinderIdle'],
+  ['cinderCave','cinderBack','cinderIdle'], ['desertStorm','desertBack','desertIdle'],
 ];
 
 // Gameplay offers a topic. Only one short-lived reaction can be waiting, so
@@ -68,7 +68,7 @@ export class Dispatch {
     this.used = new Set();
     this.idleSince = null;
     this.turnFrom = null;
-    this.inCave = false;
+    this.inZone = false;
     this.fallLines = this.fallsHere = 0;
   }
   replyTime(clip, fallback) {
@@ -104,6 +104,7 @@ export class Dispatch {
     // A late answer or one over the bell would lose the joke. Keep the
     // approaching double lift clear so that both pitch cues can be heard.
     if (now-reply.due > .45 || run.wait > 0 || (!p.won && p.x > stage.finish-19) ||
+        (stage.id === 6 && stage.spores.some(s=>s.x>p.x && s.x<p.x+15)) ||
         (stage.id === 5 && ((p.x > 382 && p.x < 414) || (p.x > 585 && p.x < 617) ||
                           (p.x > 650 && p.x < 682))) ||
         (stage.id === 2 && p.x > 253 && p.x < 284) ||
@@ -135,13 +136,11 @@ export class Dispatch {
   event(type, run, now) {
     const {stage, falls, hits, kites, rings, spentSpores, player} = run;
     const splashes = falls - hits;
-    const hollow = stage.id === 2, city = stage.id === 3, winter = stage.id === 4, lava = stage.id === 5;
+    const hollow = stage.id === 2, city = stage.id === 3, winter = stage.id === 4, lava = stage.id === 5, sand = stage.id === 6;
     if (type === 'win') {
       this.reply = null;
       const all = kites === 3 && rings === stage.rings.length;
-      const cue = lava ? (all ? 'cinderPerfect' : 'cinderWin') :
-                  winter ? (all ? 'frostPerfect' : 'frostWin') :
-                  city ? (all ? 'neonPerfect' : 'neonWin') :
+      const cue = stage.id>=3 ? openings[stage.id-1]+(all?'Perfect':'Win') :
                   all && !falls ? 'clean' : all && splashes ? 'haul' : (hollow ? 'finishHollow' : 'finishBay');
       this.offer(cue, now, .82, 4);
     } else if (type === 'start') {
@@ -152,12 +151,12 @@ export class Dispatch {
       if (type === 'hit') return;
       this.fallsHere++;
       if (this.fallLines >= 3 || falls > 5) return;
-      const first = ['sea','pond','neonCrash','frostFall','cinderFall'][stage.id-1];
-      const later = lava ? 'cinderAgain' : winter ? 'frostAgain' : city ? 'neonAgain' : !hollow && splashes === 2 ? 'tide' : 'again';
+      const first = ['sea','pond','neonCrash','frostFall','cinderFall','desertFall'][stage.id-1];
+      const later = stage.id>=3 ? openings[stage.id-1]+'Again' : !hollow && splashes === 2 ? 'tide' : 'again';
       this.offer(splashes === 1 ? first : later, now, .32, 3);
     } else if (type === 'flag') {
-      if (lava) {
-        if (player.x < stage.flags.at(-1)) this.offer('cinderFlag', now, .32);
+      if (sand || lava) {
+        if (player.x < stage.flags.at(-1)) this.offer(openings[stage.id-1]+'Flag', now, .32);
       } else if (winter) {
         if (player.x < stage.flags.at(-1)) this.offer('frostFlag', now, .34);
       } else if (city) {
@@ -168,8 +167,11 @@ export class Dispatch {
       else if (player.x < stage.finish-22) this.offer('flag', now, .38);
       this.fallsHere = 0;
     } else if (player.x < stage.finish-22) {
-      if (winter || city || lava) {
-        if (lava) {
+      if (winter || city || lava || sand) {
+        if (sand) {
+          if (type==='spring') this.offer('desertSpring', now, .24);
+          if (type==='kite') this.offer('desertKite', now, .32, 1);
+        } else if (lava) {
           // Only joke about a collapse if the courier actually escaped it.
           if (type==='crack') this.offer('cinderCrack', now, .14, 1);
           if (type==='crumble' && (player.vy>0 || !run.isBroken(player.floor)))
@@ -213,10 +215,10 @@ export class Dispatch {
   next(run, now) {
     const {stage, player:p, wait} = run;
     if (!p.won && wait <= 0) {
-      const [tunnel,back,idle] = ambientCues[stage.id-1];
-      const cave = stage.caveAmount(p.x) > .78;
-      if (cave && !this.inCave) this.offer(tunnel, now, .25, 1);
-      this.inCave = cave;
+      const [zoneCue,back,idle] = ambientCues[stage.id-1];
+      const inside = (stage.stormAmount ?? stage.caveAmount)(p.x) > .78;
+      if (inside && !this.inZone) this.offer(zoneCue, now, .25, 1);
+      this.inZone = inside;
       if (p.vx < -1) {
         this.turnFrom ??= p.x;
         if (this.turnFrom-p.x > 4.5) this.offer(back, now);
@@ -235,8 +237,9 @@ export class Dispatch {
     if (now > line.expires) return;
     const {cue} = line;
     if (openings.includes(cue)) this.lastIntro = now;
-    if (['sea','pond','tide','again','neonCrash','neonAgain','frostFall','frostAgain','cinderFall','cinderAgain'].includes(cue)) this.fallLines++;
-    if (!['again','neonAgain','frostAgain','cinderAgain'].includes(cue)) this.used.add(cue);
+    const repeat = cue==='again' || cue.endsWith('Again');
+    if (repeat || cue.endsWith('Fall') || ['sea','pond','tide','neonCrash'].includes(cue)) this.fallLines++;
+    if (!repeat) this.used.add(cue);
     return cue;
   }
 }

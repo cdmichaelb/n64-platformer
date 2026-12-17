@@ -22,7 +22,7 @@ async function download(file,advance) {
 
 async function unpack(bank,advance) {
   const [encoded,...rooms]=await Promise.all([bank,...bank.stereo].map(file=>download(file,advance)));
-  // Decode at the original sample rate. All 856 takes use offsets measured
+  // Decode at the original sample rate. All takes use offsets measured
   // in source samples, independent of the audio device's output rate.
   const decoder=new OfflineAudioContext(1,1,bank.rate);
   const decoded=await decoder.decodeAudioData(encoded);

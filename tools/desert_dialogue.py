@@ -1,0 +1,113 @@
+"""Sunscar Sands radio exchanges for the dunes, sandstorms and ruins."""
+
+LINES = {
+    'desert': [
+        ("Sunscar Sands. Third pyramid on the right.",
+         ("Counting the little ones?", "Oh. Good question.")),
+        ("Pip, did you remember the water?",
+         ("I brought a whole bottle.", "That was for the camel.")),
+        ("Your parcel today is an hourglass.",
+         ("Sounds empty.", "You fill it on the way.")),
+    ],
+    'desertStorm': [
+        ("Sandstorm ahead. How's visibility?",
+         ("I can see my nose.", "Follow that, then.")),
+        ("I've lost you in the dust.",
+         ("I'm the bit that's sneezing.", "There you are!")),
+    ],
+    'desertSpring': [
+        ("Excellent view of the ruins from up there.",
+         ("I found the roof!", "Mind the pointy bit.")),
+        ("They used those to lift the big stones.",
+         ("How did they get them down?", "Same way you're about to.")),
+    ],
+    'desertLift': [
+        ("Nice work catching the whirlwind.",
+         ("It caught me first.", "Call it a draw.")),
+        ("A little tailwind for you.",
+         ("My tail's still down there!", "I'll send it on.")),
+    ],
+    'desertPair': [
+        ("Twice round the spin cycle.",
+         ("Why am I still sandy?", "You skipped the rinse.")),
+        ("Two whirlwinds in a row!",
+         ("I could use a straight line.", "Try the horizon.")),
+    ],
+    'desertTriple': [
+        ("Three in a row. Still with me?",
+         ("Which one of you is talking?", "The one in the middle.")),
+        ("Three perfect lifts. Take a bow.",
+         ("If I bend over, I'm staying down.", "A nod will do.")),
+    ],
+    'desertKite': [
+        ("Careful with that kite in this wind.",
+         ("It's taking me for a walk.", "Keep it on a short lead.")),
+        ("That kite came all the way from the bay.",
+         ("Can it take me back?", "Wrong way for the wind.")),
+    ],
+    'desertFlag': [
+        ("Another flag. Any sign of an oasis?",
+         ("I passed the same one twice.", "That'll be the mirage.")),
+        ("The map says there's a well here.",
+         ("I found a bucket.", "That's a start.")),
+    ],
+    'desertFall': [
+        ("You found a soft landing.",
+         ("I found it with my face.", "At least it's soft.")),
+        ("Pip? I see two ears sticking out.",
+         ("Give us a hand?", "I'll get the shovel.")),
+    ],
+    'desertAgain': [
+        ("Another dive into the dunes.",
+         ("I'm looking for my keys.", "You don't drive.")),
+        ("Leave some sand for the next courier.",
+         ("Come empty my boots.", "I'll bring a wheelbarrow.")),
+    ],
+    'desertBack': [
+        ("Did we miss a turning?",
+         ("I'm following these footprints.", "Those are yours.")),
+        ("The sun was on your other side.",
+         ("I'm trying to tan evenly.", "Through the fur?")),
+    ],
+    'desertIdle': [
+        ("Taking a break in the shade?",
+         ("I'm waiting for some.", "Sunset in six hours.")),
+        ("Pip, you're becoming a landmark.",
+         ("Put me on the map.", "You already are.")),
+    ],
+    'desertWin': [
+        ("Delivery complete. The camel's here.",
+         ("Can I ride home?", "He's waiting for a lift too.")),
+        ("That's the last delivery before sunset.",
+         ("Great. Where's the pool?", "Behind the fourth pyramid.")),
+    ],
+    'desertPerfect': [
+        ("Every coin and all three kites, even in that dust!",
+         ("Can I keep the sand?", "You've earned every grain.")),
+        ("A perfect delivery across the desert.",
+         ("Put that on a monument.", "How do you draw a fox?")),
+    ],
+}
+
+DIRECTION = {
+    "Sunscar Sands. Third pyramid on the right.": (1.035, 3, 155),
+    "Counting the little ones?": (.98, 3, 0, 211),
+    "Oh. Good question.": (1.015, -1, 175, 0, .86),
+    "Pip, did you remember the water?": (1.045, -1, 0, 162),
+    "That was for the camel.": (1.035, -1),
+    "Sandstorm ahead. How's visibility?": (1.07, 1, 120, 151),
+    "I can see my nose.": (.99, -1),
+    "I'm the bit that's sneezing.": (1.01, -1),
+    "Same way you're about to.": (1.08, -2),
+    "My tail's still down there!": (1.01, 2),
+    "Why am I still sandy?": (.98, -1, 0, 201),
+    "Three in a row. Still with me?": (1.045, 1, 125, 164),
+    "Which one of you is talking?": (1.015, 2, 0, 213),
+    "Another flag. Any sign of an oasis?": (1.025, -1, 0, 164),
+    "I found it with my face.": (.985, -1),
+    "Pip? I see two ears sticking out.": (1.045, 5, 140),
+    "You don't drive.": (1.015, -1),
+    "Great. Where's the pool?": (1.012, -1, 115, 206),
+    "Can I keep the sand?": (.99, -1, 0, 208),
+    "How do you draw a fox?": (1.03, -1, 0, 161),
+}

@@ -19,7 +19,7 @@ if (process.argv.includes('--pages')) {
   });
   const page=template.replace('/*GAME*/',()=>result.outputFiles[0].text);
   writeFileSync('output/Kitewake.html',page);
-  for (const id of [2,3,4,5]) {
+  for (const id of [2,3,4,5,6]) {
     writeFileSync('output/Kitewake-Stage-'+id+'.html',page.replace('data-stage="1">','data-stage="'+id+'">'));
   }
   console.log('Offline build: output/Kitewake.html, '+(page.length/1e6).toFixed(1)+' MB');

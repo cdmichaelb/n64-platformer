@@ -202,6 +202,50 @@ function snowball(parent) {
   };
 }
 
+// A diving scarab with hinged gold pinions and a split enamel shell.
+function scarab(parent) {
+  const gold=0xffba1f, lapis=0x172368;
+  const beetle=facets(parent,tri=>{
+    shell(tri,16,[[0,-.65,ink],[.93,-.36,ink],[1,0,gold],[.91,.15,lapis],
+      [.82,.4,[0x00479f,0x047cbb,0x009cbd,0x00d6db]],[.6,.62,0x0ae8db],[0,.74]]);
+    spot(tri,0,-.7,.61,.68,.53,ink);
+    spot(tri,0,-.59,.69,.67,.19,gold);
+    tri([-.084,-.56,.83],[.084,-.56,.83],[0,.97,.83],lapis);
+    for(const s of [-1,1]){
+      spot(tri,s*.31,-.88,.78,.16,.115,0xff572c);
+      spot(tri,s*.27,-.86,.8,.082,.068,ivory);
+      spot(tri,s*.43,.36,.65,.11,.18,ivory);
+      tri([s*.26,-1.09,.55],[s*.39,-1.08,.55],[s*.65,-1.47,.55],ink);
+      tri([0,-.36,.82],[s*.28,0,.82],[0,.36,.82],gold,ivory);
+    }
+  });
+  const wings=[-1,1].map(s=>{
+    const wing=facets(beetle,tri=>{
+      for(let i=0;i<3;i++){
+        const tip=1.38-.24*i,y=.37-.33*i;
+        for(const [h,d,c,z] of [[.39,0,ink,0],[.29,.1,gold,.03],[.13,.21,i===1?lapis:0x00bedc,.06]]){
+          tri([0,y-h,z],[0,y+h*.31,z],[tip-d,y+.56-.13*i,z],c);
+        }
+      }
+    });
+    wing.position.set(.67*s,0,-.16);
+    wing.scale.x=s;
+    return wing;
+  });
+  const dust=facets(parent,tri=>{
+    for(let i=0;i<14;i++){
+      const x=sin(2.4*i)*1.1,y=1.09+.234*i,r=.21-.009*i;
+      for(const s of [-1,1])
+        tri([x-r,y,0],[x+r,y,0],[x,y+s*r*2.3,0],i%2?gold:lapis,s<0?gold:ivory);
+    }
+  });
+  return (t,stretch)=>{
+    beetle.rotation.z=.175*sin(12*t);
+    wings.forEach((wing,i)=>wing.rotation.y=(i?1:-1)*(.46+.39*sin(31*t)));
+    dust.scale.y=stretch;
+  };
+}
+
 // Leave a glowing seam of exposed core between the twenty obsidian spikes.
 function meteor(parent) {
   const core=new T.Mesh(new T.IcosahedronGeometry(1),new T.MeshBasicMaterial({color:0xff661b}));
@@ -235,7 +279,7 @@ export function createProjectile(parent) {
   parent.add(root);
   const target=facets(root,bullseye),pin=facets(root,warning);
   target.position.y=.045;
-  const models={coconut,'spore drop':sporeDrop,'pulse bomb':pulseBomb,snowball,meteor};
+  const models={coconut,'spore drop':sporeDrop,'pulse bomb':pulseBomb,snowball,meteor,scarab};
   const cache=new Map();
   let active;
   return (run,reduced)=>{

@@ -11,6 +11,7 @@ from prosody import Studio
 import neon_dialogue
 import frost_dialogue
 import cinder_dialogue
+import desert_dialogue
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / '.voice-tools'
@@ -319,7 +320,7 @@ DIRECTION = {
 }
 
 
-for script in (neon_dialogue, frost_dialogue, cinder_dialogue):
+for script in (neon_dialogue, frost_dialogue, cinder_dialogue, desert_dialogue):
     LINES.update(script.LINES)
     DIRECTION.update({text: Reading(*args) for text, args in script.DIRECTION.items()})
 

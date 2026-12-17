@@ -155,6 +155,8 @@ input[type=range]{min-width:0;flex:1;height:1.55em;margin:0}
 [data-stage="3"] .round,[data-stage="3"] .pill{box-shadow:inset 0 0 0 .09em #46fbff99,0 2px 0 #0a083d88}
 [data-stage="4"]{--dark:#102f57f2}
 [data-stage="4"] .round,[data-stage="4"] .pill{box-shadow:inset 0 0 0 .09em #b1edff99,0 2px 0 #19314e66}
+[data-stage="6"]{--dark:#16264af2}
+[data-stage="6"] .round,[data-stage="6"] .pill{box-shadow:inset 0 0 0 .09em #ffd868ab,0 2px 0 #60331266}
 [data-stage="5"]{--dark:#251933f2}
 [data-stage="5"] .round,[data-stage="5"] .pill{box-shadow:inset 0 0 0 .09em #ffb85b99,0 2px 0 #2d161a66}
 #next[hidden],[data-mode=settings] .menuLinks{display:none}
