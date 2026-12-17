@@ -41,10 +41,11 @@ function emit(type,x,y,strength) {
     audio.play('step-'+run.player.floor.mat,x,run.player.y,.64);
   audio.play(type,x,y,strength,run.spentSpores.size);
   audio.comment(type,run);
-  if (!reduced || ['kite','ring','splash','win','bloom'].includes(type)) {
+  if (type!=='warning' && (!reduced || ['kite','ring','splash','win','bloom','hit'].includes(type))) {
     const fall=stage===cinder?'lava':stage===neon?'glitch':stage===frost?'drift':'splash';
     scene.burst(type==='splash'?fall:type,x,y,run.player.facing);
   }
+  if (type==='hit') say('Meteor hit!');
   if (type==='flag') say('Checkpoint  ·  '+(stage.flags.indexOf(x)+1)+' / '+stage.flags.length);
   if (type==='kite') say('Sky kite  ·  '+run.kites+' / 3',1.33);
   if (type==='return') scene.snap(x,run.player.y);
@@ -289,9 +290,14 @@ function frame(now) {
     const h=device==='touch'?['◀ ▶','Jump','Dash']:device==='pad'?['Stick','A','X']:['A / D','Space','Shift'];
     const basics=device==='touch'?'Hold <b>▶</b> to run. Tap <b>Jump</b> at the edge.':
       '<b>'+h[0]+'</b> Move &nbsp; <b>'+h[1]+'</b> Jump &nbsp; <b>'+h[2]+'</b> Dash';
-    const hint=stage===cinder && x>14 && x<37?'Orange rock <b>crumbles</b>. Keep moving!':
+    const [approach,target]=stage.strikes[0];
+    const firstMeteor=(x>approach-3 && x<approach) || run.projectile?.x===target;
+    const hint=run.wait>0?'':
+      firstMeteor?'Dodge the meteor! Stay off the <b>red target</b>':
+      stage===cinder && x>14 && x<37?'<b>Dash</b> across orange rock, then jump!':
       stage===cinder && x>39 && x<49?'Ride the <b>steam vent</b> and jump again for the kite':
       stage===cinder && x>117 && x<133?'Jump into a <b>turquoise updraft</b> for a lift':
+      stage===cinder && x>305 && x<338?'Dash across the shelf. <b>Jump twice</b>, then <b>dash</b> in the air':
       stage===cinder && x>390 && x<403?'Jump at the edge. Hold <b>right</b> through both lifts':
       stage===frost && x>7 && x<29?'Blue ice is slippery. <b>Steer back</b> to brake':
       stage===frost && x>31 && x<42?'Ride the <b>gold spring</b>, then jump again for the kite':

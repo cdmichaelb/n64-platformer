@@ -12,7 +12,7 @@ For offline play, run the build below and open **output/Kitewake.html** in a Web
 
 **Hard mode** runs every stage 20% faster. Choose **Hard +20%** at the top left of the title screen or toggle with H or the controller's Y button. Normal is the default. Return to Stage select to switch difficulty. The game remembers the choice and keeps separate best times and high scores per stage and difficulty. The timer shows playing time. Music and radio voices keep their original tempo.
 
-Ring the great bell at the end of each stage. Flags save your position for this run. A fall costs time and keeps your pickups.
+Ring the great bell at the end of each stage. Flags save your position for this run. Watch for the red target and exclamation mark on all five courses. A meteor drops straight onto the target. Run past it or wait for it to shatter before crossing. A hit or a fall sends you back to the last flag and keeps your pickups.
 
 **Scoring** gives 100 points for a coin and 2,500 for a kite. The counter updates as you collect them. Ring the bell to add a time bonus worth about 10,000 points at normal running pace. A faster delivery earns more. The [results screen](docs/cinder-results.png) shows all three contributions. Each stage and difficulty tracks its highest score independently of its fastest time.
 
@@ -34,7 +34,7 @@ Stage 3 takes Pip above a neon city. Run over the mint arrows to shoot across ga
 
 In Stage 4, blue ice lets you build speed and coast. Steer against the slide to brake or land on snow for a quick stop. Jump into the pink snowflakes to cross the ravines. Follow [Ribbons of Snow](bank/frost.wav) from the village to the northern lights.
 
-In Stage 5, the [orange ledges](docs/cinder-crust.png) crack underfoot and drop after 0.8 seconds on Normal or two thirds of a second on Hard. Dark basalt holds firm. Catch the steam jets and follow the turquoise updrafts across the lava. [Fire on the Rim](bank/cinder.wav) builds from a brass call to a drum and string finale.
+In Stage 5, **dash as you land** on the [orange ledges](docs/cinder-crust.png), then jump from the edge. They drop after 0.45 seconds on Normal or 0.375 seconds on Hard. After the second kite, dash across the shelf, jump twice and dash again in midair to clear the long gap. Dark basalt holds firm. Catch the steam jets and follow the turquoise updrafts across the lava. [Fire on the Rim](bank/cinder.wav) builds from a brass call to a drum and string finale.
 
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
@@ -95,6 +95,7 @@ With the supplied bank, skip the audio step for a faster rebuild. On other shell
 | --- | --- |
 | [game/stage.js](game/stage.js), [game/hollow-stage.js](game/hollow-stage.js), [game/neon-stage.js](game/neon-stage.js), [game/frost-stage.js](game/frost-stage.js), [game/cinder-stage.js](game/cinder-stage.js), [game/run.js](game/run.js) | Scoring, routes, portals, collisions, pickups, 120 Hz physics |
 | [game/main.js](game/main.js), [game/view.js](game/view.js) | Input, HUD, game states, follow camera and rendering |
+| [game/hazards.js](game/hazards.js), [game/projectile.js](game/projectile.js) | Meteor timing, collisions, warning markers and rendering |
 | [game/hero.js](game/hero.js), [game/props.js](game/props.js) | Character rig, poses and interactive scenery |
 | [game/islands.js](game/islands.js), [game/scenery.js](game/scenery.js), [game/grotto.js](game/grotto.js) | Terrain, water, sky, vistas, crystals and effects |
 | [game/fungi.js](game/fungi.js), [game/hollow.js](game/hollow.js), [game/lifts.js](game/lifts.js) | Living mycelium, mushroom platforms, underground forest and lift spores |
@@ -108,4 +109,4 @@ With the supplied bank, skip the audio step for a faster rebuild. On other shell
 
 ## Scope
 
-The direct full-collection test routes finish Stage 1 in 21.92 seconds, Stage 2 in 42.70 seconds, Stage 3 in 50.30 seconds, Stage 4 in 64.59 seconds and Stage 5 in 83.09 seconds. The same inputs on Hard take 18.26, 35.58, 41.92, 53.83 and 69.24 seconds respectively. Length is measured from the spawn to the bell. Clear times depend on how you play. Verification used desktop Chrome, emulated touch and synthetic gamepad input. Physical mobile devices and controllers have not been tested. Some browsers may require a click or key press to enable sound before using a controller.
+The direct full-collection test routes finish Stage 1 in 21.92 seconds, Stage 2 in 42.70 seconds, Stage 3 in 50.30 seconds, Stage 4 in 64.59 seconds and Stage 5 in 79.27 seconds. The same inputs on Hard take 18.26, 35.58, 41.92, 53.83 and 66.06 seconds respectively. Length is measured from the spawn to the bell. Clear times depend on how you play. Verification used desktop Chrome, emulated touch and synthetic gamepad input. Physical mobile devices and controllers have not been tested. Some browsers may require a click or key press to enable sound before using a controller.

@@ -1,4 +1,5 @@
 import {bay, clamp01} from './stage.js';
+import {updateProjectile} from './hazards.js';
 
 export const HARD_SPEED=1.2;
 const step=1/120;
@@ -19,10 +20,11 @@ export class Run {
     this.accumulator=0;
     this.spentSpores=new Set();
     this.crumbling=new Map();
+    this.projectile=null;
     this.emit = emit;
     this.player = spawn(stage,0);
     this.taken = new Set();
-    this.clock = this.rings = this.kites = this.checkpoint = this.falls = this.wait = 0;
+    this.clock = this.rings = this.kites = this.checkpoint = this.falls = this.hits = this.wait = 0;
   }
   // The simulation clock drives the physics. Records measure playing time.
   get elapsed() {
@@ -188,10 +190,16 @@ export class Run {
       p.lock=.1;
       event('bloom',1,spore.x,spore.y);
     }
-    if (p.y<-3.38) {
+    const fell=p.y<-3.38;
+    const hit=!fell && updateProjectile(this,lastX,dt);
+    if (hit || fell) {
+      this.projectile=null;
       this.wait=.78;
       this.falls++;
-      event('splash',1,p.x,-3.26);
+      if (hit) {
+        this.hits++;
+        event('hit',1,hit.x,hit.y);
+      } else event('splash',1,p.x,-3.26);
       return;
     }
     for (const item of items) {
@@ -208,6 +216,7 @@ export class Run {
       }
     }
     if (p.x>=finish-.08 && p.grounded) {
+      this.projectile=null;
       p.won=true;
       p.vx=p.dash=0;
       event('win');

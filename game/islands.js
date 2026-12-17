@@ -271,11 +271,12 @@ export function particles(scene) {
   const sparks=[];
   const single=new T.Object3D(),color=new T.Color();
   function burst(type,x,y,dir) {
+    const meteor=type==='impact'||type==='hit';
     const lava=type==='lava', drift=type==='drift', glitch=type==='glitch', water=lava||drift||type==='splash'||glitch, star=['ring','kite','flag','win','return'].includes(type);
     const braking=type==='brake-ice', skating=braking||type==='glide-ice';
     const run=type.startsWith('step')||skating, boost=type==='boost', dash=type==='dash'||boost;
-    const n=type==='crumble'?24:skating?(braking?3:1):type==='step-ice'?5:type==='land-snow'?18:boost?24:type==='bloom'?28:water?44:type==='win'?110:run?2:type==='kite'?30:10;
-    const colors=lava||type==='crumble'||type==='crack'?[0xff7611,0xffdf63,0xff3c18]:
+    const n=meteor||type==='crumble'?24:skating?(braking?3:1):type==='step-ice'?5:type==='land-snow'?18:boost?24:type==='bloom'?28:water?44:type==='win'?110:run?2:type==='kite'?30:10;
+    const colors=meteor?[0x31213f,0xff2847,0xffab29,0xfffced]:lava||type==='crumble'||type==='crack'?[0xff7611,0xffdf63,0xff3c18]:
       type.endsWith('crust')?[0xd37c31,0xf9c966]:type.endsWith('basalt')?[0x655272,0x9890ac]:drift||type.endsWith('snow')?[0xfffaff,0xf6fdff,0xadceff]:
       type.endsWith('ice')?[0x73eeff,0xf0fdff,0x9acaff]:glitch?[0xff3292,0x5576ff,0x36fbff]:boost?[0x13ffc4,0xb3fff0,0x00e8ff]:
       type==='bloom' || type.endsWith('cap') ? [0xff7bce,0xd7fff4,0x55fdea] :
@@ -283,7 +284,7 @@ export function particles(scene) {
       star?(type==='win'?[0xf53727,0xffd900,0x69edc2,0xffffff]:[0xffdf26,0xfff8ce,0xffb900]):
       type.endsWith('grass')?[0xe7fa6a,0x8ee226]:[0xfffce4,0xf7ffff];
     for(let i=0;i<n;i++){
-      const speed=skating?(braking?4.4:2.2):water?8:type==='win'?11:star?4.9:run?1.25:2.93;
+      const speed=meteor?6:skating?(braking?4.4:2.2):water?8:type==='win'?11:star?4.9:run?1.25:2.93;
       const t=random()*2*PI;
       const life=(skating?.24:type==='win'?1.55:water?.84:run?.16:.39)*(random()*.54+.68);
       sparks.push({x,y,z:.52+random()*.55,vx:skating?-dir*speed*random():dash?-dir*random()*6:cos(t)*speed*random(),

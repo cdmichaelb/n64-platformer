@@ -4,6 +4,8 @@ const finish=462.5;
 const flags=[56,114,171,231,286,345,403];
 const springs=[34.6,209,315.6,441.2];
 const boosts=[63.5,192,352.5,371.6];
+const strikes=[[10,17],[38,45],[83,90],[127,138.5],[158,165],[180,187],
+  [236,243],[270,281.5],[303,310],[332,339],[391,398],[444,451]];
 
 // Eight legs, with a level receiving deck opposite each horizontal launcher.
 const spans=[
@@ -68,5 +70,5 @@ trail(431,9.5,8.2,4.9,4,4);
 trail(443,8.2,9.8,9.7,7.7,7,7,9.1,9.6,8.3,5.1);
 const kites=[[41,10.9],[159.2,10],[333.2,12.1]];
 const items=[...rings.map(r=>({...r,kind:'ring'})), ...kites.map(([x,y])=>({x,y,kind:'kite'}))];
-export const neon={id:3,name:'Neon Overdrive',spans,flags,springs,boosts,spores,finish,floorAt,
+export const neon={id:3,name:'Neon Overdrive',spans,flags,springs,boosts,strikes,spores,finish,floorAt,
                    tunnels,rings,items,caveAmount,obstruction};

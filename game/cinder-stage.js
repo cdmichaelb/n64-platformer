@@ -1,15 +1,17 @@
 import {clamp01} from './stage.js';
 
 // The warning and the falling chunks share the simulation clock.
-export const BREAK_AFTER=.8;
+export const BREAK_AFTER=.45;
 export const REBUILD_AFTER=3.2;
 const finish=722.65625;
 const flags=[90,180,270,360,450,540,630];
 const springs=[48.4,151.2,206.5,302.3,427.4,505.5,578.5,696.1];
+const strikes=[[15,22],[54,61],[73.5,85],[121,128],[162.5,176],[245,252],[291,298],
+  [385.5,398],[417,424],[488.5,502],[568,575],[594,601],[685,692]];
 const tunnels=[[113,165],[280,341],[463,525],[602,654]];
 
-// Each flag and launch pad sits on permanent basalt. The shorter shelves
-// made of crust leave enough room to run through on a single landing.
+// Flags and launch pads sit on permanent basalt. Dash across the crust
+// to reach the takeoff points before the shelves collapse.
 const spans=[
   [-14,12,0],[16,26,1],[30,36.8,1.7,1],[41,50,2.6],[55.7,65,5.8],
   [69.5,76.5,4.4,1],[81,97,2.2],
@@ -18,7 +20,8 @@ const spans=[
   [191.1,198,2.1,1],[202,208,1],[214,221,4.4,1],[225.3,232,5.5,1],
   [236,243,4.2,1],[247.4,257,2.8],[261,277,2],
   [281.3,288,3.1,1],[292,304,4.2],[309.8,319,7.2],
-  [326.2,333,5.1,1],[337.4,344,3.4],[348.4,367,2],
+  // The 16.5-unit gap beyond the second kite needs a midair dash too.
+  [328,335.5,5.1,1],[352,367,2],
   [371.2,378,2.8,1],[382,389,4,1],[393.4,401.5,2.8],
   [418.8,429,2.1],[435,442.1,5.4,1],[446.6,457,3],
   [461.3,468,1.3,1],[472,479,2.6,1],[483.2,490,3.8,1],
@@ -63,8 +66,8 @@ trail(258,5.9,6.4,5.1,3,3,3);
 trail(272,3,3,3,5,5.7,4.4,4.1,4.1,5.3,6.7,6.3,5.2);
 trail(296,5.2,5.2,5.2);
 trail(306,10.9,11,9.1,8.2,8.2,8.2,8.2,10.3,11.8);
-trail(328,10.5,6.2,6.1,8.1,8.8,7.5,4.4,4.4,5.6,7,6.6,4.3);
-trail(352,3,3,3,3);
+trail(328,10.5,6.2,6.1,6.1,7.4,8.7,8.3,7,8.7,8.8,8.8,8.6);
+trail(352,6.7,3,3,3);
 trail(362,3,3,3,5.1,5.6,4.3,3.8,3.8,4.9,6.4,6.1,5);
 trail(386,5,5,7.1,7.6,6.3,3.8,3.8,3.8,5.4,6.5);
 trail(410,8.6);
@@ -89,5 +92,5 @@ trail(684,10,9.3,6.6,3.5,3.5,3.5);
 trail(700,9.3,9.2,7,6.7,6.7,7.5,9.2,9.1,7.1,4.8,4.8);
 const kites=[[55,11.7],[324.4,13.4],[512,13.5]];
 const items=[...rings.map(r=>({...r,kind:'ring'})), ...kites.map(([x,y])=>({x,y,kind:'kite'}))];
-export const cinder={id:5,name:'Cinderfall Caldera',spans,flags,springs,spores,finish,floorAt,
+export const cinder={id:5,name:'Cinderfall Caldera',spans,flags,springs,strikes,spores,finish,floorAt,
   tunnels,rings,items,caveAmount,obstruction,breakAfter:BREAK_AFTER,rebuildAfter:REBUILD_AFTER};

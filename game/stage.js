@@ -1,6 +1,8 @@
 export const finish = 185;
 export const flags = [47, 90, 133, 164];
 export const springs = [57.6, 113.4, 146.3];
+// Each pair gives the approach point and the fixed meteor landing point.
+const strikes = [[12,19],[48,55],[69,80.5],[100,111.5],[117,128.5],[168,179.5]];
 export const spans = [
   [-14, 8, 0], [11.1, 22, .4], [22, 34, .4, 'wood'],
   [38.25, 44, 1.3, 'wood'], [44, 60.5, 1.3], [64, 72, 5],
@@ -57,6 +59,6 @@ export function obstruction(lx,ly,x,y,z) {
 }
 
 export const bay={
-  id:1, name:'Bellwind Bay', spans, flags, springs, spores:[], finish, floorAt,
+  id:1, name:'Bellwind Bay', spans, flags, springs, strikes, spores:[], finish, floorAt,
   rings, items, caveAmount, obstruction
 };

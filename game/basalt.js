@@ -212,6 +212,15 @@ function brittle(scene,span,rand) {
       f.tri(orange,front(a,-.72,.039,.175),front(a,-.71,.039,.26),front(a,-.265,.036,.088));
       f.tri(orange,front(a,-.714,.039,.286),front(a,-.681,.039,.207),front(a,-.493,.039,.496));
     }
+    if(i===1 || i===3) {
+      // Point along the dash route. Each arrow drops with its own slab.
+      for(const x of [-.19,.19]) for(const s of [-1,1]) {
+        const y=.29+s*.19;
+        f.quad(ink,[x,.29,1.852],[x-.17,y,1.852],[x+.02,y,1.852],[x+.19,.29,1.852]);
+        f.quad(ivory,[x+.03,.29,1.862],[x-.095,y-.04*s,1.862],
+          [x-.01,y-.04*s,1.862],[x+.115,.29,1.862]);
+      }
+    }
     if(i===2) {
       // Shape cue for players who cannot distinguish the warm and cool surfaces.
       f.box(ink,0,.089,1.881,.697,.697,.048,PI/4);
@@ -230,7 +239,7 @@ function brittle(scene,span,rand) {
     last=age;
     const dt=max(0,(age??0)-BREAK_AFTER);
     // Do not show a pre-emptive landing surface while collision is disabled.
-    group.visible=age===undefined || age<min(REBUILD_AFTER,BREAK_AFTER+(reduced?0:1.22));
+    group.visible=age===undefined || age<min(REBUILD_AFTER,BREAK_AFTER+(reduced?0:.9));
     if(!group.visible)return;
     const pressure=min(1,(age??0)/BREAK_AFTER);
     const shake=reduced?0:pressure*pressure;
@@ -238,7 +247,7 @@ function brittle(scene,span,rand) {
     heat.color.setRGB(1+pressure*.88,1-.44*pressure,1-.61*pressure);
     for(const {pivot,x,spin,drift,drop} of parts){
       const jitter=shake*sin(62*t+x*9);
-      pivot.position.set(x*(1+.035*shake+.52*dt),-.56+.061*jitter+dt*(.5-drop-14*dt),drift*dt);
+      pivot.position.set(x*(1+.035*shake+.52*dt),-.56+.061*jitter-dt*(1.5+drop+22*dt),drift*dt);
       pivot.rotation.set((spin+drift)*dt,.31*dt*spin,jitter*.048+spin*dt);
     }
   };

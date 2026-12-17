@@ -88,7 +88,7 @@ try {
       [[24,'piers'],[64,'spring'],[88,'grotto'],[101,'crystal'],[147,'high'],[184.91,'bell']];
     for(const [at,name] of shots){
       await page.waitForFunction(x=>window.currentX>x,at,{timeout:30000});
-      if(name==='cinder-crack' && recovery) await page.waitForTimeout(660);
+      if(name==='cinder-crack' && recovery) await page.waitForTimeout(255);
       await page.screenshot({path:'output/'+name+'.png'});
     }
     await page.waitForFunction(()=>document.body.dataset.mode==='won');

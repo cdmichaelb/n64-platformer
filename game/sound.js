@@ -9,7 +9,9 @@ const level = {
   step: .206, land: .34, jump: .36, dash: .35, sail: .35, spring: .46,
   ring: .157, kite: .41, flag: .356, start: .31, win: .64, splash: .47,
   return: .34, click: .26, open: .27, gull: .202, bloom:.309, boost:.39, crack:.345, crumble:.418,
+  warning:.36, impact:.32, hit:.5,
 };
+const meteorEffects={warning:'crash',impact:'crumble',hit:'melt'};
 const volcanicEffects={spring:'vent',bloom:'thermal',splash:'melt'};
 const winterEffects={spring:'ski',bloom:'flake',splash:'drift'};
 const cityEffects={spring:'launch',bloom:'gate',splash:'crash'};
@@ -320,7 +322,7 @@ export class Sound {
     const src = c.createBufferSource();
     const alias = this.stage.id===5 ? volcanicEffects[name] : this.stage.id===4 ? winterEffects[name] : this.stage.id===3 ? cityEffects[name] :
                   this.stage.id===2 && name==='spring' ? 'boing' : null;
-    src.buffer = this.pick(alias??name);
+    src.buffer = this.pick(meteorEffects[name]??alias??name);
     if (this.stage.id===2 && key==='jump') intensity*=1-.17*this.room;
     if (this.stage.id===5) {
       if (key==='jump'||key==='dash') intensity*=.84;
@@ -337,7 +339,10 @@ export class Sound {
       if (key==='jump') intensity*=.84;
       if (key==='bloom') intensity*=1.16;
     }
-    if (key === 'bloom') {
+    if (key==='warning' || key==='impact') {
+      // A short falling whistle and a sharper version of the rock break.
+      src.playbackRate.value=key==='warning'?1.45:1.32;
+    } else if (key === 'bloom') {
       // Consecutive lifts ascend from F# to A, then D.
       src.playbackRate.value=chain>1 ? 2**((chain===3?8:3)/12) : 1;
     } else if (key === 'ring') {
@@ -359,7 +364,7 @@ export class Sound {
     this.project(nodes,point,intensity*level[key],true);
     // Long calls move past the runner, and wet tails remain where the source was.
     let motion;
-    if (['gull','splash','spring','flag','bloom','crumble'].includes(key)) {
+    if (['gull','splash','spring','flag','bloom','crumble','impact'].includes(key)) {
       motion={nodes,x,y,z:key==='gull'?-3:0,vx:key==='gull'?-2.2:0,t,level:intensity*level[key]};
       this.moving.add(motion);
     }

@@ -6,6 +6,10 @@ Leap from a wharf, skim over the water and ring the great bell before the last f
 
 This is a 2.5D platformer with a side-on path through a 3D world. Bright polygon silhouettes, bands of grass and rock, nimble arcade movement and a melodic percussion-led score recall early 3D consoles. The cast, scenery, sounds and music are original. The first deliverable targets a local browser on a desktop computer.
 
+## Falling meteors
+
+All five courses mark each incoming meteor with a red target, a warning sign and a sound. Crossing the approach point starts a 0.45-second warning followed by a 0.65-second fall. The target stays put, so Pip can race past or wait for the impact. Only the solid rock can hit Pip. A hit costs the same recovery time as a fall and returns Pip to the last flag with pickups intact.
+
 ## Stage 1 · Bellwind Bay
 
 1. **Post office lawn**. Let the player accelerate on safe ground. A line of wind rings traces the first gap. Keep the lighthouse visible as a landmark and let the music breathe.
@@ -71,14 +75,14 @@ The delivery crosses a volcano at sunset, passes through an eclipse and ends in 
 | --- | ---: | --- |
 | Sunset | 90 | Cross the first cracked shelf. Ride a steam jet and jump again for the high kite. |
 | Lava tube | 180 | Follow the coin arc to a turquoise thermal, then ride a vent out of the cave. |
-| Stepping stones | 270 | Keep speed across three crumbling shelves in a row. |
-| High vault | 360 | Spring to the tall basalt ledge. Double jump for the second kite. |
+| Stepping stones | 270 | Dash and jump across three crumbling shelves in a row. |
+| High vault | 360 | Double jump for the second kite. Dash across the shelf, jump twice and air dash across the long gap. |
 | Eclipse | 450 | Hold right from the lip of the rock to link two updrafts. |
 | Furnace | 540 | Climb the shelves inside the tube. Jump above a vent to grab the last kite. |
 | Ash cloud | 630 | Use a steam jet and a pair of thermals to cross the long gap. |
 | Daybreak | 722.65625 | Run across three cracked ledges to the last lift pair. Ride the vent and clear one last shelf. |
 
-All 26 orange platforms crack on first contact. They give way after 0.8 seconds of simulation, even if Pip has already jumped. They rebuild after 3.2 seconds when clear, or immediately on a checkpoint return. Each of the eight vents launches Pip automatically. All seven thermals restore the second jump and air dash.
+All 26 orange platforms crack on first contact. They give way after 0.45 seconds of simulation, even if Pip has already jumped. They rebuild after 3.2 seconds when clear, or immediately on a checkpoint return. Each of the eight vents launches Pip automatically. All seven thermals restore the second jump and air dash.
 
 ## Points and records
 

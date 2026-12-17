@@ -3,6 +3,9 @@ import {clamp01} from './stage.js';
 const finish=578.125;
 const flags=[71,141,216,289,361,433,504];
 const springs=[42.6,166.7,310.8,396.2,555.2];
+const strikes=[[17,24],[47,54],[84,91],[106,118],[147,154],[177,184],[198,210],
+  [228,235],[268,275],[298,305],[332,339],[369,376],[416,423],[445,452],
+  [511,518],[539,551]];
 const tunnels=[[88,133],[237,281],[379,430]];
 
 // Every flag is on a snow bank, with a run-up before the next takeoff.
@@ -73,5 +76,5 @@ trail(542,10.8,10.4,8.1,3.9,3.5,3.5);
 trail(558,8.7,9.5,8.4,6.8,6.8,6.8,8.8,9.5,8.2,5);
 const kites=[[49.1,10.8],[173.4,10.2],[330.2,12.9]];
 const items=[...rings.map(r=>({...r,kind:'ring'})), ...kites.map(([x,y])=>({x,y,kind:'kite'}))];
-export const frost={id:4,name:'Frostbell Pass',spans,flags,springs,spores,finish,floorAt,
+export const frost={id:4,name:'Frostbell Pass',spans,flags,springs,strikes,spores,finish,floorAt,
                     tunnels,rings,items,caveAmount,obstruction};

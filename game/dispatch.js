@@ -133,7 +133,8 @@ export class Dispatch {
     }
   }
   event(type, run, now) {
-    const {stage, falls, kites, rings, spentSpores, player} = run;
+    const {stage, falls, hits, kites, rings, spentSpores, player} = run;
+    const splashes = falls - hits;
     const hollow = stage.id === 2, city = stage.id === 3, winter = stage.id === 4, lava = stage.id === 5;
     if (type === 'win') {
       this.reply = null;
@@ -141,18 +142,19 @@ export class Dispatch {
       const cue = lava ? (all ? 'cinderPerfect' : 'cinderWin') :
                   winter ? (all ? 'frostPerfect' : 'frostWin') :
                   city ? (all ? 'neonPerfect' : 'neonWin') :
-                  all ? (falls ? 'haul' : 'clean') : (hollow ? 'finishHollow' : 'finishBay');
+                  all && !falls ? 'clean' : all && splashes ? 'haul' : (hollow ? 'finishHollow' : 'finishBay');
       this.offer(cue, now, .82, 4);
     } else if (type === 'start') {
       if (now-this.lastIntro > 12) this.offer(openings[stage.id-1], now, .46, 1);
-    } else if (type === 'splash') {
+    } else if (type === 'splash' || type === 'hit') {
       this.pending = this.reply = null;
       this.turnFrom = this.idleSince = null;
+      if (type === 'hit') return;
       this.fallsHere++;
       if (this.fallLines >= 3 || falls > 5) return;
       const first = ['sea','pond','neonCrash','frostFall','cinderFall'][stage.id-1];
-      const later = lava ? 'cinderAgain' : winter ? 'frostAgain' : city ? 'neonAgain' : !hollow && falls === 2 ? 'tide' : 'again';
-      this.offer(falls === 1 ? first : later, now, .32, 3);
+      const later = lava ? 'cinderAgain' : winter ? 'frostAgain' : city ? 'neonAgain' : !hollow && splashes === 2 ? 'tide' : 'again';
+      this.offer(splashes === 1 ? first : later, now, .32, 3);
     } else if (type === 'flag') {
       if (lava) {
         if (player.x < stage.flags.at(-1)) this.offer('cinderFlag', now, .32);

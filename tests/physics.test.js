@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Run } from '../game/run.js';
+import { WARNING_TIME, IMPACT_TIME } from '../game/hazards.js';
 import { bay, caveAmount, obstruction } from '../game/stage.js';
 import { hollow } from '../game/hollow-stage.js';
 import { frost } from '../game/frost-stage.js';
@@ -74,6 +75,7 @@ function checkRoute(stage, driver, checkpoint = null) {
       assert.ok(run.player.grounded && run.player.available);
       assert.equal(run.spentSpores.size, 0);
       assert.equal(run.crumbling.size, 0);
+      assert.equal(run.projectile, null);
     }
     if (name === 'bloom') {
       assert.ok(!run.player.grounded && run.player.vy > 0);
@@ -113,6 +115,14 @@ function checkRoute(stage, driver, checkpoint = null) {
   if (!run.falls) {
     assert.equal(locations('spring').length, stage.springs.length);
     assert.equal(locations('boost').length, stage.boosts?.length ?? 0);
+    const targets=stage.strikes.map(([,x])=>x);
+    assert.ok(targets.length>0);
+    assert.deepEqual(locations('warning'),targets);
+    assert.deepEqual(locations('impact'),targets);
+    for (const x of targets) {
+      assert.notEqual(stage.floorAt(x).mat,'crust');
+      assert.ok([...stage.flags,...stage.springs,stage.finish].every(at=>Math.abs(at-x)>1.5));
+    }
   }
   assert.ok(locations('dash').length > 0);
   for (const mat of new Set(stage.spans.map(s => s.mat))) {
@@ -127,6 +137,60 @@ for (const [stage, driver] of [[bay, route], [hollow, hollowRoute], [neon, neonR
     test(stage.name + ' full collection after recovery at ' + flag, () => checkRoute(stage, driver, flag));
   }
 }
+
+test('a meteor warns, falls, hits once and resets at the flag with pickups intact',()=>{
+  for (const hard of [false,true]) {
+    const events=[];
+    const run=new Run((name,x)=>events.push([name,x]),bay,hard);
+    const drive=route(), flag=bay.flags[0], [,target]=bay.strikes[1];
+    const p=run.player;
+    for (let i=0;i<8/dt && run.checkpoint!==flag;i++) run.tick(dt,drive(run));
+    assert.equal(run.checkpoint,flag);
+    events.length=0;
+    const idle={axis:0};
+    for (let i=0;i<2/dt;i++) run.tick(dt,idle);
+    assert.equal(run.projectile,null);
+    // Stop under the next marker. No hit until the rock reaches Pip.
+    let lastY=Infinity;
+    for (let i=0;i<2/dt && !run.falls;i++) {
+      run.tick(dt,p.x<target-.5 ? right : idle);
+      const shot=run.projectile;
+      if (!shot) continue;
+      assert.equal(shot.x,target);
+      if (shot.age<WARNING_TIME) assert.equal(shot.y,null);
+      else {
+        assert.ok(shot.y<lastY && shot.y>shot.top && shot.age<IMPACT_TIME);
+        lastY=shot.y;
+      }
+    }
+    assert.ok(Number.isFinite(lastY) && p.grounded && run.wait>0);
+    assert.equal(run.falls,1);
+    assert.equal(run.hits,1);
+    assert.equal(run.projectile,null);
+    const pickups=[...run.taken];
+    for (let i=0;i<1/dt && run.wait>0;i++) run.tick(dt,idle);
+    assert.equal(p.x,flag);
+    assert.deepEqual([...run.taken],pickups);
+    // Cross at speed on retry and let the same meteor hit the ground.
+    for (let i=0;i<1.4/dt;i++) run.tick(dt,right);
+    assert.equal(run.falls,1);
+    assert.equal(run.projectile,null);
+    assert.deepEqual(events.filter(([e])=>['warning','hit','splash','return','impact'].includes(e)),
+      [['warning',target],['hit',target],['return',flag],['warning',target],['impact',target]]);
+  }
+});
+
+test('jumping into a falling meteor hits Pip before it reaches the platform',()=>{
+  const drive=route(), [,target]=bay.strikes[0];
+  let hitY;
+  const run=new Run((name,x,y)=>{if(name==='hit')hitY=y;});
+  for(let i=0;i<4/dt && !run.falls;i++) {
+    const jump=run.projectile?.age>.86 && run.player.grounded;
+    run.tick(dt,run.player.x<target-.5 ? drive(run) : {axis:0,jump,held:true});
+  }
+  assert.equal(run.falls,1);
+  assert.ok(!run.player.grounded && hitY>bay.floorAt(target).top+3);
+});
 
 test('a short grace period preserves the first jump after stepping off a ledge', () => {
   for (const [delay, expected] of [[5, 'jump'], [17, 'sail']]) {
@@ -273,6 +337,37 @@ test('the shelf cracks once, falls out from under Pip and rebuilds when clear',(
     while(run.clock<REBUILD_AFTER+.05)idle();
     assert.equal(run.crumbling.size,0);
     assert.ok(!run.isBroken(floor) && p.grounded);
+  }
+});
+
+test('the second kite coin trail needs a dash on the shelf and another over the lava',()=>{
+  const shelf=cinder.floorAt(330);
+  for(const skip of ['ground','air',null]){
+    const run=new Run(()=>{},cinder);
+    const drive=cinderRoute();
+    const p=run.player;
+    for(let i=0;i<45/dt && !run.falls && run.checkpoint<360;i++){
+      const input=drive(run);
+      if(p.floor===shelf && skip===(p.grounded?'ground':'air')) input.dash=false;
+      run.tick(dt,input);
+    }
+    assert.equal(run.falls,Number(skip!==null));
+    if(skip) assert.equal(p.floor,shelf);
+    else assert.equal(run.checkpoint,360);
+  }
+});
+
+test('the long lava gap is beyond a running double jump even with ledge grace',()=>{
+  const floor=cinder.floorAt(330);
+  // Start at the last fraction of the collision margin, spend the full
+  // grace period running, then try every useful second-jump timing.
+  for(let delay=1;delay<=150;delay++){
+    const run=new Run(()=>{},cinder);
+    Object.assign(run.player,{floor,x:floor.right+.159,y:floor.top,vx:8.55});
+    for(let i=0;i<3/dt && !run.falls && run.player.floor===floor;i++){
+      run.tick(dt,{...right,jump:i===12 || i===12+delay,held:true});
+    }
+    assert.equal(run.falls,1,`second jump after ${delay} ticks`);
   }
 });
 

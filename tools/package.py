@@ -106,7 +106,9 @@ again in the air to double jump. Shift dashes. Springs launch automatically.
 Reach each bell with as many gold coins and sky kites as you can find.
 Each checkpoint saves your position for the current run.
 Each coin earns 100 points and each kite earns 2,500. A faster finish
-gives a bigger time bonus. Falls cost time but you keep all your pickups.
+gives a bigger time bonus. Watch for falling meteors on every course.
+Run past the red target or wait until the meteor shatters. Hits and falls
+send you back to the last checkpoint with all your pickups.
 
 Stage 1    Bellwind Bay        81 coins, 3 kites, 4 checkpoints
 Stage 2    Sporelight Hollow  162 coins, 3 kites, 4 checkpoints
@@ -127,8 +129,10 @@ In Frostbell Pass, snow grips and blue ice slides. Steer against your
 movement to brake. Ride the gold springs, jump again for the high kites
 and run through the floating snowflakes to gain height over the ravines.
 
-In Cinderfall Caldera, keep moving across cracked orange shelves. They
-collapse after 0.8 seconds on Normal and two thirds of a second on Hard.
+In Cinderfall Caldera, dash across each cracked orange shelf and jump
+from the edge. They drop after 0.45 seconds on Normal or 0.375 seconds
+on Hard. After the second kite, dash across the shelf, jump twice and
+dash in midair to clear the long gap.
 Rest on dark basalt, ride steam vents and jump into turquoise updrafts.
 
 Esc pauses and opens the mixer. M toggles sound. R restarts the stage.

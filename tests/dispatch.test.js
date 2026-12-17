@@ -33,6 +33,18 @@ test('a splash beats a pending dash, expires quickly and gets a callback on reco
   assert.equal(d.next(run,22),undefined);
 });
 
+test('a meteor interrupts pending chatter without counting as a swim',()=>{
+  const d=new Dispatch();
+  const run=new Run(()=>{});
+  d.event('dash',run,0);
+  run.hits=run.falls=1;
+  d.event('hit',run,.1);
+  assert.equal(d.next(run,.5),undefined);
+  run.falls++;
+  d.event('splash',run,3);
+  assert.equal(d.next(run,3.4),'sea');
+});
+
 test('idle and reverse remarks need sustained behaviour and play once per run',()=>{
   const d=new Dispatch();
   const run=new Run(()=>{});

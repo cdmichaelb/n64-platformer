@@ -5,6 +5,8 @@ import {clamp01} from './stage.js';
 const finish = 370;
 const flags = [74,148,219,296];
 const springs = [44.7,121.5,223.5,301.4];
+const strikes = [[20,27],[58,69.5],[89,96],[126,133],[155.5,162.5],
+  [191,202.5],[236,243],[260,267],[317,324],[343,354.5]];
 const spans = [
   // The first two caps are a low staircase leading onto a fallen tree.
   [-14,9,0], [12.8,20.4,.95,'cap'], [24.4,30.7,2,'cap'],
@@ -93,6 +95,6 @@ const items=[
   ...[[62.8,11.4],[196,9.56],[348,10.54]].map(([x,y])=>({x,y,kind:'kite'}))
 ];
 export const hollow={
-  id:2, name:'Sporelight Hollow', spans, flags, springs, spores, finish, floorAt,
+  id:2, name:'Sporelight Hollow', spans, flags, springs, strikes, spores, finish, floorAt,
   rings, items, caveAmount, obstruction
 };

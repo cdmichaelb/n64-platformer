@@ -14,6 +14,7 @@ import {createIce} from './ice.js';
 import {createNeon} from './neon.js';
 import {createCircuit} from './circuit.js';
 import {createLifts} from './lifts.js';
+import {createProjectile} from './projectile.js';
 
 export function view() {
   const canvas=document.querySelector('#bay');
@@ -59,6 +60,7 @@ export function view() {
     return course;
   }
   const fx=particles(actors);
+  const projectile=createProjectile(actors);
   const hero=createHero();
   actors.add(hero.root);
   const shadow=new T.Mesh(new T.CircleGeometry(.46,18),new T.MeshBasicMaterial({
@@ -129,6 +131,7 @@ export function view() {
     terrain?.(t,run,reduced);
     lifts?.(t,run,reduced,camera);
     props(t,run,reduced);
+    projectile(run,reduced);
     coins(t,run);
     fx.update(dt);
     renderer.render(scene,camera);
