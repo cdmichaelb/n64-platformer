@@ -1,0 +1,3410 @@
+{
+  "rate": 24000,
+  "clips": {
+    "bay": [
+      {
+        "offset": 0,
+        "frames": 71253,
+        "text": "One parcel. Several inconvenient islands.",
+        "replies": [
+          {
+            "offset": 71253,
+            "frames": 37101,
+            "text": "Have we tried one island?",
+            "comebacks": [
+              {
+                "offset": 108354,
+                "frames": 45598,
+                "text": "We did. At low tide."
+              },
+              {
+                "offset": 153952,
+                "frames": 45663,
+                "text": "It was one before the storm."
+              }
+            ]
+          },
+          {
+            "offset": 199615,
+            "frames": 44196,
+            "text": "Right. I'll grow wings.",
+            "comebacks": [
+              {
+                "offset": 243811,
+                "frames": 37459,
+                "text": "You'll need a flight permit."
+              },
+              {
+                "offset": 281270,
+                "frames": 54180,
+                "text": "Wings are a uniform violation."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 335450,
+        "frames": 49231,
+        "text": "Morning, Pip. Mind the gaps.",
+        "replies": [
+          {
+            "offset": 384681,
+            "frames": 33475,
+            "text": "Oh, you mean the ocean?",
+            "comebacks": [
+              {
+                "offset": 418156,
+                "frames": 36764,
+                "text": "It's a gap with fish."
+              },
+              {
+                "offset": 454920,
+                "frames": 42394,
+                "text": "It's smaller on the map."
+              }
+            ]
+          },
+          {
+            "offset": 497314,
+            "frames": 33559,
+            "text": "I was aiming for those.",
+            "comebacks": [
+              {
+                "offset": 530873,
+                "frames": 48978,
+                "text": "Your accuracy's been noted."
+              },
+              {
+                "offset": 579851,
+                "frames": 32083,
+                "text": "Do try to miss."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 611934,
+        "frames": 82777,
+        "text": "Lovely day for a delivery. Terrible day for bridges.",
+        "replies": [
+          {
+            "offset": 694711,
+            "frames": 45744,
+            "text": "Next time, let's deliver a bridge.",
+            "comebacks": [
+              {
+                "offset": 740455,
+                "frames": 28038,
+                "text": "You're carrying it."
+              },
+              {
+                "offset": 768493,
+                "frames": 48527,
+                "text": "Fine. First class or second?"
+              }
+            ]
+          },
+          {
+            "offset": 817020,
+            "frames": 52384,
+            "text": "Great. I'll just walk on water.",
+            "comebacks": [
+              {
+                "offset": 869404,
+                "frames": 53803,
+                "text": "Splendid. I'll cancel the ferry."
+              },
+              {
+                "offset": 923207,
+                "frames": 34715,
+                "text": "Mind the deep end."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hollow": [
+      {
+        "offset": 957922,
+        "frames": 63032,
+        "text": "Sporelight Hollow. Everyone's on nights.",
+        "replies": [
+          {
+            "offset": 1020954,
+            "frames": 37675,
+            "text": "Nobody told my eyelids.",
+            "comebacks": [
+              {
+                "offset": 1058629,
+                "frames": 46940,
+                "text": "They were closed when I called."
+              },
+              {
+                "offset": 1105569,
+                "frames": 35670,
+                "text": "I left them a note."
+              }
+            ]
+          },
+          {
+            "offset": 1141239,
+            "frames": 52108,
+            "text": "Perfect. I was sick of sleeping.",
+            "comebacks": [
+              {
+                "offset": 1193347,
+                "frames": 41055,
+                "text": "I'll cancel your bed."
+              },
+              {
+                "offset": 1234402,
+                "frames": 45890,
+                "text": "Excellent. You're on tomorrow."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 1280292,
+        "frames": 74484,
+        "text": "Night shift, Pip. The mushrooms are expecting you.",
+        "replies": [
+          {
+            "offset": 1354776,
+            "frames": 33758,
+            "text": "Did they save me a seat?",
+            "comebacks": [
+              {
+                "offset": 1388534,
+                "frames": 40009,
+                "text": "Yes. A toadstool."
+              },
+              {
+                "offset": 1428543,
+                "frames": 43286,
+                "text": "It's growing as we speak."
+              }
+            ]
+          },
+          {
+            "offset": 1471829,
+            "frames": 49551,
+            "text": "Nice. My first fan club.",
+            "comebacks": [
+              {
+                "offset": 1521380,
+                "frames": 36479,
+                "text": "They meet in the dark."
+              },
+              {
+                "offset": 1557859,
+                "frames": 40959,
+                "text": "They've asked for a refund."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 1598818,
+        "frames": 66604,
+        "text": "Follow the lights. Most of them are friendly.",
+        "replies": [
+          {
+            "offset": 1665422,
+            "frames": 44963,
+            "text": "Sorry. Most of them?",
+            "comebacks": [
+              {
+                "offset": 1710385,
+                "frames": 33716,
+                "text": "One's a train."
+              },
+              {
+                "offset": 1744101,
+                "frames": 43370,
+                "text": "Avoid the one with teeth."
+              }
+            ]
+          },
+          {
+            "offset": 1787471,
+            "frames": 28139,
+            "text": "Love those odds.",
+            "comebacks": [
+              {
+                "offset": 1815610,
+                "frames": 31113,
+                "text": "So do the lights."
+              },
+              {
+                "offset": 1846723,
+                "frames": 37809,
+                "text": "I've backed the mushrooms."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "dash": [
+      {
+        "offset": 1884532,
+        "frames": 58061,
+        "text": "Posthaste. Yes, precisely that.",
+        "replies": [
+          {
+            "offset": 1942593,
+            "frames": 36798,
+            "text": "I preferred regular mail.",
+            "comebacks": [
+              {
+                "offset": 1979391,
+                "frames": 36177,
+                "text": "We've sold the donkey."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 2015568,
+        "frames": 51344,
+        "text": "Oh, we're doing express delivery!",
+        "replies": [
+          {
+            "offset": 2066912,
+            "frames": 48061,
+            "text": "Wow. You sound exhausted.",
+            "comebacks": [
+              {
+                "offset": 2114973,
+                "frames": 41524,
+                "text": "I underlined it twice."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 2156497,
+        "frames": 41055,
+        "text": "I've just lost my hat.",
+        "replies": [
+          {
+            "offset": 2197552,
+            "frames": 27575,
+            "text": "Your hat's winning.",
+            "comebacks": [
+              {
+                "offset": 2225127,
+                "frames": 36994,
+                "text": "It's after your job."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "branch": [
+      {
+        "offset": 2262121,
+        "frames": 37337,
+        "text": "Ah, the branch office.",
+        "replies": [
+          {
+            "offset": 2299458,
+            "frames": 40620,
+            "text": "Been saving that one all night?",
+            "comebacks": [
+              {
+                "offset": 2340078,
+                "frames": 37409,
+                "text": "Since it was a sapling."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 2377487,
+        "frames": 43314,
+        "text": "I'll log that as a bridge.",
+        "replies": [
+          {
+            "offset": 2420801,
+            "frames": 39754,
+            "text": "That's a stick with ambitions.",
+            "comebacks": [
+              {
+                "offset": 2460555,
+                "frames": 37945,
+                "text": "It's applied for a post."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "spring": [
+      {
+        "offset": 2498500,
+        "frames": 46960,
+        "text": "That's one way to skip the queue.",
+        "replies": [
+          {
+            "offset": 2545460,
+            "frames": 27693,
+            "text": "I'm the whole line!",
+            "comebacks": [
+              {
+                "offset": 2573153,
+                "frames": 31827,
+                "text": "Then you're next."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 2604980,
+        "frames": 34552,
+        "text": "Ah. The scenic route.",
+        "replies": [
+          {
+            "offset": 2639532,
+            "frames": 48413,
+            "text": "Sure. If I open my eyes.",
+            "comebacks": [
+              {
+                "offset": 2687945,
+                "frames": 42396,
+                "text": "I'll send you a postcard."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 2730341,
+        "frames": 57694,
+        "text": "Do we charge extra for altitude?",
+        "replies": [
+          {
+            "offset": 2788035,
+            "frames": 29477,
+            "text": "Do I get a raise?",
+            "comebacks": [
+              {
+                "offset": 2817512,
+                "frames": 26496,
+                "text": "You're having it."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mushroom": [
+      {
+        "offset": 2844008,
+        "frames": 65606,
+        "text": "Forwarded by mushroom. How very modern.",
+        "replies": [
+          {
+            "offset": 2909614,
+            "frames": 34479,
+            "text": "Does it come with tracking?",
+            "comebacks": [
+              {
+                "offset": 2944093,
+                "frames": 40380,
+                "text": "Yes. You're the little dot."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 2984473,
+        "frames": 60681,
+        "text": "Our third-best mushroom. Usually.",
+        "replies": [
+          {
+            "offset": 3045154,
+            "frames": 40554,
+            "text": "What happened to the first two?",
+            "comebacks": [
+              {
+                "offset": 3085708,
+                "frames": 45394,
+                "text": "A rather good risotto."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 3131102,
+        "frames": 63939,
+        "text": "I ordered a lift. They sent a fungus.",
+        "replies": [
+          {
+            "offset": 3195041,
+            "frames": 34637,
+            "text": "Does it stop at my floor?",
+            "comebacks": [
+              {
+                "offset": 3229678,
+                "frames": 42759,
+                "text": "Briefly. On the way down."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "bloom": [
+      {
+        "offset": 3272437,
+        "frames": 40924,
+        "text": "Your connecting flight, sir.",
+        "replies": [
+          {
+            "offset": 3313361,
+            "frames": 32984,
+            "text": "I booked a window seat.",
+            "comebacks": [
+              {
+                "offset": 3346345,
+                "frames": 50341,
+                "text": "We upgraded you to outside."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 3396686,
+        "frames": 56273,
+        "text": "And they said spores couldn't carry the post.",
+        "replies": [
+          {
+            "offset": 3452959,
+            "frames": 47862,
+            "text": "Great. They can take my shift.",
+            "comebacks": [
+              {
+                "offset": 3500821,
+                "frames": 39001,
+                "text": "They've formed a union."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 3539822,
+        "frames": 48252,
+        "text": "Oh, good. The air's working.",
+        "replies": [
+          {
+            "offset": 3588074,
+            "frames": 41424,
+            "text": "Lucky me, I breathe that stuff.",
+            "comebacks": [
+              {
+                "offset": 3629498,
+                "frames": 55620,
+                "text": "First lungful's complimentary."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "chain": [
+      {
+        "offset": 3685118,
+        "frames": 75700,
+        "text": "Two connections. Both on time. Extraordinary.",
+        "replies": [
+          {
+            "offset": 3760818,
+            "frames": 33011,
+            "text": "Try to hide your shock.",
+            "comebacks": [
+              {
+                "offset": 3793829,
+                "frames": 45664,
+                "text": "I've spilt very little tea."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 3839493,
+        "frames": 67499,
+        "text": "You made the connection! I owe someone a fiver.",
+        "replies": [
+          {
+            "offset": 3906992,
+            "frames": 30262,
+            "text": "You bet against me?",
+            "comebacks": [
+              {
+                "offset": 3937254,
+                "frames": 40432,
+                "text": "Your gran set the odds."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "flag": [
+      {
+        "offset": 3977686,
+        "frames": 41657,
+        "text": "I'll keep your place, Pip.",
+        "replies": [
+          {
+            "offset": 4019343,
+            "frames": 33616,
+            "text": "Could you run it instead?",
+            "comebacks": [
+              {
+                "offset": 4052959,
+                "frames": 42993,
+                "text": "My headset won't reach."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 4095952,
+        "frames": 42505,
+        "text": "Right. I've put a pin in it.",
+        "replies": [
+          {
+            "offset": 4138457,
+            "frames": 35887,
+            "text": "Pointy end down, please.",
+            "comebacks": [
+              {
+                "offset": 4174344,
+                "frames": 32447,
+                "text": "Now you tell me."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 4206791,
+        "frames": 55901,
+        "text": "Address confirmed. More or less.",
+        "replies": [
+          {
+            "offset": 4262692,
+            "frames": 31812,
+            "text": "Well, that's reassuring.",
+            "comebacks": [
+              {
+                "offset": 4294504,
+                "frames": 51196,
+                "text": "I'll put you down as reassured."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "kite": [
+      {
+        "offset": 4345700,
+        "frames": 55378,
+        "text": "A little something for the air mail.",
+        "replies": [
+          {
+            "offset": 4401078,
+            "frames": 32143,
+            "text": "Think it'll carry me?",
+            "comebacks": [
+              {
+                "offset": 4433221,
+                "frames": 43267,
+                "text": "How heavy was your breakfast?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 4476488,
+        "frames": 67817,
+        "text": "Excellent catch. Can you do that with my hat?",
+        "replies": [
+          {
+            "offset": 4544305,
+            "frames": 43491,
+            "text": "Sure. What's the bounty?",
+            "comebacks": [
+              {
+                "offset": 4587796,
+                "frames": 44526,
+                "text": "One slightly smaller hat."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 4632322,
+        "frames": 53994,
+        "text": "A kite! Just what the wind ordered.",
+        "replies": [
+          {
+            "offset": 4686316,
+            "frames": 39062,
+            "text": "Then the wind can sign for it.",
+            "comebacks": [
+              {
+                "offset": 4725378,
+                "frames": 45580,
+                "text": "It initialled three counties."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "sea": [
+      {
+        "offset": 4770958,
+        "frames": 38960,
+        "text": "The tide's signed for it.",
+        "replies": [
+          {
+            "offset": 4809918,
+            "frames": 35436,
+            "text": "Hope the ink's waterproof.",
+            "comebacks": [
+              {
+                "offset": 4845354,
+                "frames": 45507,
+                "text": "Very. The paper isn't."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 4890861,
+        "frames": 28705,
+        "text": "Ah. Sea mail.",
+        "replies": [
+          {
+            "offset": 4919566,
+            "frames": 50462,
+            "text": "Hilarious. Towel, please.",
+            "comebacks": [
+              {
+                "offset": 4970028,
+                "frames": 41634,
+                "text": "Allow three working days."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 5011662,
+        "frames": 60010,
+        "text": "The pier did end rather abruptly.",
+        "replies": [
+          {
+            "offset": 5071672,
+            "frames": 37492,
+            "text": "Love the advance warning.",
+            "comebacks": [
+              {
+                "offset": 5109164,
+                "frames": 45999,
+                "text": "It left here on Tuesday."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "pond": [
+      {
+        "offset": 5155163,
+        "frames": 49829,
+        "text": "The pond isn't a postbox.",
+        "replies": [
+          {
+            "offset": 5204992,
+            "frames": 36748,
+            "text": "Then why's my mail in it?",
+            "comebacks": [
+              {
+                "offset": 5241740,
+                "frames": 39159,
+                "text": "I was hoping you'd know."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 5280899,
+        "frames": 78002,
+        "text": "I said mind the pond. Did I say that out loud?",
+        "replies": [
+          {
+            "offset": 5358901,
+            "frames": 39720,
+            "text": "About one splash too late.",
+            "comebacks": [
+              {
+                "offset": 5398621,
+                "frames": 38889,
+                "text": "I'll backdate the warning."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 5437510,
+        "frames": 51740,
+        "text": "Well, the moss needed watering.",
+        "replies": [
+          {
+            "offset": 5489250,
+            "frames": 36724,
+            "text": "So I brought the whole pond.",
+            "comebacks": [
+              {
+                "offset": 5525974,
+                "frames": 39538,
+                "text": "Do take the ducks back."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tide": [
+      {
+        "offset": 5565512,
+        "frames": 49067,
+        "text": "The sea's a repeat customer.",
+        "replies": [
+          {
+            "offset": 5614579,
+            "frames": 44453,
+            "text": "Great. Where's my tip?",
+            "comebacks": [
+              {
+                "offset": 5659032,
+                "frames": 48203,
+                "text": "Here's one. Jump sooner."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 5707235,
+        "frames": 58203,
+        "text": "I think the tide knows you by name.",
+        "replies": [
+          {
+            "offset": 5765438,
+            "frames": 29554,
+            "text": "It calls me Bob.",
+            "comebacks": [
+              {
+                "offset": 5794992,
+                "frames": 40271,
+                "text": "Only when you surface."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "again": [
+      {
+        "offset": 5835263,
+        "frames": 65208,
+        "text": "Back so soon? The fish will be delighted.",
+        "replies": [
+          {
+            "offset": 5900471,
+            "frames": 33185,
+            "text": "I'm huge with the fish.",
+            "comebacks": [
+              {
+                "offset": 5933656,
+                "frames": 46450,
+                "text": "They're selling little goggles."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 5980106,
+        "frames": 40473,
+        "text": "I've kept your towel warm.",
+        "replies": [
+          {
+            "offset": 6020579,
+            "frames": 31499,
+            "text": "Could've warmed the pond.",
+            "comebacks": [
+              {
+                "offset": 6052078,
+                "frames": 45078,
+                "text": "I've only got one kettle."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 6097156,
+        "frames": 58605,
+        "text": "I'm putting you down for swimming lessons.",
+        "replies": [
+          {
+            "offset": 6155761,
+            "frames": 34655,
+            "text": "Let's start with floating.",
+            "comebacks": [
+              {
+                "offset": 6190416,
+                "frames": 40756,
+                "text": "I'll lend you my armbands."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 6231172,
+        "frames": 53441,
+        "text": "We've had a lovely letter from the fish.",
+        "replies": [
+          {
+            "offset": 6284613,
+            "frames": 30751,
+            "text": "Was the ink running?",
+            "comebacks": [
+              {
+                "offset": 6315364,
+                "frames": 38460,
+                "text": "Yes. Quite a good pace."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "recovery": [
+      {
+        "offset": 6353824,
+        "frames": 62750,
+        "text": "There we are. I'll stand down the lifeboat.",
+        "replies": [
+          {
+            "offset": 6416574,
+            "frames": 34472,
+            "text": "Leave the engine running.",
+            "comebacks": [
+              {
+                "offset": 6451046,
+                "frames": 41138,
+                "text": "I'll tell the man rowing."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 6492184,
+        "frames": 60693,
+        "text": "You did it! I'll give the fish your regards.",
+        "replies": [
+          {
+            "offset": 6552877,
+            "frames": 31695,
+            "text": "They've seen enough of me.",
+            "comebacks": [
+              {
+                "offset": 6584572,
+                "frames": 39262,
+                "text": "They did mention that."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 6623834,
+        "frames": 57395,
+        "text": "I knew you'd make it. Eventually.",
+        "replies": [
+          {
+            "offset": 6681229,
+            "frames": 45970,
+            "text": "You almost made that sound nice.",
+            "comebacks": [
+              {
+                "offset": 6727199,
+                "frames": 55864,
+                "text": "I'll try again. Eventually."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idle": [
+      {
+        "offset": 6783063,
+        "frames": 58540,
+        "text": "Take five. I'll blame the paperwork.",
+        "replies": [
+          {
+            "offset": 6841603,
+            "frames": 49336,
+            "text": "Make it ten. Double-sided.",
+            "comebacks": [
+              {
+                "offset": 6890939,
+                "frames": 40709,
+                "text": "Take five on each side."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 6931648,
+        "frames": 51711,
+        "text": "If anyone asks, we're sorting.",
+        "replies": [
+          {
+            "offset": 6983359,
+            "frames": 37361,
+            "text": "Sorting out my priorities.",
+            "comebacks": [
+              {
+                "offset": 7020720,
+                "frames": 44904,
+                "text": "Did the post make the list?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 7065624,
+        "frames": 45647,
+        "text": "Still quicker than the last chap.",
+        "replies": [
+          {
+            "offset": 7111271,
+            "frames": 26102,
+            "text": "Was he a stamp?",
+            "comebacks": [
+              {
+                "offset": 7137373,
+                "frames": 45175,
+                "text": "He was attached to the job."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "reverse": [
+      {
+        "offset": 7182548,
+        "frames": 41365,
+        "text": "Returning to sender?",
+        "replies": [
+          {
+            "offset": 7223913,
+            "frames": 33817,
+            "text": "I'm returning this route.",
+            "comebacks": [
+              {
+                "offset": 7257730,
+                "frames": 53233,
+                "text": "Still got the original packaging?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 7310963,
+        "frames": 41107,
+        "text": "Did we leave the iron on?",
+        "replies": [
+          {
+            "offset": 7352070,
+            "frames": 42324,
+            "text": "Bold of you to assume I iron.",
+            "comebacks": [
+              {
+                "offset": 7394394,
+                "frames": 50228,
+                "text": "I've seen your scarf. Fair."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cave": [
+      {
+        "offset": 7444622,
+        "frames": 51369,
+        "text": "Even the echo wants a receipt.",
+        "replies": [
+          {
+            "offset": 7495991,
+            "frames": 31128,
+            "text": "It can have a copy.",
+            "comebacks": [
+              {
+                "offset": 7527119,
+                "frames": 43089,
+                "text": "Make that two. Two."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 7570208,
+        "frames": 64986,
+        "text": "Lovely acoustics. Dreadful parking.",
+        "replies": [
+          {
+            "offset": 7635194,
+            "frames": 43923,
+            "text": "Wait. You drove here?",
+            "comebacks": [
+              {
+                "offset": 7679117,
+                "frames": 39907,
+                "text": "Yes. There's a road."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 7719024,
+        "frames": 58723,
+        "text": "No echo in here. In here.",
+        "replies": [
+          {
+            "offset": 7777747,
+            "frames": 52492,
+            "text": "Very convincing. Convincing.",
+            "comebacks": [
+              {
+                "offset": 7830239,
+                "frames": 44676,
+                "text": "You're both on probation."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "clean": [
+      {
+        "offset": 7874915,
+        "frames": 54419,
+        "text": "Flawless. I'll lodge a compliment.",
+        "replies": [
+          {
+            "offset": 7929334,
+            "frames": 34773,
+            "text": "I'll need that in writing.",
+            "comebacks": [
+              {
+                "offset": 7964107,
+                "frames": 33244,
+                "text": "You'll be delivering it."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 7997351,
+        "frames": 71657,
+        "text": "Every last one. You've made the rest of us look bad.",
+        "replies": [
+          {
+            "offset": 8069008,
+            "frames": 27445,
+            "text": "Want me to trip?",
+            "comebacks": [
+              {
+                "offset": 8096453,
+                "frames": 42167,
+                "text": "Just limp past the office."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "haul": [
+      {
+        "offset": 8138620,
+        "frames": 67007,
+        "text": "All present and correct. Slightly damp.",
+        "replies": [
+          {
+            "offset": 8205627,
+            "frames": 39089,
+            "text": "My socks would like a word.",
+            "comebacks": [
+              {
+                "offset": 8244716,
+                "frames": 46384,
+                "text": "Let them air their grievances."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 8291100,
+        "frames": 58113,
+        "text": "Every last one. Even the wet ones.",
+        "replies": [
+          {
+            "offset": 8349213,
+            "frames": 30761,
+            "text": "Those cost extra.",
+            "comebacks": [
+              {
+                "offset": 8379974,
+                "frames": 43392,
+                "text": "Naturally. Water weight."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "finishBay": [
+      {
+        "offset": 8423366,
+        "frames": 54062,
+        "text": "The whole bay heard that. Good.",
+        "replies": [
+          {
+            "offset": 8477428,
+            "frames": 34741,
+            "text": "What? I can't hear you!",
+            "comebacks": [
+              {
+                "offset": 8512169,
+                "frames": 51903,
+                "text": "Pity. I did mention a bonus."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 8564072,
+        "frames": 62865,
+        "text": "Delivered! Now, where did we park the boat?",
+        "replies": [
+          {
+            "offset": 8626937,
+            "frames": 43005,
+            "text": "Wait. We had a boat?!",
+            "comebacks": [
+              {
+                "offset": 8669942,
+                "frames": 53048,
+                "text": "Yes. You kept swimming past it."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "finishHollow": [
+      {
+        "offset": 8722990,
+        "frames": 65018,
+        "text": "Night post delivered. Home for breakfast.",
+        "replies": [
+          {
+            "offset": 8788008,
+            "frames": 37566,
+            "text": "I'm billing you for pancakes.",
+            "comebacks": [
+              {
+                "offset": 8825574,
+                "frames": 51858,
+                "text": "Syrup needs a second signature."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 8877432,
+        "frames": 43352,
+        "text": "That should wake the mushrooms.",
+        "replies": [
+          {
+            "offset": 8920784,
+            "frames": 46820,
+            "text": "Perfect. They owe me a lift.",
+            "comebacks": [
+              {
+                "offset": 8967604,
+                "frames": 41868,
+                "text": "They've just gone back to bed."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neon": [
+      {
+        "offset": 9009472,
+        "frames": 64124,
+        "text": "Neon Overdrive. Mind the traffic.",
+        "replies": [
+          {
+            "offset": 9073596,
+            "frames": 30771,
+            "text": "We're above the traffic.",
+            "comebacks": [
+              {
+                "offset": 9104367,
+                "frames": 36446,
+                "text": "So are the buses."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 9140813,
+        "frames": 71467,
+        "text": "Evening, Pip. The whole city's gone wireless.",
+        "replies": [
+          {
+            "offset": 9212280,
+            "frames": 33617,
+            "text": "Then what's in the bag?",
+            "comebacks": [
+              {
+                "offset": 9245897,
+                "frames": 43287,
+                "text": "Three miles of cable."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 9289184,
+        "frames": 55467,
+        "text": "Welcome to the city of tomorrow.",
+        "replies": [
+          {
+            "offset": 9344651,
+            "frames": 49538,
+            "text": "Great. I'm a whole day early.",
+            "comebacks": [
+              {
+                "offset": 9394189,
+                "frames": 42872,
+                "text": "It was due yesterday."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonBoost": [
+      {
+        "offset": 9437061,
+        "frames": 51108,
+        "text": "Express delivery engaged.",
+        "replies": [
+          {
+            "offset": 9488169,
+            "frames": 32720,
+            "text": "Do I get a say in this?",
+            "comebacks": [
+              {
+                "offset": 9520889,
+                "frames": 33645,
+                "text": "You just used it."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 9554534,
+        "frames": 58688,
+        "text": "Speed limit waived for postal staff.",
+        "replies": [
+          {
+            "offset": 9613222,
+            "frames": 33348,
+            "text": "How about a seat belt?",
+            "comebacks": [
+              {
+                "offset": 9646570,
+                "frames": 32820,
+                "text": "You'd need a seat."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonLift": [
+      {
+        "offset": 9679390,
+        "frames": 67084,
+        "text": "Magnetic lift. No strings attached.",
+        "replies": [
+          {
+            "offset": 9746474,
+            "frames": 36262,
+            "text": "Then what's pulling my tail?",
+            "comebacks": [
+              {
+                "offset": 9782736,
+                "frames": 24497,
+                "text": "Your keys."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 9807233,
+        "frames": 66895,
+        "text": "Lift online. Lovely bit of engineering.",
+        "replies": [
+          {
+            "offset": 9874128,
+            "frames": 26813,
+            "text": "It just threw me.",
+            "comebacks": [
+              {
+                "offset": 9900941,
+                "frames": 35684,
+                "text": "That's the lovely bit."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonPair": [
+      {
+        "offset": 9936625,
+        "frames": 64173,
+        "text": "Two lifts, one very expensive shortcut.",
+        "replies": [
+          {
+            "offset": 10000798,
+            "frames": 34790,
+            "text": "What happened to the stairs?",
+            "comebacks": [
+              {
+                "offset": 10035588,
+                "frames": 40764,
+                "text": "We sold them for parts."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 10076352,
+        "frames": 60786,
+        "text": "Both relays linked. Good signal.",
+        "replies": [
+          {
+            "offset": 10137138,
+            "frames": 35756,
+            "text": "Can you hear me complaining?",
+            "comebacks": [
+              {
+                "offset": 10172894,
+                "frames": 30624,
+                "text": "In stereo."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonTriple": [
+      {
+        "offset": 10203518,
+        "frames": 54686,
+        "text": "Three in a row! Cleared for landing.",
+        "replies": [
+          {
+            "offset": 10258204,
+            "frames": 38634,
+            "text": "Where's my pilot's license?",
+            "comebacks": [
+              {
+                "offset": 10296838,
+                "frames": 31232,
+                "text": "It's in the post."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 10328070,
+        "frames": 55369,
+        "text": "Triple link! The crowd goes wild.",
+        "replies": [
+          {
+            "offset": 10383439,
+            "frames": 30733,
+            "text": "That's a cooling fan.",
+            "comebacks": [
+              {
+                "offset": 10414172,
+                "frames": 33421,
+                "text": "Your biggest fan."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonCrash": [
+      {
+        "offset": 10447593,
+        "frames": 57016,
+        "text": "Restoring courier from the cloud.",
+        "replies": [
+          {
+            "offset": 10504609,
+            "frames": 36513,
+            "text": "Did you back up my dignity?",
+            "comebacks": [
+              {
+                "offset": 10541122,
+                "frames": 40228,
+                "text": "Insufficient storage."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 10581350,
+        "frames": 56750,
+        "text": "Connection lost. Trying again.",
+        "replies": [
+          {
+            "offset": 10638100,
+            "frames": 32985,
+            "text": "Try adding a floor.",
+            "comebacks": [
+              {
+                "offset": 10671085,
+                "frames": 38401,
+                "text": "That's a premium feature."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 10709486,
+        "frames": 41603,
+        "text": "Pip, you've gone off the grid.",
+        "replies": [
+          {
+            "offset": 10751089,
+            "frames": 46062,
+            "text": "Great. I'm on vacation.",
+            "comebacks": [
+              {
+                "offset": 10797151,
+                "frames": 36812,
+                "text": "You've got eight seconds."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonAgain": [
+      {
+        "offset": 10833963,
+        "frames": 57683,
+        "text": "Another crash. Shall I file a report?",
+        "replies": [
+          {
+            "offset": 10891646,
+            "frames": 31507,
+            "text": "Just send the usual.",
+            "comebacks": [
+              {
+                "offset": 10923153,
+                "frames": 38196,
+                "text": "I've made it a shortcut."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 10961349,
+        "frames": 44794,
+        "text": "Gravity's still online.",
+        "replies": [
+          {
+            "offset": 11006143,
+            "frames": 29484,
+            "text": "Can we unplug it?",
+            "comebacks": [
+              {
+                "offset": 11035627,
+                "frames": 42244,
+                "text": "It's on battery power."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonFlag": [
+      {
+        "offset": 11077871,
+        "frames": 70493,
+        "text": "Courier saved. Overwrite previous courier?",
+        "replies": [
+          {
+            "offset": 11148364,
+            "frames": 28831,
+            "text": "I liked that guy.",
+            "comebacks": [
+              {
+                "offset": 11177195,
+                "frames": 28432,
+                "text": "He was slower."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 11205627,
+        "frames": 63115,
+        "text": "Checkpoint synced. Smile for the scanner.",
+        "replies": [
+          {
+            "offset": 11268742,
+            "frames": 41737,
+            "text": "Can we use my old photo?",
+            "comebacks": [
+              {
+                "offset": 11310479,
+                "frames": 34018,
+                "text": "With the haircut?"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonKite": [
+      {
+        "offset": 11344497,
+        "frames": 61231,
+        "text": "A paper kite! Look at that resolution.",
+        "replies": [
+          {
+            "offset": 11405728,
+            "frames": 35959,
+            "text": "Wait till you see it fold.",
+            "comebacks": [
+              {
+                "offset": 11441687,
+                "frames": 32307,
+                "text": "Is that a feature?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 11473994,
+        "frames": 67276,
+        "text": "Kite acquired. No batteries required.",
+        "replies": [
+          {
+            "offset": 11541270,
+            "frames": 42604,
+            "text": "Finally, something I can fix.",
+            "comebacks": [
+              {
+                "offset": 11583874,
+                "frames": 35914,
+                "text": "With what, sticky tape?"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonTunnel": [
+      {
+        "offset": 11619788,
+        "frames": 47291,
+        "text": "We're inside the power grid.",
+        "replies": [
+          {
+            "offset": 11667079,
+            "frames": 39524,
+            "text": "I can taste the electricity.",
+            "comebacks": [
+              {
+                "offset": 11706603,
+                "frames": 38621,
+                "text": "Stop licking the rails."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 11745224,
+        "frames": 56579,
+        "text": "Signal's a bit fuzzy in this tunnel.",
+        "replies": [
+          {
+            "offset": 11801803,
+            "frames": 55040,
+            "text": "You're breaking up. How tragic.",
+            "comebacks": [
+              {
+                "offset": 11856843,
+                "frames": 28599,
+                "text": "I heard that."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonPad": [
+      {
+        "offset": 11885442,
+        "frames": 51690,
+        "text": "Rooftop launch authorised.",
+        "replies": [
+          {
+            "offset": 11937132,
+            "frames": 32930,
+            "text": "A little late for that.",
+            "comebacks": [
+              {
+                "offset": 11970062,
+                "frames": 40727,
+                "text": "The form just loaded."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 12010789,
+        "frames": 63589,
+        "text": "Going up. Next stop, the stratosphere.",
+        "replies": [
+          {
+            "offset": 12074378,
+            "frames": 35650,
+            "text": "I pressed the lobby button.",
+            "comebacks": [
+              {
+                "offset": 12110028,
+                "frames": 40263,
+                "text": "It's a very tall lobby."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonBack": [
+      {
+        "offset": 12150291,
+        "frames": 57186,
+        "text": "Navigation says to turn around.",
+        "replies": [
+          {
+            "offset": 12207477,
+            "frames": 42677,
+            "text": "So did my survival instinct.",
+            "comebacks": [
+              {
+                "offset": 12250154,
+                "frames": 42706,
+                "text": "Which one are we following?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 12292860,
+        "frames": 37991,
+        "text": "Recalculating route.",
+        "replies": [
+          {
+            "offset": 12330851,
+            "frames": 54928,
+            "text": "Take your time. I live here now.",
+            "comebacks": [
+              {
+                "offset": 12385779,
+                "frames": 40344,
+                "text": "I'll forward your post."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonIdle": [
+      {
+        "offset": 12426123,
+        "frames": 48178,
+        "text": "Entering power saving mode.",
+        "replies": [
+          {
+            "offset": 12474301,
+            "frames": 48164,
+            "text": "Wake me when they invent teleporting.",
+            "comebacks": [
+              {
+                "offset": 12522465,
+                "frames": 45284,
+                "text": "They did. It's expensive."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 12567749,
+        "frames": 68106,
+        "text": "Still there, Pip? Or is the screen frozen?",
+        "replies": [
+          {
+            "offset": 12635855,
+            "frames": 23608,
+            "text": "I'm buffering.",
+            "comebacks": [
+              {
+                "offset": 12659463,
+                "frames": 27583,
+                "text": "Try blinking."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonWin": [
+      {
+        "offset": 12687046,
+        "frames": 70235,
+        "text": "Delivery confirmed. The city's lighting up!",
+        "replies": [
+          {
+            "offset": 12757281,
+            "frames": 31872,
+            "text": "That was the off switch.",
+            "comebacks": [
+              {
+                "offset": 12789153,
+                "frames": 25004,
+                "text": "Oh, dear."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 12814157,
+        "frames": 62589,
+        "text": "Night shift complete. Any feedback?",
+        "replies": [
+          {
+            "offset": 12876746,
+            "frames": 40252,
+            "text": "Yeah. More floor.",
+            "comebacks": [
+              {
+                "offset": 12916998,
+                "frames": 41737,
+                "text": "I'll pass that upstairs."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 12958735,
+        "frames": 62861,
+        "text": "Parcel delivered. The future is here.",
+        "replies": [
+          {
+            "offset": 13021596,
+            "frames": 30034,
+            "text": "Does it come with a tip?",
+            "comebacks": [
+              {
+                "offset": 13051630,
+                "frames": 39753,
+                "text": "Just a charging cable."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "neonPerfect": [
+      {
+        "offset": 13091383,
+        "frames": 69272,
+        "text": "Every last pickup. The lights are all yours.",
+        "replies": [
+          {
+            "offset": 13160655,
+            "frames": 32436,
+            "text": "Can I dim them a little?",
+            "comebacks": [
+              {
+                "offset": 13193091,
+                "frames": 33559,
+                "text": "I've lost the remote."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 13226650,
+        "frames": 64058,
+        "text": "Full collection! You've broken the scoreboard.",
+        "replies": [
+          {
+            "offset": 13290708,
+            "frames": 40447,
+            "text": "Have you tried restarting it?",
+            "comebacks": [
+              {
+                "offset": 13331155,
+                "frames": 35825,
+                "text": "It's running the city."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frost": [
+      {
+        "offset": 13366980,
+        "frames": 76947,
+        "text": "Welcome to Frostbell Pass. Did you pack a coat?",
+        "replies": [
+          {
+            "offset": 13443927,
+            "frames": 23624,
+            "text": "I'm wearing it.",
+            "comebacks": [
+              {
+                "offset": 13467551,
+                "frames": 40599,
+                "text": "I meant a second one."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 13508150,
+        "frames": 67379,
+        "text": "Morning, Pip. Fresh powder all the way up.",
+        "replies": [
+          {
+            "offset": 13575529,
+            "frames": 46999,
+            "text": "Great. Where'd the road go?",
+            "comebacks": [
+              {
+                "offset": 13622528,
+                "frames": 39511,
+                "text": "About six feet down."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 13662039,
+        "frames": 60504,
+        "text": "One hot chocolate for the summit, please.",
+        "replies": [
+          {
+            "offset": 13722543,
+            "frames": 41387,
+            "text": "You sent me up here for a drink?",
+            "comebacks": [
+              {
+                "offset": 13763930,
+                "frames": 34286,
+                "text": "With marshmallows."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostIce": [
+      {
+        "offset": 13798216,
+        "frames": 63529,
+        "text": "Mind the ice. Short, careful steps.",
+        "replies": [
+          {
+            "offset": 13861745,
+            "frames": 36520,
+            "text": "I'm not taking any steps.",
+            "comebacks": [
+              {
+                "offset": 13898265,
+                "frames": 36336,
+                "text": "Excellent restraint."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 13934601,
+        "frames": 61401,
+        "text": "Lovely glide, Pip. Very graceful.",
+        "replies": [
+          {
+            "offset": 13996002,
+            "frames": 30649,
+            "text": "I'm trying to stop.",
+            "comebacks": [
+              {
+                "offset": 14026651,
+                "frames": 37461,
+                "text": "Oh. Less graceful."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 14064112,
+        "frames": 42376,
+        "text": "The lake's frozen solid.",
+        "replies": [
+          {
+            "offset": 14106488,
+            "frames": 47966,
+            "text": "That's my entire braking system?",
+            "comebacks": [
+              {
+                "offset": 14154454,
+                "frames": 35137,
+                "text": "You could try a tree."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostSnow": [
+      {
+        "offset": 14189591,
+        "frames": 54189,
+        "text": "Back on snow. How's the grip?",
+        "replies": [
+          {
+            "offset": 14243780,
+            "frames": 45449,
+            "text": "My feet just passed the rest of me.",
+            "comebacks": [
+              {
+                "offset": 14289229,
+                "frames": 33030,
+                "text": "I'll mark it as good."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 14322259,
+        "frames": 36886,
+        "text": "Ah, solid ground.",
+        "replies": [
+          {
+            "offset": 14359145,
+            "frames": 37036,
+            "text": "Half of it's in my boots.",
+            "comebacks": [
+              {
+                "offset": 14396181,
+                "frames": 37546,
+                "text": "Leave some for the others."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostSpring": [
+      {
+        "offset": 14433727,
+        "frames": 61608,
+        "text": "Perfect takeoff! Now tuck in your tail.",
+        "replies": [
+          {
+            "offset": 14495335,
+            "frames": 38674,
+            "text": "It has its own flight plan.",
+            "comebacks": [
+              {
+                "offset": 14534009,
+                "frames": 40121,
+                "text": "Does it land before you?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 14574130,
+        "frames": 72222,
+        "text": "Lovely height. The ski team sent a scout.",
+        "replies": [
+          {
+            "offset": 14646352,
+            "frames": 34713,
+            "text": "I don't even have skis.",
+            "comebacks": [
+              {
+                "offset": 14681065,
+                "frames": 28921,
+                "text": "They noticed."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostLift": [
+      {
+        "offset": 14709986,
+        "frames": 48617,
+        "text": "That snowflake just carried you.",
+        "replies": [
+          {
+            "offset": 14758603,
+            "frames": 40950,
+            "text": "Can it take the parcel too?",
+            "comebacks": [
+              {
+                "offset": 14799553,
+                "frames": 37643,
+                "text": "It failed the interview."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 14837196,
+        "frames": 46597,
+        "text": "A little lift from the mountain.",
+        "replies": [
+          {
+            "offset": 14883793,
+            "frames": 44444,
+            "text": "Tell the mountain I prefer stairs.",
+            "comebacks": [
+              {
+                "offset": 14928237,
+                "frames": 44684,
+                "text": "It prefers avalanches."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostPair": [
+      {
+        "offset": 14972921,
+        "frames": 58686,
+        "text": "Two flakes in a row. Quite a drift.",
+        "replies": [
+          {
+            "offset": 15031607,
+            "frames": 44020,
+            "text": "Can I count that as two flights?",
+            "comebacks": [
+              {
+                "offset": 15075627,
+                "frames": 45236,
+                "text": "Only on your expenses."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 15120863,
+        "frames": 70402,
+        "text": "Beautiful double! The judges give it nine.",
+        "replies": [
+          {
+            "offset": 15191265,
+            "frames": 32649,
+            "text": "What cost me a point?",
+            "comebacks": [
+              {
+                "offset": 15223914,
+                "frames": 27856,
+                "text": "The screaming."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostTriple": [
+      {
+        "offset": 15251770,
+        "frames": 63051,
+        "text": "Three snowflakes! That's a course record.",
+        "replies": [
+          {
+            "offset": 15314821,
+            "frames": 34339,
+            "text": "Who's in second place?",
+            "comebacks": [
+              {
+                "offset": 15349160,
+                "frames": 46302,
+                "text": "A very surprised grouse."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 15395462,
+        "frames": 53384,
+        "text": "Triple lift! Take a bow, Pip.",
+        "replies": [
+          {
+            "offset": 15448846,
+            "frames": 39661,
+            "text": "I'm still looking for the ground.",
+            "comebacks": [
+              {
+                "offset": 15488507,
+                "frames": 32689,
+                "text": "It'll come to you."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostFall": [
+      {
+        "offset": 15521196,
+        "frames": 52934,
+        "text": "Pip? All I can see is a tail.",
+        "replies": [
+          {
+            "offset": 15574130,
+            "frames": 34652,
+            "text": "That's my rescue flag.",
+            "comebacks": [
+              {
+                "offset": 15608782,
+                "frames": 27972,
+                "text": "Give it a wave."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 15636754,
+        "frames": 63015,
+        "text": "Lovely snow angel. Bit deep.",
+        "replies": [
+          {
+            "offset": 15699769,
+            "frames": 32854,
+            "text": "I'm working on a tunnel.",
+            "comebacks": [
+              {
+                "offset": 15732623,
+                "frames": 41731,
+                "text": "Do let us know where it ends."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 15774354,
+        "frames": 57712,
+        "text": "We appear to have lost you in a snowdrift.",
+        "replies": [
+          {
+            "offset": 15832066,
+            "frames": 34660,
+            "text": "Try looking for the ears.",
+            "comebacks": [
+              {
+                "offset": 15866726,
+                "frames": 26414,
+                "text": "Found one."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostAgain": [
+      {
+        "offset": 15893140,
+        "frames": 49210,
+        "text": "Same drift, or a new one?",
+        "replies": [
+          {
+            "offset": 15942350,
+            "frames": 40864,
+            "text": "I'm sampling the local powder.",
+            "comebacks": [
+              {
+                "offset": 15983214,
+                "frames": 35851,
+                "text": "Any tasting notes?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 16019065,
+        "frames": 39861,
+        "text": "Another soft landing.",
+        "replies": [
+          {
+            "offset": 16058926,
+            "frames": 35295,
+            "text": "You try it face first.",
+            "comebacks": [
+              {
+                "offset": 16094221,
+                "frames": 40060,
+                "text": "I'll take your word for it."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostFlag": [
+      {
+        "offset": 16134281,
+        "frames": 62125,
+        "text": "Next flag reached. How are the toes?",
+        "replies": [
+          {
+            "offset": 16196406,
+            "frames": 41372,
+            "text": "We haven't spoken in miles.",
+            "comebacks": [
+              {
+                "offset": 16237778,
+                "frames": 37769,
+                "text": "Send them a postcard."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 16275547,
+        "frames": 56464,
+        "text": "I've put the kettle on at the checkpoint.",
+        "replies": [
+          {
+            "offset": 16332011,
+            "frames": 33775,
+            "text": "I ran right past it.",
+            "comebacks": [
+              {
+                "offset": 16365786,
+                "frames": 32738,
+                "text": "More for me, then."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostKite": [
+      {
+        "offset": 16398524,
+        "frames": 65370,
+        "text": "Kite retrieved. Any sign of my scarf?",
+        "replies": [
+          {
+            "offset": 16463894,
+            "frames": 32923,
+            "text": "The snowman's wearing it.",
+            "comebacks": [
+              {
+                "offset": 16496817,
+                "frames": 24910,
+                "text": "He does that."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 16521727,
+        "frames": 50700,
+        "text": "Caught it! Good thing you wore mittens.",
+        "replies": [
+          {
+            "offset": 16572427,
+            "frames": 39581,
+            "text": "These are two frozen socks.",
+            "comebacks": [
+              {
+                "offset": 16612008,
+                "frames": 32486,
+                "text": "Very resourceful."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostCave": [
+      {
+        "offset": 16644494,
+        "frames": 41903,
+        "text": "Listen to that ice sing.",
+        "replies": [
+          {
+            "offset": 16686397,
+            "frames": 38993,
+            "text": "Can it sing something warmer?",
+            "comebacks": [
+              {
+                "offset": 16725390,
+                "frames": 39495,
+                "text": "It only knows scales."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 16764885,
+        "frames": 59204,
+        "text": "Watch your head. Those are icicles.",
+        "replies": [
+          {
+            "offset": 16824089,
+            "frames": 30183,
+            "text": "I thought they were teeth.",
+            "comebacks": [
+              {
+                "offset": 16854272,
+                "frames": 42530,
+                "text": "Well, now I'm nervous."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostIdle": [
+      {
+        "offset": 16896802,
+        "frames": 52461,
+        "text": "Holding still to conserve heat?",
+        "replies": [
+          {
+            "offset": 16949263,
+            "frames": 35823,
+            "text": "I'm waiting for spring.",
+            "comebacks": [
+              {
+                "offset": 16985086,
+                "frames": 37488,
+                "text": "I'll move your deadline."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 17022574,
+        "frames": 56918,
+        "text": "Pip, you're starting to look like a snowman.",
+        "replies": [
+          {
+            "offset": 17079492,
+            "frames": 30999,
+            "text": "I could use a carrot.",
+            "comebacks": [
+              {
+                "offset": 17110491,
+                "frames": 26513,
+                "text": "For the nose?"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostBack": [
+      {
+        "offset": 17137004,
+        "frames": 37692,
+        "text": "Going back for your tracks?",
+        "replies": [
+          {
+            "offset": 17174696,
+            "frames": 42923,
+            "text": "I left a perfectly good mitten.",
+            "comebacks": [
+              {
+                "offset": 17217619,
+                "frames": 35827,
+                "text": "Check your other hand."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 17253446,
+        "frames": 39147,
+        "text": "The summit's the other way.",
+        "replies": [
+          {
+            "offset": 17292593,
+            "frames": 26492,
+            "text": "So is the wind.",
+            "comebacks": [
+              {
+                "offset": 17319085,
+                "frames": 45520,
+                "text": "Fair point. Carry on."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostWin": [
+      {
+        "offset": 17364605,
+        "frames": 61911,
+        "text": "Summit delivery complete. Hot drink?",
+        "replies": [
+          {
+            "offset": 17426516,
+            "frames": 30134,
+            "text": "Make it a bathtub.",
+            "comebacks": [
+              {
+                "offset": 17456650,
+                "frames": 28096,
+                "text": "Two sugars?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 17484746,
+        "frames": 49301,
+        "text": "That bell means you're off the clock.",
+        "replies": [
+          {
+            "offset": 17534047,
+            "frames": 43814,
+            "text": "Can I take the ski lift home?",
+            "comebacks": [
+              {
+                "offset": 17577861,
+                "frames": 40042,
+                "text": "It closed for snow."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 17617903,
+        "frames": 62814,
+        "text": "The parcel's here! Just put it by the fire.",
+        "replies": [
+          {
+            "offset": 17680717,
+            "frames": 44895,
+            "text": "I'm keeping the spot by the fire.",
+            "comebacks": [
+              {
+                "offset": 17725612,
+                "frames": 35037,
+                "text": "Move over, then."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "frostPerfect": [
+      {
+        "offset": 17760649,
+        "frames": 62369,
+        "text": "Every ring, every kite. What a haul!",
+        "replies": [
+          {
+            "offset": 17823018,
+            "frames": 41696,
+            "text": "I still can't feel my toes.",
+            "comebacks": [
+              {
+                "offset": 17864714,
+                "frames": 29203,
+                "text": "Try the fire."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 17893917,
+        "frames": 68824,
+        "text": "Full collection, Pip! Your medal's on the way.",
+        "replies": [
+          {
+            "offset": 17962741,
+            "frames": 33748,
+            "text": "Please tell me it's warm.",
+            "comebacks": [
+              {
+                "offset": 17996489,
+                "frames": 41517,
+                "text": "It's a toasted crumpet."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinder": [
+      {
+        "offset": 18038006,
+        "frames": 72688,
+        "text": "Welcome to Cinderfall. Lovely dry heat.",
+        "replies": [
+          {
+            "offset": 18110694,
+            "frames": 33973,
+            "text": "My boots are smoking.",
+            "comebacks": [
+              {
+                "offset": 18144667,
+                "frames": 33355,
+                "text": "They're breaking in."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 18178022,
+        "frames": 61394,
+        "text": "The volcano is officially dormant.",
+        "replies": [
+          {
+            "offset": 18239416,
+            "frames": 46362,
+            "text": "Has anyone told the volcano?",
+            "comebacks": [
+              {
+                "offset": 18285778,
+                "frames": 33912,
+                "text": "We left a note."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 18319690,
+        "frames": 65882,
+        "text": "Good news, Pip. No ice on this route.",
+        "replies": [
+          {
+            "offset": 18385572,
+            "frames": 28400,
+            "text": "I miss the ice.",
+            "comebacks": [
+              {
+                "offset": 18413972,
+                "frames": 40938,
+                "text": "You did ask for warmer."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderCrack": [
+      {
+        "offset": 18454910,
+        "frames": 70701,
+        "text": "Those orange rocks have a very short shelf life.",
+        "replies": [
+          {
+            "offset": 18525611,
+            "frames": 45911,
+            "text": "I can hear the warranty expiring.",
+            "comebacks": [
+              {
+                "offset": 18571522,
+                "frames": 34937,
+                "text": "That was the shelf."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 18606459,
+        "frames": 48033,
+        "text": "Hear that crack? Keep moving.",
+        "replies": [
+          {
+            "offset": 18654492,
+            "frames": 42563,
+            "text": "I was going to build a house here.",
+            "comebacks": [
+              {
+                "offset": 18697055,
+                "frames": 53799,
+                "text": "Lovely view. Poor foundations."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 18750854,
+        "frames": 55207,
+        "text": "The ground's a little temperamental.",
+        "replies": [
+          {
+            "offset": 18806061,
+            "frames": 44780,
+            "text": "It's having a complete breakdown.",
+            "comebacks": [
+              {
+                "offset": 18850841,
+                "frames": 23543,
+                "text": "Aren't we all?"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderBreak": [
+      {
+        "offset": 18874384,
+        "frames": 43332,
+        "text": "There goes the return route.",
+        "replies": [
+          {
+            "offset": 18917716,
+            "frames": 31027,
+            "text": "Tell me there's a bus.",
+            "comebacks": [
+              {
+                "offset": 18948743,
+                "frames": 27547,
+                "text": "There was a bus."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 18976290,
+        "frames": 53902,
+        "text": "That ledge was here this morning.",
+        "replies": [
+          {
+            "offset": 19030192,
+            "frames": 35205,
+            "text": "I'm sure it had a good run.",
+            "comebacks": [
+              {
+                "offset": 19065397,
+                "frames": 38632,
+                "text": "Just under a second."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 19104029,
+        "frames": 63499,
+        "text": "Another platform down. Any witnesses?",
+        "replies": [
+          {
+            "offset": 19167528,
+            "frames": 37685,
+            "text": "You're literally watching me.",
+            "comebacks": [
+              {
+                "offset": 19205213,
+                "frames": 32834,
+                "text": "I saw nothing."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderSolid": [
+      {
+        "offset": 19238047,
+        "frames": 57061,
+        "text": "Solid rock. You can breathe again.",
+        "replies": [
+          {
+            "offset": 19295108,
+            "frames": 39154,
+            "text": "Is the air supposed to crunch?",
+            "comebacks": [
+              {
+                "offset": 19334262,
+                "frames": 27157,
+                "text": "That's the ash."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 19361419,
+        "frames": 37373,
+        "text": "This bit should hold.",
+        "replies": [
+          {
+            "offset": 19398792,
+            "frames": 39127,
+            "text": "I love how you stress should.",
+            "comebacks": [
+              {
+                "offset": 19437919,
+                "frames": 33321,
+                "text": "Years of practice."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderSpring": [
+      {
+        "offset": 19471240,
+        "frames": 51151,
+        "text": "Steam pressure looks a little high.",
+        "replies": [
+          {
+            "offset": 19522391,
+            "frames": 36608,
+            "text": "So does the ground from here.",
+            "comebacks": [
+              {
+                "offset": 19558999,
+                "frames": 31672,
+                "text": "Mind the landing."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 19590671,
+        "frames": 63819,
+        "text": "Geothermal express! How was the launch?",
+        "replies": [
+          {
+            "offset": 19654490,
+            "frames": 39526,
+            "text": "I can see my lunch from here.",
+            "comebacks": [
+              {
+                "offset": 19694016,
+                "frames": 33229,
+                "text": "You packed a lunch?"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderLift": [
+      {
+        "offset": 19727245,
+        "frames": 42177,
+        "text": "Let the hot air carry you.",
+        "replies": [
+          {
+            "offset": 19769422,
+            "frames": 48287,
+            "text": "Keep talking. It's working.",
+            "comebacks": [
+              {
+                "offset": 19817709,
+                "frames": 19619,
+                "text": "Cheeky."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 19837328,
+        "frames": 47179,
+        "text": "A thermal! Just what we needed.",
+        "replies": [
+          {
+            "offset": 19884507,
+            "frames": 37511,
+            "text": "Can I get one going home?",
+            "comebacks": [
+              {
+                "offset": 19922018,
+                "frames": 44666,
+                "text": "Only if the wind turns."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderPair": [
+      {
+        "offset": 19966684,
+        "frames": 56753,
+        "text": "Two updrafts! Almost like flying.",
+        "replies": [
+          {
+            "offset": 20023437,
+            "frames": 39022,
+            "text": "Almost like having a floor.",
+            "comebacks": [
+              {
+                "offset": 20062459,
+                "frames": 30093,
+                "text": "That's the spirit."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 20092552,
+        "frames": 66082,
+        "text": "Both vents caught you. Beautiful timing.",
+        "replies": [
+          {
+            "offset": 20158634,
+            "frames": 50971,
+            "text": "Pure skill. Mostly panic.",
+            "comebacks": [
+              {
+                "offset": 20209605,
+                "frames": 37065,
+                "text": "I'll put down skill."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderFall": [
+      {
+        "offset": 20246670,
+        "frames": 54805,
+        "text": "Pip, the lava isn't a shortcut.",
+        "replies": [
+          {
+            "offset": 20301475,
+            "frames": 36065,
+            "text": "It was a very short trip.",
+            "comebacks": [
+              {
+                "offset": 20337540,
+                "frames": 38727,
+                "text": "Hard to argue with that."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 20376267,
+        "frames": 51611,
+        "text": "Well, that voids the boot warranty.",
+        "replies": [
+          {
+            "offset": 20427878,
+            "frames": 35122,
+            "text": "What about the rest of me?",
+            "comebacks": [
+              {
+                "offset": 20463000,
+                "frames": 42402,
+                "text": "You're on a separate policy."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 20505402,
+        "frames": 60292,
+        "text": "Your parcel's come back a little crispy.",
+        "replies": [
+          {
+            "offset": 20565694,
+            "frames": 32983,
+            "text": "So has your courier.",
+            "comebacks": [
+              {
+                "offset": 20598677,
+                "frames": 35354,
+                "text": "I'll order some butter."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderAgain": [
+      {
+        "offset": 20634031,
+        "frames": 43666,
+        "text": "The floor is still lava.",
+        "replies": [
+          {
+            "offset": 20677697,
+            "frames": 34061,
+            "text": "I thought that was a game.",
+            "comebacks": [
+              {
+                "offset": 20711758,
+                "frames": 26932,
+                "text": "You're losing."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 20738690,
+        "frames": 49035,
+        "text": "Another dip in the hot springs?",
+        "replies": [
+          {
+            "offset": 20787725,
+            "frames": 40901,
+            "text": "I'm leaving a terrible review.",
+            "comebacks": [
+              {
+                "offset": 20828626,
+                "frames": 40015,
+                "text": "One star for the warmth?"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderFlag": [
+      {
+        "offset": 20868641,
+        "frames": 65275,
+        "text": "Checkpoint reached. How's the wax seal?",
+        "replies": [
+          {
+            "offset": 20933916,
+            "frames": 36326,
+            "text": "It's a puddle with initials.",
+            "comebacks": [
+              {
+                "offset": 20970242,
+                "frames": 39213,
+                "text": "Still legible, then."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 21009455,
+        "frames": 61546,
+        "text": "Another flag. Stop here for a drink?",
+        "replies": [
+          {
+            "offset": 21071001,
+            "frames": 37321,
+            "text": "Is that kettle on the lava?",
+            "comebacks": [
+              {
+                "offset": 21108322,
+                "frames": 36586,
+                "text": "Boils in seconds."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderKite": [
+      {
+        "offset": 21144908,
+        "frames": 74416,
+        "text": "A paper kite over a volcano. Bold choice.",
+        "replies": [
+          {
+            "offset": 21219324,
+            "frames": 32893,
+            "text": "Who approved this route?",
+            "comebacks": [
+              {
+                "offset": 21252217,
+                "frames": 35066,
+                "text": "I'd rather not say."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 21287283,
+        "frames": 62861,
+        "text": "Kite secured! Keep it away from sparks.",
+        "replies": [
+          {
+            "offset": 21350144,
+            "frames": 37062,
+            "text": "Which of the million sparks?",
+            "comebacks": [
+              {
+                "offset": 21387206,
+                "frames": 35230,
+                "text": "The orange ones."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderCave": [
+      {
+        "offset": 21422436,
+        "frames": 46991,
+        "text": "Welcome to the lava tube.",
+        "replies": [
+          {
+            "offset": 21469427,
+            "frames": 34286,
+            "text": "Does it go anywhere nice?",
+            "comebacks": [
+              {
+                "offset": 21503713,
+                "frames": 39579,
+                "text": "Eventually, the sea."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 21543292,
+        "frames": 38483,
+        "text": "A little shade at last.",
+        "replies": [
+          {
+            "offset": 21581775,
+            "frames": 36057,
+            "text": "It's an oven with a roof.",
+            "comebacks": [
+              {
+                "offset": 21617832,
+                "frames": 39044,
+                "text": "Technically, a kiln."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderIdle": [
+      {
+        "offset": 21656876,
+        "frames": 43034,
+        "text": "Pip, you're starting to glow.",
+        "replies": [
+          {
+            "offset": 21699910,
+            "frames": 40225,
+            "text": "I was going for a light tan.",
+            "comebacks": [
+              {
+                "offset": 21740135,
+                "frames": 36785,
+                "text": "You've gone past that."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 21776920,
+        "frames": 36737,
+        "text": "Taking in the scenery?",
+        "replies": [
+          {
+            "offset": 21813657,
+            "frames": 44487,
+            "text": "I'm waiting for the lava to cool.",
+            "comebacks": [
+              {
+                "offset": 21858144,
+                "frames": 29509,
+                "text": "I'll send a book."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderBack": [
+      {
+        "offset": 21887653,
+        "frames": 38717,
+        "text": "Going back for the scenery?",
+        "replies": [
+          {
+            "offset": 21926370,
+            "frames": 39847,
+            "text": "I left a trail of footprints.",
+            "comebacks": [
+              {
+                "offset": 21966217,
+                "frames": 39165,
+                "text": "Those are little fires."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 22005382,
+        "frames": 45832,
+        "text": "The crater's the other way.",
+        "replies": [
+          {
+            "offset": 22051214,
+            "frames": 23735,
+            "text": "Exactly.",
+            "comebacks": [
+              {
+                "offset": 22074949,
+                "frames": 26017,
+                "text": "Fair enough."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderWin": [
+      {
+        "offset": 22100966,
+        "frames": 62975,
+        "text": "Delivery complete. Still piping hot!",
+        "replies": [
+          {
+            "offset": 22163941,
+            "frames": 38391,
+            "text": "Remind me what we delivered.",
+            "comebacks": [
+              {
+                "offset": 22202332,
+                "frames": 28197,
+                "text": "Ice cream."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 22230529,
+        "frames": 58125,
+        "text": "The bell survived! How about you?",
+        "replies": [
+          {
+            "offset": 22288654,
+            "frames": 37209,
+            "text": "I'm going back to the snow.",
+            "comebacks": [
+              {
+                "offset": 22325863,
+                "frames": 28221,
+                "text": "Bring a bucket."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 22354084,
+        "frames": 56913,
+        "text": "Signed, sealed and slightly singed.",
+        "replies": [
+          {
+            "offset": 22410997,
+            "frames": 39470,
+            "text": "I'd like my hazard pay now.",
+            "comebacks": [
+              {
+                "offset": 22450467,
+                "frames": 33973,
+                "text": "It's in the envelope."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cinderPerfect": [
+      {
+        "offset": 22484440,
+        "frames": 72886,
+        "text": "Every coin, every kite. Even the hot ones!",
+        "replies": [
+          {
+            "offset": 22557326,
+            "frames": 36317,
+            "text": "I used the oven mitts.",
+            "comebacks": [
+              {
+                "offset": 22593643,
+                "frames": 41827,
+                "text": "Those were the parcel."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 22635470,
+        "frames": 64476,
+        "text": "Full collection! The mountain's applauding.",
+        "replies": [
+          {
+            "offset": 22699946,
+            "frames": 35563,
+            "text": "I think that's an eruption.",
+            "comebacks": [
+              {
+                "offset": 22735509,
+                "frames": 40237,
+                "text": "Take a very quick bow."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

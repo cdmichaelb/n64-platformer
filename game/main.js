@@ -1,0 +1,321 @@
+import {Run,HARD_SPEED,COIN_POINTS,KITE_POINTS} from './run.js';
+import {Sound} from './sound.js';
+import {view} from './view.js';
+import {bay} from './stage.js';
+import {cinder} from './cinder-stage.js';
+import {frost} from './frost-stage.js';
+import {neon} from './neon-stage.js';
+import {hollow} from './hollow-stage.js';
+
+const $=id=>document.getElementById(id);
+const qa=window.__kitewakeTest;
+const scene=view();
+let prefs={};
+try {prefs=JSON.parse(localStorage.getItem('kitewake.1'))||{};} catch {}
+const audio=new Sound(prefs.audio, (text,speaker)=>{
+  $('dispatch').dataset.speaker=text ? speaker : '';
+  $('speaker').textContent=text ? (speaker==='pip' ? 'Pip' : 'Dispatch') : '';
+  $('subtitle').textContent=text;
+});
+let reduced=prefs.reduced??matchMedia('(prefers-reduced-motion: reduce)').matches;
+function save() {
+  try {localStorage.setItem('kitewake.1',JSON.stringify({...prefs,reduced,audio:audio.config}));} catch {}
+}
+const clock=t=>{
+  const ticks=Math.round(t*100);
+  return Math.floor(ticks/6000)+':'+((ticks%6000)/100).toFixed(2).padStart(5,'0');
+};
+const stages=[bay,hollow,neon,frost,cinder];
+const points=new Intl.NumberFormat('en-US');
+const choices=[$('start'),$('start2'),$('start3'),$('start4'),$('start5')];
+let stage=stages[Number(document.body.dataset.stage)-1]??bay;
+let mode='title',run,winTime=0,noticeTime=0,device='keyboard';
+const keys=new Set(), touch=new Set();
+let jump=false,dash=false;
+function say(msg,seconds=1.1) {
+  $('toast').textContent=msg;
+  noticeTime=seconds;
+}
+function emit(type,x,y,strength) {
+  if (type==='jump' && run.player.grounded)
+    audio.play('step-'+run.player.floor.mat,x,run.player.y,.64);
+  audio.play(type,x,y,strength,run.spentSpores.size);
+  audio.comment(type,run);
+  if (!reduced || ['kite','ring','splash','win','bloom'].includes(type)) {
+    const fall=stage===cinder?'lava':stage===neon?'glitch':stage===frost?'drift':'splash';
+    scene.burst(type==='splash'?fall:type,x,y,run.player.facing);
+  }
+  if (type==='flag') say('Checkpoint  ·  '+(stage.flags.indexOf(x)+1)+' / '+stage.flags.length);
+  if (type==='kite') say('Sky kite  ·  '+run.kites+' / 3',1.33);
+  if (type==='return') scene.snap(x,run.player.y);
+  if (type==='win') {
+    winTime=0;
+    const key=['best','hollowBest','neonBest','frostBest','cinderBest'][stage.id-1];
+    const records=run.speed>1 ? (prefs.hardBests??={}) : prefs;
+    const record=!records[key] || run.elapsed<records[key];
+    if(record) records[key]=run.elapsed;
+    const scores=records.highScores??={};
+    const high=run.score>(scores[stage.id]??0);
+    if(high) scores[stage.id]=run.score;
+    save();
+    $('coinTally').textContent=run.rings+' / '+stage.rings.length;
+    $('kiteTally').textContent=run.kites+' / 3';
+    $('coinPoints').textContent='+'+points.format(run.rings*COIN_POINTS);
+    $('kitePoints').textContent='+'+points.format(run.kites*KITE_POINTS);
+    $('timePoints').textContent='+'+points.format(run.timeBonus);
+    $('totalScore').textContent=points.format(run.score);
+    $('highScore').textContent=high?'New high score!':'High score  '+points.format(scores[stage.id]);
+    $('record').textContent=clock(run.elapsed)+(record?'  ·  New best!':'  ·  Best '+clock(records[key]));
+  }
+  qa?.event?.(type,x,y);
+}
+function reset() {
+  const hard=prefs.hard===true;
+  run=new Run(emit,stage,hard);
+  document.body.dataset.difficulty=hard?'hard':'normal';
+  $('normal').setAttribute('aria-pressed',String(!hard));
+  $('hard').setAttribute('aria-pressed',String(hard));
+  audio.select(stage);
+  document.body.dataset.stage=String(stage.id);
+  document.title='Kitewake · '+stage.name;
+  $('stageName').textContent=stage.name;
+  $('stageResult').textContent='STAGE '+stage.id+'  ·  '+stage.name.toUpperCase()+(hard?'  ·  HARD':'');
+  choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(stage===stages[i])));
+  const best=(hard?prefs.hardBests:prefs)?.highScores?.[stage.id];
+  $('courseBest').textContent=best?'Best score  '+points.format(best):'';
+  if(stages[stage.id]) $('next').innerHTML=choices[stage.id].innerHTML.replace('Stage','Play Stage');
+  noticeTime=winTime=0;
+  scene.snap(0,0);
+}
+function state(next) {
+  mode=document.body.dataset.mode=next;
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  keys.clear(); touch.clear();
+  for(const b of $('touch').children) b.classList.remove('active');
+  jump=dash=false;
+  $('menuTitle').textContent=next==='settings'?'Settings':'Stage '+stage.id+' paused'+(run.speed>1?' · Hard':'');
+  $('resume').textContent=next==='settings'?'Done':'Resume';
+  document.querySelector('.controls').innerHTML=device==='touch'
+    ? 'Tap <b>Jump</b> again in the air for a double jump.'
+    : device==='pad' ? '<b>Move</b> Stick &nbsp; <b>Jump twice</b> A &nbsp; <b>Dash</b> X'
+    : '<b>Move</b> A / D &nbsp; <b>Jump twice</b> Space &nbsp; <b>Dash</b> Shift';
+  audio.update(run,mode);
+}
+function difficulty(hard) {
+  if (mode!=='title') return;
+  if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+  if (hard===(prefs.hard===true)) return;
+  prefs.hard=hard;
+  reset();
+  save();
+  audio.play('click');
+}
+$('speedBonus').textContent='+'+Math.round((HARD_SPEED-1)*100)+'%';
+$('normal').onclick=()=>difficulty(false);
+$('hard').onclick=()=>difficulty(true);
+
+function choose(direction) {
+  preview(stages[stage.id-1+direction]??stage);
+}
+function preview(target) {
+  if (mode!=='title' || stage===target) return;
+  stage=target;
+  reset();
+}
+function begin(target=stage){
+  stage=target;
+  reset();
+  audio.unlock();
+  state('run');
+  audio.play('start');
+  audio.comment('start',run);
+}
+function pause(){
+  if(mode==='won'||run.player.won) return;
+  audio.unlock();
+  if(mode==='run' || mode==='title') {
+    state(mode==='run'?'paused':'settings');
+    audio.play('open');
+  } else {
+    state(mode==='paused'?'run':'title');
+    audio.play('click');
+  }
+}
+function toggle() {
+  $('sound').blur();
+  audio.unlock();
+  audio.config.muted=!audio.config.muted;
+  audio.volume(); audio.play('click');
+  refreshSound();
+  save();
+}
+function refreshSound() {
+  $('sound').querySelector('use').setAttribute('href',audio.config.muted?'#mute':'#volume');
+  $('sound').setAttribute('aria-pressed',String(audio.config.muted));
+}
+refreshSound();
+reset();
+$('captions').checked=audio.config.captions;
+$('captions').onchange=()=>{audio.config.captions=$('captions').checked;save();};
+$('motion').checked=reduced;
+$('motion').onchange=()=>{reduced=$('motion').checked;save();};
+for (const [key,name] of Object.entries({master:'Master',score:'Music',effects:'Effects',ambience:'Ambience',voice:'Voice'})){
+  const l=document.createElement('label');
+  l.innerHTML='<span>'+name+'</span><input type="range" min="0" max="100" id="'+key+'"><output></output>';
+  $('mix').append(l);
+  const slide=$(key),out=l.querySelector('output');
+  out.value=slide.value=Math.round(audio.config[key]*100);
+  slide.oninput=()=>{
+    out.value=slide.value;
+    audio.config[key]=slide.value/100;
+    audio.config.muted=false;
+    refreshSound();
+    audio.volume();
+    save();
+  };
+  slide.onchange=()=>audio.play('click');
+}
+$('settings').onclick=$('resume').onclick=$('pauseBtn').onclick=pause;
+$('sound').onclick=toggle;
+for(const [i,button] of choices.entries()) {
+  const target=stages[i];
+  button.onclick=()=>begin(target);
+  button.onfocus=()=>preview(target);
+  button.onpointermove=e=>{if(e.pointerType==='mouse')preview(target);};
+}
+$('again').onclick=$('restart').onclick=()=>begin();
+$('next').onclick=()=>begin(stages[stage.id]);
+$('select').onclick=$('home').onclick=()=>{reset();state('title');audio.play('click');};
+function confirmStage() {
+  begin(mode==='won'?stages[stage.id]:stage);
+}
+addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey) return;
+  const k=e.code;
+  if(k==='Escape'||k==='KeyP') {if(!e.repeat)pause();return;}
+  if(k==='KeyM'){if(!e.repeat)toggle();return;}
+  if(k==='KeyH' && mode==='title') {
+    device='keyboard';
+    if(!e.repeat)difficulty(!prefs.hard);
+    return;
+  }
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
+  device='keyboard';
+  if(k==='Space'||k.startsWith('Arrow')) e.preventDefault();
+  if(e.repeat) return;
+  if(mode==='title'||mode==='won') {
+    if(k==='Space'||k==='Enter') confirmStage();
+    if(k==='KeyA'||k==='ArrowLeft') choose(-1);
+    if(k==='KeyD'||k==='ArrowRight') choose(1);
+    if(/^Digit[12345]$/.test(k)) begin(stages[Number(k.at(-1))-1]);
+    return;
+  }
+  if(mode!=='run') return;
+  if(k==='KeyR') {begin();return;}
+  keys.add(k);
+  if(['KeyW','Space','ArrowUp'].includes(k)) jump=true;
+  if(['ShiftLeft','ShiftRight','KeyX'].includes(k)) dash=true;
+});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>{if(mode==='run' && !qa)pause();});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) {
+    if(mode==='run') pause();
+    audio.hush();
+    audio.ctx?.suspend();
+  } else audio.ctx?.resume();
+});
+for(const b of $('touch').children){
+  const key=b.dataset.control;
+  b.onpointerdown=e=>{
+    device='touch';
+    b.setPointerCapture(e.pointerId);
+    touch.add(key);
+    b.classList.add('active');
+    if(key==='jump') jump=true;
+    if(key==='dash') dash=true;
+  };
+  b.onlostpointercapture=()=>{touch.delete(key);b.classList.remove('active');};
+}
+addEventListener('pointerdown',e=>{
+  if (e.pointerType==='touch') device='touch';
+});
+let padJump=false,padDash=false,padPause=false,padDifficulty=false,stick=0;
+function gamepad() {
+  const pad=navigator.getGamepads?.()[0];
+  if (!pad) {stick=0;padJump=padDash=padPause=padDifficulty=false;return;}
+  const down=i=>!!pad.buttons[i]?.pressed;
+  const a=down(0),b=down(2)||down(5),menu=down(9);
+  const oldStick=stick;
+  stick=down(14)?-1:down(15)?1:Math.abs(pad.axes[0])>.18?pad.axes[0]:0;
+  if(a||b||menu||stick||down(3)) device='pad';
+  if(mode==='title' && down(3) && !padDifficulty) difficulty(!prefs.hard);
+  padDifficulty=down(3);
+  if(a&&!padJump) {
+    if(mode==='title'||mode==='won') confirmStage();
+    else if(mode==='run') jump=true;
+    else pause();
+  }
+  if(mode==='title' && Math.abs(stick)>.5 && oldStick*Math.sign(stick)<=.5) choose(Math.sign(stick));
+  if(mode==='paused' && down(1)) $('select').click();
+  if(b&&!padDash && mode==='run') dash=true;
+  if(menu&&!padPause) pause();
+  padJump=a; padDash=b; padPause=menu;
+}
+function read() {
+  const left=keys.has('ArrowLeft')||keys.has('KeyA')||touch.has('left');
+  const right=keys.has('ArrowRight')||keys.has('KeyD')||touch.has('right');
+  const held=keys.has('Space')||keys.has('ArrowUp')||keys.has('KeyW')||touch.has('jump')||padJump;
+  const input={axis:(Number(right)-Number(left))||stick,held,jump,dash};
+  jump=dash=false;
+  return input;
+}
+
+let then=performance.now(),lastHint='';
+const readInput=run=>qa?.input?.(run)??read();
+function frame(now) {
+  const dt=Math.min(.12,(now-then)*.001);
+  then=now;
+  gamepad();
+  if(mode==='run') {
+    run.advance(dt,readInput);
+    $('count').textContent=String(run.rings).padStart(2,'0');
+    $('kites').textContent=run.kites;
+    $('scoreValue').textContent=points.format(run.score);
+    $('time').textContent=clock(run.elapsed);
+    noticeTime-=dt;
+    $('toast').classList.toggle('show',noticeTime>0);
+    const x=run.player.x;
+    const h=device==='touch'?['◀ ▶','Jump','Dash']:device==='pad'?['Stick','A','X']:['A / D','Space','Shift'];
+    const basics=device==='touch'?'Hold <b>▶</b> to run. Tap <b>Jump</b> at the edge.':
+      '<b>'+h[0]+'</b> Move &nbsp; <b>'+h[1]+'</b> Jump &nbsp; <b>'+h[2]+'</b> Dash';
+    const hint=stage===cinder && x>14 && x<37?'Orange rock <b>crumbles</b>. Keep moving!':
+      stage===cinder && x>39 && x<49?'Ride the <b>steam vent</b> and jump again for the kite':
+      stage===cinder && x>117 && x<133?'Jump into a <b>turquoise updraft</b> for a lift':
+      stage===cinder && x>390 && x<403?'Jump at the edge. Hold <b>right</b> through both lifts':
+      stage===frost && x>7 && x<29?'Blue ice is slippery. <b>Steer back</b> to brake':
+      stage===frost && x>31 && x<42?'Ride the <b>gold spring</b>, then jump again for the kite':
+      stage===frost && x>107 && x<122?'Jump into the <b>snowflake</b> for a lift':
+      stage===frost && x>236 && x<253?'Jump at the edge. Hold <b>right</b> through both flakes':
+      stage===frost && x>311 && x<325?'Use your <b>double jump</b> to reach the high kite':
+      stage===frost && x>503 && x<523?'Jump at the edge. Follow <b>three snowflakes</b>':
+      stage===neon && x>26 && x<34?'Run over <b>gold pads</b> to launch':
+      stage===neon && x>49 && x<65?'Run across <b>mint arrows</b> for a speed boost':
+      stage===neon && x>108 && x<122?'Jump into a <b>pink gate</b> for a lift':
+      stage===neon && x>245 && x<260?'Jump at the edge. Hold <b>right</b> through both gates':
+      stage===neon && x>396 && x<411?'Jump at the edge. Ride <b>all three gates</b>':
+      stage===hollow && x>67 && x<84?'Jump into a <b>glowing spore</b> for a lift':
+      stage===hollow && x>256 && x<274?'Follow the <b>two spores</b> across':
+      stage===hollow && x>29 && x<43?'Run over <b>spring mushrooms</b> to bounce':
+      x<6.3 && run.clock<12?basics:
+      x>16 && x<31.3 && run.clock<35?'Press <b>'+h[1]+'</b> again in the air to double jump':'';
+    if(hint!==lastHint){$('hint').innerHTML=lastHint=hint;$('hint').classList.toggle('show',!!hint);}
+    if(run.player.won && (winTime+=dt)>1.48) state('won');
+  }
+  if(mode==='title') $('prompt').textContent=device==='pad'?'← → Stage  ·  Y Difficulty  ·  A to play':matchMedia('(pointer:coarse)').matches?'Tap a stage to play':'← → Stage  ·  H Difficulty  ·  Space to play';
+  audio.update(run,mode);
+  if(mode!=='paused' && mode!=='settings') scene.draw(mode==='run'?dt*run.speed:dt,run,mode,reduced);
+  qa?.frame?.(run,mode,audio,scene);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);

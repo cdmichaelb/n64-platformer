@@ -1,0 +1,439 @@
+import {samples,speech,decodeMusic} from './bank.js';
+import manifest from '../bank/bay.json';
+import {bay} from './stage.js';
+import {Dispatch} from './dispatch.js';
+import script from '../bank/dispatch.json';
+
+const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
+const level = {
+  step: .206, land: .34, jump: .36, dash: .35, sail: .35, spring: .46,
+  ring: .157, kite: .41, flag: .356, start: .31, win: .64, splash: .47,
+  return: .34, click: .26, open: .27, gull: .202, bloom:.309, boost:.39, crack:.345, crumble:.418,
+};
+const volcanicEffects={spring:'vent',bloom:'thermal',splash:'melt'};
+const winterEffects={spring:'ski',bloom:'flake',splash:'drift'};
+const cityEffects={spring:'launch',bloom:'gate',splash:'crash'};
+const focus = {boost:[.77,.28],bloom:[.76,.21],win: [.17, 2.43], kite: [.67, .39], flag: [.63, .36],
+  splash: [.51, .43], start: [.58, .21], spring: [.83, .13], dash: [.87, .13]};
+
+const ringPhrases=[[0,2,5,7,9,7,5,2],[-3,0,2,5,7,2,5,0],[5,2,0,2,5,9,7,5]];
+
+export class Sound {
+  config = {master: .9, score: .85, effects: .9, ambience: .82, voice: .82, captions: true, muted: false};
+  stage = bay;
+  decoded = new Map();
+  stems = [];
+  buffers = new Map();
+  bags = new Map();
+  emitters = [];
+  voices = new Set();
+  x = 0;
+  y = 0;
+  room = 0;
+  nextGull = 3.75;
+  note = 0;
+  phrase = -1;
+  moving = new Set();
+  lastRing = -5;
+  duckUntil = 0;
+  duck = 1;
+  energy = 0;
+  mode = 'title';
+
+  dispatch = new Dispatch();
+
+  constructor(config, caption) {
+    this.caption = caption;
+    Object.assign(this.config, config);
+  }
+  gain(to, value = 1) {
+    const g = this.ctx.createGain();
+    g.gain.value = value;
+    if (to) g.connect(to);
+    return g;
+  }
+  target(param, value, speed = .043) {
+    param.setTargetAtTime(value, this.ctx.currentTime, speed);
+  }
+  volume() {
+    if (!this.ctx) return;
+    const c = this.config;
+    this.target(this.master.gain, c.muted ? 0 : c.master, .012);
+    for (const key of ['score','effects','ambience','voice']) this.target(this[key].gain, c[key], .017);
+    if (!this.canSpeak()) this.hush();
+  }
+  // PCM is read once per clip, then shared by all active sources across retries.
+  buffer(name, index = 0) {
+    return this.decode(name+':'+index, samples, manifest.rate, ...manifest.clips[name][index]);
+  }
+  decode(key, data, rate, offset, frames, channels=1) {
+    if (!this.buffers.has(key)) {
+      const b = this.ctx.createBuffer(channels, frames, rate);
+      const pcm = new Int16Array(data.buffer, data.byteOffset + offset*2, frames*channels);
+      for (let c = 0; c < channels; c++) {
+        const channel = b.getChannelData(c);
+        for (let i = 0; i < frames; i++) channel[i] = pcm[i*channels+c] / 32768;
+      }
+      this.buffers.set(key, b);
+    }
+    return this.buffers.get(key);
+  }
+  pick(name) {
+    return this.buffer(name, this.variant(name, manifest.clips[name]));
+  }
+  variant(name, options) {
+    let bag = this.bags.get(name);
+    if (!bag?.left.length) {
+      const left = options.map((_,i)=>i);
+      for (let i=left.length-1; i>0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [left[i],left[j]] = [left[j],left[i]];
+      }
+      if (left.at(-1) === bag?.last && left.length > 1)
+        [left[0],left[left.length-1]] = [left.at(-1),left[0]];
+      bag = {left};
+      this.bags.set(name,bag);
+    }
+    bag.last = bag.left.pop();
+    return bag.last;
+  }
+  canSpeak() {
+    const c = this.config;
+    return !c.muted && c.voice > 0 && c.master > 0;
+  }
+  comment(type, run) {
+    if (this.ctx && this.canSpeak()) this.dispatch.event(type, run, this.ctx.currentTime);
+  }
+  hush() {
+    const d = this.dispatch;
+    if (d.reply && !d.active) this.target(this.bed.gain,1,.05);
+    d.pending = d.reply = d.idleSince = d.turnFrom = null;
+    if (!d.active) return;
+    const {src,fade} = d.active;
+    d.active = null;
+    this.target(fade.gain,0,.007);
+    d.lastEnd = this.ctx.currentTime+.045;
+    src.stop(d.lastEnd);
+    this.target(this.bed.gain,1,.05);
+    this.caption('');
+  }
+  speak(cue, reply) {
+    const c = this.ctx, d = this.dispatch;
+    const lines = reply ? reply.choices : script.clips[cue];
+    const bag = reply ? cue+':'+reply.offset : 'voice:'+cue;
+    const clip = lines[this.variant(bag, lines)];
+    const src = c.createBufferSource();
+    src.buffer = this.decode('voice:'+clip.offset, speech, script.rate, clip.offset, clip.frames);
+    const fade = this.gain(this.voice);
+    src.connect(fade);
+    // Keep both voices above the spatial mix and ease down the other
+    // channels just before the first consonant.
+    this.target(this.bed.gain, 1-.39*this.config.voice, .041);
+    const start = c.currentTime+.055;
+    d.active = {src,fade,cue,text:clip.text};
+    d.lastEnd = start+src.buffer.duration;
+    if (!reply) d.planReply(cue,clip);
+    else if (cue==='pip') d.planComeback(clip);
+    this.caption(this.config.captions ? clip.text : '', cue==='pip' ? 'pip' : 'dispatch');
+    src.onended = () => {
+      src.disconnect();
+      fade.disconnect();
+      if (d.active?.src !== src) return;
+      d.active = null;
+      this.caption('');
+      // Avoid a sudden swell of music in the short gap between speakers.
+      this.target(this.bed.gain,1,d.reply ? .45 : .16);
+    };
+    src.start(start);
+  }
+  unlock() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return;
+    }
+    const c = this.ctx = new AudioContext({latencyHint:'interactive',sampleRate:manifest.rate});
+    c.resume();
+    const limiter = this.limiter = c.createDynamicsCompressor();
+    limiter.threshold.value = -4.8;
+    limiter.knee.value = 4;
+    limiter.ratio.value = 15;
+    limiter.attack.value = .002;
+    limiter.release.value = .138;
+    limiter.connect(c.destination);
+    this.master = this.gain(limiter,0);
+    this.voice = this.gain(this.master);
+    this.bed = this.gain(this.master);
+    this.effects = this.gain(this.bed);
+    this.ambience = this.gain(this.bed);
+    this.score = this.gain(this.bed);
+    this.musicFilter = this.lowpass(this.score,18400);
+    this.ducker = this.gain(this.musicFilter,.58);
+    this.excitement = this.gain(this.ducker,0);
+    this.world = this.gain(this.effects);
+    this.returnFx = [];
+    for (const [ir,initial] of [['ir-bay',.19],['ir-cave',0]]) {
+      const room = c.createConvolver();
+      room.normalize = false;
+      room.buffer = this.buffer(ir);
+      room.connect(this.effects);
+      const send = this.gain(room,initial);
+      this.world.connect(send);
+      this.returnFx.push(send);
+    }
+    this.volume();
+    this.startCourse();
+  }
+  select(stage) {
+    this.hush();
+    this.dispatch.reset();
+    if (stage===this.stage) return;
+    this.stage=stage;
+    if (!this.ctx) return;
+    const t=this.ctx.currentTime;
+    for (const {source,nodes} of this.emitters) {
+      this.target(nodes.volume.gain,0,.037);
+      source.stop(t+.22);
+    }
+    for(const {source,fade} of this.stems) {
+      this.target(fade.gain,0,.048);
+      source.stop(t+.26);
+    }
+    this.emitters.length=this.stems.length=0;
+    this.energy=this.duckUntil=this.nextTick=0;
+    this.lastRing=-5;
+    this.nextGull=t+3.75;
+    this.startCourse();
+  }
+  startCourse() {
+    this.startBeds();
+    const c=this.ctx, id=this.stage.id;
+    this.musicReady=false;
+    // Decode each score once. Superseded previews must not start a late pair.
+    if (!this.decoded.has(id)){
+      this.decoded.set(id,decodeMusic(c,id).catch(error=>{
+        // A network interruption should not spoil the run or the next visit.
+        this.decoded.delete(id);
+        console.warn('Music unavailable',error);
+        return [];
+      }));
+    }
+    const ready=this.decoded.get(id).then(tracks=>{
+      if(this.ready!==ready || !tracks.length)return;
+      const t=c.currentTime+.055;
+      tracks.forEach((buffer,i)=>{
+        const source=c.createBufferSource();
+        source.buffer=buffer;
+        source.loop=true;
+        const fade=this.gain(i ? this.excitement : this.ducker,0);
+        fade.gain.setTargetAtTime(1,t,.025);
+        source.connect(fade);
+        source.start(t);
+        this.stems.push({source,fade});
+      });
+      this.musicReady=true;
+    });
+    this.ready=ready;
+  }
+  lowpass(dest,hz) {
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = Math.min(hz, this.ctx.sampleRate*.48);
+    lp.Q.value = -.55;
+    lp.connect(dest);
+    return lp;
+  }
+  // Stereo projection for the side-view camera. Stone walls obstruct the direct path.
+  path(x,y,z,range) {
+    const dx = x-this.x;
+    const d = Math.hypot(dx,y-this.y,z);
+    const occlusion = this.stage.obstruction(this.x,this.y,x,y,z);
+    return {
+      pan: clamp(dx/(3+Math.abs(dx)+Math.abs(z)*.45),-.94,.94),
+      gain: (1-.71*occlusion)/(1+(d/range)**2),
+      hz: Math.min(this.ctx.sampleRate*.46, 17300/(1+occlusion*11+d*.062))
+    };
+  }
+  spatial(to) {
+    const pan = this.ctx.createStereoPanner();
+    pan.connect(to);
+    const volume = this.gain(pan,0);
+    const filter = this.lowpass(volume,14000);
+    return {pan, volume, filter};
+  }
+  project(nodes,point,strength,instant=false) {
+    for (const [param,value] of [[nodes.pan.pan,point.pan],[nodes.volume.gain,point.gain*strength],
+                                 [nodes.filter.frequency,point.hz]]) {
+      if (instant) param.value = value;
+      else this.target(param,value,.078);
+    }
+  }
+  startBeds() {
+    const loop = (name, pos, amp, range, rate) => {
+      const source = this.ctx.createBufferSource();
+      const nodes = this.spatial(this.ambience);
+      source.buffer = this.pick(name);
+      source.loop = true;
+      source.playbackRate.value = rate;
+      source.connect(nodes.filter);
+      source.start(0, Math.random()*source.buffer.duration);
+      this.emitters.push({source,name, pos, amp, range, nodes});
+    };
+    const {flags,finish,floorAt,id}=this.stage;
+    for (const side of [-1,1]) {
+      if(id===5) {
+        loop('magma',[side*5,-3.1,-2],.161,14,1+side*.039);
+        loop('breeze',[side*4,7,1],.046,15,.85+side*.043);
+        for (const [a,b] of this.stage.tunnels)
+          loop('fumarole',[(a+b)/2+side*14,3.1,-2],.086,13,1+side*.077);
+      } else if(id===4) {
+        loop('wind',[side*5,5,-4],.106,15,1+side*.046);
+        for (const [a,b] of this.stage.tunnels)
+          loop('glacier',[(a+b)/2+side*11,4,-1.9],.119,15,1+side*.068);
+      } else if(id===3) {
+        loop('traffic',[side*5,1,-4],.122,13,1+side*.029);
+        loop('breeze',[side*4,7,1],.049,15,.94+side*.037);
+      } else if(id===2) {
+        loop('crickets',[side*5,4,-1.5],.062,13,1+side*.057);
+        loop('breeze',[side*3,8,1],.045,14,.81-side*.037);
+        for(const center of [115,251])
+          loop('drips',[center+side*14,3,-2],.17,16,.91+side*.05);
+      } else {
+        loop('surf', [side*6,-3,-5],.132,13,1+.044*side);
+        loop('breeze', [side*3,6,1],.051,14,1-.053*side);
+        loop('drips', [100+side*9,2,-2],.167,12,1+.045*side);
+      }
+    }
+    if(id===4) loop('skate',[0,0,0],.151,5,1);
+    for (const px of [...flags,finish]) {
+      const pos=[px,floorAt(px).top+2.55,-1];
+      if(id===3) loop('relay',pos,.064,3.68,1);
+      else if(id!==5) loop('pennant',pos,.139,3.68,.92+Math.random()*.16);
+    }
+  }
+  play(name, x = this.x, y = this.y, intensity = 1, chain = 0) {
+    if (!this.ctx) return;
+    const c = this.ctx, t = c.currentTime;
+    const key = name.split('-')[0];
+    if (this.voices.size >= 32) return;
+    if (this.voices.size > 20 && (key === 'step' || key === 'gull')) return;
+    const ui = ['start','click','open','win','return'].includes(key);
+    const src = c.createBufferSource();
+    const alias = this.stage.id===5 ? volcanicEffects[name] : this.stage.id===4 ? winterEffects[name] : this.stage.id===3 ? cityEffects[name] :
+                  this.stage.id===2 && name==='spring' ? 'boing' : null;
+    src.buffer = this.pick(alias??name);
+    if (this.stage.id===2 && key==='jump') intensity*=1-.17*this.room;
+    if (this.stage.id===5) {
+      if (key==='jump'||key==='dash') intensity*=.84;
+      if (key==='bloom') intensity*=1.19;
+      if (name==='land-crust') intensity*=.74;
+    }
+    if (this.stage.id===4) {
+      if (name==='step-ice') intensity*=.55;
+      if (key==='jump'||key==='dash') intensity*=.82;
+      if (key==='bloom') intensity*=1.14;
+    }
+    if (this.stage.id===3) {
+      // Keep the pitch steps of the gate sequence distinct from ordinary jumps.
+      if (key==='jump') intensity*=.84;
+      if (key==='bloom') intensity*=1.16;
+    }
+    if (key === 'bloom') {
+      // Consecutive lifts ascend from F# to A, then D.
+      src.playbackRate.value=chain>1 ? 2**((chain===3?8:3)/12) : 1;
+    } else if (key === 'ring') {
+      if (t-this.lastRing > .55) {
+        this.note=0;
+        this.phrase=(this.phrase+1)%3;
+      }
+      // Alternate short answers in the score's D-major pentatonic scale.
+      const line=ringPhrases[this.phrase];
+      this.lastRing=t;
+      src.playbackRate.value=2**(line[this.note%line.length]/12);
+      intensity*= (this.note++? .84:1.16) * (t<this.duckUntil?.62:1);
+    } else if (!['kite','start','flag','win','return'].includes(key)) {
+      src.playbackRate.value = .955 + Math.random()*.09;
+    }
+    const target = ui ? this.effects : key === 'gull' ? this.ambience : this.world;
+    const nodes = this.spatial(target);
+    const point = ui ? {gain:1,hz:Math.min(17400,c.sampleRate*.46),pan:0} : this.path(x,y,key==='gull'?-3:0,9);
+    this.project(nodes,point,intensity*level[key],true);
+    // Long calls move past the runner, and wet tails remain where the source was.
+    let motion;
+    if (['gull','splash','spring','flag','bloom','crumble'].includes(key)) {
+      motion={nodes,x,y,z:key==='gull'?-3:0,vx:key==='gull'?-2.2:0,t,level:intensity*level[key]};
+      this.moving.add(motion);
+    }
+    src.connect(nodes.filter);
+    this.voices.add(src);
+    src.onended = () => {
+      this.voices.delete(src);
+      if (motion) this.moving.delete(motion);
+      src.disconnect();
+      nodes.filter.disconnect();
+      nodes.volume.disconnect();
+      nodes.pan.disconnect();
+    };
+    if (focus[key] && (t>=this.duckUntil || focus[key][0]<=this.duck)) {
+      this.duck=focus[key][0];
+      this.duckUntil=t+focus[key][1];
+      this.target(this.ducker.gain,.75*this.duck,.025);
+    }
+    src.start();
+  }
+  update(run, mode) {
+    const {player} = run;
+    this.x = player.x;
+    this.y = player.y+.84;
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    if (t < (this.nextTick||0) && mode === this.mode) return;
+    this.mode = mode;
+    this.nextTick = t+.032;
+    if (mode!=='run' && mode!=='won') this.hush();
+    else if (this.canSpeak()) {
+      const reply = this.dispatch.takeReply(run,t);
+      const cue = reply?.cue ?? this.dispatch.next(run,t);
+      if (cue) this.speak(cue,reply);
+    }
+    const cave = this.room = this.stage.caveAmount(this.x);
+    const quiet = mode === 'paused' || mode === 'settings';
+    const target = mode === 'won' ? .57 : quiet ? .26 : .75-.085*cave;
+    this.target(this.musicFilter.frequency, quiet ? 1700 : 18100-14900*cave,.19);
+    this.target(this.ducker.gain,target*(t<this.duckUntil?this.duck:1),t<this.duckUntil?.026:.16);
+    this.target(this.world.gain,quiet?.28:1);
+    this.target(this.returnFx[0].gain,.21*(1-cave));
+    this.target(this.returnFx[1].gain,(this.stage.id===2?.51:.685)*cave);
+    const fast = Math.min(1,Math.abs(player.vx)/8);
+    const finale=this.stage.id===5?(this.x-491)/104:this.stage.id===4?(this.x-405)/85:this.stage.id===3?(this.x-307)/57:this.stage.id===2?(this.x-274)/52:(this.x-117)/27;
+    this.energy += ((mode==='run'? (.49*fast + .51*clamp(finale,0,1)) : 0)-this.energy)*.053;
+    this.target(this.excitement.gain,.98*this.energy*(1-.76*cave),.21);
+    for (const {source,name,pos,amp,range,nodes} of this.emitters) {
+      let [x,y,z]=pos, mult=1;
+      if (name==='magma'||name==='traffic'||name==='surf'||name==='breeze'||name==='crickets') x+=this.x;
+      if (name==='wind') {
+        x+=this.x;
+        mult=.72+fast*.46;
+      }
+      if (name==='skate') {
+        x=this.x;
+        y=player.y;
+        const sliding=mode==='run' && !run.wait && player.grounded && player.floor.mat==='ice';
+        const speed=Math.abs(player.vx)/10.25;
+        mult=sliding ? speed*(player.vx*player.facing<0?1.85:1) : 0;
+        this.target(source.playbackRate,.67+.51*speed,.064);
+      }
+      if (name==='breeze') mult=.74+fast*.75;
+      if (name==='crickets') mult=1-.71*cave;
+      if (name==='drips'||name==='glacier'||name==='fumarole') mult=cave;
+      this.project(nodes,this.path(x,y,z,range),amp*mult*(quiet?.49:1));
+    }
+    for (const m of this.moving) {
+      const point=this.path(m.x+(t-m.t)*m.vx,m.y,m.z,9);
+      this.project(m.nodes,point,m.level);
+    }
+    if (this.stage.id===1 && !quiet && mode==='run' && cave<.2 && t>this.nextGull) {
+      this.nextGull=t+6+Math.random()*8;
+      this.play('gull',this.x+(Math.random()<.5?-7:7),6.2);
+    }
+  }
+}

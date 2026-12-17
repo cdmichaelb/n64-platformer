@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kitewake · Bellwind Bay</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#113351">
+<link rel="icon" href="data:,">
+<style>/*STYLES*/</style>
+</head>
+<body data-mode="title" data-stage="1">
+<canvas id="bay" aria-label="Kitewake, a side-scrolling platformer"></canvas>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <symbol id="mushroom" viewBox="0 0 36 36">
+   <path d="M14 16h8l2.4 13q1 4-6.4 4t-6.4-4Z" fill="#fff7df" stroke="#302650" stroke-width="2.3"/>
+   <path d="M2 19Q2 4 18 3q15 0 16 16c0 5-32 5-32 0" fill="#ff5572" stroke="#302650" stroke-width="2.5"/>
+   <g fill="#fff9e0"><circle cx="18" cy="9" r="3.7"/><circle cx="9" cy="15" r="2.7"/><circle cx="27" cy="15" r="2.7"/></g>
+  </symbol>
+  <symbol id="bolt" viewBox="0 0 36 36">
+   <path d="M19 2 4 21h12l-2 13L33 13H21l5-11z" fill="#30f4ed" stroke="#212058" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M19 3 7 19h11l-1 7 4-9H12l11-14z" fill="white"/>
+  </symbol>
+  <symbol id="snowflake" viewBox="0 0 36 36">
+   <path id="flake" d="M18 2v32m-5-29 5 5 5-5M13 31l5-5 5 5" fill="none" stroke="#087caf" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+   <use href="#flake" transform="rotate(60 18 18)"/><use href="#flake" transform="rotate(120 18 18)"/>
+   <path d="M18 2v32M4 10l28 16M4 26l28-16" stroke="#c1faff" stroke-width="1.9" stroke-linecap="round"/>
+   <circle cx="18" cy="18" r="4" fill="white"/>
+  </symbol>
+  <symbol id="volcano" viewBox="0 0 36 36">
+   <path d="M3 31 13 12h10l10 19z" fill="#854050" stroke="#1a2343" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M7 24 13 12h10l7 14-9-7-1 9-5-10z" fill="#ff572c"/>
+   <path d="M10 3l6 6m2-8v8m7-5-4 5" stroke="#ff6836" stroke-width="3.4" stroke-linecap="round"/>
+   <path d="M12 13h12l-4 3-1 6-3-7-6 5z" fill="#fff395"/>
+  </symbol>
+  <symbol id="volume" viewBox="0 0 32 32"><path d="M3 12h6l8-7v22l-8-7H3Z" fill="currentColor"/><path d="M21 11q5 5 0 10M25 7q9 9 0 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="mute" viewBox="0 0 32 32"><path d="M3 12h6l8-7v22l-8-7H3Z" fill="currentColor"/><path d="M21 12l8 8m0-8-8 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="pause" viewBox="0 0 32 32"><rect x="6" y="5" rx="2" width="7" height="22" fill="currentColor"/><rect x="19" y="5" rx="2" width="7" height="22" fill="currentColor"/></symbol>
+  <symbol id="play" viewBox="0 0 32 32"><path d="M7 5Q7 2 10 4L28 14Q31 16 28 18L10 28Q7 30 7 27Z" fill="currentColor"/></symbol>
+  <symbol id="tune" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M5 10h22M5 22h22"/></g><g fill="currentColor"><circle cx="12" cy="10" r="5"/><circle cx="21" cy="22" r="5"/></g></symbol>
+  <symbol id="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="12.5" stroke="#d97508" stroke-width="7" fill="none"/><circle cx="18" cy="17" r="12.5" stroke="#ffcd12" stroke-width="5" fill="none"/><path d="M6 17Q8 6 19 5" fill="none" stroke="#fff8b7" stroke-linecap="round" stroke-width="3"/></symbol>
+  <symbol id="kite" viewBox="0 0 36 40"><path fill="#fff" stroke="white" stroke-width="3" stroke-linejoin="round" d="m3 13 15-11 15 11-15 23Z"/><path fill="#ff5439" d="m3 13 15-11 15 11-15 23Z"/><path fill="#ffcf26" d="M18 2v12l15-1ZM3 13l15 1v22Z"/></symbol>
+ </defs>
+</svg>
+<div id="screen">
+<div id="hud">
+ <div class="pill"><svg><use href="#ring"/></svg><strong id="count">00</strong></div>
+ <div class="pill"><svg><use href="#kite"/></svg><strong id="kites">0</strong><small>/ 3</small></div>
+ <div id="liveScore">Score <strong id="scoreValue">0</strong></div>
+ <div class="pill" id="watch"><span id="hardTag">Hard</span><time id="time">0:00.00</time></div>
+</div>
+<div id="tools">
+ <button title="Toggle sound (M)" aria-label="Toggle sound" id="sound" class="round"><svg><use href="#volume"/></svg></button>
+ <button title="Settings" aria-label="Settings" id="settings" class="round"><svg><use href="#tune"/></svg></button>
+ <button title="Pause (Esc)" aria-label="Pause" id="pauseBtn" class="round"><svg><use href="#pause"/></svg></button>
+</div>
+<section id="splash">
+ <div id="difficulty" role="group" aria-label="Difficulty">
+  <button id="normal" aria-pressed="true" title="Normal speed">Normal</button>
+  <button id="hard" aria-pressed="false" title="Faster gameplay (H)" aria-keyshortcuts="H">
+   <svg aria-hidden="true" viewBox="0 0 26 22"><path d="M1 2h8l6 9-6 9H1l6-9zm11 0h8l6 9-6 9h-8l6-9z" fill="currentColor"/></svg>
+   Hard <span id="speedBonus"></span>
+  </button>
+ </div>
+ <h1 aria-label="Kitewake">
+ <svg viewBox="0 0 843 232" role="img" aria-label="Kitewake">
+  <defs>
+   <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".59" stop-color="#fffdef"/><stop offset=".6" stop-color="#d6f7ff"/><stop offset="1" stop-color="#82e7ff"/></linearGradient>
+   <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff786"/><stop offset=".55" stop-color="#ffdc32"/><stop offset=".56" stop-color="#ffca11"/><stop offset="1" stop-color="#ff9123"/></linearGradient>
+   <path id="first" d="M80 43 119 40 116 90 151 37 192 38 145 102 191 163 146 167 114 119 111 166 72 172Z M200 45 233 43 230 157 194 160Z M239 44 332 41 330 72 301 73 297 154 261 155 265 74 236 75Z M339 41 415 40 412 68 370 69 369 82 405 81 404 106 368 108 367 123 412 122 409 152 333 153Z"/>
+   <path id="second" d="M420 40 455 40 459 106 482 47 509 47 518 105 536 40 570 41 531 154 496 153 489 101 467 152 432 152Z M542 154 589 42 628 43 641 158 611 157 610 138 583 137 577 155Z M591 112 608 112 605 78Z M656 43 692 45 688 90 723 45 756 48 714 101 742 162 711 160 685 115 680 159 646 158Z M766 49 830 54 825 83 794 80 791 94 820 96 816 120 787 118 785 133 820 136 815 166 748 162Z" fill-rule="evenodd"/>
+   <g id="word"><use href="#first"/><use href="#second"/></g>
+  </defs>
+  <g transform="translate(3,-9) skewX(-8)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M64 98 6 106 57 111M62 122 23 130 54 133" fill="#fff"/>
+    <use href="#word" transform="translate(0 9)" stroke="#fffaf1" stroke-width="27"/>
+    <use href="#word" stroke="#fffaf1" stroke-width="27"/>
+    <use href="#word" transform="translate(0 9)" stroke="#102e4e" stroke-width="18"/>
+    <use href="#word" stroke="#102e4e" stroke-width="18"/>
+    <use href="#first" fill="url(#ice)"/><use href="#second" fill="url(#sun)"/>
+  </g>
+  <path d="M232 172 258 199 228 214 313 212 318 167ZM608 172 583 199 615 214 531 212 522 167Z" fill="#ed4a32" stroke="#10324e" stroke-width="7" stroke-linejoin="round"/>
+  <rect x="271" y="151" width="302" height="62" rx="19" fill="#10324e"/>
+  <rect id="banner" x="277" y="155" width="290" height="50" rx="13" fill="#008d91"/>
+  <text id="stageName" x="422" y="190" font-size="31" text-anchor="middle" fill="#fffbe7" font-weight="700" letter-spacing="1.1">Bellwind Bay</text>
+  <path d="m303 172 7 9-7 9-7-9ZM541 172l7 9-7 9-7-9Z" fill="#ffd22e"/>
+  <g fill="#ffdf39" stroke="#fffbdd" stroke-linejoin="round" stroke-width="3"><path d="M32 38l5 18 14 4-14 5-5 16-5-16-14-5 14-4Z"/><path d="M800 172l4 15 14 4-14 4-4 16-5-16-14-4 14-4Z"/></g>
+ </svg>
+ </h1>
+ <div id="launch">
+   <div id="choice">
+    <button class="action" id="start" aria-label="Play Stage 1 · Bellwind Bay"><svg><use href="#play"/></svg>Stage 1</button>
+    <button class="action" id="start2" aria-label="Play Stage 2 · Sporelight Hollow"><svg><use href="#mushroom"/></svg>Stage 2</button>
+    <button class="action" id="start3" aria-label="Play Stage 3 · Neon Overdrive"><svg><use href="#bolt"/></svg>Stage 3</button>
+    <button class="action" id="start4" aria-label="Play Stage 4 · Frostbell Pass"><svg><use href="#snowflake"/></svg>Stage 4</button>
+    <button class="action" id="start5" aria-label="Play Stage 5 · Cinderfall Caldera"><svg><use href="#volcano"/></svg>Stage 5</button>
+   </div>
+   <div id="courseBest"></div>
+   <div id="prompt">← → Stage &nbsp; · &nbsp; H Difficulty &nbsp; · &nbsp; Space to play</div>
+ </div>
+</section>
+<div id="toast"></div>
+<div id="messages">
+ <div id="hint"></div>
+ <div id="dispatch" role="status" aria-atomic="true">
+  <span class="caller">
+   <svg class="radio" aria-hidden="true" viewBox="0 0 38 30">
+    <rect x="6" y="7" width="26" height="18" rx="3.5" fill="#ffcf37"/>
+    <path d="m7 9 12 8.5L31 9M7 24l8.5-8.5M31 24l-8.5-8.5" fill="none" stroke="#112e4d" stroke-width="2"/>
+    <path d="M2 12V9a6 6 0 0 1 6-6h3m16 0h3a6 6 0 0 1 6 6v3" fill="none" stroke="#fff9d6" stroke-linecap="round" stroke-width="2"/>
+   </svg>
+   <svg class="fox" aria-hidden="true" viewBox="0 0 40 36">
+    <path d="M5 18 3 2l12 7q5-2 10 0l12-7-2 16 4 5-11 9-8 2-8-2-11-9Z" fill="#ff842a" stroke="#fff2d3" stroke-width="2" stroke-linejoin="round"/>
+    <path d="m6 7 6 4-5 3Zm28 0-6 4 5 3Z" fill="#852f1e"/>
+    <path d="M2 22q12 0 18 6 6-6 18-6l-10 10-8 2-8-2Z" fill="#fff2d3"/>
+    <path d="M13 20v3m14-3v3m-9 4h4l-2 2Z" stroke="#15213c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#61efff" stroke="#123050" stroke-width="2.5">
+     <path d="M5 14h30"/>
+     <ellipse cx="13" cy="13" rx="6" ry="4.5"/><ellipse cx="27" cy="13" rx="6" ry="4.5"/>
+    </g>
+   </svg>
+   <span id="speaker"></span>
+  </span>
+  <span id="subtitle"></span>
+ </div>
+</div>
+<div id="cover"></div>
+<section class="dialog" id="menu" aria-label="Options">
+ <h2 id="menuTitle">Paused</h2>
+ <div id="mix"></div>
+ <div class="preferences">
+  <label><input type="checkbox" id="captions"> Voice captions</label>
+  <label><input type="checkbox" id="motion"> Reduced motion</label>
+ </div>
+ <p class="controls"><b>Move</b> A / D &nbsp; <b>Jump twice</b> Space &nbsp; <b>Dash</b> Shift</p>
+ <button class="action" id="resume">Resume</button>
+ <div class="menuLinks"><button class="link" id="restart">Restart stage</button>
+ <button class="link" id="select">Stage select</button></div>
+</section>
+<section class="dialog" id="victory">
+ <div id="stageResult" class="eyebrow">STAGE 1 &nbsp;·&nbsp; BELLWIND BAY</div>
+ <h2>Delivery complete!</h2>
+ <div id="results">
+  <div><span><svg aria-label="Coins"><use href="#ring"/></svg><b id="coinTally"></b></span><strong id="coinPoints"></strong></div>
+  <div><span><svg aria-label="Kites"><use href="#kite"/></svg><b id="kiteTally"></b></span><strong id="kitePoints"></strong></div>
+  <div><span>Time bonus</span><strong id="timePoints"></strong></div>
+ </div>
+ <div id="scoreCard"><span>Score <strong id="totalScore"></strong></span><span id="highScore"></span></div>
+ <p id="record"></p>
+ <button class="action" id="next"><svg><use href="#mushroom"/></svg>Play Stage 2</button>
+ <button class="action" id="again">Play again</button>
+ <button class="link" id="home">Stage select</button>
+</section>
+<div id="touch">
+ <button data-control="left" aria-label="Left">◀</button>
+ <button data-control="right" aria-label="Right">▶</button>
+ <button data-control="dash">Dash</button>
+ <button data-control="jump">Jump</button>
+</div>
+</div>
+<script>/*GAME*/</script>
+</body>
+</html>

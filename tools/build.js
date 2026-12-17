@@ -1,0 +1,26 @@
+import {build} from 'esbuild';
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+const read=path=>readFileSync(path,'utf8');
+const font=(name,weight)=>readFileSync('node_modules/@fontsource/'+name+'/files/'+name+'-latin-'+weight+'-normal.woff2').toString('base64');
+const css=read('game/style.css').replace('FREDOKA',font('fredoka',700)).replace('NUNITO',font('nunito',800));
+const notices=['three','@fontsource/fredoka','@fontsource/nunito'].map(name=>name+'\n'+read('node_modules/'+name+'/LICENSE')).join('\n');
+const template=read('game/index.html')
+  .replace('/*STYLES*/',()=>css)
+  .replace('</body>',()=>'<script type="text/plain" id="notices">'+notices+'</script></body>');
+
+mkdirSync('output',{recursive:true});
+if (process.argv.includes('--pages')) {
+  const {buildPages}=await import('./pages.js');
+  await buildPages(template);
+} else {
+  const result=await build({
+    entryPoints:['game/main.js'],bundle:true,minify:true,format:'iife',
+    target:'es2022',write:false,loader:{'.wav':'binary','.pcm':'binary'},
+  });
+  const page=template.replace('/*GAME*/',()=>result.outputFiles[0].text);
+  writeFileSync('output/Kitewake.html',page);
+  for (const id of [2,3,4,5]) {
+    writeFileSync('output/Kitewake-Stage-'+id+'.html',page.replace('data-stage="1">','data-stage="'+id+'">'));
+  }
+  console.log('Offline build: output/Kitewake.html, '+(page.length/1e6).toFixed(1)+' MB');
+}

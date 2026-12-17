@@ -1,0 +1,151 @@
+"""Bundle the five playable courses and local listening reels after npm run build."""
+import json
+import wave
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+
+ROOT = Path(__file__).resolve().parents[1]
+out = ROOT / 'output'
+name = out / 'Kitewake-Stages-1-5.zip'
+# Assemble the listening reel directly from the shipped takes. Packaging
+# doesn't require a speech model or any of the synthesis dependencies.
+meta = json.loads((ROOT / 'bank/dispatch.json').read_text())
+pcm = (ROOT / 'bank/dispatch.pcm').read_bytes()
+
+def audio(clip):
+    start = clip['offset'] * 2
+    return pcm[start:start+clip['frames']*2]
+
+
+def reel(filename, selections, turns=1):
+    parts = []
+    def gap(seconds):
+        return bytes(round(meta['rate']*seconds)*2)
+
+    # Use the nominal mixer timings for the featured takes (no random jitter).
+    beats = {('bay', 1): (.34, .31), ('mushroom', 1): (.25, .52),
+             ('chain', 1): (.22, .47), ('tide', 0): (.34, .26), ('finishBay', 1): (.28, .31),
+             ('neon', 1): (.33, .31), ('neonCrash', 0): (.39, .50),
+             ('neonPair', 0): (.27, .31), ('neonTriple', 1): (.25, .46),
+             ('frost', 0): (.28, .42), ('frostIce', 1): (.25, .46),
+             ('frostFall', 0): (.40, .39), ('frostPair', 1): (.28, .48),
+             ('cinder', 1): (.33, .46), ('cinderBreak', 0): (.30, .51),
+             ('cinderFall', 0): (.39, .39), ('cinderWin', 0): (.33, .48)}
+    for cue, index in selections:
+        first, second = beats.get((cue, index), (.34, .31))
+        clip = meta['clips'][cue][index]
+        part = audio(clip)
+        if turns >= 2:
+            reply = clip['replies'][0]
+            part += gap(first) + audio(reply)
+        if turns == 3:
+            part += gap(second) + audio(reply['comebacks'][0])
+        parts.append(part)
+    with wave.open(str(out/filename), 'wb') as f:
+        f.setparams((1, 2, meta['rate'], 0, 'NONE', 'NONE'))
+        f.writeframes(gap(.72 if turns > 1 else .36).join(parts) + gap(.36))
+
+
+reel('voice-reel.wav', [('bay', 0), ('dash', 2), ('sea', 0), ('tide', 0),
+                        ('branch', 0), ('mushroom', 2), ('chain', 0), ('clean', 0)])
+reel('pip-reel.wav', [('bay', 1), ('mushroom', 1), ('tide', 0), ('finishBay', 1)], turns=2)
+reel('banter.wav', [('bay', 1), ('mushroom', 1), ('chain', 1)], turns=3)
+
+reel('neon-banter.wav', [('neon', 1), ('neonCrash', 0), ('neonPair', 0),
+                         ('neonTriple', 1)], turns=3)
+
+reel('frost-banter.wav', [('frost', 0), ('frostIce', 1), ('frostFall', 0),
+                          ('frostPair', 1)], turns=3)
+
+reel('cinder-banter.wav', [('cinder', 1), ('cinderBreak', 0), ('cinderFall', 0),
+                           ('cinderWin', 0)], turns=3)
+
+files = {
+    'bank/cinder.wav': 'Audio/Fire on the Rim.wav',
+    'bank/eruption.wav': 'Audio/Cinderfall Caldera - additional layer.wav',
+    'output/cinder-effects.wav': 'Audio/Basalt, crumbling crust and lava.wav',
+    'output/cinder-banter.wav': 'Audio/Cinderfall Caldera radio.wav',
+    'output/Kitewake.html': 'Kitewake.html',
+    'docs/plan.md': 'Stage plan.md',
+    'bank/score.wav': 'Audio/Salt on the Wind.wav',
+    'bank/lift.wav': 'Audio/Bellwind Bay - additional layer.wav',
+    'bank/hollow.wav': 'Audio/Lanterns Underfoot.wav',
+    'bank/bloom.wav': 'Audio/Sporelight Hollow - additional layer.wav',
+    'bank/frost.wav': 'Audio/Ribbons of Snow.wav',
+    'bank/flurry.wav': 'Audio/Frostbell Pass - additional layer.wav',
+    'output/frost-effects.wav': 'Audio/Snow, ice and alpine wind.wav',
+    'output/frost-banter.wav': 'Audio/Frostbell Pass radio.wav',
+    'bank/neon.wav': 'Audio/Afterburner Alley.wav',
+    'bank/turbo.wav': 'Audio/Neon Overdrive - additional layer.wav',
+    'output/neon-effects.wav': 'Audio/Alloy, glass and magnetic lifts.wav',
+    'output/neon-banter.wav': 'Audio/Neon Overdrive radio.wav',
+    'output/hollow-effects.wav': 'Audio/Moss, caps and lift spores.wav',
+    'output/moves.wav': 'Audio/Movement and rewards.wav',
+    'output/surfaces.wav': 'Audio/Grass, timber and stone.wav',
+    'output/coast.wav': 'Audio/Coast and cave.wav',
+    'output/voice-reel.wav': 'Audio/Dispatch calls.wav',
+    'output/pip-reel.wav': 'Audio/Pip and Dispatch.wav',
+    'output/banter.wav': 'Audio/The last word.wav',
+}
+with ZipFile(name, 'w', ZIP_DEFLATED, compresslevel=5) as z:
+    for source, target in files.items():
+        z.write(ROOT / source, target)
+    z.writestr('Play guide.txt', """KITEWAKE    /    BELLWIND BAY    +    SPORELIGHT HOLLOW    +    NEON OVERDRIVE    +    FROSTBELL PASS    +    CINDERFALL CALDERA
+
+Extract this folder and open Kitewake.html in Chrome. No installation or
+internet connection is needed. Click any stage or use the arrow keys
+and Space to play. You can also press 1, 2, 3, 4 or 5 on the title screen.
+
+Select Normal or Hard at the top left before starting any stage.
+H on the keyboard or Y on the controller toggles difficulty at stage select.
+Hard plays 20% faster. Fastest times and high scores are saved separately
+for each stage and difficulty.
+
+Run with A and D or the arrow keys. Hold Space to jump higher and press it
+again in the air to double jump. Shift dashes. Springs launch automatically.
+Reach each bell with as many gold coins and sky kites as you can find.
+Each checkpoint saves your position for the current run.
+Each coin earns 100 points and each kite earns 2,500. A faster finish
+gives a bigger time bonus. Falls cost time but you keep all your pickups.
+
+Stage 1    Bellwind Bay        81 coins, 3 kites, 4 checkpoints
+Stage 2    Sporelight Hollow  162 coins, 3 kites, 4 checkpoints
+Stage 3    Neon Overdrive     200 coins, 3 kites, 7 checkpoints
+Stage 4    Frostbell Pass     250 coins, 3 kites, 7 checkpoints
+Stage 5    Cinderfall Caldera 320 coins, 3 kites, 7 checkpoints
+
+In the Hollow, run over the gold-topped spring mushrooms and jump into
+the floating purple spores to cross wider gaps. Each spore recharges your
+dash and gives you another midair jump. The two-spore crossing works with
+one full jump from the edge of the log. Keep running right as you bounce.
+
+In Neon Overdrive, run straight across mint arrows for a speed boost.
+Gold pads launch you upwards. Take a full jump near the edge and keep
+moving right to ride the pink lift gates, even on the triple crossing.
+
+In Frostbell Pass, snow grips and blue ice slides. Steer against your
+movement to brake. Ride the gold springs, jump again for the high kites
+and run through the floating snowflakes to gain height over the ravines.
+
+In Cinderfall Caldera, keep moving across cracked orange shelves. They
+collapse after 0.8 seconds on Normal and two thirds of a second on Hard.
+Rest on dark basalt, ride steam vents and jump into turquoise updrafts.
+
+Esc pauses and opens the mixer. M toggles sound. R restarts the stage.
+Listen for the occasional comeback when Pip talks back to the dispatcher.
+Use Voice to adjust both speakers together. Zero turns off both.
+Uncheck Voice captions to hide their names and lines while keeping speech.
+On a standard controller use the left stick, A to jump, X to dash and
+Start to pause. Landscape works best with touch controls.
+
+The Audio folder contains all five original themes, the extra layers that build
+with speed, and reels of game sounds and dialogue. We generated both
+voices locally with Kokoro v1.0. Dispatch blends bm_george and bm_daniel.
+Pip blends am_fenrir and bm_fable.
+Everything needed to play is already inside the HTML file.
+""")
+with ZipFile(name) as z:
+    assert z.testzip() is None
+    for source, target in files.items():
+        assert z.read(target) == (ROOT/source).read_bytes()
+print(name, name.stat().st_size, 'bytes verified')

@@ -1,0 +1,137 @@
+import * as T from 'three';
+import {createHero} from './hero.js';
+import {createScenery} from './scenery.js';
+import {createGrotto} from './grotto.js';
+import {createIslands,createPickups,particles} from './islands.js';
+import {createProps} from './props.js';
+import {clamp01} from './stage.js';
+import {createHollow} from './hollow.js';
+import {createFungi} from './fungi.js';
+import {createVolcano} from './volcano.js';
+import {createBasalt} from './basalt.js';
+import {createAlps} from './alps.js';
+import {createIce} from './ice.js';
+import {createNeon} from './neon.js';
+import {createCircuit} from './circuit.js';
+import {createLifts} from './lifts.js';
+
+export function view() {
+  const canvas=document.querySelector('#bay');
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+  const camera=new T.PerspectiveCamera(36,1,.2,300);
+  const scenes=new Map();
+  const actors=new T.Group();
+  const hemi=new T.HemisphereLight(0xfff9ef,0xb5c5ee,1.85);
+  const sun=new T.DirectionalLight(0xfff0cc,2.05);
+  actors.add(hemi,sun,sun.target);
+  const low=matchMedia('(pointer: coarse)').matches;
+  renderer.shadowMap.enabled=!low;
+  renderer.shadowMap.type=T.PCFShadowMap;
+  sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-15,right:15,top:11,bottom:-11,near:.5,far:51});
+  sun.shadow.normalBias=.019;
+  sun.shadow.bias=-.00026;
+  // Each course owns its environment. Cache it across retries and stage previews.
+  function world(stage){
+    const scene=new T.Scene();
+    const props=stage.id===5?createBasalt(scene,stage):stage.id===4?createIce(scene,stage):stage.id===3?createCircuit(scene,stage):createProps(scene,stage);
+    const coins=createPickups(scene,stage.items,stage.id===5);
+    let backdrop,terrain,lifts;
+    if(stage.id===5){
+      backdrop=createVolcano(scene,stage);
+    } else if(stage.id===4){
+      backdrop=createAlps(scene,stage);
+    } else if(stage.id===3){
+      backdrop=createNeon(scene);
+    } else if(stage.id===2){
+      backdrop=createHollow(scene);
+      terrain=createFungi(scene,stage);
+      lifts=createLifts(scene,stage);
+    } else {
+      backdrop=createScenery(scene);
+      const cave=createGrotto(scene);
+      createIslands(scene);
+      terrain=t=>cave(t,camera);
+    }
+    const course={scene,backdrop,terrain,props,coins,lifts};
+    scenes.set(stage,course);
+    return course;
+  }
+  const fx=particles(actors);
+  const hero=createHero();
+  actors.add(hero.root);
+  const shadow=new T.Mesh(new T.CircleGeometry(.46,18),new T.MeshBasicMaterial({
+    color:0x211a41,transparent:true,opacity:.35,depthWrite:false
+  }));
+  shadow.rotation.x=-Math.PI/2;
+  actors.add(shadow);
+  const resize=()=>{
+    camera.aspect=innerWidth/innerHeight;
+    camera.fov=camera.aspect<1.12 ? Math.min(66,36*1.12/camera.aspect) : 36;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(low?1.25:1.7,devicePixelRatio,1920/innerWidth));
+    renderer.setSize(innerWidth,innerHeight,false);
+  };
+  addEventListener('resize',resize); resize();
+  let cx=3,cy=2,lead=3,t=0,elevation=0,skateTrail=0;
+  const damp=(a,b,s)=>a+(b-a)*s;
+  function snap(x,y) {fx.clear();cx=x+3;cy=y+2;elevation=y;lead=3;}
+  function draw(dt,run,mode,reduced) {
+    const {player:p,stage}=run;
+    const {scene,backdrop,terrain,props,coins,lifts}=scenes.get(stage)??world(stage);
+    const forest=stage.id===2,city=stage.id===3,winter=stage.id===4,volcano=stage.id===5;
+    if(actors.parent!==scene){
+      scene.add(actors);
+      hemi.color.setHex(volcano?0xffefd9:winter?0xe6f9ff:city?0xc9edff:forest?0xfff1e9:0xfff9ef);
+      hemi.groundColor.setHex(volcano?0xff9272:winter?0x99baf6:city?0xb489ff:forest?0x9581d5:0xb5c5ee);
+      sun.color.setHex(volcano?0xffe4b9:winter?0xffefdc:city?0xffe0ce:forest?0xffeacb:0xfff0cc);
+    }
+    t+=dt;
+    const shade=stage.caveAmount(p.x);
+    sun.intensity=volcano?1.95-.57*shade:winter?1.85-.8*shade:city?1.92-.34*shade:forest?1.85-.42*shade:2.05-.89*shade;
+    hemi.intensity=volcano?1.83-.15*shade:winter?1.71-.2*shade:city?1.85-.14*shade:forest?1.8-.23*shade:1.85-.32*shade;
+    hero.root.position.set(p.x,p.y,0);
+    hero.root.visible=run.wait<=0;
+    hero.update(dt,{...p,time:t});
+    if (!reduced && p.grounded && p.floor.mat==='ice' && run.wait<=0) {
+      // A light trail follows the boot. Hard braking throws up more chips.
+      const braking=p.facing*p.vx<0;
+      skateTrail+=dt*Math.abs(p.vx)*(braking?7:2.7);
+      while(skateTrail>=1) {
+        skateTrail--;
+        fx.burst(braking?'brake-ice':'glide-ice',p.x,p.y+.025,Math.sign(p.vx));
+      }
+    } else skateTrail=0;
+    const under=stage.floorAt(p.x);
+    shadow.visible=!!under && !run.isBroken(under) && p.y>=under.top && hero.root.visible;
+    if (shadow.visible) {
+      const k=clamp01((p.y-under.top)/7);
+      shadow.scale.set(1-k*.34,.63-k*.19,1);
+      shadow.material.opacity=.36-.23*k;
+      shadow.position.set(p.x,under.top+.023,0);
+    }
+    if (p.grounded) elevation=p.y;
+    const active = mode!=='title' && mode!=='settings';
+    const follow=Math.min(1,camera.aspect/1.44);
+    const desired=p.won?0:!active?3:p.vx<-1?-1.84:p.vx>1?3.3:lead;
+    lead=damp(lead,desired,1-Math.exp(-dt*4));
+    cx=damp(cx,p.x+lead*follow,1-Math.exp(-dt*(reduced?12:9)));
+    const vertical=Math.max(elevation+2,p.y-.78);
+    cy=damp(cy,vertical,1-Math.exp(-dt*(reduced?5.7:7)));
+    if (p.y+1.77>cy+5) cy=p.y-3.23;
+    if (p.y<cy-4.29) cy=p.y+4.29;
+    camera.position.set(cx,cy+2.6,18);
+    camera.lookAt(cx,cy,0);
+    sun.position.set(cx-10,cy+16,8);
+    sun.target.position.set(cx,cy,0);
+    backdrop(t,camera,reduced);
+    terrain?.(t,run,reduced);
+    lifts?.(t,run,reduced,camera);
+    props(t,run,reduced);
+    coins(t,run);
+    fx.update(dt);
+    renderer.render(scene,camera);
+  }
+  return {draw, snap, burst:fx.burst,renderer};
+}

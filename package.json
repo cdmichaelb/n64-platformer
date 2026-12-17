@@ -1,0 +1,28 @@
+{
+  "name": "kitewake",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "audio": "python tools/foley.py && python tools/score.py && python tools/hollow_score.py && python tools/neon_score.py && python tools/frost_score.py && python tools/cinder_score.py",
+    "build": "node tools/build.js",
+    "pages": "node tools/build.js --pages",
+    "test:pages": "node tests/pages.js",
+    "test": "node --test tests/physics.test.js tests/dispatch.test.js && python tests/test_bank.py",
+    "browser": "node tests/browser.js && node tests/progression.js && node tests/voice.js && node tests/pip.js && node tests/hard.js",
+    "capture": "node tests/capture.js",
+    "capture:cinder": "node tests/capture.js cinder --cinder --listen",
+    "capture:frost": "node tests/capture.js frost --frost --listen",
+    "capture:neon": "node tests/capture.js neon --neon --listen",
+    "capture:hollow": "node tests/capture.js hollow --hollow --listen"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0"
+  }
+}

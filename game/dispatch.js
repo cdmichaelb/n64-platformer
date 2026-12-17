@@ -1,0 +1,240 @@
+// Seconds from the previous buffer's end to scheduling the reply. Playback
+// adds a 55 ms lead for ducking, plus up to one mixer tick.
+const pipBeats = {
+  cinderCrack:.2, cinderBreak:.23, cinderPair:.21, cinderFall:.32, cinderAgain:.35, cinderIdle:.39,
+  frostIce:.18, frostSnow:.21, frostPair:.21, frostTriple:.2, frostFall:.33, frostAgain:.35, frostIdle:.39,
+  neonBoost:.18, neonPair:.20, neonTriple:.18, neonCrash:.32, neonAgain:.31, neonIdle:.38,
+  dash:.18, spring:.20, bloom:.21, chain:.19, reverse:.22, finishBay:.21,
+  pond:.30, sea:.32, again:.34, recovery:.31, idle:.39, clean:.33, haul:.35,
+};
+// React to the actual setup. Let Dispatch consider an awkward question
+// before delivering the punchline, while Pip jumps on a surprising reveal.
+const beats = new Map([
+  ["You made the connection! I owe someone a fiver.", .15],
+  ["Follow the lights. Most of them are friendly.", .19],
+  ["Our third-best mushroom. Usually.", .18],
+  ["I said mind the pond. Did I say that out loud?", .18],
+  ["I knew you'd make it. Eventually.", .38],
+  ["What happened to the first two?", .45],
+  ["You bet against me?", .40],
+  ["Wait. You drove here?", .39],
+  ["Then why's my mail in it?", .42],
+  ["Great. Where's my tip?", .19],
+  ["It calls me Bob.", .37],
+  ["Want me to trip?", .17],
+  ["Has anyone told the volcano?", .39],
+  ["Tell me there's a bus.", .44],
+  ["You're literally watching me.", .32],
+  ["Keep talking. It's working.", .36],
+  ["Remind me what we delivered.", .41],
+  ["I'm wearing it.", .35],
+  ["You sent me up here for a drink?", .42],
+  ["I'm trying to stop.", .39],
+  ["What cost me a point?", .41],
+  ["I'm working on a tunnel.", .32],
+  ["Please tell me it's warm.", .37],
+  ["Great. I'm a whole day early.", .42],
+  ["Did you back up my dignity?", .43],
+  ["That's a cooling fan.", .39],
+  ["We're above the traffic.", .24],
+  ["I liked that guy.", .32],
+  ["Yeah. More floor.", .22],
+]);
+
+const openings=['bay','hollow','neon','frost','cinder'];
+const ambientCues=[
+  ['cave','reverse','idle'], ['cave','reverse','idle'],
+  ['neonTunnel','neonBack','neonIdle'], ['frostCave','frostBack','frostIdle'],
+  ['cinderCave','cinderBack','cinderIdle'],
+];
+
+// Gameplay offers a topic. Only one short-lived reaction can be waiting, so
+// remarks never queue up behind a long line or outlive a failed jump.
+export class Dispatch {
+  active = null;
+  lastEnd = -Infinity;
+  lastIntro = -Infinity;
+  lastReply = -Infinity;
+  lastComeback = -Infinity;
+  pipTurns = 0;
+
+  constructor(random=Math.random) {
+    this.random = random;
+    this.reset();
+  }
+  reset() {
+    this.pending = this.reply = null;
+    this.unanswered = 0;
+    this.used = new Set();
+    this.idleSince = null;
+    this.turnFrom = null;
+    this.inCave = false;
+    this.fallLines = this.fallsHere = 0;
+  }
+  replyTime(clip, fallback) {
+    const beat = beats.get(clip.text) ?? fallback;
+    return this.lastEnd + beat + (this.random()-.5)*.05;
+  }
+  // The exact take owns its punchlines. Let the pair introduce themselves
+  // once, then leave whole calls unanswered and spread retorts across a run.
+  planReply(cue, clip, roll=this.random()) {
+    this.unanswered++;
+    if (this.lastEnd-this.lastReply < 11.5) return;
+    const intro = openings.includes(cue);
+    if (this.lastReply !== -Infinity) {
+      if (intro ? roll > .3 : this.unanswered < 2 || (this.unanswered === 2 && roll > .45)) return;
+    }
+    const beat = pipBeats[cue] ?? (clip.text.endsWith('?') ? .21 : .26);
+    this.reply = {cue:'pip', offset:clip.offset, choices:clip.replies, due:this.replyTime(clip,beat)};
+  }
+  planComeback(clip, roll=this.random()) {
+    // Only Pip can invite a final word. Give him the last word next time
+    // and keep long exchanges apart, including across quick retries.
+    this.pipTurns++;
+    if (this.lastEnd-this.lastComeback < 24 || (this.pipTurns === 1 && this.lastComeback !== -Infinity)) return;
+    if (roll >= .38 && this.pipTurns < 3) return;
+    const beat = clip.text.endsWith('?') ? .24 : .32;
+    this.reply = {cue:'comeback', offset:clip.offset, choices:clip.comebacks, due:this.replyTime(clip,beat)};
+  }
+  takeReply(run, now) {
+    const reply = this.reply;
+    if (!reply || this.active || now < reply.due) return;
+    this.reply = null;
+    const {player:p, stage} = run;
+    // A late answer or one over the bell would lose the joke. Keep the
+    // approaching double lift clear so that both pitch cues can be heard.
+    if (now-reply.due > .45 || run.wait > 0 || (!p.won && p.x > stage.finish-19) ||
+        (stage.id === 5 && ((p.x > 382 && p.x < 414) || (p.x > 585 && p.x < 617) ||
+                          (p.x > 650 && p.x < 682))) ||
+        (stage.id === 2 && p.x > 253 && p.x < 284) ||
+        (stage.id === 4 && ((p.x > 233 && p.x < 264) || (p.x > 452 && p.x < 483) ||
+                          (p.x > 503 && p.x < 541))) ||
+        (stage.id === 3 && ((p.x > 238 && p.x < 270) || (p.x > 392 && p.x < 429)))) return;
+    this.pending = null;
+    if (reply.cue === 'pip') {
+      this.lastReply = now;
+      this.unanswered = 0;
+    } else {
+      this.lastComeback = now;
+      this.pipTurns = 0;
+    }
+    return reply;
+  }
+  offer(cue, now, delay=.22, priority=0) {
+    if (this.used.has(cue) || this.pending?.priority >= priority) return;
+    // A finish can wait for speech to end. A routine observation has just
+    // a fraction of a second to make sense. Most events pass in silence.
+    const rest = [4.55, 3.55, 1.75, .95, .4][priority];
+    const due = Math.max(now+delay, this.lastEnd+rest);
+    const expires = now+delay+[.38,.55,.65,1.15,4][priority];
+    if (due <= expires) {
+      this.pending = {cue, due, expires, priority};
+      if (priority >= 2) this.reply = null;
+    }
+  }
+  event(type, run, now) {
+    const {stage, falls, kites, rings, spentSpores, player} = run;
+    const hollow = stage.id === 2, city = stage.id === 3, winter = stage.id === 4, lava = stage.id === 5;
+    if (type === 'win') {
+      this.reply = null;
+      const all = kites === 3 && rings === stage.rings.length;
+      const cue = lava ? (all ? 'cinderPerfect' : 'cinderWin') :
+                  winter ? (all ? 'frostPerfect' : 'frostWin') :
+                  city ? (all ? 'neonPerfect' : 'neonWin') :
+                  all ? (falls ? 'haul' : 'clean') : (hollow ? 'finishHollow' : 'finishBay');
+      this.offer(cue, now, .82, 4);
+    } else if (type === 'start') {
+      if (now-this.lastIntro > 12) this.offer(openings[stage.id-1], now, .46, 1);
+    } else if (type === 'splash') {
+      this.pending = this.reply = null;
+      this.turnFrom = this.idleSince = null;
+      this.fallsHere++;
+      if (this.fallLines >= 3 || falls > 5) return;
+      const first = ['sea','pond','neonCrash','frostFall','cinderFall'][stage.id-1];
+      const later = lava ? 'cinderAgain' : winter ? 'frostAgain' : city ? 'neonAgain' : !hollow && falls === 2 ? 'tide' : 'again';
+      this.offer(falls === 1 ? first : later, now, .32, 3);
+    } else if (type === 'flag') {
+      if (lava) {
+        if (player.x < stage.flags.at(-1)) this.offer('cinderFlag', now, .32);
+      } else if (winter) {
+        if (player.x < stage.flags.at(-1)) this.offer('frostFlag', now, .34);
+      } else if (city) {
+        // Leave clear audio space before the first strip and the triple link.
+        if (player.x > stage.flags[0] && player.x < stage.flags.at(-1))
+          this.offer('neonFlag', now, .33);
+      } else if (this.fallsHere >= 2) this.offer('recovery', now, .38, 2);
+      else if (player.x < stage.finish-22) this.offer('flag', now, .38);
+      this.fallsHere = 0;
+    } else if (player.x < stage.finish-22) {
+      if (winter || city || lava) {
+        if (lava) {
+          // Only joke about a collapse if the courier actually escaped it.
+          if (type==='crack') this.offer('cinderCrack', now, .14, 1);
+          if (type==='crumble' && (player.vy>0 || !run.isBroken(player.floor)))
+            this.offer('cinderBreak', now, .25);
+          if (type==='land-basalt' && player.x>40) this.offer('cinderSolid', now, .26);
+          if (type==='spring') this.offer('cinderSpring', now, .22, 1);
+          if (type==='kite') this.offer('cinderKite', now, .32, 1);
+        } else if (winter) {
+          if (type === 'land-ice') this.offer('frostIce', now, .19, 1);
+          if (type === 'land-snow') this.offer('frostSnow', now, .32);
+          if (type === 'spring') this.offer('frostSpring', now, .24);
+          if (type === 'kite') this.offer('frostKite', now, .32, 1);
+        } else {
+          if (type === 'boost') this.offer('neonBoost', now, .29, 2);
+          if (type === 'spring') this.offer('neonPad', now, .25);
+          if (type === 'kite') this.offer('neonKite', now, .33, 1);
+        }
+        if (type === 'bloom' && !stage.spores.some(g=>g.x>player.x+1 && g.x<player.x+10)) {
+          const links = spentSpores.size;
+          this.offer(openings[stage.id-1]+['Lift','Pair','Triple'][links-1], now, .29, links>1?3:2);
+        }
+        return;
+      }
+      switch (type) {
+        case 'bloom':
+          // Leave the first half of a close pair open for the connection.
+          if (spentSpores.size > 1) this.offer('chain', now, .27, 3);
+          else if (!stage.spores.some(p=>p.x>player.x+1 && p.x<player.x+10))
+            this.offer('bloom', now, .24, 2);
+          break;
+        case 'spring': this.offer(hollow ? 'mushroom' : 'spring', now, .24, 1); break;
+        case 'land-wood':
+          // Keep the run-up on the last log clear for the two-spore jump.
+          if (hollow && player.x < stage.flags[2]) this.offer('branch', now, .18);
+          break;
+        case 'dash': this.offer('dash', now); break;
+        case 'kite': this.offer('kite', now, .34, 1); break;
+      }
+    }
+  }
+  next(run, now) {
+    const {stage, player:p, wait} = run;
+    if (!p.won && wait <= 0) {
+      const [tunnel,back,idle] = ambientCues[stage.id-1];
+      const cave = stage.caveAmount(p.x) > .78;
+      if (cave && !this.inCave) this.offer(tunnel, now, .25, 1);
+      this.inCave = cave;
+      if (p.vx < -1) {
+        this.turnFrom ??= p.x;
+        if (this.turnFrom-p.x > 4.5) this.offer(back, now);
+      } else this.turnFrom = null;
+      if (p.grounded && Math.abs(p.vx)<.1) {
+        this.idleSince ??= now;
+        if (now-this.idleSince>10) this.offer(idle, now);
+      } else {
+        this.idleSince = null;
+        if (this.pending?.cue===idle) this.pending=null;
+      }
+    }
+    const line = this.pending;
+    if (!line || this.active || now < line.due) return;
+    this.pending = null;
+    if (now > line.expires) return;
+    const {cue} = line;
+    if (openings.includes(cue)) this.lastIntro = now;
+    if (['sea','pond','tide','again','neonCrash','neonAgain','frostFall','frostAgain','cinderFall','cinderAgain'].includes(cue)) this.fallLines++;
+    if (!['again','neonAgain','frostAgain','cinderAgain'].includes(cue)) this.used.add(cue);
+    return cue;
+  }
+}

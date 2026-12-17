@@ -1,0 +1,159 @@
+# Kitewake audio
+
+## Pip and Dispatch
+
+[Updated banter reel](../output/banter.wav) · [Previous takes](../output/banter-before.wav) · [Bay delivery](../output/bay-natural.mp4) · [Hollow delivery](../output/hollow-natural.mp4) · [Pip caption](../output/pip-caption.png) · [Dispatch comeback](../output/comeback-caption.png) · [Pause mixer](../output/pause.png)
+
+The [original script](../tools/dispatch.py), [Neon Overdrive script](../tools/neon_dialogue.py), [Frostbell Pass script](../tools/frost_dialogue.py) and [Cinderfall Caldera script](../tools/cinder_dialogue.py) contain 165 dispatcher calls in 69 groups, 171 replies from Pip and 183 possible comebacks from the dispatcher. They render to [mono PCM](../bank/dispatch.pcm) at 24 kHz. The [index](../bank/dispatch.json) includes text, offsets and lengths. A 72/28 blend of the bm_george and bm_daniel styles gave the dispatcher a dry delivery with clear consonants. I listened to the individual lines and revised the log and mushroom jokes for pacing. The second half of the echo joke gets quieter.
+
+Pip speaks with a quicker, younger American delivery. I auditioned eight presets and several blends, then chose 58% am_fenrir and 42% bm_fable. A 6.5% pitch and speed lift gives his voice a lighter sound. The first renders rushed through the punchlines. Rendering short sentences separately left a clearer beat before the punchline.
+
+Each dispatcher take in the index owns its own list of replies. The opening lines in the Bay and Hollow each have two possible replies. Pip usually answers on the first run. After that, he leaves at least 11.5 seconds between replies and skips intervening calls. Pip waits for the source to end. His reaction to a lost bet comes quickly, while a retort about paperwork takes longer. A new fall, a finish, a high-priority reaction or an interruption can cancel a pending comeback.
+
+Each of Pip's replies has its own set of closing lines. When Pip speaks, the dispatcher has a 38% chance to respond if enough time has passed. The dispatcher tries to answer by Pip's third turn. Each comeback ends the exchange. The dispatcher then leaves Pip the last word on the next exchange and waits at least 24 seconds between comebacks. Retrying a stage preserves that spacing. The gap between voices varies from about 0.18 to 0.56 seconds, depending on the exchange and mixer timing. Both gaps use the same interruption checks.
+
+[Dispatch](../game/dispatch.js) listens to gameplay events and watches for sustained idling and backtracking. It holds one pending remark. A more important event can replace it. Comments expire quickly, and the dispatcher speaks only one at a time. A new shuffle of each group avoids repeating the last selection. Quick retries skip the greeting. In the Bay and Hollow, after two falls in the same stretch, reaching the next flag can earn an encouraging callback. The dispatcher initiates at most three exchanges about falling in one run.
+
+[The mixer](../game/sound.js) reads and caches the selected buffer on demand. Speech stays centred and bypasses environmental reflections. At the default Voice level of 82%, a line lowers the game mix by about 3.35 dB. The game starts this gain change 55 ms before speech. The master limiter still covers the whole mix. Voice at zero stops commentary and its volume changes. The captions checkbox controls text separately while speech is enabled. Pause, mute, retry, stage changes and hiding the tab cancel speech.
+
+I listened to both complete Chrome recordings. In the Bay, listen to the pause before “Dreadful parking” at about 13 seconds. In the Hollow, Pip questions the safety of the lights around 3.5 seconds. After the double lift, listen for the three-line exchange about tea around 36–43 seconds. The Bay MP4 measured −15.5 LUFS integrated with a true peak of −1.6 dBTP. The Hollow measured −15.7 LUFS and −2.0 dBTP. The recordings use the game canvas and post-limiter sound. The caption and menu screenshots show the HTML overlays.
+
+## Directing the performances
+
+The [offline renderer](../tools/prosody.py) reads a local copy of the Kokoro model and separates the duration, pitch and waveform calculations in memory. This lets it change the duration of a stressed vowel and shape the pitch of the last voiced syllable before generating the audio. Only the final PCM goes into the game. The model on disk is unchanged.
+
+The bank contains 519 clips. The `DIRECTION` tables in [dispatch.py](../tools/dispatch.py), [neon_dialogue.py](../tools/neon_dialogue.py), [frost_dialogue.py](../tools/frost_dialogue.py) and [cinder_dialogue.py](../tools/cinder_dialogue.py) give 294 lines individual settings. `rate` controls tempo, `focus` selects a word counting from either end, `beat` adds milliseconds at punctuation, `rise` sets the question's pitch target in Hz before resampling and `aside` lowers the second phrase. Zero leaves each optional effect off. The remaining takes use a restrained default for each character.
+
+In [the comparison](../output/voice-comparison.wav) each exchange plays twice, original followed by revised. I compared the original and revised dialogue in sequence. Stretching punctuation in the first pass produced extra vowel sounds after a few words. The revised renderer finds quiet gaps near punctuation and separates short interjections. Listen for the softer admission after “You made the connection!” and for the change in pitch when Pip asks about the bet. A regression test checks both the quiet interval and Pip's rising pitch in the rendered audio.
+
+## Regenerating the voice
+
+Playback, HTML builds, packaging and tests use the supplied bank. For new dialogue, use Python 3.12 with FFmpeg on PATH. The local setup below uses uv. Obtain [kokoro-v1.0.int8.onnx](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx) and [voices-v1.0.bin](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin) from the kokoro-onnx release and place both directly under `.voice-tools`. This workspace already has the model, styles and environment. Generated lines stay local.
+
+```powershell
+# One-time environment setup
+uv venv .voice-tools/venv --python 3.12
+uv pip install --python .voice-tools/venv/Scripts/python.exe kokoro-onnx==0.6.1 onnx==1.23.2 onnxruntime==1.32.0
+
+# After editing LINES in tools/dispatch.py, tools/neon_dialogue.py, tools/frost_dialogue.py or tools/cinder_dialogue.py
+.\.voice-tools\venv\Scripts\python.exe tools/dispatch.py
+npm.cmd run build
+npm.cmd test
+npm.cmd run browser
+python tools/package.py
+```
+
+The raw takes are cached under `.voice-tools/takes`. The cache key includes the source of both renderer files. The pitch and timing controls expect the specific ONNX graph listed below. In each tuple put the dispatcher call first. Follow it with one or more tuples pairing a Pip line with its possible comebacks. Keep opening calls within 58 characters and replies and closing lines within 40. A separate pronunciation can go in `READINGS`. The game and ZIP ship only the rendered speech and captions. No speech service or network access is involved in synthesis or playback.
+
+### Local file checksums
+
+| Asset | SHA-256 |
+| --- | --- |
+| kokoro-v1.0.int8.onnx | `6E742170D309016E5891A994E1CE1559C702A2CCD0075E67EF7157974F6406CB` |
+| voices-v1.0.bin | `BCA610B8308E8D99F32E6FE4197E7EC01679264EFED0CAC9140FE9C29F1FBF7D` |
+
+## Cinderfall Caldera
+
+[Fire on the Rim](../bank/cinder.wav) is a 36-bar, 144 BPM theme in B minor. A syncopated brass call trades phrases with tuned stone and skin drums. [The second layer](../bank/eruption.wav) adds strings and percussion at speed, building as Pip approaches the last two crossings. The [synthesizer and arrangement](../tools/cinder_score.py) render both parts locally. In the [Chrome recording of the loop](../output/cinder-join.wav) the pulse carries across the downbeat without a gap. The repeated phrase measured 0.99999 correlation after Opus encoding.
+
+The [effects reel](../output/cinder-effects.wav) moves from firm basalt to loose crust, fracture, collapse, vent, thermal, lava entry, boiling magma and escaping steam. The 64 new samples include six variations for each new action. Two pools of bubbles move alongside the listener. Vents stay fixed inside four lava tubes, where the outside wash recedes. The second thermal in a pair sounds a minor third higher.
+
+The [radio reel](../output/cinder-banter.wav) features four of the 37 new exchanges. The dispatcher has separate calls for the first crack, an escaped collapse and falling into lava. Pip can question the volcano’s official status or ask for a ride back across a bridge that no longer exists. The dialogue system skips replies on the approach to the paired lifts.
+
+### Listening pass
+
+In the first browser run the small pitched impacts blended into the percussion and the warning was easy to miss. I replaced the sliding pitch with several dry snaps, added a longer fall of gravel and raised the warning and collapse levels. I added a little more of the bubbling bed under the open stretches.
+
+I listened through the [final browser run](../output/cinder.mp4). At 44 seconds a sharp snap gives way to falling stone, then a separate hiss as Pip drops into lava. The upward pitches of the paired thermals around 51 seconds land before the next call. At 70 seconds Pip delivers the wax seal punchline over a quieter stretch of the score. The 92-second recording measured −15.3 LUFS integrated and −0.9 dBTP. It includes all 320 coins, three kites, seven checkpoints and one recovery. The video captures the game canvas and stereo mix. See the [cracking shelf](../output/cinder-crust.png) and [49,301-point finish](../output/cinder-results.png) for the HUD and captions.
+
+## Frostbell Pass
+
+[Ribbons of Snow](../tools/frost_score.py) is a skating waltz with 40 measures of 3/4 at 120 BPM. The [main part](../bank/frost.wav) and [speed layer](../bank/flurry.wav) both last 60 seconds. Celesta, strings, sleigh bells and woodwinds set the pace. The music thins to a music box at 36 seconds, brings back the wind melody at 42 and returns to the full theme at 48. Both stems wrap their tails into the start of the loop. A [browser recording of the join](../output/frost-join.wav) gave 0.99999 correlation on the repeated phrase.
+
+[The effects reel](../output/frost-effects.wav) demonstrates 54 new sounds. Nine steps and six landings per surface cover the muffled crunch of a snow crust and the ringing contact of boots on ice. A continuous filtered scrape tracks Pip's actual speed and grows louder when he brakes. Two takes each cover skate pressure, alpine wind and distant cracking ice. Traffic and coastal sounds stay off. Each gallery has a pair of fixed ice emitters, sheltered from the outside wind. Six variations each cover the spring launch, pitched snowflake lift and deep powder impact.
+
+[The winter radio reel](../output/frost-banter.wav) features four of the 36 new exchanges. Each has a call, Pip's reply and a possible final line from Dispatch. Cue selection follows landings, snowflakes, flags, falls, caves and the summit delivery. The voices leave the approach to both double lifts and the triple lift clear.
+
+### Winter playthrough
+
+On the first run, the jump and dash masked the scrape as Pip left an ice shelf. I softened their attacks in the mix, reduced the hard contact sound and made the skate edge more audible under load. At the first ice shelf the recorded inputs now include a brief countersteer before the next jump.
+
+I listened through the [final Chrome run](../output/frost.mp4) from start to bell. The exchange about the snowman's scarf starts at 21 seconds. Listen for the two-note crossing around 30 seconds, the soft landing in a drift near 35 and three rising snowflake notes before the last spring. The recording measured −15.5 LUFS integrated and −1.7 dBTP. The [run log](../output/frost.json) records 250 rings, three kites and one planned fall.
+
+## Neon Overdrive
+
+[Afterburner Alley](../tools/neon_score.py) runs at 136 BPM. Its 34 bars of 4/4 last exactly one minute. The [main stereo loop](../bank/neon.wav) combines a three-oscillator lead, detuned pads, an FM pluck, a resonant bass with a mono sub, and kicks, claps and hats. The [second layer](../bank/turbo.wav) adds pulse-width arpeggios and extra rhythm as Pip accelerates. It builds through Orbit and Redline. The three tunnels attenuate the passing traffic, roll off the top of the score and feed the longer room response.
+
+[The effects reel](../output/neon-effects.wav) starts with steel and glass footfalls. Each surface has nine steps and six landings. A strip spools up a turbine, a gold pad fires a pneumatic launcher and the gates sound F♯, A and D on successive links. Falling breaks a descending FM signal into pulses. Each action has six variations. Two city loops include passing electric motors with Doppler shift. Eight fixed emitters share two relay hum loops. These additions bring 58 new sounds to the bank.
+
+[The radio reel](../output/neon-banter.wav) samples four of the 33 new exchanges. All 99 new takes were rendered locally with the existing voices. They cover speed strips, gates, scanner checkpoints, digital crashes and deliveries. The last gate of each chain triggers the radio reaction. The preceding gates get space for their rising pitch cues.
+
+### Listening pass
+
+The first gameplay recording made it hard to distinguish a regular jump from a lift in a busy passage. I reduced the jump level, lengthened the pitched decay of the gates, brought those notes forward and softened the rush of air around launches. Pip's original opening question sometimes went unanswered. His new line about being a day early works on its own and sets up the dispatcher's correction.
+
+I listened to the [final Chrome run](../output/neon.mp4) from the opening through the last radio response. Listen for the crash and recovery at 27 seconds, the two lifts around 32 seconds and the triple link around 48 seconds. The bell and scoreboard exchange close out a full collection. The recording measured −15.7 LUFS integrated and −1.9 dBTP. The [music-only loop check](../output/neon-join.wav) captured the transition in Web Audio. The repeated phrase measured 0.9999 correlation after Opus encoding.
+
+## Earlier instrumental listening passes
+
+## Sporelight Hollow
+
+[Stage 2 gameplay](../output/hollow.mp4) · [Full mix](../output/hollow.wav) · [New effects reel](../output/hollow-effects.wav) · [Lanterns Underfoot](../bank/hollow.wav) · [Bloom layer](../bank/bloom.wav)
+
+The Hollow adds **44 clips** to the bank. Moss and mushroom caps each have nine footfalls and six landings. Filtered brushing noise and short wet grains give moss a soft surface. A sharp drop in pitch and a short upward recoil give the mushroom cap a springy sound. Six variations each cover spring mushrooms and lift spores, with two loops of crickets in place of coastal ambience. Water drips sit in the two sheltered root tunnels.
+
+[Lanterns Underfoot](../tools/hollow_score.py) is a sixty-second piece in B minor, with 48 bars of 6/8 at 96 dotted-quarter beats per minute. The main part blends plucks, celesta and a reed melody. The second layer grows as Pip accelerates and reaches the final stretch. Each stage decodes its own pair once. Stage changes fade out and stop the previous sources. A discarded preview cannot start its music after a new stage has loaded.
+
+The [first Hollow run](../output/hollow-mix-01.wav) made the repeated low jump sound prominent under the arches, and consecutive airborne lifts lacked a clear distinction. The revised mix reduces the jump level and reverb send in enclosed sections, softens the lift sound and raises the second spore in the chain by three semitones. Listen around 11 seconds for the first lift, 20 seconds for the fall and recovery, 35–37 seconds for the double lift and 46 seconds for the bell.
+
+I reviewed the entire revised [MP4](../output/hollow.mp4). The underground jumps leave more space for the melody and the second lift is audible above the first. The export measured −16.8 LUFS integrated and −2.0 dBTP. The [Chrome loop recording](../output/hollow-join.wav) plays through the 60-second join without a break. The repeated passage measured 0.99998 normalized correlation. The [input-driven run](../output/hollow.json) took 46.26 seconds with one recovery and collected all 162 rings and three kites.
+
+## Bellwind Bay
+
+[Final gameplay mix](../output/gameplay.wav) · [Gameplay video](../output/gameplay.mp4) · [Footsteps](../output/surfaces.wav) · [Moves and rewards](../output/moves.wav) · [Coast and cave](../output/coast.wav) · [Music](../bank/score.wav) · [Additional arrangement](../bank/lift.wav)
+
+## Rendering and playback
+
+All waveforms originate in local Python generators. The effects and scores use mathematical synthesis and physical modelling. Speech uses the offline voice model described above.
+
+[The effects generator](../tools/foley.py) writes interleaved 16-bit PCM at 44.1 kHz. Each entry in [the index](../bank/bay.json) stores an offset in 16-bit samples, frame count and channel count. The Bay accounts for **107 individual effects takes, eight ambience loops and two stereo impulse responses**. The shared bank holds 337 entries across all five courses. The runtime converts each take to an AudioBuffer once on demand. A shuffled bag per event keeps takes distinct across cycle boundaries.
+
+- **Contact.** Each surface has nine running steps and six landings. The sole, heel and toe have separate decays. Short grains and a brushing band suggest grass, coupled modes suggest a bending board on joists, and short bright impacts give stone a hard edge. Ground speed drives the same phase for shoes and footfall triggers. Impact velocity scales landings. A ground jump includes a quieter contact on its takeoff material.
+- **Movement.** Enveloped band-limited noise moves between frequency bands for wind and fabric. Rising FM and a scarf snap mark the second jump. A spring combines a lossy fractional-delay string, metal partials and a changing elastic pitch. Water uses many short upward sweeps with staggered impacts and fine spray.
+- **Rewards.** Bell modes include detuned pairs and shorter inharmonic overtones. Ring chains rotate between D-major pentatonic phrases. The first note has more weight and subsequent notes recede under more important cues. The finish combines a cast bell with a resolving arpeggio.
+- **Environment.** Two independent takes per loop use equal-power splices, different speeds and randomized start positions. Surf and breeze travel with the listener as a wide bed. Flags and dripping water stay at fixed positions. Long calls, splash tails and other stationary events move across the stereo field relative to Pip.
+- **Acoustics.** The side-view projection uses stereo panning and a distance gain of `1 / (1 + (distance / range)^2)`. Portal position and source location attenuate the direct sound and lower its low-pass cutoff. The sheltered zone runs from x 79 to 121 with six-unit transitions. Two convolution sends use synthetic early reflections and frequency-dependent diffuse decay. The response lengths are 0.54 and 1.86 seconds. This is authored zone occlusion for the course, without full 3D ray tracing.
+- **Buses.** World effects feed the dry bus and both room sends. Interface cues stay clear of room reverb. Action priority determines the depth and release of music ducking. The mixer interpolates gains and cutoff changes on the audio clock. A high-ratio compressor catches master transients. The recorder taps that same output before the speakers.
+
+## Salt on the Wind
+
+[The score generator](../tools/score.py) sequences a 32-bar, 128 BPM tune in D major. The 60-second stereo parts each contain 1,920,000 frames at 32 kHz. The main track pairs a breathy flute with guitar, bass, keys, steel percussion and hand drums. The second part adds brass, arpeggios and syncopation. Event tails wrap into the start of the bar cycle. Both loops start on the same audio frame and run continuously. Speed and the final approach bring up the additional part. The cave rolls off high frequencies and reduces the second part.
+
+The [loop test](../tests/loop.js) recorded Chrome for more than a full minute with effects, voice and ambience muted. The [loop transition](../output/join.wav) occurs about four seconds into this excerpt. I heard a continuous pulse without a click or gap. The first and second iterations of the same two-second passage had 0.99995 normalized correlation after capture.
+
+## Listening log
+
+I auditioned dry renders and actual Chrome playback, including a music-muted run. FFmpeg measurements complement the listening checks. The engine chooses takes, gull positions and loop offsets at runtime, so live captures vary.
+
+| Review | What I heard and changed |
+| --- | --- |
+| First dry reels | The boards sounded like toms, the grass had too much thump and the jumps were hard to separate. I shortened plank resonance, added brushing textures, lightened the contact and gave the second jump an extra snap and higher sweep. |
+| Score review | An overly regular rim hit competed with the guitar. The revised arrangement softens the snare and rim, brings up the guitar, varies the fills and gives the flute more breath and pitch motion. |
+| [First run](../output/mix-01.wav) | The tune was clear but fast pickups crowded it. The splash had an explosive low end. The finish flag knocked through the bell tail. I softened and varied ring phrases, rebuilt the spray, changed the fabric attack and added bronze modes to the finish. |
+| [Second run](../output/mix-02.wav) | The splash sounded wetter and the ending had space. I checked the same route with [music muted](../output/effects-run.wav). Gulls could still mask the first pickup group. I lowered and delayed them, added a short bright ring attack, eased the low dash transient and brought the floor into takeoff. |
+| [Final mix](../output/gameplay.webm) | The pickups follow the tune without obscuring the jump accents. The outdoor wash retreats inside the grotto, and the bell carries into the return of the score. The raw capture measured −16.6 LUFS integrated, 3.5 LU loudness range and −1.4 dBTP. The MP4 export measured −16.7 LUFS and −1.4 dBTP. No gap longer than 100 ms below −56 dB was detected in the raw capture. |
+
+## Check the result
+
+The [recorder](../tests/capture.js) drives jump, hold, direction and dash through the game loop. It captures the live WebGL canvas and post-compressor stereo signal together via MediaRecorder. The HTML HUD is outside the canvas. See the [HUD screenshot](../output/grotto.png) and [result screen](../output/results.png) for that layer. The run collected 81 rings and three kites, reached four checkpoints, fell once and finished in 29.1 seconds. The recording continues through the bell decay.
+
+| Approximate point | Listen for |
+| --- | --- |
+| 0–5 s | Coastal wash, grass contact, first jump, boards and dash |
+| 5–10 s | Scarf snap, first sky kite and spring |
+| 11–15 s | Outdoor sounds recede and cave drips emerge during the stop |
+| 15.6–20.6 s | Water entry, checkpoint return, stone impacts, second kite and release into daylight |
+| 23–29 s | Additional score layer, final spring, double jump and kite |
+| 29–33 s | Bell strike and decay, pennant and return of the music |
+
+[Event timestamps](../output/gameplay.json) are relative to the capture start. The reported frame rate in the log measures the browser's render callback. The MP4 is 1280 × 720 at 30 frames per second. Listening and meters verify the digital output. Speaker response, physical headphones, device latency and performance on low-end phones have not been evaluated.
