@@ -74,17 +74,17 @@ export function route(scene,material,centers,tall,span) {
   const b=new Batch();
   const points=centers.map(({x,y})=>new T.Vector2(x,y*.5));
   const last=points.at(-1);
-  const onward=tall ? new T.Vector2(-Math.sign(last.x)*span.x*.43,last.y-5)
-    : new T.Vector2(span.x*.442,-Math.sign(last.y)*span.y*.323);
+  const onward=new T.Vector2(Math.sign(last.x||1)*span.x*.475,last.y-6.2);
   points.push(onward);
-  // Tangents steer the trail around the lighthouse, skyline and lava plume.
-  const bends=[[-9,-7.5,-8,-1.3],[1.9,6,-7.7,.9],[9,.45,-10,-.8],[0,6.1,-7.3,.74]];
+  // Connect adjacent islands with short scallops and turn up the coast
+  // outside the end of each row, clear of the labels and the next island.
   for(let i=1;i<points.length;i++){
     const a=points[i-1],d=points[i],end=i===points.length-1;
-    const reach=.42*(d.x-a.x);
-    const sign=Math.sign(last.y);
-    const [bx,by,cx,cy]=tall ? [reach,-1.2,-reach,1.2] :
-      end ? [5.4,-3*sign,2,5*sign] : bends[i-1]??bends[i%2?2:3];
+    const reach=.42*(d.x-a.x),side=Math.sign(a.x);
+    const turn=side*Math.min(8,1.28*(span.x/2-Math.abs(a.x)));
+    const bump=(i%2?1:-1)*(tall?1.23:1.62);
+    const [bx,by,cx,cy]=end?[turn,0,0,3.86]:
+      a.x===d.x?[turn,-1.16,turn,1.16]:[reach,bump,-reach,bump];
     const curve=new T.CubicBezierCurve(a,new T.Vector2(a.x+bx,a.y+by),new T.Vector2(d.x+cx,d.y+cy),d);
     const steps=Math.ceil(curve.getLength()/.61);
     for(let j=1;j<steps;j++) {
@@ -134,13 +134,12 @@ export function openWater(scene,material) {
   });
   const ports=[new T.Vector2(),new T.Vector2()];
   function layout({x:w,y:h},tall,count) {
-    const south=!tall && count%2===0;
     const locations=tall ? [
-      [-.53,-.351,.63],[.46,-.308,.69],[-.57,-.15,.54],[.56,.015,.69],
+      [-.53,-.364,.63],[.49,-.359,.69],[-.57,-.15,.54],[.56,.015,.69],
       [-.57,.139,.73],[-.5,.513,1.08],[.56,.5,1.02]
     ] : [
-      [-.453,-.292,1.08],[.44,south?.35:-.292,1.12],[-.59,-.12,1.1],[.59,-.039,1.02],
-      [.046,-.257,.55],[-.451,.504,1.81],[.457,.494,1.94]
+      [-.478,-.349,.81],[.5,.363,1.12],[-.59,-.12,1.1],[.59,-.039,1.02],
+      [.34,-.392,.55],[-.451,.504,1.81],[.457,.494,1.94]
     ];
     for(const [i,[x,y,s]] of locations.entries()){
       clouds[i].scale.setScalar(s);
@@ -148,7 +147,7 @@ export function openWater(scene,material) {
     }
     hills.position.set(w*.44,0,h*locations[1][1]*2-1.25);
     far.position.set(-w*.413,0,h*locations[0][1]*2-1.16);
-    const docks=tall?[[.247,.305],[count%2?.33:-.33,-.23]]:[[-.29,.329],[.312,.351]];
+    const docks=tall?[[.347,.39],[-.32,-.329]]:[[-.307,.366],[.304,.37]];
     for(const [i,[x,y]] of docks.entries()){
       boats[i].scale.setScalar(i?.33:.42);
       ports[i].set(x*w,y*h*2);

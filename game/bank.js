@@ -16,12 +16,29 @@ import jungleSong from '../bank/jungle.wav';
 import cascade from '../bank/cascade.wav';
 import cakeSong from '../bank/cake.wav';
 import sprinkles from '../bank/sprinkles.wav';
+import hauntSong from '../bank/haunt.wav';
+import wisp from '../bank/wisp.wav';
+import orbitSong from '../bank/orbit.wav';
+import nova from '../bank/nova.wav';
+import ridgeSong from '../bank/ridge.wav';
+import sails from '../bank/sails.wav';
+import lanternSong from '../bank/lantern.wav';
+import festival from '../bank/festival.wav';
+import reefSong from '../bank/reef.wav';
+import current from '../bank/current.wav';
+import clockSong from '../bank/clock.wav';
+import chime from '../bank/chime.wav';
+import dragonSong from '../bank/dragon.wav';
+import crown from '../bank/crown.wav';
 import speech from '../bank/dispatch.pcm';
+import voyage from '../bank/voyage.pcm';
 
-export {samples,speech};
+export {samples,speech,voyage};
 const music=[
   [song,lift],[hollowSong,bloom],[neonSong,turbo],[frostSong,flurry],
   [cinderSong,eruption],[desertSong,sirocco],[jungleSong,cascade],[cakeSong,sprinkles],
+  [hauntSong,wisp],[orbitSong,nova],[ridgeSong,sails],[lanternSong,festival],
+  [reefSong,current],[clockSong,chime],[dragonSong,crown],
 ];
 export function decodeMusic(context,id) {
   return Promise.all(music[id-1].map(data=>context.decodeAudioData(data.slice().buffer)));

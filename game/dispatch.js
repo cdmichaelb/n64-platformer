@@ -1,6 +1,7 @@
 // Seconds from the previous buffer's end to scheduling the reply. Playback
 // adds a 55 ms lead for ducking, plus up to one mixer tick.
 const pipBeats = {
+  hauntFall:.33, hauntAgain:.32, hauntIdle:.38, orbitBoost:.19, orbitFall:.32, orbitAgain:.32, orbitIdle:.38,
   cakeBoost:.19, cakeQuad:.18, cakeFall:.32, cakeAgain:.31, cakeIdle:.38,
   junglePair:.2, jungleQuad:.22, jungleFall:.34, jungleAgain:.32, jungleIdle:.38,
   cinderCrack:.2, cinderBreak:.23, cinderPair:.21, cinderFall:.32, cinderAgain:.35, cinderIdle:.39,
@@ -43,12 +44,15 @@ const beats = new Map([
   ["Yeah. More floor.", .22],
 ]);
 
-const openings=['bay','hollow','neon','frost','cinder','desert','jungle','cake'];
+const voyage=['ridge','lantern','reef','clock','dragon'];
+const openings=['bay','hollow','neon','frost','cinder','desert','jungle','cake','haunt','orbit',...voyage];
 const ambientCues=[
   ['cave','reverse','idle'], ['cave','reverse','idle'],
   ['neonTunnel','neonBack','neonIdle'], ['frostCave','frostBack','frostIdle'],
   ['cinderCave','cinderBack','cinderIdle'], ['desertStorm','desertBack','desertIdle'],
   ['jungleTemple','jungleBack','jungleIdle'], ['cakeCocoa','cakeBack','cakeIdle'],
+  ['hauntTimber','hauntBack','hauntIdle'], ['orbitMoon','orbitBack','orbitIdle'],
+  ...voyage.map(course=>[course+'Zone','voyageBack','voyageIdle']),
 ];
 
 // Gameplay offers a topic. Only one short-lived reaction can be waiting, so
@@ -156,11 +160,11 @@ export class Dispatch {
       this.fallsHere++;
       if (this.fallLines >= 3 || falls > 5) return;
       const first = stage.id>=4 ? course+'Fall' : ['sea','pond','neonCrash'][stage.id-1];
-      const later = stage.id>=3 ? course+'Again' : !hollow && splashes === 2 ? 'tide' : 'again';
+      const later = stage.id>=11?'voyageAgain':stage.id>=3 ? course+'Again' : !hollow && splashes === 2 ? 'tide' : 'again';
       this.offer(splashes === 1 ? first : later, now, .32, 3);
     } else if (type === 'flag') {
       if (stage.id>=5) {
-        if (player.x < stage.flags.at(-1)) this.offer(course+'Flag', now, .32);
+        if (player.x < stage.flags.at(-1)) this.offer(stage.id>=11?'voyageFlag':course+'Flag', now, .32);
       } else if (winter) {
         if (player.x < stage.flags.at(-1)) this.offer('frostFlag', now, .34);
       } else if (city) {
@@ -170,10 +174,23 @@ export class Dispatch {
       } else if (this.fallsHere >= 2) this.offer('recovery', now, .38, 2);
       else if (player.x < stage.finish-22) this.offer('flag', now, .38);
       this.fallsHere = 0;
-    } else if (player.x < stage.finish-22 || (course==='cake' && type==='bloom')) {
+    } else if (player.x < stage.finish-22 || (type==='bloom' && spentSpores.size>=5)) {
+      if(stage.id>=11){
+        if(type==='impact')this.offer(course+'Impact',now,.32);
+        if(type==='kite')this.offer(course+'Kite',now,.31,1);
+        if(type==='boost')this.offer('voyageBoost',now,.25,1);
+        if(type==='spring')this.offer('voyageSpring',now,.24);
+        if(type==='bloom' && !stage.spores.some(g=>g.x>player.x+1 && g.x<player.x+10)){
+          const n=spentSpores.size;
+          this.offer(course+(n===1?'Lift':n<4?'Chain':'Long'),now,.29,n>1?3:2);
+        }
+        return;
+      }
       if (stage.id>=3) {
         if (stage.id>=6) {
-          if (course==='cake' && type==='boost') this.offer('cakeBoost', now, .25, 1);
+          if (type==='boost') this.offer(course+'Boost', now, .25, 1);
+          if (course==='haunt' && type==='impact') this.offer('hauntPumpkin', now, .3);
+          if (course==='orbit' && type==='impact') this.offer('orbitSaucer', now, .3);
           if (course==='cake' && type==='impact') this.offer('cakeCupcake', now, .3);
           if (course==='jungle' && type==='impact') this.offer('jungleNut', now, .35);
           if (type==='spring') this.offer(course+'Spring', now, .24);
@@ -198,7 +215,7 @@ export class Dispatch {
         }
         if (type === 'bloom' && !stage.spores.some(g=>g.x>player.x+1 && g.x<player.x+10)) {
           const links = spentSpores.size;
-          this.offer(course+['Lift','Pair','Triple','Quad','Five'][links-1], now, .29, links>1?3:2);
+          this.offer(course+['Lift','Pair','Triple','Quad','Five','Six'][links-1], now, .29, links>1?3:2);
         }
         return;
       }
@@ -223,7 +240,10 @@ export class Dispatch {
     const {stage, player:p, wait} = run;
     if (!p.won && wait <= 0) {
       const [zoneCue,back,idle] = ambientCues[stage.id-1];
-      const inside = stage.id===8 ? p.grounded && p.floor.mat==='chocolate' :
+      const inside = stage.id>=11 ? p.grounded && p.floor.mat!==stage.spans[0].mat :
+        stage.id===10 ? p.grounded && p.floor.mat==='moon' :
+        stage.id===9 ? p.grounded && p.floor.mat==='timber' :
+        stage.id===8 ? p.grounded && p.floor.mat==='chocolate' :
         stage.id===7 ? p.grounded && p.floor.mat==='temple' :
         (stage.stormAmount ?? stage.caveAmount)(p.x) > .78;
       if (inside && !this.inZone) this.offer(zoneCue, now, .25, 1);

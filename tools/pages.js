@@ -13,13 +13,13 @@ function asset(name,ext,bytes) {
   return {url,size:bytes.length};
 }
 
-function encode(name,rate,kbps) {
+export function encode(name,rate=0,kbps=192) {
   const raw=rate?['-f','s16le','-ar',String(rate),'-ac','1']:[];
   const dest='output/'+name+'.mp3';
   // Write a seekable file so the MP3 header includes gapless delay and padding.
   execFileSync('ffmpeg',['-nostdin','-v','error','-y',...raw,'-i','bank/'+name+(rate?'.pcm':'.wav'),
     '-map_metadata','-1','-c:a','libmp3lame','-b:a',kbps+'k',dest]);
-  return asset(name,'mp3',readFileSync(dest));
+  return readFileSync(dest);
 }
 
 function bank(name,kbps) {
@@ -33,16 +33,18 @@ function bank(name,kbps) {
       stereo.push({...asset(key,'pcm',pcm.subarray(offset*2,(offset+frames*channels)*2)),offset});
     }
   }
-  return {...encode(name,rate,kbps),rate,frames:pcm.length/2,stereo};
+  return {...asset(name,'mp3',encode(name,rate,kbps)),rate,frames:pcm.length/2,stereo};
 }
 
 export async function buildPages(template) {
   mkdirSync(out,{recursive:true});
-  const media={bay:bank('bay',128),dispatch:bank('dispatch',64),
+  const media={bay:bank('bay',128),dispatch:bank('dispatch',64),voyage:bank('voyage',64),
     music:[
       ['score','lift'],['hollow','bloom'],['neon','turbo'],['frost','flurry'],
       ['cinder','eruption'],['desert','sirocco'],['jungle','cascade'],['cake','sprinkles'],
-    ].map(pair=>pair.map(name=>encode(name,0,192)))};
+      ['haunt','wisp'],['orbit','nova'],
+      ['ridge','sails'],['lantern','festival'],['reef','current'],['clock','chime'],['dragon','crown'],
+    ].map(pair=>pair.map(name=>asset(name,'mp3',encode(name))))};
   const bundle=await build({
     entryPoints:['game/web.js'],format:'esm',target:'es2022',bundle:true,minify:true,write:false,
     define:{WEB_AUDIO:JSON.stringify(media)},

@@ -1,4 +1,6 @@
 import {build} from 'esbuild';
+import {basename} from 'node:path';
+import {buildPages,encode} from './pages.js';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 const read=path=>readFileSync(path,'utf8');
 const font=(name,weight)=>readFileSync('node_modules/@fontsource/'+name+'/files/'+name+'-latin-'+weight+'-normal.woff2').toString('base64');
@@ -10,16 +12,23 @@ const template=read('game/index.html')
 
 mkdirSync('output',{recursive:true});
 if (process.argv.includes('--pages')) {
-  const {buildPages}=await import('./pages.js');
   await buildPages(template);
 } else {
   const result=await build({
     entryPoints:['game/main.js'],bundle:true,minify:true,format:'iife',
-    target:'es2022',write:false,loader:{'.wav':'binary','.pcm':'binary'},
+    target:'es2022',write:false,loader:{'.pcm':'binary'},
+    // Embedding thirty raw WAVs would push a single script past V8's
+    // string limit. Keep speech and effects sample-exact and share the
+    // seekable music encoding with Pages for gapless, portable playback.
+    plugins:[{name:'offline-music',setup(builder){
+      builder.onLoad({filter:/\.wav$/},({path})=>({
+        contents:encode(basename(path,'.wav')),loader:'binary',
+      }));
+    }}],
   });
   const page=template.replace('/*GAME*/',()=>result.outputFiles[0].text);
   writeFileSync('output/Kitewake.html',page);
-  for (const id of [2,3,4,5,6,7,8]) {
+  for (let id=2;id<=15;id++) {
     writeFileSync('output/Kitewake-Stage-'+id+'.html',page.replace('data-stage="1">','data-stage="'+id+'">'));
   }
   console.log('Offline build: output/Kitewake.html, '+(page.length/1e6).toFixed(1)+' MB');

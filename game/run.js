@@ -1,5 +1,6 @@
 import {bay, clamp01} from './stage.js';
 import {updateProjectile} from './hazards.js';
+import {nearby} from './nearby.js';
 
 export const HARD_SPEED=1.2;
 const step=1/120;
@@ -16,6 +17,8 @@ function spawn(stage,x) {
 export class Run {
   constructor(emit,stage=bay,hard=false) {
     this.stage=stage;
+    this.pickupsAt=nearby(stage.items,.79);
+    this.spansAt=nearby(stage.spans,.16);
     this.speed=hard ? HARD_SPEED : 1;
     this.accumulator=0;
     this.spentSpores=new Set();
@@ -53,7 +56,7 @@ export class Run {
     return this.crumbling.get(span)>=this.stage.breakAfter;
   }
   tick(dt, input) {
-    const {floorAt, flags, finish, items, spans, springs, spores}=this.stage;
+    const {floorAt, flags, finish, springs, spores}=this.stage;
     const p=this.player;
     if (p.won) return;
     this.clock+=dt;
@@ -137,7 +140,7 @@ export class Run {
     p.x=Math.min(finish,Math.max(-6,p.x+p.vx*dt));
     p.y+=p.vy*dt;
     let ground;
-    for (const s of spans) {
+    for (const s of this.spansAt(p.x)) {
       if (p.x<s.left-.16 || p.x>s.right+.16 || this.isBroken(s)) continue;
       if (lastY>=s.top-.0001 && p.y<=s.top && p.vy<=0) {
         ground=s;
@@ -210,7 +213,7 @@ export class Run {
       } else event('splash',1,p.x,-3.26);
       return;
     }
-    for (const item of items) {
+    for (const item of this.pickupsAt(p.x)) {
       if (Math.abs(p.x-item.x)>.79 || Math.abs(p.y+.85-item.y)>1.09) continue;
       if (this.taken.has(item)) {
         this.guideCoins.delete(item);

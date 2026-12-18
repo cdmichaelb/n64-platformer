@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {Batch} from './scenery.js';
+import {gear} from './clock.js';
 import {WARNING_TIME,IMPACT_TIME,PROJECTILE_RADIUS} from './hazards.js';
 
 const ink=0x1b122e, ivory=0xfffced, red=0xf22140;
@@ -325,12 +327,156 @@ function cupcake(parent) {
   };
 }
 
+function pumpkin(parent){
+  const jack=facets(parent,tri=>{
+    const orange=[0xff8920,0xff5c10,0xe3420e,0xff9726];
+    shell(tri,20,[[0,-.73,ink],[.94,-.42,0x601431],[1.07,0,orange],
+      [.91,.56,orange],[.65,.81,orange],[0,.95]]);
+    tri([-.18,.8,.15],[.25,1.53,0],[.23,.72,.15],0x49ad35,0x215728);
+    tri([0,1.05,0],[-.48,1.55,0],[-.78,1.21,0],0x8ad82e,0x158f54);
+    for(const s of [-1,1]){
+      tri([s*.08,.12,.99],[s*.66,-.015,.89],[s*.51,.55,.92],ink);
+      tri([s*.22,.17,1],[s*.53,.1,.96],[s*.455,.394,.96],0xffec43);
+      tri([0,-.36,1],[s*.78,-.18,.89],[s*.42,-.64,.92],ink);
+      tri([0,-.36,1],[s*.42,-.64,.92],[0,-.69,1],ink);
+      tri([s*.11,-.33,1.03],[s*.32,-.37,1.01],[s*.17,-.52,1.03],0xffab1f);
+    }
+  });
+  jack.scale.y=.91;
+  const embers=facets(parent,tri=>{
+    for(let i=0;i<11;i++){
+      const x=sin(2.4*i),y=1+i*.22;
+      tri([x-.12,y,-.37],[x+.12,y,-.37],[x+.19,y+.72,-.38],i%2?0xff6721:0xffdd40,0xee3153);
+    }
+  });
+  return (t,stretch)=>{
+    jack.rotation.set(.08,.17*sin(9*t),.31*sin(13*t));
+    embers.scale.y=stretch;
+  };
+}
+
+function saucer(parent){
+  const craft=facets(parent,tri=>{
+    const at=(i,r,h)=>[cos(i*PI/10)*r,h,sin(i*PI/10)*r];
+    const rows=[[-.65,.39,0xf13393],[-.41,.68,0x35245b],[-.19,1.22,0xff267c],
+      [-.06,1.26,0xbbbbee],[.25,.74,ink],[.35,.69,0x11d5f5],[.76,.57,0x83faff],[.99,.27,ivory],[1,0]];
+    for(let i=0;i<20;i++)for(let j=1;j<rows.length;j++){
+      const [y,r,c]=rows[j-1],[h,w]=rows[j];
+      tri(at(i,r,y),at(i+1,r,y),at(i,w,h),c);
+      tri(at(i+1,r,y),at(i,w,h),at(i+1,w,h),c);
+    }
+    for(let i=-2;i<=2;i++)spot(tri,i*.43,.063,1.13-.081*i*i,.105,.085,i%2?0xff2057:ink);
+    spot(tri,-.32,.67,.61,.105,.15,ivory);
+  });
+  const wake=facets(parent,tri=>{
+    for(const s of [-1,1]){
+      tri([s*.64,.36,0],[s*1.04,.22,0],[s*.88,3.96,0],0x65ffff,0x6066ff);
+      tri([s*1.13,.84,0],[s*1.32,1.08,0],[s*1.15,2.95,0],0xff9bd2,0xfe218d);
+    }
+  });
+  return (t,stretch)=>{
+    craft.rotation.set(.11,.15*sin(t*7),.29*cos(t*10));
+    wake.scale.y=stretch;
+  };
+}
+
+// Keep the accent streaks vertical as the falling object tumbles.
+function tumble(parent,body,base,tip,spin) {
+  const wake=facets(parent,tri=>{
+    for(const side of [-1,0,1]){
+      const x=side*.8;
+      tri([x-.22,.28,-.24],[x+.22,.28,-.24],[x,side?2.87:4,-.24],base,tip);
+    }
+  });
+  return (t,stretch)=>{
+    body.rotation.set(.19*sin(8*t),-.22*cos(7*t),spin*t+.24*cos(t*13));
+    wake.scale.y=stretch;
+  };
+}
+
+function hayBale(parent){
+  const straw=0xffcf3d;
+  const body=facets(parent,tri=>{
+    shell(tri,18,[[0,-.8,0xa14c18],[.94,-.67,0xb26b18],[.96,-.43,0x782d29],
+      [1,-.25,[straw,0xe98422,0xffed75]],[1,.27,0x812720],[.99,.44,straw],
+      [.98,.67,0x914020],[.91,.76,0xfaae24],[0,.76]]);
+    const end=(a,r)=>[r*cos(a),r*sin(a),.78];
+    for(let i=0;i<50;i++){
+      const a=i*.314,r=.11+i*.014;
+      tri(end(a,r-.1),end(a,r+.028),end(a+.47,r+.014),0xb45816,straw);
+      if(i%4===0)tri(end(a,.79),end(a+.23,.84),end(a+.31,1.21),straw,ivory);
+    }
+  });
+  return tumble(parent,body,straw,0xff8812,-9);
+}
+
+function teapot(parent){
+  const blue=0x2142ab,gold=0xffbd31;
+  const b=new Batch();
+  b.lathe(0,0,0,16,[[-.75,0,blue],[-.72,.59,blue],[-.59,.56,ivory],[-.33,.84,gold],
+    [-.24,.89,blue],[.08,.89,gold],[.16,.87,ivory],[.53,.61,blue],[.61,.71,ivory],
+    [.77,.29,blue],[.8,.11,gold],[.94,.2,gold],[1.05,.11,gold]]);
+  b.lathe(-.62,0,0,10,[[-.3,.26,ivory],[.08,.27,ivory,-.44],[.49,.16,blue,-.59],
+    [.63,.27,ink,-.74]]);
+  const handle=(i,r)=>[.7+r*sin(i*PI/12),.05+r*cos(i*PI/12),0];
+  for(let i=0;i<12;i++)b.quad(handle(i,.36),handle(i,.59),handle(i+1,.59),handle(i+1,.36),blue);
+  for(let i=0;i<12;i++){
+    const point=(u,y)=>[.905*cos((i+u)*PI/6),y,.905*sin((i+u)*PI/6)];
+    b.quad(point(0,-.08),point(.37,.067),point(.74,-.08),point(.37,-.22),ivory);
+  }
+  return tumble(parent,b.mesh(parent,paint),0xff5653,0xffc445,-2);
+}
+
+function urchin(parent){
+  const body=facets(parent,tri=>{
+    shell(tri,16,[[0,-.78,ink],[.78,0,0x401361],[.68,.48,0x792298],[.46,.73,ink],[0,.8]]);
+    for(let i=0;i<16;i++){
+      const a=i*PI/8;
+      const at=(u,r,z)=>[r*sin(a+u),r*cos(a+u),z];
+      const tip=at(.04,i%2?1.12:1.35,.02);
+      tri(at(-.25,.57,.38),at(.16,.6,.34),tip,ink,0x962aee);
+      tri(at(-.25,.57,.38),at(0,.6,.59),tip,0xbd42ff,0xffa5fd);
+    }
+    for(const s of [-1,1]){
+      spot(tri,.24*s,0,.81,.176,.235,0xffee4f);
+      spot(tri,.2*s,0,.82,.063,.142,ink);
+      tri([0,.18,.84],[s*.49,.36,.84],[0,.013,.84],ink);
+    }
+  });
+  return tumble(parent,body,0xd54eff,0x5130cf,0);
+}
+
+function cog(parent){
+  const b=new Batch();
+  gear(b,10,1.1,ivory,0xffab13);
+  return tumble(parent,b.mesh(parent,paint),0xffba27,0xff5216,11);
+}
+
+function dragonEgg(parent){
+  const b=new Batch();
+  const rings=[[-1,.08,0x10334b],[-.83,.54,0x096452],[-.44,.83,0x05ab70],
+    [.06,.85,0x2bd084],[.58,.67,0x6deb85],[.96,.39,0xc8ff85],[1.13,.07,ivory]];
+  b.lathe(0,0,0,16,rings);
+  // Overlapping rows of gilded scales follow the tapered shell.
+  for(let j=1;j<5;j++){
+    const [y,r]=rings[j],[h,s]=rings[j+1];
+    for(let i=0;i<8;i++){
+      const a=(2*i+j)*PI/8;
+      const pt=(u,t)=>[cos(a+u)*(r+(s-r)*t+.04),y+(h-y)*t,sin(a+u)*(r+(s-r)*t+.04)];
+      b.tri(pt(-.32,.84),pt(.32,.84),pt(0,.02),0xffbf28);
+      b.tri(pt(-.236,.87),pt(.236,.87),pt(0,.28),0x02765c);
+    }
+  }
+  return tumble(parent,b.mesh(parent,paint),0x1affbe,0xffdc3b,4.7);
+}
+
 export function createProjectile(parent) {
   const root=new T.Group();
   parent.add(root);
   const target=facets(root,bullseye),pin=facets(root,warning);
   target.position.y=.045;
-  const models={coconut,'spore drop':sporeDrop,'pulse bomb':pulseBomb,snowball,meteor,scarab,cupcake};
+  const models={coconut,'spore drop':sporeDrop,'pulse bomb':pulseBomb,snowball,meteor,scarab,cupcake,
+    pumpkin,saucer,'hay bale':hayBale,teapot,urchin,gear:cog,'dragon egg':dragonEgg};
   const cache=new Map();
   let active;
   return (run,reduced)=>{

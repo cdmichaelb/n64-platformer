@@ -1,8 +1,9 @@
-import {samples,speech,decodeMusic} from './bank.js';
+import {samples,speech,voyage,decodeMusic} from './bank.js';
 import manifest from '../bank/bay.json';
 import {bay} from './stage.js';
 import {Dispatch} from './dispatch.js';
 import script from '../bank/dispatch.json';
+import voyageScript from '../bank/voyage.json';
 
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 const level = {
@@ -20,25 +21,45 @@ const hazardEffects={
   snowball:    {impact:'land-snow',rate:1.18,hit:'drift'},
   scarab:      {impact:'scarab',   rate:1.09,hit:'quicksand'},
   cupcake:     {impact:'land-cap', rate:1.39,hit:'splash'},
+  pumpkin:     {impact:'land-wood',rate:1.04,hit:'crumble'},
+  saucer:      {impact:'land-alloy',rate:1.24,hit:'crash'},
+  'hay bale':  {impact:'land-grass',rate:.83,hit:'drift'},
+  teapot:      {impact:'scarab',  rate:1.34,hit:'crack'},
+  urchin:      {impact:'splash',  rate:1.76,hit:'quicksand'},
+  gear:        {impact:'land-alloy',rate:.84,hit:'launch'},
+  'dragon egg':{impact:'land-basalt',rate:.79,hit:'crumble'},
   meteor:      {impact:'crumble',  rate:1.32,hit:'melt'},
 };
+const surface=(mat,sample)=>({['step-'+mat]:'step-'+sample,['land-'+mat]:'land-'+sample});
 const courseEffects={
   2:{spring:'boing'},
   3:{spring:'launch',bloom:'gate',splash:'crash'},
   4:{spring:'ski',bloom:'flake',splash:'drift'},
   5:{spring:'vent',bloom:'thermal',splash:'melt'},
   6:{bloom:'whirlwind',splash:'quicksand'},
-  7:{'step-temple':'step-stone','land-temple':'land-stone'},
-  8:{'step-sponge':'step-cap','land-sponge':'land-cap',
-     'step-chocolate':'step-crust','land-chocolate':'land-crust',spring:'boing',bloom:'flake'},
+  7:surface('temple','stone'),
+  8:{...surface('sponge','cap'),...surface('chocolate','crust'),spring:'boing',bloom:'flake'},
+  9:{...surface('slate','stone'),...surface('timber','wood'),spring:'ski',bloom:'thermal',splash:'drift'},
+  10:{...surface('moon','sand'),spring:'launch',bloom:'gate',splash:'crash'},
+  11:{...surface('turf','grass'),...surface('plank','wood'),spring:'boing'},
+  12:{...surface('tile','sandstone'),...surface('cedar','wood'),spring:'ski',bloom:'thermal'},
+  13:{...surface('coral','basalt'),...surface('shell','ice'),spring:'boing',bloom:'whirlwind'},
+  14:{...surface('brass','alloy'),...surface('copper','grid'),spring:'launch',bloom:'gate',splash:'crash'},
+  15:{...surface('marble','stone'),...surface('jade','ice'),spring:'vent',bloom:'flake',splash:'melt'},
 };
 // Distance at which the second stem begins to swell, and length of the swell.
-const finales=[[117,27],[274,52],[307,57],[405,85],[491,104],[721,132],[903,170],[1128,212]];
+const finales=[
+  [117,27],[274,52],[307,57],[405,85],[491,104],
+  [721,132],[903,170],[1128,212],[1411,265],[1764,331],
+  [1955,367],[2106,395],[2256,423],[2406,451],[2557,479],
+];
+const movingBeds=new Set(['magma','traffic','surf','breeze','crickets','confetti','fizz',
+  'leaves','reactor','shuttle','sails','paper','bubbles','undertow','gears','steam','wings']);
 const focus = {boost:[.77,.28],bloom:[.76,.21],win: [.17, 2.43], kite: [.67, .39], flag: [.63, .36],
   splash: [.51, .43], start: [.58, .21], spring: [.83, .13], dash: [.87, .13]};
 
 const ringPhrases=[[0,2,5,7,9,7,5,2],[-3,0,2,5,7,2,5,0],[5,2,0,2,5,9,7,5]];
-const liftPhrase=[0,3,8,12,15]; // F#, A, D, high F#, high A.
+const liftPhrase=[0,3,8,12,15,20]; // F#, A, D, then repeat an octave higher.
 
 export class Sound {
   config = {master: .9, score: .85, effects: .9, ambience: .82, voice: .82, captions: true, muted: false};
@@ -141,11 +162,14 @@ export class Sound {
   }
   speak(cue, reply) {
     const c = this.ctx, d = this.dispatch;
-    const lines = reply ? reply.choices : script.clips[cue];
-    const bag = reply ? cue+':'+reply.offset : 'voice:'+cue;
+    // Both dialogue banks start at offset zero, including reply groups.
+    const later=this.stage.id>=11;
+    const index=later?voyageScript:script, prefix=later?'voyage:':'voice:';
+    const lines = reply ? reply.choices : index.clips[cue];
+    const bag = prefix+cue+(reply?':'+reply.offset:'');
     const clip = lines[this.variant(bag, lines)];
     const src = c.createBufferSource();
-    src.buffer = this.decode('voice:'+clip.offset, speech, script.rate, clip.offset, clip.frames);
+    src.buffer = this.decode(prefix+clip.offset,later?voyage:speech,index.rate,clip.offset,clip.frames);
     const fade = this.gain(this.voice);
     src.connect(fade);
     // Keep both voices above the spatial mix and ease down the other
@@ -230,16 +254,22 @@ export class Sound {
     this.startBeds();
     const c=this.ctx, id=this.stage.id;
     this.musicReady=false;
-    // Decode each score once. Superseded previews must not start a late pair.
-    if (!this.decoded.has(id)){
-      this.decoded.set(id,decodeMusic(c,id).catch(error=>{
-        // A network interruption should not spoil the run or the next visit.
-        this.decoded.delete(id);
+    // A decoded stereo pair occupies about 42 MB. Refresh its position in
+    // insertion order on every visit, keeping only the three latest pairs.
+    let pair=this.decoded.get(id);
+    if (pair) {
+      this.decoded.delete(id);
+    } else {
+      pair=decodeMusic(c,id).catch(error=>{
+        // An evicted preview can fail after a later visit started a new decode.
+        if (this.decoded.get(id)===pair) this.decoded.delete(id);
         console.warn('Music unavailable',error);
         return [];
-      }));
+      });
     }
-    const ready=this.decoded.get(id).then(tracks=>{
+    this.decoded.set(id,pair);
+    if (this.decoded.size>3) this.decoded.delete(this.decoded.keys().next().value);
+    const ready=pair.then(tracks=>{
       if(this.ready!==ready || !tracks.length)return;
       const t=c.currentTime+.055;
       tracks.forEach((buffer,i)=>{
@@ -302,7 +332,32 @@ export class Sound {
     };
     const {flags,finish,floorAt,id}=this.stage;
     for (const side of [-1,1]) {
-      if(id===8) {
+      if(id===15) {
+        loop('breeze',[side*6,8,-3],.102,16,.75+side*.046);
+        loop('wings',[side*6,10,-6],.107,15,.53-side*.021,'pennant');
+      } else if(id===14) {
+        loop('gears',[side*5,1,-4],.087,14,.71+side*.037,'skate');
+        loop('steam',[side*6,4,-2],.075,12,1.19-side*.086,'fumarole');
+      } else if(id===13) {
+        loop('bubbles',[side*4,3,-2],.092,12,1.71-side*.097,'magma');
+        loop('undertow',[side*6,-3,-6],.116,17,.63+side*.041,'surf');
+      } else if(id===12) {
+        loop('breeze',[side*3,7,-3],.044,15,.92+side*.039);
+        loop('crickets',[side*5,3,-4],.06,12,1.1+side*.074);
+        loop('paper',[side*4,6,-2],.058,11,1.37-side*.102,'pennant');
+      } else if(id===11) {
+        loop('breeze',[side*4,8,-3],.105,16,1+side*.082);
+        loop('sails',[side*7,5,-5],.086,14,.79-side*.086,'pennant');
+      } else if(id===10) {
+        // A low electrical hum inside the suit and the slow Doppler
+        // sweep of station shuttles, with a separate beacon at each flag.
+        loop('reactor',[side*3,3,-3],.062,17,.75+side*.007,'relay');
+        loop('shuttle',[side*6,6,-5],.085,15,.79-side*.053,'traffic');
+      } else if(id===9) {
+        loop('crickets',[side*5,3,-2],.074,13,.83+side*.082);
+        loop('breeze',[side*4,8,-4],.083,15,.72-side*.041);
+        loop('leaves',[side*6,5,-3],.081,12,1.16+side*.114,'pennant');
+      } else if(id===8) {
         // Raise the pitch of the bubble and cloth beds for the frothy
         // strawberry river below and little paper streamers overhead.
         loop('fizz',[side*5,-2,-2],.088,13,2.46+side*.171,'magma');
@@ -342,7 +397,8 @@ export class Sound {
     if(id===4) loop('skate',[0,0,0],.151,5,1);
     for (const px of [...flags,finish]) {
       const pos=[px,floorAt(px).top+2.55,-1];
-      if(id===3) loop('relay',pos,.064,3.68,1);
+      if(id===13) loop('pearl',pos,.103,4.2,1.26,'drips');
+      else if(id===3 || id===10 || id===14) loop('relay',pos,.064,3.68,1);
       else if(id!==5) loop('pennant',pos,.139,3.68,.92+Math.random()*.16);
     }
   }
@@ -368,8 +424,8 @@ export class Sound {
       if (key==='jump'||key==='dash') intensity*=.82;
       if (key==='bloom') intensity*=1.14;
     }
-    if (this.stage.id===3 || this.stage.id===8) {
-      // Keep each gate or balloon in a chain distinct from ordinary jumps.
+    if (this.stage.id===3 || this.stage.id>=8) {
+      // Keep the rising notes of the chain distinct from ordinary jumps.
       if (key==='jump') intensity*=.84;
       if (key==='bloom') intensity*=1.16;
     }
@@ -442,7 +498,7 @@ export class Sound {
     this.target(this.ducker.gain,target*(t<this.duckUntil?this.duck:1),t<this.duckUntil?.026:.16);
     this.target(this.world.gain,quiet?.28:1);
     this.target(this.returnFx[0].gain,.21*(1-cave));
-    this.target(this.returnFx[1].gain,(this.stage.id===2?.51:.685)*cave);
+    this.target(this.returnFx[1].gain,this.stage.id===13?.28:(this.stage.id===2?.51:.685)*cave);
     const fast = Math.min(1,Math.abs(player.vx)/8);
     const [start,length]=finales[this.stage.id-1];
     const finale=(this.x-start)/length;
@@ -456,8 +512,7 @@ export class Sound {
       if (falls!=null && (name==='surf'||name==='drips')) {
         x+=falls;
         mult=clamp((17-Math.abs(falls-this.x))/8,0,1);
-      } else if (name==='magma'||name==='traffic'||name==='surf'||name==='breeze'||
-                 name==='crickets'||name==='confetti'||name==='fizz') x+=this.x;
+      } else if (movingBeds.has(name)) x+=this.x;
       else if (name==='drips'||name==='glacier'||name==='fumarole') mult=cave;
       if (name==='sandstorm') {
         x+=this.x;

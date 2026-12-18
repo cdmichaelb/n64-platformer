@@ -7,8 +7,27 @@ import {chromium} from 'playwright-core';
 
 const driver=name=>`(()=>{${readFileSync('tests/'+name+'.js','utf8')
   .replace('export function route','function route')};return route;})()`;
-const names=['','Bellwind Bay','Sporelight Hollow','Neon Overdrive','Frostbell Pass','Cinderfall Caldera','Sunscar Sands','Canopy Falls','Confetti Cake'];
-const routes=['route','hollow-route','neon-route','frost-route','cinder-route','desert-route','jungle-route','cake-route'];
+// Each row gives the course key, map label, coins, flags, boosts and lifts.
+const courses=[
+  ['', 'Bellwind Bay',81,4,0,0],
+  ['hollow','Sporelight Hollow',162,4,0,5],
+  ['neon','Neon Overdrive',200,7,4,6],
+  ['frost','Frostbell Pass',250,7,0,8],
+  ['cinder','Cinderfall Caldera',320,7,0,7],
+  ['desert','Sunscar Sands',400,9,0,14],
+  ['jungle','Canopy Falls',500,11,0,24],
+  ['cake','Confetti Cake',625,14,14,26],
+  ['haunt','Moonlit Manor',780,18,0,31],
+  ['orbit','Starbound Station',975,23,25,40],
+  ['ridge','Windmill Ridge',1100,25,8,59],
+  ['lantern','Lantern Market',1175,27,41,39],
+  ['reef','Coral Cathedral',1250,29,6,75],
+  ['clock','Clockwork Spire',1350,31,14,28],
+  ['dragon','Dragon Crown',1450,33,22,62],
+];
+const names=['',...courses.map(([,name])=>name)];
+const routes=courses.map(([key])=>key?key+'-route':'route');
+const recordKeys=courses.map(([key])=>key?key+'Best':'best');
 const points=n=>n.toLocaleString('en-US');
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 try {
@@ -56,7 +75,7 @@ try {
 
   const state=async (id,mode)=>{
     await page.waitForFunction(([id,mode])=>window.qa?.mode===mode && qa.run.stage.id===id,
-      [id,mode],{timeout:mode==='won'?90000:10000});
+      [id,mode],{timeout:mode==='won'?(id>=11?210000:120000):30000});
     assert.equal(await page.getAttribute('body','data-stage'),String(id));
     assert.equal(await page.textContent('#stageName'),names[id]);
     for(let i=1;i<names.length;i++){
@@ -73,7 +92,7 @@ try {
       const pcm=new Float32Array(analyser.fftSize);
       analyser.getFloatTimeDomainData(pcm);
       return pcm.some(v=>Math.abs(v)>.001);
-    },id,{timeout:10000});
+    },id,{timeout:30000});
     const result=await page.evaluate(async()=>{
       const {audio}=qa;
       const tracks=await audio.decoded.get(audio.stage.id);
@@ -83,8 +102,18 @@ try {
       };
     });
     assert.deepEqual(result.pair,[true,true]);
+    if(id>=11) {
+      const beds=[['breeze','sails'],['breeze','crickets','paper'],['bubbles','undertow'],
+        ['gears','steam'],['breeze','wings']][id-11];
+      const markers=Array(courses[id-1][3]+1).fill(id===13?'pearl':id===14?'relay':'pennant');
+      assert.deepEqual(result.beds.sort(),[...beds,...beds,...markers].sort());
+      return;
+    }
     assert.equal(result.beds.includes('surf'),id===1 || id===7);
-    assert.equal(result.beds.includes('crickets'),id===2 || id===7);
+    assert.equal(result.beds.includes('crickets'),id===2 || id===7 || id===9);
+    assert.equal(result.beds.includes('leaves'),id===9);
+    assert.equal(result.beds.includes('reactor'),id===10);
+    assert.equal(result.beds.includes('shuttle'),id===10);
     assert.equal(result.beds.includes('traffic'),id===3);
     assert.equal(result.beds.includes('fizz'),id===8);
     assert.equal(result.beds.includes('confetti'),id===8);
@@ -93,17 +122,17 @@ try {
     assert.equal(result.beds.includes('magma'),id===5);
     assert.equal(result.beds.includes('fumarole'),id===5);
     assert.equal(result.beds.includes('sandstorm'),id===6);
-    assert.equal(result.beds.includes('breeze'),id!==4);
-    assert.equal(result.beds.filter(b=>b==='pennant').length,[0,5,5,0,8,0,10,12,15][id]);
-    assert.equal(result.beds.filter(b=>b==='relay').length,id===3?8:0);
+    assert.equal(result.beds.includes('breeze'),id!==4 && id!==10);
+    assert.equal(result.beds.filter(b=>b==='pennant').length,[0,5,5,0,8,0,10,12,15,19,0][id]);
+    assert.equal(result.beds.filter(b=>b==='relay').length,id===3?8:id===10?24:0);
   };
   const expected={times:routes.map(()=>null),scores:{}};
   const checkRecords=async()=>{
-    const records=await page.evaluate(()=>{
+    const records=await page.evaluate(keys=>{
       const prefs=JSON.parse(localStorage.getItem('kitewake.1')||'{}');
-      const times=['best','hollowBest','neonBest','frostBest','cinderBest','desertBest','jungleBest','cakeBest'].map(key=>prefs[key]??null);
+      const times=keys.map(key=>prefs[key]??null);
       return {times,scores:prefs.highScores??{}};
-    });
+    },recordKeys);
     assert.deepEqual(records,expected);
   };
   const finish=async (id,replay=false)=>{
@@ -121,12 +150,13 @@ try {
       return {rings,kites,falls,elapsed,total:score,timeBonus,flags:count('flag'),
         boosts:count('boost'),lifts:count('bloom'),cracks:count('crack'),breaks:count('crumble')};
     });
-    assert.equal(score.rings,[0,81,162,200,250,320,400,500,625][id]);
+    const [,,rings,flags,boosts,lifts]=courses[id-1];
+    assert.equal(score.rings,rings);
     assert.equal(score.kites,3);
     assert.equal(score.falls,Number(replay));
-    assert.equal(score.flags,[0,4,4,7,7,7,9,11,14][id]);
-    assert.equal(score.boosts,id===8?14:id===3?4:0);
-    assert.equal(score.lifts,[0,0,5,6,8,7,14,24,26][id]);
+    assert.equal(score.flags,flags);
+    assert.equal(score.boosts,boosts);
+    assert.equal(score.lifts,lifts);
     assert.equal(score.cracks,id===5?26+Number(replay):0);
     assert.equal(score.breaks,score.cracks);
     assert.ok(score.elapsed>0 && score.timeBonus>0);
@@ -154,7 +184,7 @@ try {
     console.log(names[id],score);
   };
 
-  await page.goto(pathToFileURL('output/Kitewake.html').href);
+  await page.goto(pathToFileURL('output/Kitewake.html').href,{timeout:90000});
   await state(1,'title');
   await page.evaluate(()=>document.fonts.ready);
   // Switch while decoding, visit every score and check the last selector clamps.
@@ -188,11 +218,11 @@ try {
   }
   assert.equal(new Set(expected.times).size,routes.length);
   await page.click('#home');
-  await state(8,'title');
-  assert.equal(await page.textContent('#courseBest'),'Best score  '+points(expected.scores[8]));
+  await state(courses.length,'title');
+  assert.equal(await page.textContent('#courseBest'),'Best score  '+points(expected.scores[courses.length]));
   await page.click('#start');
   await finish(1,true);
-  await page.reload();
+  await page.reload({timeout:90000});
   await state(1,'title');
   await checkRecords();
   for(let id=1;id<names.length;id++){
@@ -200,9 +230,14 @@ try {
     await state(id,'title');
     assert.equal(await page.textContent('#courseBest'),'Best score  '+points(expected.scores[id]));
   }
-  await page.keyboard.press('Digit8');
-  await state(8,'run');
-  await checkAudio(8);
+  for(let id=9;id<=courses.length;id++){
+    await page.keyboard.press((id>10?'Shift+':'')+'Digit'+id%10);
+    await state(id,'run');
+    await checkAudio(id);
+    await page.keyboard.press('Escape');
+    await page.click('#select');
+    await state(id,'title');
+  }
   await checkRecords();
   assert.deepEqual(errors,[]);
   console.log('Stage switching, audio, progression and independent records passed');

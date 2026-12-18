@@ -98,7 +98,7 @@ function checkpoint(scene, stage, x) {
     post(0, 0, 0, .277, .123, navy, .249);
     post(0, .12, 0, .212, .215, sea, .134);
     post(0, .33, 0, .148, .079, gold);
-    post(0, .4, 0, .086, 3.034, wood, .058);
+    post(0, .4, 0, .086, 3.034, stage.id===10?0xadbbe2:wood, .058);
     for (let i=0;i<5;i++) post(0, .43+i*.29, 0, .092, .14, ivory);
     post(0, 3.36, 0, .113, .098, navy);
     if(stage.id===2) {
@@ -106,6 +106,18 @@ function checkpoint(scene, stage, x) {
       post(0,3.54,0,.292,.156,0xec4b95,.158);
       post(0,3.696,0,.158,.058,0xff92c6,.045);
       for(const side of [-1,1]) ball(side*.14,3.643,.144,.047,ivory);
+    } else if(stage.id===9) {
+      post(0,3.45,0,.22,.09,navy);
+      post(0,3.54,0,.14,.33,0xffad21,.18,6);
+      post(0,3.87,0,.24,.23,navy,.015,6);
+    } else if(stage.id>=11) {
+      const tint=[0xff3781,0xff5126,0x6fffff,0xffc52e,0x338cff][stage.id-11];
+      post(0,3.45,0,.118,.13,gold,.232,6);
+      post(0,3.58,0,.214,.31,tint,.01,6);
+    } else if(stage.id===10) {
+      post(0,3.45,0,.163,.27,0x8489bb);
+      post(0,3.72,0,.14,.19,0x12eaff);
+      ball(0,3.97,0,.137,0xff388b);
     } else if(stage.id===8) {
       post(0,3.45,0,.097,.44,0x31dfdd);
       for(let i=0;i<3;i++)post(0,3.5+.14*i,0,.102,.055,ivory);
@@ -130,7 +142,7 @@ function checkpoint(scene, stage, x) {
 }
 
 function spring(scene, stage, x) {
-  const gilded=stage.id===6 || stage.id===7;
+  const gilded=stage.id===6 || stage.id===7 || stage.id>=9;
   const group = anchor(scene, stage, x, 0);
   assemble(group, ({post}) => {
     post(0, 0, 0, .602, .073, navy, .565);
@@ -175,16 +187,22 @@ function spring(scene, stage, x) {
 function gateway(scene, stage) {
   const group = anchor(scene, stage, stage.finish, -1.4);
   const pennants = [];
+  const frame=stage.id===10?0xbbcbff:stage.id===9?0x48316b:wood;
+  const edge=stage.id===10?0x24faff:stage.id===9?0xff8431:sea;
   assemble(group, ({beam,post,ball,add}) => {
-    // Timber lintel, rope bindings, angled braces and brass bolt heads.
-    beam(0, 4.823, 0, 5.98, .399, .459, wood);
-    beam(0, 5.069, 0, 6.084, .135, .526, sea);
+    // Match the frame to the island, keeping the familiar brass bell.
+    beam(0, 4.823, 0, 5.98, .399, .459, frame);
+    beam(0, 5.069, 0, 6.084, .135, .526, edge);
     beam(0, 4.677, .238, 5.97, .052, .034, brown);
     for (const s of [-1,1]) {
       const x = s*2.376;
       post(x, 0, 0, .336, .193, navy, .309);
-      post(x, .19, 0, .298, .522, sea, .257);
-      post(x, .682, 0, .226, 4.655, wood, .188);
+      post(x, .19, 0, .298, .522, edge, .257);
+      post(x, .682, 0, .226, 4.655, frame, .188);
+      if(stage.id===10){
+        beam(x,2.26,.205,.155,2.08,.07,navy);
+        for(let i=0;i<5;i++)beam(x,1.53+i*.37,.252,.09,.28,.04,edge);
+      }
       post(x, .672, 0, .277, .087, gold);
       post(x, 5.327, 0, .237, .096, navy);
       post(x, 5.42, 0, .047, .796, brown);
@@ -221,6 +239,21 @@ function gateway(scene, stage) {
         post(x,5.14+h,0,.26,.17,i%2===0?0xec4281:0x9155fd,.086);
         ball(x,5.3+h,.02,.092,ivory);
         beam(x,y-.18,.259,.1,.1,.024,0xb9fffa,PI/4);
+      }
+    });
+  }
+  if(stage.id===9){
+    assemble(group,({post,ball})=>{
+      for(let i=-3;i<=3;i++){
+        const x=.59*i,h=i%2?.61:.4;
+        post(x,5.12,0,.126,h,navy,.01,5);
+        ball(x,5.12+h,0,.063,edge);
+      }
+      for(const side of [-1,1]){
+        const x=side*2.376;
+        post(x,1.83,.282,.29,.11,navy);
+        post(x,1.94,.282,.21,.49,0xffc655,.26,6);
+        post(x,2.43,.282,.34,.36,navy,.015,6);
       }
     });
   }
@@ -271,7 +304,7 @@ function gateway(scene, stage) {
 
 export function createProps(scene,stage) {
   const updates = [...stage.flags.map(x => checkpoint(scene,stage,x)),gateway(scene,stage)];
-  if(stage.id===1 || stage.id===6 || stage.id===7) for(const x of stage.springs) updates.push(spring(scene,stage,x));
+  if(stage.id>=9 || [1,6,7].includes(stage.id)) for(const x of stage.springs) updates.push(spring(scene,stage,x));
   return (time, run) => {
     for (const update of updates) update(time, run);
   };

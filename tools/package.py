@@ -1,4 +1,4 @@
-"""Bundle the eight playable courses and local listening reels after npm run build."""
+"""Bundle the fifteen playable courses and local listening reels after npm run build."""
 import json
 import wave
 from pathlib import Path
@@ -6,19 +6,23 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 out = ROOT / 'output'
-name = out / 'Kitewake-Stages-1-8.zip'
+name = out / 'Kitewake-Stages-1-15.zip'
 # Assemble the listening reel directly from the shipped takes. Packaging
 # doesn't require a speech model or any of the synthesis dependencies.
-meta = json.loads((ROOT / 'bank/dispatch.json').read_text())
-pcm = (ROOT / 'bank/dispatch.pcm').read_bytes()
-
-def audio(clip):
-    start = clip['offset'] * 2
-    return pcm[start:start+clip['frames']*2]
+banks = {
+    key: (json.loads((ROOT / f'bank/{key}.json').read_text()), (ROOT / f'bank/{key}.pcm').read_bytes())
+    for key in ('dispatch', 'voyage')
+}
 
 
-def reel(filename, selections, turns=1):
+def reel(filename, selections, turns=1, bank='dispatch'):
+    meta, pcm = banks[bank]
     parts = []
+
+    def audio(clip):
+        start = clip['offset'] * 2
+        return pcm[start:start+clip['frames']*2]
+
     def gap(seconds):
         return bytes(round(meta['rate']*seconds)*2)
 
@@ -30,7 +34,11 @@ def reel(filename, selections, turns=1):
              ('frost', 0): (.28, .42), ('frostIce', 1): (.25, .46),
              ('frostFall', 0): (.40, .39), ('frostPair', 1): (.28, .48),
              ('cinder', 1): (.33, .46), ('cinderBreak', 0): (.30, .51),
-             ('cinderFall', 0): (.39, .39), ('cinderWin', 0): (.33, .48)}
+             ('cinderFall', 0): (.39, .39), ('cinderWin', 0): (.33, .48),
+             ('hauntTimber', 0): (.28, .39), ('hauntPumpkin', 1): (.33, .39),
+             ('hauntFive', 1): (.33, .39), ('orbit', 1): (.28, .39),
+             ('orbitSaucer', 0): (.33, .31), ('orbitSix', 1): (.33, .31),
+             ('orbitPerfect', 1): (.33, .31)}
     for cue, index in selections:
         first, second = beats.get((cue, index), (.34, .31))
         clip = meta['clips'][cue][index]
@@ -69,7 +77,32 @@ reel('jungle-banter.wav', [('jungle', 0), ('jungleTemple', 0), ('junglePair', 0)
 reel('cake-banter.wav', [('cake', 2), ('cakeCocoa', 0), ('cakeTriple', 0),
                          ('cakeWin', 1)], turns=3)
 
+reel('haunt-banter.wav', [('haunt', 1), ('hauntTimber', 0), ('hauntPumpkin', 1),
+                          ('hauntFive', 1)], turns=3)
+
+reel('orbit-banter.wav', [('orbit', 1), ('orbitSaucer', 0), ('orbitSix', 1),
+                          ('orbitPerfect', 1)], turns=3)
+
+islands = [
+    ('ridge', 'sails', 'Windmill Ridge', 'Turn the Sails',
+     [('', 0), ('Impact', 1), ('Long', 0), ('Perfect', 1)]),
+    ('lantern', 'festival', 'Lantern Market', 'Paper Lantern Parade',
+     [('', 0), ('Lift', 1), ('Fall', 0), ('Perfect', 1)]),
+    ('reef', 'current', 'Coral Cathedral', 'The Pearl Choir',
+     [('', 1), ('Lift', 1), ('Zone', 1), ('Win', 0)]),
+    ('clock', 'chime', 'Clockwork Spire', 'A Minute to Midnight',
+     [('', 0), ('Impact', 1), ('Kite', 0), ('Win', 1)]),
+    ('dragon', 'crown', 'Dragon Crown', 'Wings Above the Crown',
+     [('', 1), ('Impact', 0), ('Long', 0), ('Perfect', 1)]),
+]
+
 files = {
+    'bank/orbit.wav': 'Audio/Beyond the Rings.wav',
+    'bank/nova.wav': 'Audio/Starbound Station - additional layer.wav',
+    'output/orbit-banter.wav': 'Audio/Starbound Station radio.wav',
+    'bank/haunt.wav': 'Audio/Midnight Mischief.wav',
+    'bank/wisp.wav': 'Audio/Moonlit Manor - additional layer.wav',
+    'output/haunt-banter.wav': 'Audio/Moonlit Manor radio.wav',
     'bank/cake.wav': 'Audio/Make a Wish.wav',
     'bank/sprinkles.wav': 'Audio/Confetti Cake - additional layer.wav',
     'output/cake-banter.wav': 'Audio/Confetti Cake radio.wav',
@@ -106,14 +139,22 @@ files = {
     'output/pip-reel.wav': 'Audio/Pip and Dispatch.wav',
     'output/banter.wav': 'Audio/The last word.wav',
 }
+for key, layer, stage, track, lines in islands:
+    reel(f'{key}-banter.wav', [(key+suffix, index) for suffix, index in lines], turns=3, bank='voyage')
+    files[f'bank/{key}.wav'] = f'Audio/{track}.wav'
+    files[f'bank/{layer}.wav'] = f'Audio/{stage} - additional layer.wav'
+    files[f'output/{key}-banter.wav'] = f'Audio/{stage} radio.wav'
+
 with ZipFile(name, 'w', ZIP_DEFLATED, compresslevel=5) as z:
     for source, target in files.items():
         z.write(ROOT / source, target)
-    z.writestr('Play guide.txt', """KITEWAKE    /    BELLWIND BAY    +    SPORELIGHT HOLLOW    +    NEON OVERDRIVE    +    FROSTBELL PASS    +    CINDERFALL CALDERA    +    SUNSCAR SANDS    +    CANOPY FALLS    +    CONFETTI CAKE
+    z.writestr('Play guide.txt', """KITEWAKE    /    PLAY GUIDE
 
 Extract this folder and open Kitewake.html in Chrome. No installation or
 internet connection is needed. Click an island on the world map or use
-the arrow keys and Space to play. You can also press a number from 1 to 8.
+the arrow keys and Space to play. Press 1 through 9 for the first nine
+stages or 0 for Starbound Station. Hold Shift and press 1 through 5 to
+start stages 11 through 15.
 
 Select Normal or Hard at the top left before starting any stage.
 H on the keyboard or Y on the controller toggles difficulty on the map.
@@ -126,21 +167,29 @@ Reach each bell with as many gold coins and sky kites as you can find.
 Each checkpoint saves your position for the current run.
 Each gold coin earns 100 points and each kite earns 2,500. A faster finish
 gives a bigger time bonus. Watch for falling coconuts, spore drops,
-pulse bombs, snowballs, meteors, scarabs and cupcakes on their respective islands.
+pulse bombs, snowballs, meteors, scarabs, cupcakes, pumpkins, flying
+saucers, hay bales, teapots, urchins, gears and dragon eggs.
 Run past the red target or wait for the impact. Hits and falls
 send you back to the last checkpoint with all your pickups.
 Collected coins on the stretch you retry come back as translucent blue
 rings. Follow them to line up jumps. Only gold coins add points and count
 toward the coin total.
 
-Stage 1    Bellwind Bay        81 coins, 3 kites, 4 checkpoints
-Stage 2    Sporelight Hollow  162 coins, 3 kites, 4 checkpoints
-Stage 3    Neon Overdrive     200 coins, 3 kites, 7 checkpoints
-Stage 4    Frostbell Pass     250 coins, 3 kites, 7 checkpoints
-Stage 5    Cinderfall Caldera 320 coins, 3 kites, 7 checkpoints
-Stage 6    Sunscar Sands      400 coins, 3 kites, 9 checkpoints
-Stage 7    Canopy Falls       500 coins, 3 kites, 11 checkpoints
-Stage 8    Confetti Cake      625 coins, 3 kites, 14 checkpoints
+Stage 1    Bellwind Bay          81 coins, 3 kites,  4 checkpoints
+Stage 2    Sporelight Hollow    162 coins, 3 kites,  4 checkpoints
+Stage 3    Neon Overdrive       200 coins, 3 kites,  7 checkpoints
+Stage 4    Frostbell Pass       250 coins, 3 kites,  7 checkpoints
+Stage 5    Cinderfall Caldera   320 coins, 3 kites,  7 checkpoints
+Stage 6    Sunscar Sands        400 coins, 3 kites,  9 checkpoints
+Stage 7    Canopy Falls         500 coins, 3 kites, 11 checkpoints
+Stage 8    Confetti Cake        625 coins, 3 kites, 14 checkpoints
+Stage 9    Moonlit Manor        780 coins, 3 kites, 18 checkpoints
+Stage 10   Starbound Station    975 coins, 3 kites, 23 checkpoints
+Stage 11   Windmill Ridge     1,100 coins, 3 kites, 25 checkpoints
+Stage 12   Lantern Market     1,175 coins, 3 kites, 27 checkpoints
+Stage 13   Coral Cathedral    1,250 coins, 3 kites, 29 checkpoints
+Stage 14   Clockwork Spire    1,350 coins, 3 kites, 31 checkpoints
+Stage 15   Dragon Crown       1,450 coins, 3 kites, 33 checkpoints
 
 In the Hollow, run over the gold-topped spring mushrooms and jump into
 the floating purple spores to cross wider gaps. Each spore recharges your
@@ -175,6 +224,36 @@ jellies bounce you upwards. Jump into the blue balloons to recharge
 your air dash and jump again. Hold right over the last rainbow strip to
 ride the five balloons through the confetti. Watch for falling cupcakes!
 
+In Moonlit Manor, dodge falling pumpkins and jump into friendly ghosts
+to climb the rooftops. Jump again after the fourth ghost to catch the
+last kite. Past the final flag, run onto the spring and hold right to
+ride five ghosts across the gap. Jump once more to reach the bell.
+
+In Starbound Station, stay on the cyan strips to boost over craters.
+Watch for falling saucers. Keep running across the two strips after
+flag 22 to ride six stars in a row. After the last flag, the final strip
+and a lone star carry you to the bell.
+
+In Windmill Ridge, watch for hay bales on the wooden bridges. Jump
+from the fourth flower for the last kite. Run onto the final spring
+and let six flowers carry you over the fields.
+
+In Lantern Market, stay on the arrows to race along the canal. Jump
+from the second lantern for the middle kite. Keep running through the
+last pair of strips into five lanterns and dodge falling teapots.
+
+In Coral Cathedral, avoid urchins and jump from one school of jellyfish
+to the next. The last kite takes a jump from the fourth jellyfish.
+Jump into the first of six jellyfish after the last flag.
+
+In Clockwork Spire, watch for falling gears. Take three winding keys
+and jump for the last kite. On the final climb, ride all four keys.
+
+In Dragon Crown, dodge the dragon eggs and use the fifth crystal to
+reach the last kite. Stay on both strips after the last flag to fly
+through six crystals. Jump once more from the last crystal to reach
+the crown.
+
 Esc pauses and opens the mixer. M toggles sound. R restarts the stage.
 Listen for the occasional comeback when Pip talks back to the dispatcher.
 Use Voice to adjust both speakers together. Zero turns off both.
@@ -182,7 +261,7 @@ Uncheck Voice captions to hide their names and lines while keeping speech.
 On a standard controller use the left stick, A to jump, X to dash and
 Start to pause. Landscape works best with touch controls.
 
-The Audio folder contains all eight original themes, the extra layers that build
+The Audio folder contains all 15 original themes, the extra layers that build
 with speed, and reels of game sounds and dialogue. We generated both
 voices locally with Kokoro v1.0. Dispatch blends bm_george and bm_daniel.
 Pip blends am_fenrir and bm_fable.

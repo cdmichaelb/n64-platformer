@@ -11,6 +11,14 @@ import {createDesert} from './desert.js';
 import {createJungle} from './jungle.js';
 import {createCake} from './cake.js';
 import {createParty} from './party.js';
+import {createHaunt} from './haunt.js';
+import {createOrbit,createBoostStrips} from './orbit.js';
+import {createRidge} from './ridge.js';
+import {createLantern} from './lantern.js';
+import {createReef} from './reef.js';
+import {createClock} from './clock.js';
+import {createDragon} from './dragon.js';
+import {createNightLifts} from './night-lifts.js';
 import {createRuins} from './ruins.js';
 import {createVolcano} from './volcano.js';
 import {createBasalt} from './basalt.js';
@@ -44,7 +52,12 @@ export function view() {
     const props=stage.id===6?createRuins(scene,stage):stage.id===5?createBasalt(scene,stage):stage.id===4?createIce(scene,stage):stage.id===3?createCircuit(scene,stage):createProps(scene,stage);
     const coins=createPickups(scene,stage.items,stage.id>=5);
     let backdrop,terrain,lifts;
-    if(stage.id===8){
+    if(stage.id>=9){
+      const scenery=[createHaunt,createOrbit,createRidge,createLantern,createReef,createClock,createDragon];
+      backdrop=scenery[stage.id-9](scene,stage);
+      if(stage.boosts?.length)createBoostStrips(scene,stage);
+      lifts=createNightLifts(scene,stage);
+    } else if(stage.id===8){
       backdrop=createCake(scene,stage);
       lifts=createParty(scene,stage);
     } else if(stage.id===7){

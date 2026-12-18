@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 import numpy as np
 from typing import NamedTuple
@@ -14,6 +15,8 @@ import cinder_dialogue
 import desert_dialogue
 import jungle_dialogue
 import cake_dialogue
+import haunt_dialogue
+import orbit_dialogue
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / '.voice-tools'
@@ -322,7 +325,8 @@ DIRECTION = {
 }
 
 
-for script in (neon_dialogue, frost_dialogue, cinder_dialogue, desert_dialogue, jungle_dialogue, cake_dialogue):
+for script in (neon_dialogue, frost_dialogue, cinder_dialogue, desert_dialogue,
+               jungle_dialogue, cake_dialogue, haunt_dialogue, orbit_dialogue):
     LINES.update(script.LINES)
     DIRECTION.update({text: Reading(*args) for text, args in script.DIRECTION.items()})
 
@@ -374,13 +378,13 @@ def render(studio, text, pip):
     return np.rint(a*32767).astype('<i2')
 
 
-def main():
+def main(lines, name):
     (TOOLS / 'takes').mkdir(exist_ok=True)
     BANK.mkdir(exist_ok=True)
     studio = Studio(TOOLS)
     jobs = {}
     with ThreadPoolExecutor(max_workers=3) as pool:
-        for group in LINES.values():
+        for group in lines.values():
             for call, *answers in group:
                 jobs[call] = pool.submit(render, studio, call, False)
                 for pip, *endings in answers:
@@ -399,9 +403,9 @@ def main():
         samples.extend(a.tobytes())
         return info
 
-    for cue, lines in LINES.items():
+    for cue, takes in lines.items():
         clips[cue] = []
-        for text, *answers in lines:
+        for text, *answers in takes:
             assert answers, text
             clip = take(text, False)
             clip['replies'] = []
@@ -412,8 +416,9 @@ def main():
                 clip['replies'].append(reply)
             clips[cue].append(clip)
         print(cue, flush=True)
-    (BANK/'dispatch.pcm').write_bytes(samples)
-    (BANK/'dispatch.json').write_text(json.dumps(dict(rate=RATE, clips=clips), indent=2)+'\n', encoding='utf-8')
+    (BANK/(name+'.pcm')).write_bytes(samples)
+    (BANK/(name+'.json')).write_text(json.dumps(dict(rate=RATE, clips=clips), indent=2)+'\n',
+                                    encoding='utf-8', newline='\n')
     replies = sum(len(line['replies']) for lines in clips.values() for line in lines)
     endings = sum(len(r['comebacks']) for group in clips.values() for line in group for r in line['replies'])
     print(sum(map(len, clips.values())), 'calls,', replies, 'replies,', endings, 'comebacks,',
@@ -421,4 +426,10 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    if '--voyage' in sys.argv:
+        import voyage_dialogue
+        DIRECTION = {text: Reading(*args) for text, args in voyage_dialogue.DIRECTION.items()}
+        READINGS = {}
+        main(voyage_dialogue.LINES, 'voyage')
+    else:
+        main(LINES, 'dispatch')

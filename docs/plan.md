@@ -8,9 +8,13 @@ This is a 2.5D platformer with a side-on path through a 3D world. Bright polygon
 
 ## Falling hazards
 
-The Bay and Canopy Falls drop coconuts, the Hollow drips luminous green spore drops, the city drops electric pulse bombs, the Pass sheds snowballs, the Caldera rains meteors, scarabs dive over the Sands and cupcakes fall over Confetti Cake. Each has its own trail, debris and impact sounds. The Hollow's green drops are dangerous. Its purple lift spores still give Pip a boost.
+The Bay and Canopy Falls drop coconuts, the Hollow drips luminous green spore drops, the city drops electric pulse bombs, the Pass sheds snowballs, the Caldera rains meteors, scarabs dive over the Sands and cupcakes fall over Confetti Cake. Moonlit Manor drops grinning pumpkins. Flying saucers dive at Starbound Station. Each has its own trail, debris and impact sounds. The Hollow's green drops are dangerous. Its purple lift spores still give Pip a boost.
 
-All eight courses mark the landing spot with a red target, a warning sign and a sound. Crossing the approach point starts a 0.45-second warning followed by a 0.65-second fall at normal speed. The target stays put, so Pip can race past or wait for the impact. Only the round core can hit Pip. The trail and debris are harmless. A hit costs the same recovery time as a fall and returns Pip to the last flag with pickups intact.
+The final five islands add hay bales at Windmill Ridge, teapots at Lantern Market, urchins in Coral Cathedral, gears at Clockwork Spire and dragon eggs above Dragon Crown.
+
+All 15 courses mark the landing spot with a red target, a warning sign and a sound. Crossing the approach point starts a 0.45-second warning followed by a 0.65-second fall at normal speed. The target stays put, so Pip can race past or wait for the impact. Only the round core can hit Pip. The trail and debris are harmless. A hit costs the same recovery time as a fall and returns Pip to the last flag with pickups intact.
+
+On a retry, collected gold coins between the last flag and the point of death reappear as translucent blue guides. These mark takeoff points, jump arcs and landings without increasing the coin count or score. Missed gold coins retain their value. The next checkpoint clears any remaining guides.
 
 ## Stage 1 · Bellwind Bay
 
@@ -144,13 +148,91 @@ Pip's birthday delivery crosses 1411.43798828125 units of sponge and chocolate a
 | 1316 | Run across two strips, then bounce into a balloon. |
 | 1411.43798828125 | Dash over the last split. Hold right over the strip to pop five balloons and ring the bell. |
 
+## Stage 9 · Moonlit Manor
+
+Cross 1764.2974853515625 units of slate and timber under a harvest moon. The 18 flags mark safe rooftops. Pip can collect 780 coins and three kites while avoiding 63 falling pumpkins. Blue ghosts lift Pip, restore a jump and recharge the dash. The route has 31 ghosts and 12 gold springs.
+
+| Stretch | Route |
+| --- | --- |
+| Start to flag 3 | Catch the first ghost, run onto the spring and climb the tower with double jumps. Jump again after two ghosts for the first kite. |
+| Flags 3 to 8 | Double jump and dash on the descent to clear a broken bridge. Use a spring to reach a high parapet. Dash over both courtyards. |
+| Flags 8 to 12 | Jump near the crest of the spring arc for the second kite. Follow the ghosts above the eaves. |
+| Flags 12 to 16 | Cross the battlements, then jump after the fourth ghost to reach the third kite. |
+| Flag 16 to the bell | Clear two long gaps, climb the gallery and run across the last spring to ride five ghosts. Jump from the last wooden ledge. |
+
+## Stage 10 · Starbound Station
+
+The 2205.371856689453-unit course crosses lunar rock and alloy platforms. Gather 975 coins and three kites. The 23 flags save progress between 77 saucer strikes. The route mixes 25 cyan speed strips, 11 springs and 40 pink star lifts. The sky turns red as the station approaches sunrise.
+
+| Stretch | Route |
+| --- | --- |
+| Start to flag 4 | Run over the cyan strip at deck height. Jump from the moon rock into the first star. Take a second jump above the spring after flag 3 for the first kite. |
+| Flags 4 to 9 | Stay grounded to boost into the stars. Run across all three strips after flag 8. |
+| Flags 9 to 14 | Dash across the two wide gaps, ride three stars and jump for the second kite. |
+| Flags 14 to 19 | Cross four stars from a double boost. Link two pairs of strips, then spring into a five-star ascent. |
+| Flag 19 to the bell | Jump from the fourth star for the last kite. After flag 22 keep running across both speed strips to ride six stars. One final boost and a lone star lead to the bell. |
+
+## Stages 11–15 · The final five islands
+
+Each leg spans 94 units. Flags divide the legs, with a bell at the end of the last one. Each course has three optional sky kites. The main route follows the gold coin trail through every lift. An airborne lift restores the second jump and dash. A ground spring gives Pip height for a jump at the top of the bounce or a horizontal dash across a wide opening.
+
+| Course | Distance | Flags | Coins | Springs | Lifts | Boosts | Falling objects |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Windmill Ridge | 2,444 | 25 | 1,100 | 20 | 59 | 8 | 87 |
+| Lantern Market | 2,632 | 27 | 1,175 | 10 | 39 | 41 | 92 |
+| Coral Cathedral | 2,820 | 29 | 1,250 | 20 | 75 | 6 | 103 |
+| Clockwork Spire | 3,008 | 31 | 1,350 | 22 | 28 | 14 | 108 |
+| Dragon Crown | 3,196 | 33 | 1,450 | 22 | 62 | 22 | 110 |
+
+## Stage 11 · Windmill Ridge
+
+Follow the line of flowers above the fields as the windmill sails turn. Pip alternates between turf and plank bridges. The first flower carries him toward a spring and a long double jump down the other side of the ridge.
+
+- After flag 4, jump from the third flower to reach the first kite.
+- After flag 8, run onto the spring and dash at the top of the bounce. The next flower carries Pip back down. For the second kite after flag 12, jump at the top of the bounce instead.
+- After flag 21, ride four flowers and jump for the last kite. Past flag 25, take the spring into six flowers and make two short jumps to the bell.
+
+## Stage 12 · Lantern Market
+
+The canal route trades height for speed. Run over cyan arrows at tile level to cross a gap. Jumping too early bypasses the boost. Listen for paper rustling overhead as Pip moves from roof tiles to cedar boards.
+
+- After flag 4, run over the strip to a spring and jump again for the first kite. Keep right through the three strips in the next leg.
+- After flag 13, take the second strip into a pair of red lanterns. Jump from the second lantern for the middle kite.
+- After flag 21, use the third lantern to reach the last kite. Two strips launch Pip into a final parade of five lanterns after flag 27. Jump once more to reach the bell.
+
+## Stage 13 · Coral Cathedral
+
+The route climbs through schools of jellyfish, then drops to low shell platforms between the coral arches. Pearl sounds mark the checkpoint flags. An urchin falling through the same space as a jellyfish can still hit Pip.
+
+- After flag 5, jump from the second jellyfish to reach the first kite. After flag 8, keep moving through all four jellyfish to clear the arch.
+- After flag 14, let the jellyfish carry you to the spring. Jump at the top of the bounce for the second kite and dash across the next gap after a double jump.
+- After flag 24, jump from the fourth jellyfish for the last kite. After flag 29, ride six jellyfish and climb the two steps to the bell.
+
+## Stage 14 · Clockwork Spire
+
+The full coin route takes 37 manual dashes. Some jumps begin on brass, others on copper, and the ticking of the gears continues between the musical phrases. Golden keys carry Pip above the machinery.
+
+- Practice a double jump followed by a descending dash after flag 1. After flag 3, the long opening beyond the spring needs a dash at the top of the bounce.
+- Collect the first kite above the spring after flag 5. Jump from the second key after flag 15 for the next one.
+- After flag 23, make two separate spring launches with a dash at the top of each. The third key after flag 25 leads to the last kite.
+- After flag 31, dash onto the next platform and jump into a chain of four keys. One more jump reaches the bell.
+
+## Stage 15 · Dragon Crown
+
+Marble terraces and jade ledges lead past falling dragon eggs. The route brings back the quick strips of Lantern Market, the long lift chains of Coral Cathedral and the airborne dashes of Clockwork Spire.
+
+- After flag 6, run off the strip into two blue crystals. Jump from the second for the first kite.
+- After flag 16, take the spring through the crystal pair. Drop to the next spring, then jump at the top of the bounce for the second kite.
+- After flag 26, ride five crystals and jump for the final kite. Save the dash for the gap beyond the next short platform.
+- After flag 33, cross both strips without jumping. Each crystal plays a higher note. Jump from the sixth crystal to land on the crown and ring the last bell.
+
 ## Points and records
 
 Coins give 100 points each and kites give 2,500. When Pip rings the bell, add a time bonus based on average pace. If T is the playing time in seconds and D the course length, award the nearest integer to `20,000 × D / (D + 8.55 × T)`. This gives 10,000 points at standard running speed on every course. A faster finish improves the bonus. The clock pauses with the game. A fall costs recovery time and leaves collected items in the total.
 
-The world map connects eight islands with a dotted route. Pip marks the selected island. Each miniature shows its course's landmarks, from the striped lighthouse to the tiered birthday cake. The route continues into the clouds beyond the last playable stop. The map runs across the screen in landscape and climbs from the bottom in portrait.
+The world map connects 15 islands with a dotted route. Pip marks the selected island. The path winds up from the bottom in three rows of five in landscape and five rows of three in portrait. Each island shows landmarks from its stage, from the striped lighthouse to the windmills and the dragon.
 
-Start any course from the map or continue directly from one bell to the next. Save fastest times and highest scores independently for each course and difficulty. All eight share the mix sliders, voice captions and reduced motion settings.
+Start any course from the map or continue directly from one bell to the next. Use the arrow keys and Space, click or tap an island, or select a course with the controller and press A. The number keys 1–9 start those stages, 0 starts Starbound Station, and Shift+1 through Shift+5 start Stages 11–15. Save fastest times and highest scores independently for each course and difficulty. All 15 share the mix sliders, voice captions and reduced motion settings.
 
 ## Hard mode
 
@@ -162,6 +244,8 @@ A 20% speed increase makes a route take five sixths as long. In the Bay test rou
 
 A dry-witted postal dispatcher follows Pip's deliveries. Give the player a beat to hear each event before a reaction. Save the jokes for particular moments, like recognising a repeat swim or congratulating a two-spore connection. Leave room for the score, vary the lines across retries and stop teasing the player after a few falls. A clean sweep earns different praise from a full delivery with a damp parcel.
 
+The [script for Stages 11–15](../tools/voyage_dialogue.py) adds 112 three-line exchanges. Each features an opening call, Pip’s reply and a possible closing comment from Dispatch. The windmill delivery, lantern wishes, pearl choir, clockmaker and royal parcel give each course its own running jokes.
+
 Pip answers with his own quick, sarcastic observations. Pair each retort with the exact line that provoked it. If Dispatch claims the tide knows Pip by name, Pip can reveal that it calls him Bob. Sometimes the dispatcher gets the last word. When Pip mentions Bob, the dispatcher can answer, “Only when you surface.” End the exchange there. Give Pip the next punchline and let an unexpected fall or the finish bell take precedence over pending dialogue. Keep their voices distinct and identify each speaker in the caption. Leave full stretches quiet so players can hear the route.
 
 ## Priorities and validation
@@ -171,6 +255,6 @@ Pip answers with his own quick, sarcastic observations. Pair each retort with th
 - **Sound pass**. Synthesize the entire bank and score offline. Compare dry foley variations, pitch gestures and the full track by ear. Record the live browser mix during real inputs. Test pause, retry, zone transitions, repeat runs, busy pickup lines and completion. Keep reproduction instructions and listening notes.
 - **Release check**. Package a single offline build. Verify it opens without network access, supports a complete run and retains preferences, best times and high scores. Check frame pacing, controls and mix on target hardware.
 
-## Beyond Confetti Cake
+## Beyond Dragon Crown
 
-For the next milestone, playtest landing predictability and time-to-first-checkpoint, then tune forgiving and expert routes separately. Try a race against a locally stored best-run ghost, remappable controls, assist speed and a separate no-fall medal. Expand to a windmill ridge with moving sails, then a night market built around bouncing awnings. Give each area its own material set, acoustic spaces, instrumentation and rhythmic variation. Gate further stages on playtests of the first course and real controller and mobile checks.
+Playtest landing predictability, especially the transition from a boost to a lift and the timing of a dash after a spring. Compare the time to the first checkpoint on keyboard, controller and touch. For future runs, try a race against a locally stored best-run ghost, remappable controls, an adjustable assist speed and a no-fall medal.

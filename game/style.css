@@ -158,6 +158,18 @@ input[type=range]{min-width:0;flex:1;height:1.55em;margin:0}
 [data-stage="6"]{--dark:#16264af2}
 [data-stage="7"]{--dark:#07363af2}
 [data-stage="8"]{--dark:#441d49f2}
+[data-stage="9"]{--dark:#211335f2}
+[data-stage="9"] .round,[data-stage="9"] .pill{box-shadow:inset 0 0 0 .09em #f19d54ab,0 2px 0 #21133588}
+[data-stage="10"]{--dark:#111539f2}
+[data-stage="11"]{--dark:#123e38f5;--rim:#c4ed74}
+[data-stage="12"]{--dark:#371332f5;--rim:#ff9865}
+[data-stage="13"]{--dark:#042e51f5;--rim:#52fff1}
+[data-stage="14"]{--dark:#2b1838f5;--rim:#ffd964}
+[data-stage="15"]{--dark:#1a2746f5;--rim:#70ffd3}
+:is([data-stage="11"],[data-stage="12"],[data-stage="13"],[data-stage="14"],[data-stage="15"]) :is(.round,.pill){
+ box-shadow:inset 0 0 0 .09em var(--rim),0 2px 0 #10163688
+}
+[data-stage="10"] .round,[data-stage="10"] .pill{box-shadow:inset 0 0 0 .09em #60e5ffab,0 2px 0 #11245288}
 [data-stage="8"] .round,[data-stage="8"] .pill{box-shadow:inset 0 0 0 .09em #ff98c5ab,0 2px 0 #74164266}
 [data-stage="7"] .round,[data-stage="7"] .pill{box-shadow:inset 0 0 0 .09em #79ffd699,0 2px 0 #07243166}
 [data-stage="6"] .round,[data-stage="6"] .pill{box-shadow:inset 0 0 0 .09em #ffd868ab,0 2px 0 #60331266}
@@ -167,7 +179,8 @@ input[type=range]{min-width:0;flex:1;height:1.55em;margin:0}
 #next:not([hidden])+#again{font-size:1em;margin:1.2em auto 0;background:none;padding:0;border:none;box-shadow:none;color:#156485}
 #next:not([hidden])~#home{margin-top:.58em}
 @media (max-width:600px) and (orientation:landscape){
- #watch{left:56%}
+ /* Leave room for four-digit coin counts alongside the Hard timer. */
+ #watch{left:59%}
 }
 @media (max-width:500px) and (max-height:500px){
  #hud .pill:not(#watch){font-size:calc(.47*var(--diam))}

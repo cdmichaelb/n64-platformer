@@ -4,7 +4,14 @@
 
 [Updated banter reel](../output/banter.wav) · [Previous takes](../output/banter-before.wav) · [Bay delivery](../output/bay-natural.mp4) · [Hollow delivery](../output/hollow-natural.mp4) · [Pip caption](../output/pip-caption.png) · [Dispatch comeback](../output/comeback-caption.png) · [Pause mixer](../output/pause.png)
 
-The [original script](../tools/dispatch.py), [Neon Overdrive script](../tools/neon_dialogue.py), [Frostbell Pass script](../tools/frost_dialogue.py), [Cinderfall Caldera script](../tools/cinder_dialogue.py), [Sunscar Sands script](../tools/desert_dialogue.py), [Canopy Falls script](../tools/jungle_dialogue.py) and [Confetti Cake script](../tools/cake_dialogue.py) contain 264 dispatcher calls in 117 groups, 270 replies from Pip and 282 possible comebacks from the dispatcher. They render to [mono PCM](../bank/dispatch.pcm) at 24 kHz. The [index](../bank/dispatch.json) includes text, offsets and lengths. A 72/28 blend of the bm_george and bm_daniel styles gave the dispatcher a dry delivery with clear consonants. I listened to the individual lines and revised the log and mushroom jokes for pacing. The second half of the echo joke gets quieter.
+The 15 stages contain 450 dispatcher calls in 209 groups, 456 replies from Pip and 468 possible comebacks from the dispatcher. The [voice renderer](../tools/dispatch.py) writes two mono PCM banks at 24 kHz. Each index includes the text, sample offsets and lengths for its own bank.
+
+| Stages | Audio | Index | Clips |
+| --- | --- | --- | ---: |
+| 1–10 | [Dispatch](../bank/dispatch.pcm) | [dispatch.json](../bank/dispatch.json) | 1,038 |
+| 11–15 | [Voyage](../bank/voyage.pcm) | [voyage.json](../bank/voyage.json) | 336 |
+
+A 72/28 blend of the bm_george and bm_daniel styles gave the dispatcher a dry delivery with clear consonants. I listened to the individual lines and revised the log and mushroom jokes for pacing. The second half of the echo joke gets quieter.
 
 Pip speaks with a quicker, younger American delivery. I auditioned eight presets and several blends, then chose 58% am_fenrir and 42% bm_fable. A 6.5% pitch and speed lift gives his voice a lighter sound. The first renders rushed through the punchlines. Rendering short sentences separately left a clearer beat before the punchline.
 
@@ -22,21 +29,28 @@ I listened to both complete Chrome recordings. In the Bay, listen to the pause b
 
 The [offline renderer](../tools/prosody.py) reads a local copy of the Kokoro model and separates the duration, pitch and waveform calculations in memory. This lets it change the duration of a stressed vowel and shape the pitch of the last voiced syllable before generating the audio. Only the final PCM goes into the game. The model on disk is unchanged.
 
-The bank contains 816 clips. The `DIRECTION` tables in [dispatch.py](../tools/dispatch.py), [neon_dialogue.py](../tools/neon_dialogue.py), [frost_dialogue.py](../tools/frost_dialogue.py), [cinder_dialogue.py](../tools/cinder_dialogue.py), [desert_dialogue.py](../tools/desert_dialogue.py), [jungle_dialogue.py](../tools/jungle_dialogue.py) and [cake_dialogue.py](../tools/cake_dialogue.py) give 344 lines individual settings. `rate` controls tempo, `focus` selects a word counting from either end, `beat` adds milliseconds at punctuation, `rise` sets the question's pitch target in Hz before resampling and `aside` lowers the second phrase. Zero leaves each optional effect off. The remaining takes use a restrained default for each character.
+The two banks contain 1,374 clips. The scripts give 375 lines individual settings in their `DIRECTION` tables. `rate` controls tempo, `focus` selects a word counting from either end, `beat` adds milliseconds at punctuation, `rise` sets the question's pitch target in Hz before resampling and `aside` lowers the second phrase. Zero leaves each optional effect off. The remaining takes use a restrained default for each character.
+
+The [Bay and Hollow script](../tools/dispatch.py) loads the remaining dialogue from [Neon Overdrive](../tools/neon_dialogue.py), [Frostbell Pass](../tools/frost_dialogue.py), [Cinderfall Caldera](../tools/cinder_dialogue.py), [Sunscar Sands](../tools/desert_dialogue.py), [Canopy Falls](../tools/jungle_dialogue.py), [Confetti Cake](../tools/cake_dialogue.py), [Moonlit Manor](../tools/haunt_dialogue.py) and [Starbound Station](../tools/orbit_dialogue.py).
+
+The [Voyage script](../tools/voyage_dialogue.py) gives each of the five later stages 20 exchanges of its own. Another 12 exchanges cover shared events such as reaching a checkpoint, hitting a speed strip and backtracking.
 
 In [the comparison](../output/voice-comparison.wav) each exchange plays twice, original followed by revised. I compared the original and revised dialogue in sequence. Stretching punctuation in the first pass produced extra vowel sounds after a few words. The revised renderer finds quiet gaps near punctuation and separates short interjections. Listen for the softer admission after “You made the connection!” and for the change in pitch when Pip asks about the bet. A regression test checks both the quiet interval and Pip's rising pitch in the rendered audio.
 
 ## Regenerating the voice
 
-Playback, HTML builds, packaging and tests use the supplied bank. For new dialogue, use Python 3.12 with FFmpeg on PATH. The local setup below uses uv. Obtain [kokoro-v1.0.int8.onnx](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx) and [voices-v1.0.bin](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin) from the kokoro-onnx release and place both directly under `.voice-tools`. This workspace already has the model, styles and environment. Generated lines stay local.
+Playback, HTML builds, packaging and tests use the supplied banks. For new dialogue, use Python 3.12 with FFmpeg on PATH. The local setup below uses uv. Obtain [kokoro-v1.0.int8.onnx](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx) and [voices-v1.0.bin](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin) from the kokoro-onnx release and place both directly under `.voice-tools`. This workspace already has the model, styles and environment. Generated lines stay local.
 
 ```powershell
 # One-time environment setup
 uv venv .voice-tools/venv --python 3.12
 uv pip install --python .voice-tools/venv/Scripts/python.exe kokoro-onnx==0.6.1 onnx==1.23.2 onnxruntime==1.32.0
 
-# After editing LINES in tools/dispatch.py, tools/neon_dialogue.py, tools/frost_dialogue.py, tools/cinder_dialogue.py, tools/desert_dialogue.py, tools/jungle_dialogue.py or tools/cake_dialogue.py
+# Render the bank for stages 1–10
 .\.voice-tools\venv\Scripts\python.exe tools/dispatch.py
+# Render the bank for stages 11–15 after editing tools/voyage_dialogue.py
+.\.voice-tools\venv\Scripts\python.exe tools/dispatch.py --voyage
+
 npm.cmd run build
 npm.cmd test
 npm.cmd run browser
@@ -51,6 +65,56 @@ The raw takes are cached under `.voice-tools/takes`. The cache key includes the 
 | --- | --- |
 | kokoro-v1.0.int8.onnx | `6E742170D309016E5891A994E1CE1559C702A2CCD0075E67EF7157974F6406CB` |
 | voices-v1.0.bin | `BCA610B8308E8D99F32E6FE4197E7EC01679264EFED0CAC9140FE9C29F1FBF7D` |
+
+## Music playback and builds
+
+Each stage has a one-minute stereo theme and a synchronized second part that swells with speed and the approach to the bell. Both [offline](../tools/build.js) and [Pages](../tools/pages.js) builds use FFmpeg to encode the WAV masters as 192 kbps MP3 files. The encoder records delay and padding so the decoder can trim the loop to its original length. The offline HTML embeds the two speech banks and the effects bank as raw PCM. The ZIP also includes the original WAV scores and listening reels.
+
+The mixer keeps the three most recently selected pairs of decoded music buffers. Revisiting an older stage decodes its tracks again. A delayed download or failed decode from an earlier selection cannot replace the active music.
+
+For stages 11–15, the [score generator](../tools/island_scores.py) and [instrument models](../tools/island_instruments.py) use NumPy to render both parts. Run `python tools/island_scores.py` to regenerate all five scores or pass stage keys to render a selection, such as `python tools/island_scores.py ridge dragon`.
+
+## Dragon Crown
+
+[Wings Above the Crown](../bank/dragon.wav) opens with a horn fanfare in 12/8 at 128 dotted quarters per minute. Halfway through the 32 bars, glass bells and a wordless choir take over the tune. The [second part](../bank/crown.wav) adds galloping drums and guitar triplets. Listen for the horn and fiddle playing an octave apart on the last ascent.
+
+Wingbeats and wind pass overhead. Each of the six crystals after the final checkpoint plays a higher note. The last one cues the jump to the crown. The [radio reel](../output/dragon-banter.wav) follows Pip from his first question about the dragon to a perfect royal delivery.
+
+## Clockwork Spire
+
+[A Minute to Midnight](../bank/clock.wav) divides each bar of 5/4 into groups of three and two. At 120 BPM, 24 bars last one minute. A bell marks each quarter of the minute. The [second part](../bank/chime.wav) adds ticking gears, harpsichord runs and tubular bells.
+
+The mechanical sounds continue between phrases. Steam escapes on either side of the tower, and a relay hum marks each checkpoint. Listen for the clockmaker’s next project on the [radio reel](../output/clock-banter.wav).
+
+## Coral Cathedral
+
+[The Pearl Choir](../bank/reef.wav) rocks between two beats per bar in 6/8 at 64 dotted quarters per minute. Three slightly detuned voices change vowel as they sustain each chord. The [second part](../bank/current.wav) threads glass notes, piano and small pitched bubbles through the 32 bars.
+
+Bubbles and a slow current surround Pip. A longer echo follows each jump, and a bright trickling sound marks the checkpoints. The [radio reel](../output/reef-banter.wav) reveals what the choir has been waiting for.
+
+## Lantern Market
+
+[Paper Lantern Parade](../bank/lantern.wav) passes a five-note melody between a bamboo flute and a plucked zither. Paired drums carry the 32 bars of 4/4 at 128 BPM. The [second part](../bank/festival.wav) answers with quick zither ornaments and higher drum strokes.
+
+Paper rustles above the crickets along the canal. Footsteps change from hard tiles to hollow cedar boards. The [radio reel](../output/lantern-banter.wav) includes a wish carried by a lantern and an unexpected boat race.
+
+## Windmill Ridge
+
+[Turn the Sails](../bank/ridge.wav) is a 32-bar two-step in 4/4 at 128 BPM. Accordion and fiddle trade the tune above offbeat guitar chords. The [second part](../bank/sails.wav) adds picked guitar and short fiddle answers as Pip runs through the tulips.
+
+Listen for heavy cloth turning in the breeze and the change from grass to wooden planks. The [radio reel](../output/ridge-banter.wav) features the baker’s deadline and the hazards of the hay harvest.
+
+## Starbound Station
+
+[Beyond the Rings](../bank/orbit.wav) opens with a rising synth brass fanfare. The drums ease off about 27 seconds in, leaving the melody to the bells. The [second layer](../bank/nova.wav) weaves short pulse-wave arpeggios between the brass phrases. The [score generator](../tools/orbit_score.py) renders 36 bars of 4/4 at 144 BPM, including a four-bar turnaround.
+
+A low reactor hum and passing shuttles surround Pip. The 23 checkpoint beacons and the finish each have a fixed signal. Listen for the change from fine lunar dust to metal underfoot and the clank of a falling saucer. The six stars after checkpoint 22 play F♯, A and D, then repeat the phrase an octave higher. The [radio reel](../output/orbit-banter.wav) samples four of the 39 new exchanges, including the naming of Pip’s constellation.
+
+## Moonlit Manor
+
+[Midnight Mischief](../bank/haunt.wav) is a 40-bar waltz in E minor at 120 BPM. A theremin glides between notes above plucked strings and the tick of a clock. At 36 seconds the pipe organ takes over the tune. The [second layer](../bank/wisp.wav) adds quicker plucks and high bells as Pip speeds up. The [score generator](../tools/haunt_score.py) wraps the ringing bells across the start of the one-minute loop.
+
+Wind, rustling leaves and crickets follow Pip through the grounds. Listen for hollow footfalls on timber, sharp taps on slate and a pumpkin breaking apart on a direct hit. The last spring launches Pip into five friendly ghosts, each with a higher note. The [radio reel](../output/haunt-banter.wav) samples four of the 35 new exchanges, including a floorboard that knows Pip’s name.
 
 ## Confetti Cake
 
@@ -120,7 +184,7 @@ I listened to the [final Chrome run](../output/neon.mp4) from the opening throug
 
 The Hollow adds **44 clips** to the bank. Moss and mushroom caps each have nine footfalls and six landings. Filtered brushing noise and short wet grains give moss a soft surface. A sharp drop in pitch and a short upward recoil give the mushroom cap a springy sound. Six variations each cover spring mushrooms and lift spores, with two loops of crickets in place of coastal ambience. Water drips sit in the two sheltered root tunnels.
 
-[Lanterns Underfoot](../tools/hollow_score.py) is a sixty-second piece in B minor, with 48 bars of 6/8 at 96 dotted-quarter beats per minute. The main part blends plucks, celesta and a reed melody. The second layer grows as Pip accelerates and reaches the final stretch. Each stage decodes its own pair once. Stage changes fade out and stop the previous sources. A discarded preview cannot start its music after a new stage has loaded.
+[Lanterns Underfoot](../tools/hollow_score.py) is a sixty-second piece in B minor, with 48 bars of 6/8 at 96 dotted-quarter beats per minute. The main part blends plucks, celesta and a reed melody. The second layer grows as Pip accelerates and reaches the final stretch. Stage changes fade out and stop the previous sources. A discarded preview cannot start its music after a new stage has loaded.
 
 The [first Hollow run](../output/hollow-mix-01.wav) made the repeated low jump sound prominent under the arches, and consecutive airborne lifts lacked a clear distinction. The revised mix reduces the jump level and reverb send in enclosed sections, softens the lift sound and raises the second spore in the chain by three semitones. Listen around 11 seconds for the first lift, 20 seconds for the fall and recovery, 35–37 seconds for the double lift and 46 seconds for the bell.
 
@@ -134,7 +198,7 @@ I reviewed the entire revised [MP4](../output/hollow.mp4). The underground jumps
 
 All waveforms originate in local Python generators. The effects and scores use mathematical synthesis and physical modelling. Speech uses the offline voice model described above.
 
-[The effects generator](../tools/foley.py) writes interleaved 16-bit PCM at 44.1 kHz. Each entry in [the index](../bank/bay.json) stores an offset in 16-bit samples, frame count and channel count. The Bay accounts for **107 individual effects takes, eight ambience loops and two stereo impulse responses**. The shared bank holds 387 entries across all eight courses. The runtime converts each take to an AudioBuffer once on demand. A shuffled bag per event keeps takes distinct across cycle boundaries.
+[The effects generator](../tools/foley.py) writes interleaved 16-bit PCM at 44.1 kHz. Each entry in [the index](../bank/bay.json) stores an offset in 16-bit samples, frame count and channel count. The Bay accounts for **107 individual effects takes, eight ambience loops and two stereo impulse responses**. The shared bank holds 387 entries across all 15 courses. The runtime converts each take to an AudioBuffer once on demand. A shuffled bag per event keeps takes distinct across cycle boundaries.
 
 - **Contact.** Each surface has nine running steps and six landings. The sole, heel and toe have separate decays. Short grains and a brushing band suggest grass, coupled modes suggest a bending board on joists, and short bright impacts give stone a hard edge. Ground speed drives the same phase for shoes and footfall triggers. Impact velocity scales landings. A ground jump includes a quieter contact on its takeoff material.
 - **Movement.** Enveloped band-limited noise moves between frequency bands for wind and fabric. Rising FM and a scarf snap mark the second jump. A spring combines a lossy fractional-delay string, metal partials and a changing elastic pitch. Water uses many short upward sweeps with staggered impacts and fine spray.

@@ -5382,6 +5382,1484 @@
           }
         ]
       }
+    ],
+    "haunt": [
+      {
+        "offset": 34801712,
+        "frames": 63897,
+        "text": "Moonlit Manor. The front door sticks.",
+        "replies": [
+          {
+            "offset": 34865609,
+            "frames": 26744,
+            "text": "I'll take the roof.",
+            "comebacks": [
+              {
+                "offset": 34892353,
+                "frames": 44100,
+                "text": "That's what the last fox said."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 34936453,
+        "frames": 60460,
+        "text": "One parcel for the lady in the tower.",
+        "replies": [
+          {
+            "offset": 34996913,
+            "frames": 29460,
+            "text": "Does she live here?",
+            "comebacks": [
+              {
+                "offset": 35026373,
+                "frames": 32594,
+                "text": "Well, she used to."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 35058967,
+        "frames": 50887,
+        "text": "The ghosts are expecting you, Pip.",
+        "replies": [
+          {
+            "offset": 35109854,
+            "frames": 37992,
+            "text": "Tell them I'm very brave.",
+            "comebacks": [
+              {
+                "offset": 35147846,
+                "frames": 49083,
+                "text": "I'll turn your microphone off."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntTimber": [
+      {
+        "offset": 35196929,
+        "frames": 41110,
+        "text": "Did you hear that floorboard?",
+        "replies": [
+          {
+            "offset": 35238039,
+            "frames": 29094,
+            "text": "It said my name!",
+            "comebacks": [
+              {
+                "offset": 35267133,
+                "frames": 49594,
+                "text": "It does that with delivery staff."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 35316727,
+        "frames": 54661,
+        "text": "Try to tread lightly on the boards.",
+        "replies": [
+          {
+            "offset": 35371388,
+            "frames": 29346,
+            "text": "Is someone asleep?",
+            "comebacks": [
+              {
+                "offset": 35400734,
+                "frames": 37200,
+                "text": "All forty of them."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntPumpkin": [
+      {
+        "offset": 35437934,
+        "frames": 40797,
+        "text": "There goes another pumpkin.",
+        "replies": [
+          {
+            "offset": 35478731,
+            "frames": 30098,
+            "text": "Why was it grinning?",
+            "comebacks": [
+              {
+                "offset": 35508829,
+                "frames": 34060,
+                "text": "It saw you coming."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 35542889,
+        "frames": 44173,
+        "text": "Mind the flying vegetables.",
+        "replies": [
+          {
+            "offset": 35587062,
+            "frames": 30421,
+            "text": "Pumpkins are fruit.",
+            "comebacks": [
+              {
+                "offset": 35617483,
+                "frames": 39725,
+                "text": "I'll amend the report."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntSpring": [
+      {
+        "offset": 35657208,
+        "frames": 57198,
+        "text": "A spring from an old four poster bed.",
+        "replies": [
+          {
+            "offset": 35714406,
+            "frames": 32576,
+            "text": "Where's the rest of it?",
+            "comebacks": [
+              {
+                "offset": 35746982,
+                "frames": 29939,
+                "text": "Still going up."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 35776921,
+        "frames": 46414,
+        "text": "That's the best spring in the house.",
+        "replies": [
+          {
+            "offset": 35823335,
+            "frames": 20304,
+            "text": "What a view!",
+            "comebacks": [
+              {
+                "offset": 35843639,
+                "frames": 40932,
+                "text": "You can see the next county."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntLift": [
+      {
+        "offset": 35884571,
+        "frames": 43170,
+        "text": "That ghost gave you a hand.",
+        "replies": [
+          {
+            "offset": 35927741,
+            "frames": 31203,
+            "text": "It went right through me!",
+            "comebacks": [
+              {
+                "offset": 35958944,
+                "frames": 41345,
+                "text": "He's a bit out of practice."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 36000289,
+        "frames": 48327,
+        "text": "Say hello to our night porter.",
+        "replies": [
+          {
+            "offset": 36048616,
+            "frames": 32171,
+            "text": "I can see through him.",
+            "comebacks": [
+              {
+                "offset": 36080787,
+                "frames": 45344,
+                "text": "He says the same about you."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntPair": [
+      {
+        "offset": 36126131,
+        "frames": 51129,
+        "text": "Two ghosts. The twins are back.",
+        "replies": [
+          {
+            "offset": 36177260,
+            "frames": 35707,
+            "text": "How do you tell them apart?",
+            "comebacks": [
+              {
+                "offset": 36212967,
+                "frames": 34772,
+                "text": "One wears a watch."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 36247739,
+        "frames": 58437,
+        "text": "The second one used to be a pilot.",
+        "replies": [
+          {
+            "offset": 36306176,
+            "frames": 26348,
+            "text": "What did he fly?",
+            "comebacks": [
+              {
+                "offset": 36332524,
+                "frames": 31593,
+                "text": "Mostly kites."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntTriple": [
+      {
+        "offset": 36364117,
+        "frames": 42384,
+        "text": "Three ghosts in a row!",
+        "replies": [
+          {
+            "offset": 36406501,
+            "frames": 29025,
+            "text": "Do they do weddings?",
+            "comebacks": [
+              {
+                "offset": 36435526,
+                "frames": 36744,
+                "text": "And the occasional wake."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 36472270,
+        "frames": 44612,
+        "text": "Three cheers from the attic!",
+        "replies": [
+          {
+            "offset": 36516882,
+            "frames": 33481,
+            "text": "I heard three boos.",
+            "comebacks": [
+              {
+                "offset": 36550363,
+                "frames": 33478,
+                "text": "That's how they cheer."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntQuad": [
+      {
+        "offset": 36583841,
+        "frames": 46249,
+        "text": "That's the whole string quartet.",
+        "replies": [
+          {
+            "offset": 36630090,
+            "frames": 31963,
+            "text": "Who plays the big one?",
+            "comebacks": [
+              {
+                "offset": 36662053,
+                "frames": 44897,
+                "text": "The little chap on the end."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 36706950,
+        "frames": 48434,
+        "text": "Four ghosts. Did you count them?",
+        "replies": [
+          {
+            "offset": 36755384,
+            "frames": 31472,
+            "text": "I had my eyes shut.",
+            "comebacks": [
+              {
+                "offset": 36786856,
+                "frames": 36269,
+                "text": "So did the third one."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntFive": [
+      {
+        "offset": 36823125,
+        "frames": 47179,
+        "text": "All five! The family likes you.",
+        "replies": [
+          {
+            "offset": 36870304,
+            "frames": 28374,
+            "text": "Can they adopt me?",
+            "comebacks": [
+              {
+                "offset": 36898678,
+                "frames": 44045,
+                "text": "They're filling in the forms."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 36942723,
+        "frames": 57074,
+        "text": "Five lifts. Fearless flying, Pip!",
+        "replies": [
+          {
+            "offset": 36999797,
+            "frames": 30560,
+            "text": "You can let go now.",
+            "comebacks": [
+              {
+                "offset": 37030357,
+                "frames": 37474,
+                "text": "That's your own tail."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntKite": [
+      {
+        "offset": 37067831,
+        "frames": 58285,
+        "text": "That kite belongs to the lady upstairs.",
+        "replies": [
+          {
+            "offset": 37126116,
+            "frames": 32224,
+            "text": "Has she got a garden?",
+            "comebacks": [
+              {
+                "offset": 37158340,
+                "frames": 41330,
+                "text": "Yes. It's full of stones."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 37199670,
+        "frames": 40116,
+        "text": "A kite in the moonlight!",
+        "replies": [
+          {
+            "offset": 37239786,
+            "frames": 31639,
+            "text": "I caught a bat as well.",
+            "comebacks": [
+              {
+                "offset": 37271425,
+                "frames": 34782,
+                "text": "Let go of his feet."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntFlag": [
+      {
+        "offset": 37306207,
+        "frames": 53581,
+        "text": "We've marked your spot in the grounds.",
+        "replies": [
+          {
+            "offset": 37359788,
+            "frames": 35762,
+            "text": "That sounds rather final.",
+            "comebacks": [
+              {
+                "offset": 37395550,
+                "frames": 38855,
+                "text": "It's just a flag, Pip."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 37434405,
+        "frames": 57083,
+        "text": "The flag's moving. There's no wind.",
+        "replies": [
+          {
+            "offset": 37491488,
+            "frames": 35534,
+            "text": "Someone's waving at me.",
+            "comebacks": [
+              {
+                "offset": 37527022,
+                "frames": 39956,
+                "text": "Wave back. Be polite."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntFall": [
+      {
+        "offset": 37566978,
+        "frames": 44678,
+        "text": "Pip? I've lost you in the mist.",
+        "replies": [
+          {
+            "offset": 37611656,
+            "frames": 28283,
+            "text": "Follow the screaming!",
+            "comebacks": [
+              {
+                "offset": 37639939,
+                "frames": 37662,
+                "text": "There's quite a lot of it."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 37677601,
+        "frames": 52566,
+        "text": "How thick is the fog down there?",
+        "replies": [
+          {
+            "offset": 37730167,
+            "frames": 33520,
+            "text": "I can't see my nose.",
+            "comebacks": [
+              {
+                "offset": 37763687,
+                "frames": 28918,
+                "text": "That's a first."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntAgain": [
+      {
+        "offset": 37792605,
+        "frames": 39572,
+        "text": "Back in the mist again?",
+        "replies": [
+          {
+            "offset": 37832177,
+            "frames": 35238,
+            "text": "I made a friend down here.",
+            "comebacks": [
+              {
+                "offset": 37867415,
+                "frames": 33122,
+                "text": "Bring him up for tea."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 37900537,
+        "frames": 35232,
+        "text": "You've vanished again.",
+        "replies": [
+          {
+            "offset": 37935769,
+            "frames": 31536,
+            "text": "I'm getting good at it.",
+            "comebacks": [
+              {
+                "offset": 37967305,
+                "frames": 51113,
+                "text": "Try reappearing on the roof."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntBack": [
+      {
+        "offset": 38018418,
+        "frames": 43440,
+        "text": "The tower's the other way.",
+        "replies": [
+          {
+            "offset": 38061858,
+            "frames": 42923,
+            "text": "I heard footsteps behind me.",
+            "comebacks": [
+              {
+                "offset": 38104781,
+                "frames": 46809,
+                "text": "They're yours. There's an echo."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 38151590,
+        "frames": 35000,
+        "text": "Leaving so soon?",
+        "replies": [
+          {
+            "offset": 38186590,
+            "frames": 30353,
+            "text": "The wallpaper blinked.",
+            "comebacks": [
+              {
+                "offset": 38216943,
+                "frames": 46467,
+                "text": "That's just a family portrait."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntIdle": [
+      {
+        "offset": 38263410,
+        "frames": 56518,
+        "text": "Waiting for the clock to strike twelve?",
+        "replies": [
+          {
+            "offset": 38319928,
+            "frames": 30262,
+            "text": "It's stuck at eleven.",
+            "comebacks": [
+              {
+                "offset": 38350190,
+                "frames": 28016,
+                "text": "Give it a fright."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 38378206,
+        "frames": 38746,
+        "text": "Pip, are you playing dead?",
+        "replies": [
+          {
+            "offset": 38416952,
+            "frames": 32271,
+            "text": "I'm trying to blend in.",
+            "comebacks": [
+              {
+                "offset": 38449223,
+                "frames": 40269,
+                "text": "Your tail's still moving."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntWin": [
+      {
+        "offset": 38489492,
+        "frames": 44813,
+        "text": "Delivered! Did she sign for it?",
+        "replies": [
+          {
+            "offset": 38534305,
+            "frames": 31031,
+            "text": "In invisible ink.",
+            "comebacks": [
+              {
+                "offset": 38565336,
+                "frames": 36733,
+                "text": "Hold it up to the moon."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 38602069,
+        "frames": 41408,
+        "text": "You've woken the whole house!",
+        "replies": [
+          {
+            "offset": 38643477,
+            "frames": 30329,
+            "text": "Should I say sorry?",
+            "comebacks": [
+              {
+                "offset": 38673806,
+                "frames": 44463,
+                "text": "They're asking for an encore."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hauntPerfect": [
+      {
+        "offset": 38718269,
+        "frames": 58457,
+        "text": "Every coin and kite! You've earned a rest.",
+        "replies": [
+          {
+            "offset": 38776726,
+            "frames": 29608,
+            "text": "Is there a spare room?",
+            "comebacks": [
+              {
+                "offset": 38806334,
+                "frames": 61944,
+                "text": "They're all occupied. Technically."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 38868278,
+        "frames": 66190,
+        "text": "A flawless run. The lady sends her love.",
+        "replies": [
+          {
+            "offset": 38934468,
+            "frames": 29655,
+            "text": "And a bag of sweets!",
+            "comebacks": [
+              {
+                "offset": 38964123,
+                "frames": 43054,
+                "text": "Check the date on those."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbit": [
+      {
+        "offset": 39007177,
+        "frames": 60977,
+        "text": "Starbound Station. Can you hear me?",
+        "replies": [
+          {
+            "offset": 39068154,
+            "frames": 25181,
+            "text": "Loud and clear!",
+            "comebacks": [
+              {
+                "offset": 39093335,
+                "frames": 44495,
+                "text": "Good. I can stop shouting."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 39137830,
+        "frames": 60949,
+        "text": "Welcome to orbit, Pip. How's the view?",
+        "replies": [
+          {
+            "offset": 39198779,
+            "frames": 32413,
+            "text": "I can see my street!",
+            "comebacks": [
+              {
+                "offset": 39231192,
+                "frames": 34999,
+                "text": "You left the lights on."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 39266191,
+        "frames": 45792,
+        "text": "One small step for a fox.",
+        "replies": [
+          {
+            "offset": 39311983,
+            "frames": 31624,
+            "text": "One very long walk.",
+            "comebacks": [
+              {
+                "offset": 39343607,
+                "frames": 44295,
+                "text": "Keep the receipt for your boots."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitMoon": [
+      {
+        "offset": 39387902,
+        "frames": 56407,
+        "text": "You're leaving prints in the moon dust.",
+        "replies": [
+          {
+            "offset": 39444309,
+            "frames": 28489,
+            "text": "Will they last long?",
+            "comebacks": [
+              {
+                "offset": 39472798,
+                "frames": 39889,
+                "text": "A few million birthdays."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 39512687,
+        "frames": 46100,
+        "text": "Careful where you put your feet.",
+        "replies": [
+          {
+            "offset": 39558787,
+            "frames": 36377,
+            "text": "Is this moon made of cheese?",
+            "comebacks": [
+              {
+                "offset": 39595164,
+                "frames": 33655,
+                "text": "We've had it tested."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitSaucer": [
+      {
+        "offset": 39628819,
+        "frames": 55976,
+        "text": "Another saucer coming in sideways.",
+        "replies": [
+          {
+            "offset": 39684795,
+            "frames": 37512,
+            "text": "Who's teaching them to fly?",
+            "comebacks": [
+              {
+                "offset": 39722307,
+                "frames": 39878,
+                "text": "I do the evening class."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 39762185,
+        "frames": 47582,
+        "text": "They've come a long way to meet you.",
+        "replies": [
+          {
+            "offset": 39809767,
+            "frames": 32352,
+            "text": "A wave would be fine.",
+            "comebacks": [
+              {
+                "offset": 39842119,
+                "frames": 35905,
+                "text": "They've got no arms."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitBoost": [
+      {
+        "offset": 39878024,
+        "frames": 40839,
+        "text": "Engines at full power!",
+        "replies": [
+          {
+            "offset": 39918863,
+            "frames": 35884,
+            "text": "What happens if I sneeze?",
+            "comebacks": [
+              {
+                "offset": 39954747,
+                "frames": 36845,
+                "text": "You'll be a day early."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 39991592,
+        "frames": 50991,
+        "text": "You've just overtaken a rocket.",
+        "replies": [
+          {
+            "offset": 40042583,
+            "frames": 32994,
+            "text": "Was it going my way?",
+            "comebacks": [
+              {
+                "offset": 40075577,
+                "frames": 25327,
+                "text": "It is now."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitSpring": [
+      {
+        "offset": 40100904,
+        "frames": 29581,
+        "text": "We have lift off!",
+        "replies": [
+          {
+            "offset": 40130485,
+            "frames": 33370,
+            "text": "Where was the countdown?",
+            "comebacks": [
+              {
+                "offset": 40163855,
+                "frames": 45061,
+                "text": "Three, two, one. Sorry."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 40208916,
+        "frames": 57501,
+        "text": "That spring was built for a lunar rover.",
+        "replies": [
+          {
+            "offset": 40266417,
+            "frames": 19578,
+            "text": "Did it work?",
+            "comebacks": [
+              {
+                "offset": 40285995,
+                "frames": 39420,
+                "text": "We never saw it again."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitLift": [
+      {
+        "offset": 40325415,
+        "frames": 48165,
+        "text": "A little help from a passing star.",
+        "replies": [
+          {
+            "offset": 40373580,
+            "frames": 34668,
+            "text": "That one knows my name!",
+            "comebacks": [
+              {
+                "offset": 40408248,
+                "frames": 41144,
+                "text": "He's got your autograph."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 40449392,
+        "frames": 37589,
+        "text": "Your first star, Pip!",
+        "replies": [
+          {
+            "offset": 40486981,
+            "frames": 29055,
+            "text": "Do I get a sticker?",
+            "comebacks": [
+              {
+                "offset": 40516036,
+                "frames": 34091,
+                "text": "It's on your chart."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitPair": [
+      {
+        "offset": 40550127,
+        "frames": 58261,
+        "text": "Two stars. That's a binary system.",
+        "replies": [
+          {
+            "offset": 40608388,
+            "frames": 31913,
+            "text": "They seem quite close.",
+            "comebacks": [
+              {
+                "offset": 40640301,
+                "frames": 33592,
+                "text": "They share a flat."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 40673893,
+        "frames": 51591,
+        "text": "Two stars on your route today.",
+        "replies": [
+          {
+            "offset": 40725484,
+            "frames": 25605,
+            "text": "Can I name them?",
+            "comebacks": [
+              {
+                "offset": 40751089,
+                "frames": 44265,
+                "text": "Only if you ask them first."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitTriple": [
+      {
+        "offset": 40795354,
+        "frames": 45132,
+        "text": "Three stars in a line!",
+        "replies": [
+          {
+            "offset": 40840486,
+            "frames": 22699,
+            "text": "Like a belt?",
+            "comebacks": [
+              {
+                "offset": 40863185,
+                "frames": 53786,
+                "text": "Exactly. Hold your trousers up."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 40916971,
+        "frames": 48137,
+        "text": "Three stars. Keep climbing!",
+        "replies": [
+          {
+            "offset": 40965108,
+            "frames": 33529,
+            "text": "Is it far to the top?",
+            "comebacks": [
+              {
+                "offset": 40998637,
+                "frames": 40527,
+                "text": "Nobody's found it yet."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitQuad": [
+      {
+        "offset": 41039164,
+        "frames": 56493,
+        "text": "That's four! You're drawing a constellation.",
+        "replies": [
+          {
+            "offset": 41095657,
+            "frames": 32524,
+            "text": "Does it look like a fox?",
+            "comebacks": [
+              {
+                "offset": 41128181,
+                "frames": 34318,
+                "text": "More of a sausage."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 41162499,
+        "frames": 46349,
+        "text": "Four bright stars behind you.",
+        "replies": [
+          {
+            "offset": 41208848,
+            "frames": 30886,
+            "text": "Are we being followed?",
+            "comebacks": [
+              {
+                "offset": 41239734,
+                "frames": 34901,
+                "text": "You owe them a wish."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitFive": [
+      {
+        "offset": 41274635,
+        "frames": 46909,
+        "text": "Five stars for the courier!",
+        "replies": [
+          {
+            "offset": 41321544,
+            "frames": 31178,
+            "text": "Who wrote that review?",
+            "comebacks": [
+              {
+                "offset": 41352722,
+                "frames": 31884,
+                "text": "Your mum did."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 41384606,
+        "frames": 44553,
+        "text": "Five! You've gone off the chart.",
+        "replies": [
+          {
+            "offset": 41429159,
+            "frames": 26581,
+            "text": "Get a bigger chart.",
+            "comebacks": [
+              {
+                "offset": 41455740,
+                "frames": 38310,
+                "text": "I'll tape two together."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitSix": [
+      {
+        "offset": 41494050,
+        "frames": 57459,
+        "text": "Six stars! A new station record!",
+        "replies": [
+          {
+            "offset": 41551509,
+            "frames": 27400,
+            "text": "Can I have a medal?",
+            "comebacks": [
+              {
+                "offset": 41578909,
+                "frames": 37741,
+                "text": "We'll put it in the post."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 41616650,
+        "frames": 57712,
+        "text": "Six! You've got your own constellation!",
+        "replies": [
+          {
+            "offset": 41674362,
+            "frames": 27984,
+            "text": "What are we calling it?",
+            "comebacks": [
+              {
+                "offset": 41702346,
+                "frames": 36459,
+                "text": "The Flying Fox."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitKite": [
+      {
+        "offset": 41738805,
+        "frames": 51681,
+        "text": "How do you fly a kite in space?",
+        "replies": [
+          {
+            "offset": 41790486,
+            "frames": 32998,
+            "text": "With a very long string.",
+            "comebacks": [
+              {
+                "offset": 41823484,
+                "frames": 29388,
+                "text": "I'll get the reel."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 41852872,
+        "frames": 64529,
+        "text": "A sky kite! That's a long way from home.",
+        "replies": [
+          {
+            "offset": 41917401,
+            "frames": 33600,
+            "text": "It caught a solar wind.",
+            "comebacks": [
+              {
+                "offset": 41951001,
+                "frames": 36142,
+                "text": "Tie it down this time."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitFlag": [
+      {
+        "offset": 41987143,
+        "frames": 50661,
+        "text": "You've planted a flag in space.",
+        "replies": [
+          {
+            "offset": 42037804,
+            "frames": 32180,
+            "text": "Does that make it mine?",
+            "comebacks": [
+              {
+                "offset": 42069984,
+                "frames": 28665,
+                "text": "Just the flag."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 42098649,
+        "frames": 57621,
+        "text": "Your signal's coming through nicely.",
+        "replies": [
+          {
+            "offset": 42156270,
+            "frames": 31455,
+            "text": "Can you hear my stomach?",
+            "comebacks": [
+              {
+                "offset": 42187725,
+                "frames": 38275,
+                "text": "I thought that was thunder."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitFall": [
+      {
+        "offset": 42226000,
+        "frames": 47799,
+        "text": "That's the wrong way to get home!",
+        "replies": [
+          {
+            "offset": 42273799,
+            "frames": 24631,
+            "text": "It looked quicker.",
+            "comebacks": [
+              {
+                "offset": 42298430,
+                "frames": 41293,
+                "text": "There's a bit of a drop."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 42339723,
+        "frames": 46313,
+        "text": "Gravity's still working, then.",
+        "replies": [
+          {
+            "offset": 42386036,
+            "frames": 30860,
+            "text": "I checked it for you.",
+            "comebacks": [
+              {
+                "offset": 42416896,
+                "frames": 40944,
+                "text": "I'll mark that as a pass."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitAgain": [
+      {
+        "offset": 42457840,
+        "frames": 47935,
+        "text": "There goes our favourite satellite.",
+        "replies": [
+          {
+            "offset": 42505775,
+            "frames": 35585,
+            "text": "I'll be round again soon.",
+            "comebacks": [
+              {
+                "offset": 42541360,
+                "frames": 33124,
+                "text": "Every ninety minutes."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 42574484,
+        "frames": 49660,
+        "text": "Another trip into deep space?",
+        "replies": [
+          {
+            "offset": 42624144,
+            "frames": 35952,
+            "text": "I forgot my toothbrush.",
+            "comebacks": [
+              {
+                "offset": 42660096,
+                "frames": 43479,
+                "text": "We'll send a rescue ship."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitBack": [
+      {
+        "offset": 42703575,
+        "frames": 45110,
+        "text": "You've reversed your orbit.",
+        "replies": [
+          {
+            "offset": 42748685,
+            "frames": 36065,
+            "text": "I'm winding back the clock.",
+            "comebacks": [
+              {
+                "offset": 42784750,
+                "frames": 54941,
+                "text": "Do yesterday again. I liked it."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 42839691,
+        "frames": 48536,
+        "text": "Shouldn't the stars be on your left?",
+        "replies": [
+          {
+            "offset": 42888227,
+            "frames": 23924,
+            "text": "They're everywhere!",
+            "comebacks": [
+              {
+                "offset": 42912151,
+                "frames": 40667,
+                "text": "That does make it tricky."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitIdle": [
+      {
+        "offset": 42952818,
+        "frames": 44633,
+        "text": "Enjoying the view from there?",
+        "replies": [
+          {
+            "offset": 42997451,
+            "frames": 33470,
+            "text": "I'm counting the stars.",
+            "comebacks": [
+              {
+                "offset": 43030921,
+                "frames": 42510,
+                "text": "I'll call back next year."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 43073431,
+        "frames": 41539,
+        "text": "Pip? Are you still out there?",
+        "replies": [
+          {
+            "offset": 43114970,
+            "frames": 38904,
+            "text": "Just enjoying the silence.",
+            "comebacks": [
+              {
+                "offset": 43153874,
+                "frames": 31598,
+                "text": "I'll take the hint."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitWin": [
+      {
+        "offset": 43185472,
+        "frames": 66595,
+        "text": "Delivery confirmed. Come on home, Pip.",
+        "replies": [
+          {
+            "offset": 43252067,
+            "frames": 39311,
+            "text": "Can I take the scenic route?",
+            "comebacks": [
+              {
+                "offset": 43291378,
+                "frames": 30155,
+                "text": "You already did."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 43321533,
+        "frames": 61242,
+        "text": "They heard that bell all the way back at the bay.",
+        "replies": [
+          {
+            "offset": 43382775,
+            "frames": 30226,
+            "text": "Did they hear me too?",
+            "comebacks": [
+              {
+                "offset": 43413001,
+                "frames": 42000,
+                "text": "The whole island waved."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "orbitPerfect": [
+      {
+        "offset": 43455001,
+        "frames": 79497,
+        "text": "Every coin. Every kite. You're a star, Pip.",
+        "replies": [
+          {
+            "offset": 43534498,
+            "frames": 25249,
+            "text": "You got me here.",
+            "comebacks": [
+              {
+                "offset": 43559747,
+                "frames": 33774,
+                "text": "You did the flying."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 43593521,
+        "frames": 62640,
+        "text": "A perfect delivery at the edge of space!",
+        "replies": [
+          {
+            "offset": 43656161,
+            "frames": 31153,
+            "text": "Are you proud of me?",
+            "comebacks": [
+              {
+                "offset": 43687314,
+                "frames": 32915,
+                "text": "Always have been."
+              }
+            ]
+          }
+        ]
+      }
     ]
   }
 }

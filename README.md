@@ -1,39 +1,52 @@
 # Kitewake
 
-[**Play Kitewake in your browser**](https://cdmichaelb.github.io/n64-platformer/) · [Jump to Stage 8](https://cdmichaelb.github.io/n64-platformer/?stage=8) · [Game plan](docs/plan.md) · [Audio design](docs/audio.md)
+[**Play Kitewake in your browser**](https://cdmichaelb.github.io/n64-platformer/) · [Course guide](#courses) · [Game plan](docs/plan.md) · [Audio design](docs/audio.md)
 
-Deliver a parcel across eight 3D worlds with Pip, a fox courier and occasional radio critic. Jump twice, dash through the air and collect coins and sky kites on the way to each bell.
+Deliver a parcel across 15 islands with Pip, a fox courier and occasional radio critic. Jump twice, dash through the air and collect coins and sky kites on the way to each bell.
 
 ![Pip crossing a crumbling shelf in Cinderfall Caldera](docs/cinder-crust.png)
 
 ## Playing
 
-For offline play, run the build below and open **output/Kitewake.html** in a WebGL 2 browser. This single file includes the game, artwork, fonts, room responses, effects, score and voiceovers. It runs directly from disk with no server or network access.
+For offline play, extract **Kitewake-Stages-1-15.zip** and open **Kitewake.html** in a WebGL 2 browser. The single HTML file contains all 15 stages, artwork, fonts, effects, music and dialogue. It works from disk without an internet connection or any installed game tools. To build your own copy, see [Offline build and development](#offline-build-and-development).
 
-On the **world map**, click or tap an island to start that course. Use the left and right arrows to move Pip along the route, then press Space to play. The number keys 1 through 8 start a course directly. All eight islands are open from the start. After ringing a bell you can continue to the next course or return to the map. The dedicated files for Stages 2 through 8 open with that island selected.
+On the **world map**, click or tap an island, or use the left and right arrows to move Pip along the route and press Space to play. All 15 islands are open from the start. Use **1–9** for the first nine stages, **0** for Stage 10 and **Shift+1** through **Shift+5** for Stages 11–15. After ringing a bell, continue to the next course or return to the map.
 
 **Hard mode** runs every stage 20% faster. Choose **Hard +20%** at the top left of the map or toggle with H or the controller's Y button. Normal is the default. Return to the map to switch difficulty. The game remembers the choice and keeps separate best times and high scores per stage and difficulty. The timer shows playing time. Music and radio voices keep their original tempo.
 
-Ring the great bell at the end of each stage. Flags save your position for this run. Watch for the red target and exclamation mark. The hazard changes with the island, from falling coconuts in the Bay and Canopy Falls to glowing spore drops in the Hollow, pulse bombs in the city, snowballs in the Pass, meteors at the Caldera, diving scarabs in the Sands and cupcakes over Confetti Cake. Run past the target or wait for the impact before crossing. A hit or a fall sends you back to the last flag and keeps your pickups.
+Flags save your position for the current run. A red target and exclamation mark warn where the next hazard will land. Run past the target or wait for the impact before crossing. A hit or a fall sends you back to the last flag and keeps your pickups.
 
 When you respawn, coins you collected between the checkpoint and where you fell or got hit reappear as **translucent blue rings**. Follow them to line up your jumps. They disappear on contact without adding points or increasing your coin count. Coins you missed stay gold and still count.
 
 **Scoring** gives 100 points for a gold coin and 2,500 for a kite. The counter updates as you collect them. Ring the bell to add a time bonus worth about 10,000 points at normal running pace. A faster delivery earns more. The [results screen](docs/cinder-results.png) shows all three contributions. Each stage and difficulty tracks its highest score independently of its fastest time.
 
-Pip has 270 replies to the dispatcher's 264 lines. He occasionally talks back during all eight stages, whether he's taking the night shift, catching two spore lifts or being restored from the cloud. The dispatcher sometimes gets the last word with one of 282 short responses tailored to Pip's exact remark. Exchanges stop after three lines. Both voices were rendered locally. Listen for Pip's incredulous rise on “You bet against me?” and the dispatcher's pause before admitting he lost the bet.
+Pip trades remarks with Dispatch over the radio. The 15 stages include 450 dispatcher calls, 456 replies from Pip and 468 possible comebacks. The last five islands add 112 three-line exchanges. Each exchange stops after the dispatcher gets the last word, or sooner if the action interrupts them.
 
 Press **Esc** and adjust **Voice** to change both voices together. Set it to zero for a quiet delivery. Uncheck **Voice captions** to hide the speaker names and subtitles while keeping speech.
 
-| Course | Distance to bell | Checkpoints | Coins | Sky kites |
-| --- | ---: | ---: | ---: | ---: |
-| [Bellwind Bay](https://cdmichaelb.github.io/n64-platformer/?stage=1) | 185 | 4 | 81 | 3 |
-| [Sporelight Hollow](https://cdmichaelb.github.io/n64-platformer/?stage=2) | 370 | 4 | 162 | 3 |
-| [Neon Overdrive](https://cdmichaelb.github.io/n64-platformer/?stage=3) | 462.5 | 7 | 200 | 3 |
-| [Frostbell Pass](https://cdmichaelb.github.io/n64-platformer/?stage=4) | 578.125 | 7 | 250 | 3 |
-| [Cinderfall Caldera](https://cdmichaelb.github.io/n64-platformer/?stage=5) | 722.65625 | 7 | 320 | 3 |
-| [Sunscar Sands](https://cdmichaelb.github.io/n64-platformer/?stage=6) | 903.3203125 | 9 | 400 | 3 |
-| [Canopy Falls](https://cdmichaelb.github.io/n64-platformer/?stage=7) | 1129.150390625 | 11 | 500 | 3 |
-| [Confetti Cake](https://cdmichaelb.github.io/n64-platformer/?stage=8) | 1411.43798828125 | 14 | 625 | 3 |
+## Courses
+
+Each course has three optional sky kites. The full route offers **10,618 gold coins** and **45 kites**. Distances run from spawn to bell, rounded to two decimal places. Times in seconds come from automated full-collection runs without falls or stops.
+
+| Stage | Course | Distance | Flags | Coins | Falling hazard | Normal (s) | Hard (s) |
+| ---: | --- | ---: | ---: | ---: | --- | ---: | ---: |
+| 1 | [Bellwind Bay](https://cdmichaelb.github.io/n64-platformer/?stage=1) | 185 | 4 | 81 | Coconut | 21.92 | 18.26 |
+| 2 | [Sporelight Hollow](https://cdmichaelb.github.io/n64-platformer/?stage=2) | 370 | 4 | 162 | Spore drop | 42.70 | 35.58 |
+| 3 | [Neon Overdrive](https://cdmichaelb.github.io/n64-platformer/?stage=3) | 462.5 | 7 | 200 | Pulse bomb | 50.30 | 41.92 |
+| 4 | [Frostbell Pass](https://cdmichaelb.github.io/n64-platformer/?stage=4) | 578.13 | 7 | 250 | Snowball | 64.59 | 53.83 |
+| 5 | [Cinderfall Caldera](https://cdmichaelb.github.io/n64-platformer/?stage=5) | 722.66 | 7 | 320 | Meteor | 79.27 | 66.06 |
+| 6 | [Sunscar Sands](https://cdmichaelb.github.io/n64-platformer/?stage=6) | 903.32 | 9 | 400 | Scarab | 105.08 | 87.56 |
+| 7 | [Canopy Falls](https://cdmichaelb.github.io/n64-platformer/?stage=7) | 1129.15 | 11 | 500 | Coconut | 131.28 | 109.40 |
+| 8 | [Confetti Cake](https://cdmichaelb.github.io/n64-platformer/?stage=8) | 1411.44 | 14 | 625 | Cupcake | 152.82 | 127.35 |
+| 9 | [Moonlit Manor](https://cdmichaelb.github.io/n64-platformer/?stage=9) | 1764.3 | 18 | 780 | Pumpkin | 204.28 | 170.24 |
+| 10 | [Starbound Station](https://cdmichaelb.github.io/n64-platformer/?stage=10) | 2205.37 | 23 | 975 | Saucer | 235.98 | 196.65 |
+| 11 | [Windmill Ridge](https://cdmichaelb.github.io/n64-platformer/?stage=11) | 2444 | 25 | 1100 | Hay bale | 277.77 | 231.48 |
+| 12 | [Lantern Market](https://cdmichaelb.github.io/n64-platformer/?stage=12) | 2632 | 27 | 1175 | Teapot | 273.44 | 227.87 |
+| 13 | [Coral Cathedral](https://cdmichaelb.github.io/n64-platformer/?stage=13) | 2820 | 29 | 1250 | Urchin | 323.15 | 269.29 |
+| 14 | [Clockwork Spire](https://cdmichaelb.github.io/n64-platformer/?stage=14) | 3008 | 31 | 1350 | Gear | 332.74 | 277.28 |
+| 15 | [Dragon Crown](https://cdmichaelb.github.io/n64-platformer/?stage=15) | 3196 | 33 | 1450 | Dragon egg | 350.64 | 292.20 |
+
+## Route tips
 
 In Stage 2, run across the spring mushrooms marked with arrows. Jump into the floating purple spores to bounce, regain an air dash and use another airborne jump. For the double spore crossing, jump from the edge of the log and keep moving right. The mycelium under the moss lights up as Pip passes.
 
@@ -49,9 +62,26 @@ In Stage 7, follow the river through the ruins of Canopy Falls. Jump into the **
 
 In Stage 8, cross the frosted cake layers above a river of strawberry milk. Run straight over the **rainbow arrows** to zip across gaps. Gold jellies bounce you up to the higher layers. Blue balloons pop when you touch them, giving you another jump and dash. Hold right over the last rainbow strip to ride five balloons through the confetti. Watch for falling cupcakes on the way to the birthday bell. [Make a Wish](bank/cake.wav) plays as the candles light up the night.
 
+In Stage 9, leap from slate roofs to wooden bridges at Moonlit Manor. The **blue ghosts** with arrows will lift you. Hold right through two ghosts and jump again for the first kite. When the landing looks too far away, jump twice and dash as you descend. Dodge falling pumpkins and ride five ghosts to the tower bell as [Midnight Mischief](bank/haunt.wav) plays.
+
+In Stage 10, cross lunar craters and docking bays to [Beyond the Rings](bank/orbit.wav). Run across the **cyan arrows** without jumping. Touch a **pink star** to bounce and regain your dash. Use the gold spring after the third flag and jump at the top of the bounce for the first kite. Watch for diving saucers. After flag 22, hold right through two boosts and six stars.
+
+In Stage 11, catch the breeze above the tulip fields in Windmill Ridge. Jump into the **flowers** to keep climbing. After flag 8, run over the gold spring and dash at the top of the bounce. Hold right from the last spring to cross six flowers as [Turn the Sails](bank/ridge.wav) plays.
+
+In Stage 12, ride the **cyan arrows** past the canal stalls in Lantern Market. Stay on the tiles through consecutive strips, then jump off the second red paper lantern for the middle kite. The 41 boosts make this longer course a few seconds faster than the Ridge on the full-collection route. [Paper Lantern Parade](bank/lantern.wav) accompanies the race.
+
+In Stage 13, climb the arches of Coral Cathedral on **jellyfish**. Run onto the gold springs to reach the higher groups. Jump again on the fourth jellyfish after flag 24 for the last kite. [The Pearl Choir](bank/reef.wav) follows the climb through six jellyfish to the bell.
+
+In Stage 14, listen to the ticking of [A Minute to Midnight](bank/clock.wav) in Clockwork Spire. For broad gaps, jump twice and dash on the way down. For a long gap with a spring at the edge, dash at the top of the bounce. The **golden keys** lift you past falling gears.
+
+In Stage 15, dodge dragon eggs to [Wings Above the Crown](bank/dragon.wav). Take the last kite with a jump from the fifth **blue crystal**. After flag 33, run over both strips, hold right through six crystals and jump once more to reach Dragon Crown.
+
+## Controls
+
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
 | Choose an island and play | Left / right arrows, then Space or Enter | Left stick or D-pad, then A |
+| Start a stage directly | 1–9, 0, Shift+1 through Shift+5 | Choose an island with the D-pad and press A |
 | Toggle difficulty on the map | H | Y |
 | Move | A / D or left / right arrows | Left stick or D-pad |
 | Jump | Space, W or up arrow | A |
@@ -65,7 +95,7 @@ Hold jump for height. A dash recharges on landing. On touchscreens the controls 
 
 ## Browser build
 
-Pushes to `main` build and publish the site through [GitHub Actions](.github/workflows/pages.yml). The deployed folder contains just the game and encoded audio. The source audio stays in `bank/`. Link to a course with `?stage=1` through `?stage=8`.
+Pushes to `main` build and publish the site through [GitHub Actions](.github/workflows/pages.yml). The deployed folder contains just the game and encoded audio. The source audio stays in `bank/`. Link to a course with `?stage=1` through `?stage=15`.
 
 To build the site locally, install Node.js 22 and FFmpeg with libmp3lame, then run the following commands.
 
@@ -75,12 +105,15 @@ npm run pages
 npm run test:pages -- --local
 ```
 
-Serve `output/pages/` over HTTP. The smoke test needs Chrome and also accepts a deployed URL in place of `--local`. It checks all eight stages, both music layers, controls, rendering and scoring.
+Serve `output/pages/` over HTTP. The smoke test needs Chrome and also accepts a deployed URL in place of `--local`. It checks all 15 stages, both music layers, controls, rendering and scoring.
 
 ## Offline build and development
 
-Run `npm ci` and `npm run build` to generate the self-contained game. Screenshots, video captures and listening reels under `output/` are local build products.
- Development was tested with Node 22, Python 3.14 and NumPy 2.4, Chrome and FFmpeg. The lockfile pins the npm dependency tree. Install NumPy locally if necessary. The bundled bank includes the speech. The music and effects generators use NumPy. Only [editing or regenerating dialogue](docs/audio.md#regenerating-the-voice) needs the separate local speech tools.
+Install Node.js 22 and FFmpeg with libmp3lame. Run `npm ci` and `npm run build` to create **output/Kitewake.html**. The build also creates `Kitewake-Stage-2.html` through `Kitewake-Stage-15.html`, each with the corresponding island selected. FFmpeg compresses only the music to MP3 in the offline game. Effects and voices keep their original PCM samples.
+
+Run `python tools/package.py` after building to create **output/Kitewake-Stages-1-15.zip** with the game, play guide, stage plan, soundtrack and listening reels. The archive needs only one HTML file for all 15 courses.
+
+The supplied audio bank is ready to use. Regenerating music or effects needs Python and NumPy. Run `python tools/island_scores.py` to regenerate just the five latest scores. To rebuild the 112 radio exchanges for Stages 11–15, edit [tools/voyage_dialogue.py](tools/voyage_dialogue.py), then run `python tools/dispatch.py --voyage` with the [local speech tools](docs/audio.md#regenerating-the-voice). The test and capture commands below also use Chrome. Run only the captures you need.
 
 ```powershell
 npm.cmd ci
@@ -104,16 +137,32 @@ npm.cmd run capture:jungle
 node tests/loop.js --jungle
 npm.cmd run capture:cake
 node tests/loop.js --cake
+npm.cmd run capture:haunt
+node tests/loop.js --haunt
+npm.cmd run capture:orbit
+node tests/loop.js --orbit
+node tests/capture.js ridge --ridge --listen
+node tests/loop.js --ridge
+node tests/capture.js lantern --lantern --listen
+node tests/loop.js --lantern
+node tests/capture.js reef --reef --listen
+node tests/loop.js --reef
+node tests/capture.js clock --clock --listen
+node tests/loop.js --clock
+node tests/capture.js dragon --dragon --listen
+node tests/loop.js --dragon
 python tools/package.py
 ```
 
-With the supplied bank, skip the audio step for a faster rebuild. On other shells use `npm`. Chrome and FFmpeg are used by the recording checks. The capture test drives ordinary inputs through the live simulation. The `--listen` option adds short listening stops. Use `--hollow` for Stage 2, `--neon` for Stage 3, `--frost` for Stage 4, `--cinder` for Stage 5, `--desert` for Stage 6, `--jungle` for Stage 7 and `--cake` for Stage 8. Use a different file stem to retain earlier recordings. Add `--direct` to avoid falling, `--twice` to miss the Bay's cave jump twice or `--foley` to mute the score and voice.
+Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`. The capture test sends normal button inputs through the game loop. `--listen` adds time for the opening radio call. Choose a different file stem to retain earlier recordings. Use `--direct` for a clean run, `--twice` to miss the Bay’s cave jump twice or `--foley` to mute the score and voice.
 
 ## Source map
 
 | File | Responsibility |
 | --- | --- |
-| [game/stage.js](game/stage.js), [game/hollow-stage.js](game/hollow-stage.js), [game/neon-stage.js](game/neon-stage.js), [game/frost-stage.js](game/frost-stage.js), [game/cinder-stage.js](game/cinder-stage.js), [game/desert-stage.js](game/desert-stage.js), [game/jungle-stage.js](game/jungle-stage.js), [game/cake-stage.js](game/cake-stage.js), [game/run.js](game/run.js) | Scoring, routes, portals, collisions, pickups, 120 Hz physics |
+| [game/stage.js](game/stage.js), [game/hollow-stage.js](game/hollow-stage.js), [game/neon-stage.js](game/neon-stage.js), [game/frost-stage.js](game/frost-stage.js), [game/cinder-stage.js](game/cinder-stage.js), [game/desert-stage.js](game/desert-stage.js), [game/jungle-stage.js](game/jungle-stage.js), [game/cake-stage.js](game/cake-stage.js), [game/haunt-stage.js](game/haunt-stage.js), [game/orbit-stage.js](game/orbit-stage.js), [game/run.js](game/run.js) | Scoring, routes, portals, collisions, pickups, 120 Hz physics |
+| [game/course-data.js](game/course-data.js), [game/ridge-stage.js](game/ridge-stage.js), [game/lantern-stage.js](game/lantern-stage.js), [game/reef-stage.js](game/reef-stage.js), [game/clock-stage.js](game/clock-stage.js), [game/dragon-stage.js](game/dragon-stage.js) | Routes, lifts, gold coin arcs and gameplay tips for Stages 11–15 |
+| [game/nearby.js](game/nearby.js) | Finds nearby platforms and pickups for collision checks |
 | [game/main.js](game/main.js), [game/view.js](game/view.js) | Input, HUD, game states, follow camera and rendering |
 | [game/world-map.js](game/world-map.js), [game/map-sea.js](game/map-sea.js), [game/map-wilds.js](game/map-wilds.js), [game/map-skyline.js](game/map-skyline.js) | World map layout, island models, ocean and route. Add each new course's miniature to `islands` in stage order. The map spaces the stops and generates the path and buttons from the course count. |
 | [game/hazards.js](game/hazards.js), [game/projectile.js](game/projectile.js) | Falling hazards, timing, collisions, warning markers and rendering |
@@ -126,11 +175,16 @@ With the supplied bank, skip the audio step for a faster rebuild. On other shell
 | [game/desert.js](game/desert.js), [game/ruins.js](game/ruins.js), [game/map-desert.js](game/map-desert.js) | Pyramids, sandstorms, desert island, platforms and whirlwind lifts |
 | [game/jungle.js](game/jungle.js), [game/map-jungle.js](game/map-jungle.js), [game/lifts.js](game/lifts.js) | Canopy Falls, the jungle island and water jets |
 | [game/cake.js](game/cake.js), [game/party.js](game/party.js), [game/map-cake.js](game/map-cake.js) | Birthday cakes, candles, jelly springs, rainbow strips, balloons and the cake island |
-| [tools/foley.py](tools/foley.py), [tools/score.py](tools/score.py), [tools/hollow_score.py](tools/hollow_score.py), [tools/neon_score.py](tools/neon_score.py), [tools/frost_score.py](tools/frost_score.py), [tools/cinder_score.py](tools/cinder_score.py), [tools/desert_score.py](tools/desert_score.py), [tools/jungle_score.py](tools/jungle_score.py), [tools/cake_score.py](tools/cake_score.py) | Deterministic synthesis and offline rendering |
-| [tools/dispatch.py](tools/dispatch.py), [tools/neon_dialogue.py](tools/neon_dialogue.py), [tools/frost_dialogue.py](tools/frost_dialogue.py), [tools/cinder_dialogue.py](tools/cinder_dialogue.py), [tools/desert_dialogue.py](tools/desert_dialogue.py), [tools/jungle_dialogue.py](tools/jungle_dialogue.py), [tools/cake_dialogue.py](tools/cake_dialogue.py), [tools/prosody.py](tools/prosody.py), [game/dispatch.js](game/dispatch.js) | Script, local speech rendering, reactions and timing |
+| [game/haunt.js](game/haunt.js), [game/orbit.js](game/orbit.js), [game/map-night.js](game/map-night.js) | Moonlit Manor and Starbound Station scenery and islands |
+| [game/night-lifts.js](game/night-lifts.js) | Airborne lifts for Stages 9–15 |
+| [game/ridge.js](game/ridge.js), [game/lantern.js](game/lantern.js), [game/reef.js](game/reef.js), [game/clock.js](game/clock.js), [game/dragon.js](game/dragon.js) | Windmills, canal market, coral arches, clock tower and dragon scenery |
+| [game/voyage.js](game/voyage.js), [game/voyage-models.js](game/voyage-models.js), [game/map-voyage.js](game/map-voyage.js) | Shared scenery, models and map islands for Stages 11–15 |
+| [tools/island_scores.py](tools/island_scores.py), [tools/island_instruments.py](tools/island_instruments.py), [tools/voyage_dialogue.py](tools/voyage_dialogue.py) | Five two-layer scores and the new radio script |
+| [tools/foley.py](tools/foley.py), [tools/score.py](tools/score.py), [tools/hollow_score.py](tools/hollow_score.py), [tools/neon_score.py](tools/neon_score.py), [tools/frost_score.py](tools/frost_score.py), [tools/cinder_score.py](tools/cinder_score.py), [tools/desert_score.py](tools/desert_score.py), [tools/jungle_score.py](tools/jungle_score.py), [tools/cake_score.py](tools/cake_score.py), [tools/haunt_score.py](tools/haunt_score.py), [tools/orbit_score.py](tools/orbit_score.py) | Deterministic synthesis and offline rendering |
+| [tools/dispatch.py](tools/dispatch.py), [tools/neon_dialogue.py](tools/neon_dialogue.py), [tools/frost_dialogue.py](tools/frost_dialogue.py), [tools/cinder_dialogue.py](tools/cinder_dialogue.py), [tools/desert_dialogue.py](tools/desert_dialogue.py), [tools/jungle_dialogue.py](tools/jungle_dialogue.py), [tools/cake_dialogue.py](tools/cake_dialogue.py), [tools/haunt_dialogue.py](tools/haunt_dialogue.py), [tools/orbit_dialogue.py](tools/orbit_dialogue.py), [tools/prosody.py](tools/prosody.py), [game/dispatch.js](game/dispatch.js) | Script, local speech rendering, reactions and timing |
 | [game/sound.js](game/sound.js) | Web Audio voices, filters, spatial mix and two synchronized music layers per stage |
 | [tools/build.js](tools/build.js) | Self-contained HTML build with bundled dependency notices |
 
 ## Scope
 
-The direct full-collection test routes finish Stage 1 in 21.92 seconds, Stage 2 in 42.70 seconds, Stage 3 in 50.30 seconds, Stage 4 in 64.59 seconds, Stage 5 in 79.27 seconds, Stage 6 in 105.08 seconds, Stage 7 in 131.28 seconds and Stage 8 in 152.82 seconds. The same inputs on Hard take 18.26, 35.58, 41.92, 53.83, 66.06, 87.56, 109.40 and 127.35 seconds respectively. Length is measured from the spawn to the bell. Clear times depend on how you play. Verification used desktop Chrome, emulated touch and synthetic gamepad input. Physical mobile devices and controllers have not been tested. Some browsers may require a click or key press to enable sound before using a controller.
+Clear times depend on how you play. Desktop checks use Chrome, emulated touch and synthetic gamepad input. Physical mobile devices and controllers have not been tested. Some browsers may require a click or key press to enable sound before using a controller.

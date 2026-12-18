@@ -5,6 +5,13 @@ import {createWorldMap} from './world-map.js';
 import {bay} from './stage.js';
 import {jungle} from './jungle-stage.js';
 import {cake} from './cake-stage.js';
+import {haunt} from './haunt-stage.js';
+import {orbit} from './orbit-stage.js';
+import {ridge} from './ridge-stage.js';
+import {lantern} from './lantern-stage.js';
+import {reef} from './reef-stage.js';
+import {clock as spire} from './clock-stage.js';
+import {dragon} from './dragon-stage.js';
 import {desert} from './desert-stage.js';
 import {cinder} from './cinder-stage.js';
 import {frost} from './frost-stage.js';
@@ -29,11 +36,19 @@ const clock=t=>{
   const ticks=Math.round(t*100);
   return Math.floor(ticks/6000)+':'+((ticks%6000)/100).toFixed(2).padStart(5,'0');
 };
-const stages=[bay,hollow,neon,frost,cinder,desert,jungle,cake];
+const stages=[bay,hollow,neon,frost,cinder,desert,jungle,cake,haunt,orbit,ridge,lantern,reef,spire,dragon];
+const recordKeys=['best','hollowBest','neonBest','frostBest','cinderBest','desertBest','jungleBest',
+  'cakeBest','hauntBest','orbitBest','ridgeBest','lanternBest','reefBest','clockBest','dragonBest'];
+const icons=['play','mushroom','bolt','snowflake','volcano','pyramid','palm','cake','ghost','planet',
+  'flower','lantern','shell','timepiece','crown'];
 const particleEffects=new Map([
   [neon,{splash:'glitch'}],[frost,{splash:'drift'}],[cinder,{splash:'lava'}],
   [desert,{splash:'quicksand',bloom:'whirlwind'}],[jungle,{bloom:'splash'}],
   [cake,{splash:'milk',bloom:'confetti',boost:'confetti'}],
+  [haunt,{splash:'mist',bloom:'ghost'}],
+  [orbit,{splash:'stardust',bloom:'stardust'}],
+  [ridge,{bloom:'petals'}],[lantern,{bloom:'sparks'}],[reef,{bloom:'bubbles',splash:'bubbles'}],
+  [spire,{bloom:'sparks',splash:'gear'}],[dragon,{bloom:'crystal',splash:'mist'}],
 ]);
 const points=new Intl.NumberFormat('en-US');
 const map=createWorldMap(stages);
@@ -60,7 +75,7 @@ function emit(type,x,y,strength) {
   if (type==='return') scene.snap(x,run.player.y);
   if (type==='win') {
     winTime=0;
-    const key=['best','hollowBest','neonBest','frostBest','cinderBest','desertBest','jungleBest','cakeBest'][stage.id-1];
+    const key=recordKeys[stage.id-1];
     const records=run.speed>1 ? (prefs.hardBests??={}) : prefs;
     const record=!records[key] || run.elapsed<records[key];
     if(record) records[key]=run.elapsed;
@@ -94,7 +109,7 @@ function reset() {
   const next=stages[stage.id];
   $('next').hidden=!next;
   if(next){
-    const icon=['play','mushroom','bolt','snowflake','volcano','pyramid','palm','cake'][next.id-1]??'play';
+    const icon=icons[next.id-1]??'play';
     $('next').innerHTML=`<svg><use href="#${icon}"/></svg>Play Stage ${next.id}`;
   }
   noticeTime=winTime=0;
@@ -221,8 +236,10 @@ addEventListener('keydown',e=>{
     if(!e.repeat)difficulty(!prefs.hard);
     return;
   }
-  if((mode==='title'||mode==='won') && /^Digit[1-9]$/.test(k)){
-    const target=stages[Number(k.at(-1))-1];
+  if((mode==='title'||mode==='won') && /^Digit[0-9]$/.test(k)){
+    const digit=Number(k.at(-1));
+    const id=e.shiftKey && digit>=1 && digit<=5?10+digit:digit||10;
+    const target=stages[id-1];
     if(!e.repeat && target)begin(target);
     return;
   }
@@ -306,6 +323,38 @@ function read() {
 
 let then=performance.now(),lastHint='';
 const readInput=run=>qa?.input?.(run)??read();
+// Time the reminders to the approach so the landing stays visible.
+const dashHint='<b>Jump twice</b>, then <b>dash</b> as you descend';
+const springHint='Jump again at the <b>top of the spring arc</b>';
+const nightHints=new Map([
+  [haunt,[
+    [20,31,'Jump into a <b>blue ghost</b> for a lift'],
+    [37,48,'Run over the <b>gold spring</b> to launch'],
+    [50,59,'<b>Double jump</b> across the gap'],
+    [101,125,'Climb the tower with <b>two double jumps</b>'],
+    [203,228,'Ride <b>both ghosts</b>, then jump for the kite'],
+    [297,311,dashHint],[478,493,springHint],[494,506,dashHint],
+    [660,675,dashHint],[704,719,dashHint],[791,807,springHint],[862,875,dashHint],
+    [1064,1078,dashHint],[1260,1276,dashHint],[1354,1369,dashHint],
+    [1427,1462,'Ride <b>four ghosts</b>, then jump for the kite'],
+    [1520,1533,dashHint],[1551,1566,dashHint],[1640,1657,springHint],
+    [1699,1745,'Hold <b>right</b> through all five ghosts'],
+  ]],
+  [orbit,[
+    [20,32,'Run straight over the <b>cyan arrows</b> for a boost'],
+    [35,46,'Jump from the edge into the <b>pink star</b>'],
+    [52,63,'Run over the <b>gold spring</b> to launch'],
+    [102,135,'Hold <b>right</b> across both boost strips'],
+    [289,305,'Jump at the <b>top of the bounce</b> for the kite'],
+    [306,318,dashHint],[383,408,'Run over the arrows <b>without jumping</b> to reach the star'],
+    [580,594,dashHint],[850,863,dashHint],[894,907,dashHint],
+    [1052,1084,'Ride <b>three stars</b>, then jump for the kite'],
+    [1225,1238,dashHint],[1417,1432,springHint],[1433,1444,dashHint],
+    [1793,1828,'Ride <b>four stars</b>, then jump for the kite'],
+    [1829,1841,dashHint],[1977,1990,dashHint],[2000,2016,springHint],[2017,2027,dashHint],
+    [2076,2149,'Hold <b>right</b> through two boosts and all six stars'],
+  ]],
+]);
 function frame(now) {
   const dt=Math.min(.12,(now-then)*.001);
   then=now;
@@ -324,7 +373,9 @@ function frame(now) {
       '<b>'+h[0]+'</b> Move &nbsp; <b>'+h[1]+'</b> Jump &nbsp; <b>'+h[2]+'</b> Dash';
     const [approach,target]=stage.strikes[0];
     const firstStrike=(x>approach-3 && x<approach) || run.projectile?.x===target;
+    const courseHint=(stage.hints??nightHints.get(stage))?.find(([a,b])=>x>a && x<b);
     const hint=run.wait>0?'':
+      courseHint?courseHint[2]:
       firstStrike?'Dodge the '+stage.hazard+'! Stay off the <b>red target</b>':
       stage===cake && x>20 && x<31?'Run straight over the <b>rainbow arrows</b> for a boost':
       stage===cake && x>43 && x<55?'Run onto the <b>gold jelly</b> to bounce':

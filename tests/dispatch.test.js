@@ -9,6 +9,20 @@ import {desert} from '../game/desert-stage.js';
 import {route as desertRoute} from './desert-route.js';
 import {cake} from '../game/cake-stage.js';
 import {route as cakeRoute} from './cake-route.js';
+import {haunt} from '../game/haunt-stage.js';
+import {route as hauntRoute} from './haunt-route.js';
+import {orbit} from '../game/orbit-stage.js';
+import {route as orbitRoute} from './orbit-route.js';
+import {ridge} from '../game/ridge-stage.js';
+import {route as ridgeRoute} from './ridge-route.js';
+import {lantern} from '../game/lantern-stage.js';
+import {route as lanternRoute} from './lantern-route.js';
+import {reef} from '../game/reef-stage.js';
+import {route as reefRoute} from './reef-route.js';
+import {clock} from '../game/clock-stage.js';
+import {route as clockRoute} from './clock-route.js';
+import {dragon} from '../game/dragon-stage.js';
+import {route as dragonRoute} from './dragon-route.js';
 import {jungle} from '../game/jungle-stage.js';
 import {route as jungleRoute} from './jungle-route.js';
 import {cinder} from '../game/cinder-stage.js';
@@ -20,11 +34,20 @@ import {route as neonRoute} from './neon-route.js';
 import {route} from './route.js';
 import {route as hollowRoute} from './hollow-route.js';
 
-const {rate,clips}=JSON.parse(readFileSync('bank/dispatch.json'));
+const original=JSON.parse(readFileSync('bank/dispatch.json'));
+const voyage=JSON.parse(readFileSync('bank/voyage.json'));
+const {clips}=original;
+const bankFor=stage=>stage.id>=11?voyage:original;
+const voyageCourses=[
+  [ridge,ridgeRoute,'ridge'],[lantern,lanternRoute,'lantern'],[reef,reefRoute,'reef'],
+  [clock,clockRoute,'clock'],[dragon,dragonRoute,'dragon'],
+];
 const courses=[
   [bay,route,'bay',54],[hollow,hollowRoute,'hollow',54],[neon,neonRoute,'neon',61],
   [frost,frostRoute,'frost',77],[cinder,cinderRoute,'cinder',100],
-  [desert,desertRoute,'desert',125],[jungle,jungleRoute,'jungle',150],[cake,cakeRoute,'cake',175]
+  [desert,desertRoute,'desert',125],[jungle,jungleRoute,'jungle',150],[cake,cakeRoute,'cake',175],
+  [haunt,hauntRoute,'haunt',225],[orbit,orbitRoute,'orbit',265],
+  ...voyageCourses.map(([stage,driver,name])=>[stage,driver,name,stage.finish/8.55+15]),
 ];
 
 test('a splash beats a pending dash, expires quickly and gets a callback on recovery',()=>{
@@ -100,15 +123,77 @@ test('finish has priority and waits for the active line',()=>{
     d.event('win',run,1.1);
     assert.equal(d.next(run,3.5),undefined);
     d.active=null;
-    assert.equal(d.next(run,3.6),stage===bay?'finishBay':stage===hollow?'finishHollow':name+'Win');
+    const finish=stage===bay?'finishBay':stage===hollow?'finishHollow':name+'Win';
+    assert.equal(d.next(run,3.6),finish);
+    assert.ok(bankFor(stage).clips[finish]?.length>=2,finish);
   }
 });
+
+for(const [stage,,name] of voyageCourses){
+  test(stage.name+' uses its own impact, terrain and fall calls alongside shared reactions',()=>{
+    const run=new Run(()=>{},stage);
+    const d=new Dispatch();
+    const check=(time,expected)=>{
+      assert.equal(d.next(run,time+.45),expected);
+      assert.equal(voyage.clips[expected].length,2,expected);
+    };
+    let time=0;
+    for(const [event,cue] of [['impact',name+'Impact'],['flag','voyageFlag'],
+      ['boost','voyageBoost'],['spring','voyageSpring'],['kite',name+'Kite']]){
+      d.event(event,run,time);
+      check(time,cue);
+      time++;
+    }
+    run.player.floor=stage.spans.find(s=>s.mat!==stage.spans[0].mat);
+    d.next(run,time);
+    check(time,name+'Zone');
+    for(const cue of [name+'Fall','voyageAgain']){
+      run.falls++;
+      d.event('splash',run,++time);
+      check(time,cue);
+    }
+    d.next(run,++time);
+    time+=10.1;
+    d.next(run,time);
+    check(time,'voyageIdle');
+    run.player.vx=-7;
+    d.next(run,++time);
+    run.player.x-=5;
+    d.next(run,++time);
+    check(time,'voyageBack');
+  });
+
+  test(stage.name+' leaves lift chains clear until the last link',()=>{
+    const chains=[];
+    for(const lift of stage.spores){
+      if(!chains.length || lift.x-chains.at(-1).at(-1).x>7)chains.push([]);
+      chains.at(-1).push(lift);
+    }
+    const run=new Run(()=>{},stage);
+    run.player.grounded=false;
+    for(const chain of chains){
+      const d=new Dispatch();
+      run.spentSpores.clear();
+      for(const [i,lift] of chain.entries()){
+        run.player.x=lift.x;
+        run.spentSpores.add(lift);
+        d.event('bloom',run,i);
+        const last=i===chain.length-1;
+        const cue=name+(chain.length===1?'Lift':chain.length<=3?'Chain':'Long');
+        assert.equal(d.next(run,i+.4),last?cue:undefined,'lift at '+lift.x);
+        if(last)assert.equal(voyage.clips[cue].length,2,cue);
+      }
+    }
+  });
+}
 
 // Drive ordinary inputs, varying clip lengths and using the actual bank.
 // Check that sparse timing survives both a speed run and a slower playthrough.
 for(const [stage,driver,name,seconds] of courses){
   test(stage.name+' commentary leaves gaps and recognises full collections',()=>{
-    for(const splash of [false,true]) for(let take=0;take<4;take++){
+    const {clips,rate}=bankFor(stage);
+    const takes=stage.id>=11?2:4;
+    for(const splash of [false,true]) for(let take=0;take<takes;take++){
       const d=new Dispatch();
       const input=driver({splash,listen:splash,twice:splash});
       const lines=[];
@@ -131,7 +216,17 @@ for(const [stage,driver,name,seconds] of courses){
       }
       assert.equal(lines[0],name);
       assert.equal(lines.at(-1),stage.id>=3?name+'Perfect':splash?'haul':'clean');
-      assert.ok(lines.length>=3 && lines.length<=[8,10,10,14,17,17,20,22][stage.id-1],lines);
+      const limit=stage.id>=11?16:[8,10,10,14,17,17,20,22,24,26][stage.id-1];
+      assert.ok(lines.length>=3 && lines.length<=limit,lines);
+      if(stage.id>=11){
+        assert.ok(lines.every(k=>k.startsWith(name)||k.startsWith('voyage')),lines);
+        assert.ok(lines.includes(name+'Long') && lines.includes(name+'Impact'),lines);
+      }
+      if(stage===haunt || stage===orbit){
+        assert.ok(lines.every(k=>k.startsWith(name)),lines);
+        assert.ok(lines.includes(stage===haunt?'hauntFive':'orbitSix'),lines);
+        assert.ok(lines.includes(stage===haunt?'hauntPumpkin':'orbitBoost'),lines);
+      }
       if(stage===hollow)assert.ok(lines.includes('chain'),lines);
       if(stage===cake) {
         assert.ok(lines.every(k=>k.startsWith('cake')),lines);
@@ -268,7 +363,9 @@ test('a comeback can be skipped, interrupted or expire without playing later',()
 
 test('all courses leave time for gameplay between exchanges',()=>{
   for(const [stage,driver,,seconds] of courses){
-    for(const roll of [0,1])for(let take=0;take<4;take++){
+    const {clips,rate}=bankFor(stage);
+    const takes=stage.id>=11?2:4;
+    for(const roll of [0,1])for(let take=0;take<takes;take++){
       let time=0, calls=0;
       const d=new Dispatch(()=>roll), responses=[], comebacks=[];
       const input=driver({listen:true,splash:true,twice:true});
@@ -303,8 +400,10 @@ test('all courses leave time for gameplay between exchanges',()=>{
         else if(cue==='pip')d.planComeback(clip,roll);
       }
       assert.ok(run.player.won && calls>responses.length);
-      if(roll===0)assert.ok(comebacks.length>=1 && comebacks.length<=[2,2,2,3,4,5,6,7][stage.id-1],comebacks);
-      assert.ok(responses.length>=2 && responses.length<=[3,4,5,6,8,9,11,13][stage.id-1],responses);
+      const maxClosers=stage.id>=11?4:[2,2,2,3,4,5,6,7,8,10][stage.id-1];
+      const maxReplies=stage.id>=11?8:[3,4,5,6,8,9,11,13,16,19][stage.id-1];
+      if(roll===0)assert.ok(comebacks.length>=1 && comebacks.length<=maxClosers,comebacks);
+      assert.ok(responses.length>=2 && responses.length<=maxReplies,responses);
     }
   }
 });

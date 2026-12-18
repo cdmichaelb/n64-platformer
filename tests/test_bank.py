@@ -62,9 +62,15 @@ class BankTests(unittest.TestCase):
         self.assertGreater(decay["ir-cave"], decay["ir-bay"])
 
     def test_dispatch(self):
-        meta = json.loads((BANK / "dispatch.json").read_text())
+        self.check_speech("dispatch")
+
+    def test_voyage(self):
+        self.check_speech("voyage")
+
+    def check_speech(self, name):
+        meta = json.loads((BANK / (name+".json")).read_text())
         self.assertEqual(meta["rate"], 24000)
-        pcm = np.fromfile(BANK / "dispatch.pcm", "<i2")
+        pcm = np.fromfile(BANK / (name+".pcm"), "<i2")
         cursor, texts = 0, set()
         for cue, lines in meta["clips"].items():
             self.assertGreaterEqual(len(lines), 2, cue)
@@ -138,6 +144,27 @@ class BankTests(unittest.TestCase):
             mix += x
         self.assertLess(np.max(abs(mix)), 1, "No headroom with both stems at unity")
         self.check_loop(mix)
+
+    def test_dragon_music(self):
+        self.check_music("dragon", "crown")
+
+    def test_clock_music(self):
+        self.check_music("clock", "chime")
+
+    def test_reef_music(self):
+        self.check_music("reef", "current")
+
+    def test_lantern_music(self):
+        self.check_music("lantern", "festival")
+
+    def test_ridge_music(self):
+        self.check_music("ridge", "sails")
+
+    def test_orbit_music(self):
+        self.check_music("orbit", "nova")
+
+    def test_haunt_music(self):
+        self.check_music("haunt", "wisp")
 
     def test_cake_music(self):
         self.check_music("cake", "sprinkles")

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {spans} from './stage.js';
+import {nearby} from './nearby.js';
 
 const {sin,cos,PI} = Math;
 let seed = 1721;
@@ -258,8 +259,11 @@ export function createPickups(scene,items,outline=false) {
   const models=rewards(outline);
   const trail=guideTrail(scene,items.length);
   const sparkle=new T.MeshBasicMaterial({color:0xffffdd});
-  const all=items.map(item=>{
-    const obj=models[item.kind].clone();
+  // Reuse just enough meshes for the visible stretch of a long course.
+  const visibleAt=nearby(items,22);
+  const pools={ring:[],kite:[]};
+  function model(kind){
+    const obj=models[kind].clone();
     obj.castShadow=false;
     const shine=new T.Group();
     for(const scale of [[.118,.025,.02],[.028,.171,.02]]) {
@@ -268,16 +272,18 @@ export function createPickups(scene,items,outline=false) {
       shine.add(m);
     }
     scene.add(obj,shine);
-    return {item,obj,shine};
-  });
+    return {obj,shine};
+  }
   return (time,run)=>{
     trail.count=0;
-    for(const {item,obj,shine} of all) {
+    const used={ring:0,kite:0};
+    for(const item of visibleAt(run.player.x)) {
       const {x,y,kind}=item;
-      const nearby=Math.abs(run.player.x-x)<22;
-      const guide=nearby && run.guideCoins.has(item);
-      obj.visible=shine.visible=nearby && !run.taken.has(item);
-      if (!obj.visible && !guide) continue;
+      if(Math.abs(run.player.x-x)>=22)continue;
+      const guide=run.guideCoins.has(item);
+      if(run.taken.has(item) && !guide)continue;
+      const {obj,shine}=pools[kind][used[kind]++]??=model(kind);
+      obj.visible=shine.visible=!guide;
       const t=time*2.62+x*.55;
       obj.position.set(x,y+.086*sin(t),0);
       if (guide) {
@@ -292,6 +298,10 @@ export function createPickups(scene,items,outline=false) {
       shine.position.set(x+.205,obj.position.y+.224,.28);
       shine.scale.setScalar(Math.pow(Math.max(0,sin(t*1.36)),6));
     }
+    for(const kind of ['ring','kite']){
+      const pool=pools[kind];
+      for(let i=used[kind];i<pool.length;i++)pool[i].obj.visible=pool[i].shine.visible=false;
+    }
     trail.visible=trail.count>0;
     if (trail.visible) trail.instanceMatrix.needsUpdate=true;
   };
@@ -299,6 +309,20 @@ export function createPickups(scene,items,outline=false) {
 
 // Debris from a direct hit and a ground strike use the same material.
 const debris={
+  'hay bale':{colors:[0xffbf23,0xffde64,0xc16e21,0xe49732],speed:6.2,size:.12,stretch:2.6},
+  petals:{colors:[0xff4087,0xffdf42,0xfffad6],speed:5.4,size:.16,stretch:1.48},
+  teapot:{colors:[0xfffff6,0x529cff,0x274ac5,0xffa830],speed:6.6,size:.175,stretch:1.33},
+  sparks:{colors:[0xff7a1e,0xffd336,0xffffca],speed:6,size:.113,stretch:1.87},
+  urchin:{colors:[0xa340ff,0x48118c,0xff4dda],speed:6.3,size:.14,stretch:2.25},
+  bubbles:{colors:[0x50cfff,0x45ffff,0xffefff],speed:6.6,size:.13,stretch:1},
+  gear:{colors:[0xffca47,0xd16b27,0xfff6c4,0x8e4029],speed:7,size:.13,stretch:1.94},
+  'dragon egg':{colors:[0xffe789,0x0fc889,0x026c6e],speed:6.3,size:.18,stretch:1.32},
+  crystal:{colors:[0x31ddff,0x5d8dff,0xffffff],speed:6.33,size:.129,stretch:2.11},
+  pumpkin:{colors:[0xff6c17,0xffb61c,0xffef55,0x79eb41],speed:6.1,size:.175,stretch:1.5},
+  mist:{colors:[0x9958ec,0xd0a2ff,0x9cddff],speed:6.8,size:.19,stretch:1.2},
+  ghost:{colors:[0xdfffff,0x63ffec,0x83cfff],speed:5.6,size:.127,stretch:1.45},
+  saucer:{colors:[0x91caff,0xff267c,0xffbf69,0x36fcff],speed:7,size:.135,stretch:2.3},
+  stardust:{colors:[0xfd6dff,0x59fcff,0xfffbd8,0xba8dff],speed:7.3,size:.108,stretch:2.7},
   cupcake:{colors:[0x7a3331,0xffd069,0xff255d,0xfff2d4,0xff78b2],speed:6.3,size:.17,stretch:1.3},
   confetti:{colors:[0x02e3ff,0xff3c7e,0xffca2c,0x84fa5f,0xfff4da],speed:6.6,size:.105,stretch:2.4},
   milk:{colors:[0xff659f,0xffadd5,0xfff5e8],speed:8.8,size:.18,stretch:1.17},

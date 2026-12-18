@@ -23,12 +23,31 @@ import { cake } from '../game/cake-stage.js';
 import { route as cakeRoute } from './cake-route.js';
 import { jungle } from '../game/jungle-stage.js';
 import { route as jungleRoute } from './jungle-route.js';
+import { haunt } from '../game/haunt-stage.js';
+import { route as hauntRoute } from './haunt-route.js';
+import { orbit } from '../game/orbit-stage.js';
+import { route as orbitRoute } from './orbit-route.js';
+import { ridge } from '../game/ridge-stage.js';
+import { route as ridgeRoute } from './ridge-route.js';
+import { lantern } from '../game/lantern-stage.js';
+import { route as lanternRoute } from './lantern-route.js';
+import { reef } from '../game/reef-stage.js';
+import { route as reefRoute } from './reef-route.js';
+import { clock } from '../game/clock-stage.js';
+import { route as clockRoute } from './clock-route.js';
+import { dragon } from '../game/dragon-stage.js';
+import { route as dragonRoute } from './dragon-route.js';
 
+const voyage=[[ridge,ridgeRoute],[lantern,lanternRoute],[reef,reefRoute],
+  [clock,clockRoute],[dragon,dragonRoute]];
 const courses=[[bay,route],[hollow,hollowRoute],[neon,neonRoute],[frost,frostRoute],
-  [cinder,cinderRoute],[desert,desertRoute],[jungle,jungleRoute],[cake,cakeRoute]];
+  [cinder,cinderRoute],[desert,desertRoute],[jungle,jungleRoute],[cake,cakeRoute],
+  [haunt,hauntRoute],[orbit,orbitRoute],...voyage];
 
 const dt = 1 / 120;
 const right = { axis: 1 };
+// A full-speed crossing plus room to miss a jump and replay a checkpoint.
+const routeTimeout=stage=>stage.finish/8.55+15;
 
 test('the Hollow doubles playable length and rings with the same checkpoint count', () => {
   assert.equal(hollow.finish, 2 * bay.finish);
@@ -78,13 +97,13 @@ test('the ice route supports coasting without a manual dash', () => {
   assert.equal(run.taken.size,frost.items.length);
 });
 
-function checkRoute(stage, driver, checkpoint = null) {
+function checkRoute(stage, driver, recoveries = []) {
   const events = [];
   const run = new Run((name, x, y, strength) => {
     assert.ok([x, y, strength].every(Number.isFinite), name);
     events.push({ name, x });
     if (name === 'return') {
-      assert.equal(run.player.y, stage.floorAt(checkpoint).top);
+      assert.equal(run.player.y, stage.floorAt(x).top);
       assert.ok(run.player.grounded && run.player.available);
       assert.equal(run.spentSpores.size, 0);
       assert.equal(run.crumbling.size, 0);
@@ -95,14 +114,15 @@ function checkRoute(stage, driver, checkpoint = null) {
       assert.ok(run.player.available && run.player.jump === 1);
     }
   }, stage);
-  const splash = checkpoint === stage.flags[stage.id>=3 ? 3 : 1];
+  const splash = recoveries.length===1 && recoveries[0] === stage.flags[stage.id>=3 ? 3 : 1];
   const input = driver({ splash });
   let longestChain = 0;
-  for (let i = 0; i < 175 / dt && !run.player.won; i++) {
+  const timeout=routeTimeout(stage)+recoveries.length*4;
+  for (let i = 0; i < timeout / dt && !run.player.won; i++) {
     const action = input(run);
     // Each route includes an optional fall. At the other flags,
     // simply walk off the next ledge, then resume the route from the flag.
-    const walkOff = !splash && run.checkpoint === checkpoint && run.falls === 0;
+    const walkOff = !splash && run.checkpoint === recoveries[run.falls];
     run.tick(dt, walkOff ? right : action);
     longestChain = Math.max(longestChain, run.spentSpores.size);
   }
@@ -115,16 +135,16 @@ function checkRoute(stage, driver, checkpoint = null) {
   const locations = name => events.filter(e => e.name === name).map(e => e.x);
   assert.equal(locations('win').length, 1);
   assert.deepEqual(locations('flag'), stage.flags);
-  assert.equal(run.falls, Number(checkpoint !== null));
+  assert.equal(run.falls, recoveries.length);
   assert.equal(locations('splash').length, run.falls);
-  assert.deepEqual(locations('return'), checkpoint === null ? [] : [checkpoint]);
+  assert.deepEqual(locations('return'), recoveries);
   assert.equal(run.taken.size, stage.items.length);
   assert.equal(run.rings, stage.rings.length);
   assert.equal(run.kites, 3);
   assert.equal(locations('ring').length, run.rings);
   assert.equal(locations('kite').length, run.kites);
   assert.deepEqual(locations('bloom'), stage.spores.map(s => s.x));
-  assert.equal(longestChain, [0,2,3,3,2,3,4,5][stage.id-1]);
+  assert.equal(longestChain, [0,2,3,3,2,3,4,5,5,6,6,5,6,4,6][stage.id-1]);
   if (!run.falls) {
     assert.equal(locations('spring').length, stage.springs.length);
     assert.equal(locations('boost').length, stage.boosts?.length ?? 0);
@@ -146,10 +166,36 @@ function checkRoute(stage, driver, checkpoint = null) {
 
 for (const [stage, driver] of courses) {
   test(stage.name + ' full collection without falling', () => checkRoute(stage, driver));
+  // Run all the long-course retries in sequence, preserving coins at each flag.
+  if(stage.id>=11) {
+    test(stage.name + ' full collection after a fall at every flag',()=>checkRoute(stage,driver,stage.flags));
+    continue;
+  }
   for (const flag of stage !== bay ? stage.flags : [stage.flags[1]]) {
-    test(stage.name + ' full collection after recovery at ' + flag, () => checkRoute(stage, driver, flag));
+    test(stage.name + ' full collection after recovery at ' + flag, () => checkRoute(stage, driver, [flag]));
   }
 }
+
+test('the five long courses have clear launch pads, safe flags and readable hints',()=>{
+  for(const [i,[stage]] of voyage.entries()){
+    assert.equal(stage.finish,94*(26+2*i));
+    assert.equal(stage.flags.length,25+2*i);
+    assert.equal(stage.rings.length,[1100,1175,1250,1350,1450][i]);
+    for(const x of stage.flags){
+      const span=stage.floorAt(x);
+      assert.ok(span.right-x>=5 && x-span.left>=5);
+    }
+    for(const x of stage.boosts){
+      assert.ok(stage.floorAt(x));
+      assert.ok(stage.strikes.every(([,target])=>Math.abs(x-target)>2));
+    }
+    let previous=0;
+    for(const [start,end,tip] of stage.hints){
+      assert.ok(previous<=start && start<end && end<stage.finish && tip.length>0,stage.name+' '+start);
+      previous=end;
+    }
+  }
+});
 
 test('guide coins disappear on contact without scoring twice, and skipped guides clear at the next flag',()=>{
   let rings=0;
@@ -231,7 +277,8 @@ test('the retry trail draws translucent blue rings at the original pickups and r
 
 test('each stage shows its own falling object over the shared warning target',()=>{
   const parent=new Group(), draw=createProjectile(parent);
-  const names=['coconut','spore drop','pulse bomb','snowball','meteor','scarab','coconut','cupcake'];
+  const names=['coconut','spore drop','pulse bomb','snowball','meteor','scarab','coconut','cupcake',
+    'pumpkin','saucer','hay bale','teapot','urchin','gear','dragon egg'];
   const render=(run,reduced)=>{
     draw(run,reduced);
     const nodes=[];
@@ -412,7 +459,7 @@ for(const [stage,routeForStage] of courses) {
         const events=[];
         const run=new Run((name,x,y)=>events.push([name,x,y]),stage,hard);
         const input=routeForStage({splash});
-        for(let n=0;n<hz*175 && !run.player.won;n++) run.advance(1/hz,input);
+        for(let n=0;n<hz*routeTimeout(stage) && !run.player.won;n++) run.advance(1/hz,input);
         assert.ok(run.player.won);
         assert.equal(run.taken.size,stage.items.length);
         assert.equal(run.falls,Number(splash));
@@ -430,6 +477,42 @@ for(const [stage,routeForStage] of courses) {
   });
 }
 
+test('Moonlit Manor climbs the rooftops with ten airborne dashes and a five-ghost finish',()=>{
+  assert.equal(haunt.finish,cake.finish*1.25);
+  assert.equal(haunt.rings.length,780);
+  assert.equal(haunt.flags.length,18);
+  assert.ok(haunt.flags.every(x=>haunt.floorAt(x).mat==='slate'));
+  const actions=[],drive=hauntRoute();
+  const run=new Run((type,x)=>{
+    if(type==='dash')assert.ok(!haunt.floorAt(x));
+    if(['boost','bloom','dash','spring'].includes(type))actions.push(type);
+  },haunt);
+  while(!run.player.won && run.clock<routeTimeout(haunt))run.tick(dt,drive(run));
+  assert.ok(run.player.won);
+  assert.ok(!actions.includes('boost'));
+  assert.equal(actions.filter(a=>a==='dash').length,10);
+  assert.deepEqual(actions.slice(-6),['spring',...Array(5).fill('bloom')]);
+});
+
+test('Starbound Station launches Pip from an alloy strip into a chain of six stars',()=>{
+  assert.equal(orbit.finish,haunt.finish*1.25);
+  assert.equal(orbit.rings.length,975);
+  assert.equal(orbit.flags.length,23);
+  assert.equal(orbit.boosts.length,25);
+  for(const x of orbit.boosts) {
+    assert.equal(orbit.floorAt(x).mat,'alloy');
+    assert.ok(orbit.strikes.every(([,target])=>Math.abs(target-x)>2));
+  }
+  const actions=[],drive=orbitRoute();
+  const run=new Run((type,x)=>{
+    if(x>=orbit.flags.at(-2) && x<orbit.flags.at(-1)
+        && ['boost','bloom','dash','spring','sail'].includes(type))actions.push(type);
+  },orbit);
+  while(!run.player.won && run.clock<routeTimeout(orbit))run.tick(dt,drive(run));
+  assert.ok(run.player.won);
+  assert.deepEqual(actions,['boost','boost',...Array(6).fill('bloom')]);
+});
+
 test('Confetti Cake links rainbow strips to a five-balloon finish',()=>{
   assert.equal(cake.finish,jungle.finish*1.25);
   assert.equal(cake.rings.length,625);
@@ -442,7 +525,7 @@ test('Confetti Cake links rainbow strips to a five-balloon finish',()=>{
   const run=new Run((type,x)=>{
     if(['boost','bloom','dash','spring'].includes(type))actions.push(type);
   },cake);
-  for(let i=0;i<175/dt && !run.player.won;i++)run.tick(dt,drive(run));
+  for(let i=0;i<routeTimeout(cake)/dt && !run.player.won;i++)run.tick(dt,drive(run));
   assert.ok(run.player.won);
   assert.equal(actions.filter(a=>a==='dash').length,5);
   assert.deepEqual(actions.slice(-6),['boost','bloom','bloom','bloom','bloom','bloom']);
@@ -462,17 +545,17 @@ test('Canopy Falls crosses the jungle on water jets, springs and four airborne d
   assert.ok(jungle.flags.every(x=>jungle.floorAt(x).mat==='temple'));
   const drive=jungleRoute(),dashes=[];
   const run=new Run((event,x)=>{if(event==='dash')dashes.push(x);},jungle);
-  while(!run.player.won && run.clock<140)run.tick(dt,drive(run));
+  while(!run.player.won && run.clock<routeTimeout(jungle))run.tick(dt,drive(run));
   assert.equal(dashes.length,4);
   for(const [i,edge] of [221,498,711,1051].entries()){
     assert.ok(dashes[i]>edge && dashes[i]<edge+16.4 && !jungle.floorAt(dashes[i]));
   }
 });
 
-test('a falling coconut in Canopy Falls leaves a blue trail without awarding coins twice',()=>{
+function checkGuideTrail(stage,driver) {
   for(const hard of [false,true]) {
-    const run=new Run(()=>{},jungle,hard),drive=jungleRoute();
-    const [,target]=jungle.strikes[0];
+    const run=new Run(()=>{},stage,hard),drive=driver();
+    const [,target]=stage.strikes[0];
     for(let i=0;i<4/dt && !run.falls;i++)
       run.tick(dt,run.player.x<target-.5?drive(run):{axis:0});
     assert.equal(run.hits,1);
@@ -489,7 +572,12 @@ test('a falling coconut in Canopy Falls leaves a blue trail without awarding coi
     assert.equal(run.hits,1);
     assert.equal(run.score,score+100);
   }
-});
+}
+
+for(const [stage,driver] of [[jungle,jungleRoute],[cake,cakeRoute],[haunt,hauntRoute],[orbit,orbitRoute],...voyage]) {
+  test(stage.name+' leaves a blue trail after a '+stage.hazard+' hit without awarding coins twice',
+    ()=>checkGuideTrail(stage,driver));
+}
 
 test('Sunscar Sands has gradual storms, clear checkpoints and a trio of dash crossings',()=>{
   assert.equal(desert.finish,cinder.finish*1.25);
@@ -506,7 +594,7 @@ test('Sunscar Sands has gradual storms, clear checkpoints and a trio of dash cro
   }
   const drive=desertRoute(),dashes=[];
   const run=new Run((event,x)=>{if(event==='dash')dashes.push(x);},desert);
-  while(!run.player.won && run.clock<110)run.tick(dt,drive(run));
+  while(!run.player.won && run.clock<routeTimeout(desert))run.tick(dt,drive(run));
   assert.equal(dashes.length,3);
   for(const [i,edge] of [302,569.3,838].entries()) {
     assert.ok(dashes[i]>edge && dashes[i]<edge+16.5);

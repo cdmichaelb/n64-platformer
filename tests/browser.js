@@ -13,7 +13,7 @@ async function checkMap(page,selected) {
       [.1,.5,.9].every(u=>b.contains(document.elementFromPoint(label.x+u*label.width,label.y+label.height/2)));
     return {id:b.id,x,y,pressed:b.getAttribute('aria-pressed')==='true',reachable};
   }));
-  assert.equal(markers.length,8);
+  assert.equal(markers.length,15);
   assert.deepEqual(markers.filter(m=>m.pressed).map(m=>m.id),[selected]);
   for(const m of markers)assert.ok(m.reachable,'Blocked world map target: '+m.id);
   for(const axis of ['x','y']) {
@@ -44,7 +44,7 @@ try {
   await checkMap(page,'start');
   await shot('title');
   await page.click('#previousStage');
-  await checkMap(page,'start8');
+  await checkMap(page,'start15');
   await page.click('#followingStage');
   await checkMap(page,'start');
   await page.keyboard.press('Space');
@@ -148,6 +148,23 @@ try {
   await checkMap(phone,'start7');
   await phone.tap('#start8');
   await phone.waitForFunction(()=>run.stage.id===8 && document.body.dataset.mode==='run');
+  for(let id=9;id<=15;id++){
+    await phone.tap('#pauseBtn');
+    await phone.tap('#select');
+    await checkMap(phone,'start'+(id-1));
+    if(id===15)await phone.tap('#hard');
+    await phone.tap('#start'+id);
+    await phone.waitForFunction(n=>run.stage.id===n && document.body.dataset.mode==='run',id);
+  }
+  // Measure the widest tally in a narrow landscape viewport, on the
+  // same frame as the four-digit text so the HUD cannot refresh first.
+  await phone.setViewportSize({width:512,height:384});
+  assert.ok(await phone.isVisible('#hardTag'));
+  assert.ok(await phone.evaluate(()=>{
+    document.getElementById('count').textContent=run.stage.rings.length;
+    const bounds=id=>document.getElementById(id).getBoundingClientRect();
+    return bounds('hud').right<bounds('watch').left && bounds('watch').right<bounds('tools').left;
+  }),'The coin counter, Hard timer and pause controls need separate space');
   await phone.close();
   const pad=await browser.newPage();
   await pad.addInitScript(()=>{
@@ -169,7 +186,7 @@ try {
   await pad.evaluate(()=>{window.buttons=[9];});
   await pad.waitForFunction(()=>window.current==='paused');
   await pad.click('#select');
-  for (const id of [2,3,4,5,6,7,8]) {
+  for (let id=2;id<=15;id++) {
     await pad.evaluate(()=>{window.axis=0;window.buttons=[];});
     await pad.waitForFunction(()=>window.current==='title');
     await pad.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
@@ -179,7 +196,7 @@ try {
     assert.equal(await pad.evaluate(()=>run.stage.id),id);
   }
   await pad.evaluate(()=>{window.buttons=[0];window.axis=0;});
-  await pad.waitForFunction(()=>window.current==='run' && window.run.stage.id===8);
+  await pad.waitForFunction(()=>window.current==='run' && window.run.stage.id===15);
   await pad.close();
   assert.deepEqual(errors,[]);
   console.log('Browser checks passed');

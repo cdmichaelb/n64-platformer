@@ -46,10 +46,10 @@ try {
   assert.ok(response?.ok(),'Could not open '+url);
   await page.waitForFunction(()=>window.qa?.mode==='title' && qa.calls>0,null,cold);
   assert.ok(await page.isVisible('#bay'));
-  assert.equal(await page.locator('#choice button').count(),8);
+  assert.equal(await page.locator('#choice button').count(),15);
   const initial=Number(new URL(url).searchParams.get('stage'))||1;
   assert.equal(await page.evaluate(()=>qa.run.stage.id),initial);
-  for(const id of [1,2,3,4,5,6,7,8]){
+  for(let id=1;id<=15;id++){
     await page.click(id===1?'#start':'#start'+id);
     await page.waitForFunction(id=>{
       const {run,mode,sound,meter,calls}=qa;

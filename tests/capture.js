@@ -5,7 +5,30 @@ import {pathToFileURL} from 'node:url';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
-const courses=['','hollow','neon','frost','cinder','desert','jungle','cake'];
+const courses=['','hollow','neon','frost','cinder','desert','jungle','cake','haunt','orbit',
+  'ridge','lantern','reef','clock','dragon'];
+const landmarks={
+  ridge:[[20.3,'hay'],[25,'flower'],[45,'spring'],[140,'pair'],[235,'arrows'],[322,'dash'],
+    [415,'kite'],[597,'four'],[775,'wind'],[960,'bounce'],[1078,'triple'],[1181,'second'],
+    [1243,'five'],[1438,'hill'],[1669,'slope'],[1748,'valley'],[1912,'crossing'],
+    [2019,'third'],[2207,'high'],[2376,'six'],[2443.9,'bell']],
+  lantern:[[20.3,'teapot'],[25,'lane'],[48,'lantern'],[112,'pair'],[224,'launch'],[302,'arch'],
+    [435,'kite'],[504,'market'],[598,'dash'],[704,'lanterns'],[885,'roofs'],[1052,'link'],
+    [1281,'second'],[1459,'spring'],[1534,'triple'],[1735,'tower'],[1807,'four'],
+    [2028,'third'],[2207,'parade'],[2388,'late'],[2584,'five'],[2631.9,'bell']],
+  reef:[[20.3,'urchin'],[32,'spring'],[59,'jellyfish'],[115,'pair'],[207,'ascent'],[326,'dash'],
+    [502,'kite'],[615,'link'],[784,'four'],[984,'dive'],[1090,'arch'],[1240,'vault'],
+    [1366,'second'],[1538,'five'],[1676,'rise'],[1841,'coral'],[2014,'arrows'],[2188,'shoal'],
+    [2310,'third'],[2498,'summit'],[2676,'triple'],[2751,'six'],[2819.9,'bell']],
+  clock:[[20.3,'gear'],[32,'climb'],[70,'spring'],[115,'key'],[151,'dash'],[218,'boost'],
+    [305,'launch'],[494,'kite'],[690,'link'],[870,'pendulum'],[1054,'pair'],[1185,'face'],
+    [1338,'wheel'],[1455,'second'],[1644,'spire'],[1837,'rise'],[2025,'triple'],
+    [2189,'sail'],[2404,'third'],[2598,'late'],[2772,'step'],[2962,'four'],[3007.9,'bell']],
+  dragon:[[20.3,'egg'],[45,'crystal'],[113,'spring'],[131,'dash'],[331,'arrows'],
+    [417,'triple'],[622,'kite'],[776,'launch'],[963,'rush'],[1158,'terrace'],[1336,'four'],
+    [1563,'second'],[1720,'climb'],[1812,'five'],[1958,'valley'],[2178,'link'],[2306,'bridge'],
+    [2494,'third'],[2674,'pair'],[2788,'parade'],[2981,'garden'],[3149,'six'],[3182,'crown'],[3195.9,'bell']],
+};
 const course=courses.find(name=>process.argv.includes('--'+name))||'';
 const id=courses.indexOf(course)+1;
 const prefix=course?course+'-':'';
@@ -69,15 +92,25 @@ try {
   if(process.argv.includes('--foley')){
     await page.addInitScript(()=>localStorage.setItem('kitewake.1',JSON.stringify({audio:{score:0,voice:0}})));
   }
-  await page.goto(pathToFileURL('output/Kitewake'+(course?'-Stage-'+id:'')+'.html').href);
-  await page.waitForFunction(()=>window.ready);
+  await page.goto(pathToFileURL('output/Kitewake'+(course?'-Stage-'+id:'')+'.html').href,{timeout:90000});
+  await page.waitForFunction(()=>window.ready,null,{timeout:90000});
   await page.evaluate(()=>document.fonts.ready);
   assert.equal(await page.getAttribute('body','data-stage'),String(id));
   if(course) await page.screenshot({path:'output/'+prefix+'title.png'});
-  const download=page.waitForEvent('download',{timeout:cake?245000:jungle?225000:155000});
+  const download=page.waitForEvent('download',{timeout:id>=11?600000:id>=9?350000:cake?245000:jungle?225000:155000});
   await page.keyboard.press('Space');
   if (!process.argv.includes('--no-shots')) {
-    const shots=cake?[[.5,'cake-start'],[21,'cake-cupcake'],[27,'cake-boost'],[50,'cake-jelly'],[68,'cake-lift'],
+    const shots=landmarks[course]?[[.5,prefix+'start'],...landmarks[course].map(([x,label])=>[x,prefix+label])]:
+      id===10?[[.5,'orbit-start'],[20.3,'orbit-saucer'],[26,'orbit-boost'],[44,'orbit-star'],
+      [93,'orbit-flag'],[232,'orbit-pair'],[304,'orbit-kite'],[505,'orbit-link'],[690,'orbit-triple'],
+      [863,'orbit-dash'],[1081,'orbit-second'],[1266,'orbit-spring'],[1359,'orbit-quad'],[1520,'orbit-jump'],
+      [1721,'orbit-five'],[1826,'orbit-third'],[1989,'orbit-late'],[2116,'orbit-six'],[2205,'orbit-bell']]:
+      id===9?[[.5,'haunt-start'],[20.3,'haunt-pumpkin'],[29,'haunt-ghost'],[43,'haunt-spring'],
+      [93,'haunt-flag'],[218,'haunt-pair'],[230,'haunt-kite'],[318,'haunt-dash'],[409,'haunt-triple'],
+      [493,'haunt-sail'],[675,'haunt-courtyard'],[807,'haunt-second'],[964,'haunt-eaves'],
+      [1167,'haunt-quad'],[1372,'haunt-bridge'],[1462,'haunt-third'],[1652,'haunt-roof'],
+      [1716,'haunt-five'],[1764,'haunt-bell']]:
+      cake?[[.5,'cake-start'],[21,'cake-cupcake'],[27,'cake-boost'],[50,'cake-jelly'],[68,'cake-lift'],
       [93,'cake-flag'],[145,'cake-kite'],[248,'cake-pair'],[322,'cake-dash'],[412,'cake-link'],
       [532,'cake-chocolate'],[634,'cake-bounce'],[717,'cake-second'],[782,'cake-triple'],[906,'cake-tower'],
       [987,'cake-rainbow'],[1100,'cake-icing'],[1187,'cake-crown'],[1276,'cake-sprint'],[1373,'cake-five'],[1411,'cake-bell']]:
@@ -95,7 +128,7 @@ try {
       [102,'roots'],[179,'canopy'],[266,'chain'],[340,'final-lift'],[369.9,'hollow-bell']]:
       [[24,'piers'],[64,'spring'],[88,'grotto'],[101,'crystal'],[147,'high'],[184.91,'bell']];
     for(const [at,name] of shots){
-      await page.waitForFunction(x=>window.currentX>x,at,{timeout:30000});
+      await page.waitForFunction(x=>window.currentX>x,at,{timeout:id>=11?65000:30000});
       if(name==='cinder-crack' && recovery) await page.waitForTimeout(255);
       await page.screenshot({path:'output/'+name+'.png'});
     }
@@ -109,8 +142,27 @@ try {
   console.log(summary,'events',events.length);
   assert.deepEqual(errors,[]);
   assert.equal(result.kites,3);
-  assert.equal(result.rings,[81,162,200,250,320,400,500,625][id-1]);
-  assert.equal(events.filter(([,type])=>type==='flag').length,[4,4,7,7,7,9,11,14][id-1]);
+  assert.equal(result.rings,[81,162,200,250,320,400,500,625,780,975,1100,1175,1250,1350,1450][id-1]);
+  assert.equal(events.filter(([,type])=>type==='flag').length,[4,4,7,7,7,9,11,14,18,23,25,27,29,31,33][id-1]);
+  if(id>=9) {
+    const counts={
+      haunt:{boost:0,spring:12,bloom:31,dash:10},
+      orbit:{boost:25,spring:11,bloom:40,dash:9},
+      ridge:{boost:8,spring:20,bloom:59,dash:8},
+      lantern:{boost:41,spring:10,bloom:39,dash:7},
+      reef:{boost:6,spring:20,bloom:75,dash:9},
+      clock:{boost:14,spring:22,bloom:28,dash:37},
+      dragon:{boost:22,spring:22,bloom:62,dash:26},
+    }[course];
+    for(const [event,n] of Object.entries(counts))
+      assert.equal(events.filter(([,type])=>type===event).length,n,event);
+    assert.equal(result.score,result.rings*100+7500+result.timeBonus);
+    if(!process.argv.includes('--foley')){
+      assert.ok(result.lines.length>0);
+      assert.ok(result.lines.every(([,cue])=>cue.startsWith(course)
+        || (id>=11 && cue.startsWith('voyage')) || ['pip','comeback'].includes(cue)));
+    }
+  }
   if(cake) {
     for(const [event,n] of [['boost',14],['spring',11],['bloom',26],['dash',5]])
       assert.equal(events.filter(([,type])=>type===event).length,n,event);
