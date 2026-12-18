@@ -2,7 +2,7 @@ import * as T from 'three';
 import {Batch} from './scenery.js';
 
 const {sin,cos,PI}=Math;
-const navy=0x161347;
+const navy=0x161347,ivory=0xffffec;
 
 function ghost(b){
   // Taper the folds of the sheet at its hem. Keep the eyes and hands
@@ -98,21 +98,53 @@ function crystal(b){
   for(const side of [-1,1])b.tri([0,-.983,.038],[side*.69,.202,.012],[side*.55,.05,.222],0xc4ffff);
 }
 
+function bee(b){
+  b.lathe(0,0,0,18,[[-.83,.04,navy],[-.56,.31,0xffaa17],[-.47,.53,navy],
+    [-.26,.69,0xffcc17],[.02,.76,navy],[.18,.745,0xffc417],[.46,.681,0xffdc45],
+    [.73,.47,0xfff37c],[.81,.22,goldTint]],{stretch:.79});
+  for(const s of [-1,1]){
+    b.lathe(.28*s,.7,0,7,[[0,.047,navy],[.293,.036,navy,.153*s],[.36,.108,navy,.168*s],[.45,.046,navy,.169*s]]);
+    b.lathe(.274*s,.47,.46,10,[[-.15,.061,navy],[-.079,.111,navy],[.078,.102,navy],[.144,.061]]);
+    b.lathe(.27*s-.025,.53,.562,7,[[0,.04,ivory],[.04,.037,ivory]]);
+    b.lathe(.422*s,.308,.45,8,[[0,.091,0xff7160],[.062,.085,0xff9a76]]);
+    b.tri([0,.255,.602],[.112*s,.344,.584],[0,.33,.598],navy);
+  }
+}
+
+function beeWings(parent,material){
+  for(const side of [-1,1]){
+    const b=new Batch();
+    for(const [tilt,size] of [[-.36,.74],[.66,1]]){
+      const edge=(i,r)=>{
+        const a=i*PI/7,u=size*(.48+.66*r*cos(a)),v=.33*r*sin(a);
+        return [side*(u*cos(tilt)-v*sin(tilt)),u*sin(tilt)+v*cos(tilt),-.03*r];
+      };
+      for(let i=0;i<14;i++){
+        b.quad(edge(i,1),edge(i+1,1),edge(i+1,.81),edge(i,.81),0x2884b3);
+        b.tri(edge(i,0),edge(i,.81),edge(i+1,.81),i<7?ivory:0x92faff);
+      }
+    }
+    const wing=b.mesh(parent,material);
+    wing.position.set(side*.535,.21,-.16);
+  }
+}
+
 // Each lift faces the player, with a tiny bob around the true collision point.
 export function createNightLifts(scene,stage){
   const haunt=stage.id===9;
   const b=new Batch();
-  const shape=[ghost,star,flower,lantern,jellyfish,key,crystal][stage.id-9];
+  const shape=[ghost,star,flower,lantern,jellyfish,key,crystal,bee][stage.id-9];
   shape(b);
   for(const s of [-1,1])for(const row of [0,1]){
     for(const fg of [false,true]){
-      const x=s*(fg?.295:.37),y=(haunt?-.04:shape===key?.39:.196)-row*.27;
-      const z=(shape===lantern?.734:shape===jellyfish?.65:.55)+(fg?.02:0);
+      const x=s*(fg?.295:.37),y=(shape===bee?.056:haunt?-.04:shape===key?.39:.196)-row*.27;
+      const z=(shape===lantern?.734:(shape===jellyfish||shape===bee)?.65:.55)+(fg?.02:0);
       const upper=y+(fg?.05:.13),lower=y-(fg?.062:.13);
       b.quad([0,upper,z],[x,upper-.175,z],[x,lower-.175,z],[0,lower,z],fg?0xfffee7:navy);
     }
   }
   const base=b.mesh(scene,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}));
+  if(shape===bee)beeWings(base,base.material);
   const bodies=stage.spores.map(({x,y},i)=>{
     const obj=i?base.clone():base;
     if(i)scene.add(obj);
@@ -128,6 +160,8 @@ export function createNightLifts(scene,stage){
       obj.position.y=point.y+.078*sin(t);
       obj.lookAt(camera.position);
       obj.rotateZ((haunt?.115:.195)*sin(.71*t));
+      if(shape===bee)for(const wing of obj.children)
+        wing.rotation.z=Math.sign(wing.position.x)*.34*sin(t*6);
     }
   };
 }

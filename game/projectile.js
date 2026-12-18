@@ -470,13 +470,28 @@ function dragonEgg(parent){
   return tumble(parent,b.mesh(parent,paint),0x1affbe,0xffdc3b,4.7);
 }
 
+function acorn(parent){
+  const b=new Batch();
+  b.lathe(0,0,0,16,[[-1.05,.01,0x813520],[-.86,.24,0xd55913],[-.61,.59,0xed7315],
+    [-.25,.78,0xffa12f],[.28,.83,0x49223a],[.32,.99,0x783526],[.52,.98,0x9a4423],
+    [.74,.75,0xae5435],[.86,.34,0x432038],[.89,.11,0x6a3520],[1.24,.085,0x9cc13b,-.16]]);
+  for(let i=0;i<14;i++){
+    const pt=(a,h,r)=>[r*cos((i+a)*PI/7),h,r*sin((i+a)*PI/7)];
+    b.tri(pt(0,.54,.994),pt(.88,.54,.994),pt(.44,.34,1.023),0xb55828);
+    b.tri(pt(.5,.71,.81),pt(1.38,.71,.81),pt(.94,.55,1),0xe79343);
+  }
+  b.tri([-.14,1.07,0],[.42,1.44,0],[.91,1.37,0],0x9ee931);
+  b.tri([-.14,1.07,0],[.43,1.03,.17],[.91,1.37,0],0x329d42);
+  return tumble(parent,b.mesh(parent,paint),0xff6932,0xffd451,-4.6);
+}
+
 export function createProjectile(parent) {
   const root=new T.Group();
   parent.add(root);
   const target=facets(root,bullseye),pin=facets(root,warning);
   target.position.y=.045;
   const models={coconut,'spore drop':sporeDrop,'pulse bomb':pulseBomb,snowball,meteor,scarab,cupcake,
-    pumpkin,saucer,'hay bale':hayBale,teapot,urchin,gear:cog,'dragon egg':dragonEgg};
+    pumpkin,saucer,'hay bale':hayBale,teapot,urchin,gear:cog,'dragon egg':dragonEgg,acorn};
   const cache=new Map();
   let active;
   return (run,reduced)=>{

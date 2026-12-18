@@ -174,6 +174,36 @@ LINES = {
     'voyageAgain': scene(
         ("Same flag, fresh start.", "I know the tricky bit now.", "Show me how it's done."),
         ("Take a moment, Pip.", "I can see the way across.", "I knew you would.")),
+    'picnic': scene(
+        ("Pip, I can just see your ears.", "I'm on top of a mountain!", "That's half a sandwich."),
+        ("Welcome to the Little-Big Picnic.", "Who made this giant sandwich?", "You did. This morning.")),
+    'picnicImpact': scene(
+        ("That was an acorn!", "How big is the squirrel?", "I'd rather not find out."),
+        ("The oak is dropping acorns.", "Can you ask it to stop?", "It won't take my calls.")),
+    'picnicLift': scene(
+        ("A ride on a bumblebee!", "How much do I owe her?", "Two grains of pollen."),
+        ("That bee hardly felt you.", "Did she say that?", "She thought you were a crumb.")),
+    'picnicChain': scene(
+        ("You're changing bees in mid-air!", "Does my ticket cover this?", "All the way to the hive."),
+        ("Listen to those little wings.", "My teeth are rattling!", "I'll turn you down a bit.")),
+    'picnicLong': scene(
+        ("You've joined the swarm!", "Do I get stripes?", "After six weeks on the job."),
+        ("The queen bee wants to hire you.", "Do I have to dance?", "Only to give directions.")),
+    'picnicZone': scene(
+        ("How far can you see from there?", "All the way to that red mountain.", "That's a strawberry."),
+        ("Any sign of the ants?", "One just asked for directions.", "Send him round the back.")),
+    'picnicKite': scene(
+        ("A kite the size of a postage stamp!", "I can barely lift it!", "Heavy mail today."),
+        ("Hold tight to that kite!", "Is it windy up there?", "Somebody just sneezed.")),
+    'picnicFall': scene(
+        ("I've lost you in the crumbs.", "Send a search party!", "Two ants are on the way."),
+        ("Back up you come, little fellow.", "You used to call me tall.", "You used to be taller.")),
+    'picnicWin': scene(
+        ("Delivered! The picnic can begin.", "What was in the parcel?", "A single grain of salt."),
+        ("Lunch is served, Pip.", "Can I catch a ride back?", "I saved you a seat on a bee.")),
+    'picnicPerfect': scene(
+        ("Every coin and kite! Pick a souvenir.", "Can I keep a crumb?", "I'll send it by lorry."),
+        ("Perfect delivery! Now for dessert.", "Just a little piece, please.", "Stand back.")),
 }
 
 DIRECTION = {
@@ -189,4 +219,13 @@ DIRECTION = {
     "You stayed with me.": (.96, 2),
     "All the way from the bay.": (.97, 3),
     "Best team in the sky.": (.98, 1),
+    "I'm on top of a mountain!": (1.01, -1),
+    "That's half a sandwich.": (.98, 2),
+    "You did. This morning.": (1.0, 1, 150, 0, .86),
+    "How big is the squirrel?": (1.0, 2, 0, 205),
+    "My teeth are rattling!": (.99, 2),
+    "You used to be taller.": (.99, -1),
+    "Can I catch a ride back?": (1.01, 5, 0, 193),
+    "Just a little piece, please.": (.99, 3, 65),
+    "Stand back.": (.96, 2),
 }

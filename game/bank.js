@@ -30,6 +30,8 @@ import clockSong from '../bank/clock.wav';
 import chime from '../bank/chime.wav';
 import dragonSong from '../bank/dragon.wav';
 import crown from '../bank/crown.wav';
+import picnicSong from '../bank/picnic.wav';
+import scurry from '../bank/scurry.wav';
 import speech from '../bank/dispatch.pcm';
 import voyage from '../bank/voyage.pcm';
 
@@ -38,7 +40,7 @@ const music=[
   [song,lift],[hollowSong,bloom],[neonSong,turbo],[frostSong,flurry],
   [cinderSong,eruption],[desertSong,sirocco],[jungleSong,cascade],[cakeSong,sprinkles],
   [hauntSong,wisp],[orbitSong,nova],[ridgeSong,sails],[lanternSong,festival],
-  [reefSong,current],[clockSong,chime],[dragonSong,crown],
+  [reefSong,current],[clockSong,chime],[dragonSong,crown],[picnicSong,scurry],
 ];
 export function decodeMusic(context,id) {
   return Promise.all(music[id-1].map(data=>context.decodeAudioData(data.slice().buffer)));

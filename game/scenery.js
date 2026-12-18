@@ -43,11 +43,15 @@ export class Batch {
     if (color) for (let i = 1; i < sides - 1; i++) this.tri(base[0], base[i], base[i + 1], color, 1.1);
   }
 
-  mesh(scene, material) {
+  geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.points, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
-    const mesh = new THREE.Mesh(g, material);
+    return g;
+  }
+
+  mesh(scene, material) {
+    const mesh = new THREE.Mesh(this.geometry(), material);
     scene.add(mesh);
     return mesh;
   }
@@ -134,7 +138,7 @@ function horizon(scene) {
 }
 
 // Sunlit scallops and a single, cool shadow running along the cloud base.
-function cloud(batch, x, y, z, scale, random) {
+export function cloud(batch, x, y, z, scale, random) {
   const puff = (dx, dy, dz, w, height) => {
     const layers = [[-.21,.58], [0,1], [.34,.94], [.78,.68], [1,0]];
     const point = ([h,r], angle) => [
@@ -326,7 +330,7 @@ function wake(batch) {
   }
 }
 
-function flock(scene, material, x, y, z) {
+export function flock(scene, material, x, y, z) {
   const bird = new Batch();
   for (let i = 0; i < 4; i++) {
     const cx = i*1.48, cy = [0,.34,1,.29][i], cz = [0,-.93,.77,.97][i];

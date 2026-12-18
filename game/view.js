@@ -18,6 +18,7 @@ import {createLantern} from './lantern.js';
 import {createReef} from './reef.js';
 import {createClock} from './clock.js';
 import {createDragon} from './dragon.js';
+import {createPicnic} from './picnic.js';
 import {createNightLifts} from './night-lifts.js';
 import {createRuins} from './ruins.js';
 import {createVolcano} from './volcano.js';
@@ -53,7 +54,7 @@ export function view() {
     const coins=createPickups(scene,stage.items,stage.id>=5);
     let backdrop,terrain,lifts;
     if(stage.id>=9){
-      const scenery=[createHaunt,createOrbit,createRidge,createLantern,createReef,createClock,createDragon];
+      const scenery=[createHaunt,createOrbit,createRidge,createLantern,createReef,createClock,createDragon,createPicnic];
       backdrop=scenery[stage.id-9](scene,stage);
       if(stage.boosts?.length)createBoostStrips(scene,stage);
       lifts=createNightLifts(scene,stage);
@@ -148,7 +149,9 @@ export function view() {
     cy=damp(cy,vertical,1-Math.exp(-dt*(reduced?5.7:7)));
     if (p.y+1.77>cy+5) cy=p.y-3.23;
     if (p.y<cy-4.29) cy=p.y+4.29;
-    camera.position.set(cx,cy+2.6,18);
+    // Show the giant food in silhouette while keeping the same jumps and hitboxes.
+    const distance=stage.id===16?23.5:18;
+    camera.position.set(cx,cy+distance*2.6/18,distance);
     camera.lookAt(cx,cy,0);
     sun.position.set(cx-10,cy+16,8);
     sun.target.position.set(cx,cy,0);

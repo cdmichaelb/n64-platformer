@@ -41,6 +41,7 @@ try {
   const start=async (id,roll=0)=>{
     // A new document gets an independent opening even after the retry test.
     await page.goto(pathToFileURL('output/Kitewake.html').href);
+    await page.click('#skipIntro');
     await page.waitForFunction(()=>qa.mode==='title');
     // Control only the final turn. The real mixer still selects the lines.
     await page.evaluate(roll=>{

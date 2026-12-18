@@ -13,7 +13,7 @@ async function checkMap(page,selected) {
       [.1,.5,.9].every(u=>b.contains(document.elementFromPoint(label.x+u*label.width,label.y+label.height/2)));
     return {id:b.id,x,y,pressed:b.getAttribute('aria-pressed')==='true',reachable};
   }));
-  assert.equal(markers.length,15);
+  assert.equal(markers.length,16);
   assert.deepEqual(markers.filter(m=>m.pressed).map(m=>m.id),[selected]);
   for(const m of markers)assert.ok(m.reachable,'Blocked world map target: '+m.id);
   for(const axis of ['x','y']) {
@@ -39,12 +39,37 @@ try {
   });
   const url=pathToFileURL('output/Kitewake.html').href;
   await page.goto(url);
+  await page.waitForFunction(()=>window.game?.mode==='intro' && game.calls>0,null,{timeout:8000});
+  assert.ok(await page.isVisible('#skipIntro'));
+  assert.equal(await page.isVisible('#choice'),false);
+  if(await page.isVisible('#sound[data-blocked]'))await page.click('#sound');
+  await page.evaluate(()=>{
+    const meter=game.sound.ctx.createAnalyser(),samples=new Float32Array(meter.fftSize);
+    game.sound.limiter.connect(meter);
+    window.hearIntro=()=>{
+      meter.getFloatTimeDomainData(samples);
+      return samples.some(v=>Math.abs(v)>.001);
+    };
+  });
+  await page.waitForFunction(()=>hearIntro() && game.mode==='intro',null,{timeout:4000});
+  assert.equal(await page.evaluate(()=>game.sound.stems.length+game.sound.emitters.length),0);
+  await page.keyboard.press('m');
+  await page.waitForFunction(()=>game.sound.config.muted && !hearIntro());
+  await page.keyboard.press('m');
+  await page.waitForFunction(()=>!game.sound.config.muted && hearIntro());
+  // Holding the skip key through the cut must not confirm the first island.
+  await page.keyboard.down('Space');
   await page.waitForFunction(()=>window.game?.mode==='title',null,{timeout:8000});
+  await page.keyboard.down('Space');
+  await page.keyboard.up('Space');
+  assert.equal(await page.getAttribute('body','data-mode'),'title');
+  assert.equal(await page.evaluate(()=>game.run.clock),0);
+  assert.equal(await page.isVisible('#skipIntro'),false);
   await page.evaluate(()=>document.fonts.ready);
   await checkMap(page,'start');
   await shot('title');
   await page.click('#previousStage');
-  await checkMap(page,'start15');
+  await checkMap(page,'start16');
   await page.click('#followingStage');
   await checkMap(page,'start');
   await page.keyboard.press('Space');
@@ -85,6 +110,8 @@ try {
   await page.keyboard.press('m');
   assert.equal(await page.evaluate(()=>game.sound.config.muted),true);
   await page.reload();
+  await page.waitForFunction(()=>window.game?.mode==='intro');
+  await page.keyboard.press('Escape');
   await page.waitForFunction(()=>window.game?.mode==='title');
   await page.click('#settings');
   assert.equal(await page.inputValue('#score'),'52');
@@ -102,6 +129,12 @@ try {
   await page.click('#playStage');
   await page.waitForFunction(()=>game.mode==='run' && game.run.stage.id===3);
   assert.equal(await page.evaluate(()=>game.sound.config.muted),true);
+  await page.keyboard.press('Escape');
+  await page.check('#motion');
+  await page.reload();
+  await page.waitForFunction(()=>window.game);
+  assert.equal(await page.evaluate(()=>game.mode),'title','Reduced motion should bypass the movie');
+  assert.equal(await page.isVisible('#skipIntro'),false);
   assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
   // Exercise pointer capture and both held and edge-triggered actions.
@@ -109,6 +142,7 @@ try {
   phone.on('pageerror',e=>errors.push(String(e)));
   await phone.addInitScript(()=>{window.__kitewakeTest={frame(run){window.run=run;}};});
   await phone.goto(url);
+  await phone.tap('#skipIntro');
   await checkMap(phone,'start');
   await phone.tap('#start');
   await phone.tap('[data-control="jump"]');
@@ -148,7 +182,7 @@ try {
   await checkMap(phone,'start7');
   await phone.tap('#start8');
   await phone.waitForFunction(()=>run.stage.id===8 && document.body.dataset.mode==='run');
-  for(let id=9;id<=15;id++){
+  for(let id=9;id<=16;id++){
     await phone.tap('#pauseBtn');
     await phone.tap('#select');
     await checkMap(phone,'start'+(id-1));
@@ -161,7 +195,7 @@ try {
   await phone.setViewportSize({width:512,height:384});
   assert.ok(await phone.isVisible('#hardTag'));
   assert.ok(await phone.evaluate(()=>{
-    document.getElementById('count').textContent=run.stage.rings.length;
+    document.getElementById('count').textContent=1450;
     const bounds=id=>document.getElementById(id).getBoundingClientRect();
     return bounds('hud').right<bounds('watch').left && bounds('watch').right<bounds('tools').left;
   }),'The coin counter, Hard timer and pause controls need separate space');
@@ -175,6 +209,13 @@ try {
   });
   pad.on('pageerror',e=>errors.push(String(e)));
   await pad.goto(url);
+  await pad.waitForFunction(()=>window.current==='intro');
+  await pad.evaluate(()=>{window.buttons=[0];window.axis=.9;});
+  await pad.waitForFunction(()=>window.current==='title');
+  await pad.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.deepEqual(await pad.evaluate(()=>[current,run.stage.id,run.clock]),['title',1,0]);
+  await pad.evaluate(()=>{window.buttons=[];window.axis=0;});
+  await pad.evaluate(()=>new Promise(requestAnimationFrame));
   await pad.evaluate(()=>{window.buttons=[0];window.axis=.9;});
   await pad.waitForFunction(()=>window.run.player.x>1);
   await pad.evaluate(()=>{window.buttons=[];});
@@ -186,7 +227,7 @@ try {
   await pad.evaluate(()=>{window.buttons=[9];});
   await pad.waitForFunction(()=>window.current==='paused');
   await pad.click('#select');
-  for (let id=2;id<=15;id++) {
+  for (let id=2;id<=16;id++) {
     await pad.evaluate(()=>{window.axis=0;window.buttons=[];});
     await pad.waitForFunction(()=>window.current==='title');
     await pad.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
@@ -196,7 +237,7 @@ try {
     assert.equal(await pad.evaluate(()=>run.stage.id),id);
   }
   await pad.evaluate(()=>{window.buttons=[0];window.axis=0;});
-  await pad.waitForFunction(()=>window.current==='run' && window.run.stage.id===15);
+  await pad.waitForFunction(()=>window.current==='run' && window.run.stage.id===16);
   await pad.close();
   assert.deepEqual(errors,[]);
   console.log('Browser checks passed');

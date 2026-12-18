@@ -1,4 +1,4 @@
-"""Bundle the fifteen playable courses and local listening reels after npm run build."""
+"""Bundle the sixteen playable courses and local listening reels after npm run build."""
 import json
 import wave
 from pathlib import Path
@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 out = ROOT / 'output'
-name = out / 'Kitewake-Stages-1-15.zip'
+name = out / 'Kitewake-Stages-1-16.zip'
 # Assemble the listening reel directly from the shipped takes. Packaging
 # doesn't require a speech model or any of the synthesis dependencies.
 banks = {
@@ -94,6 +94,8 @@ islands = [
      [('', 0), ('Impact', 1), ('Kite', 0), ('Win', 1)]),
     ('dragon', 'crown', 'Dragon Crown', 'Wings Above the Crown',
      [('', 1), ('Impact', 0), ('Long', 0), ('Perfect', 1)]),
+    ('picnic', 'scurry', 'Little-Big Picnic', 'A Crumb for Two',
+     [('', 0), ('Impact', 0), ('Long', 0), ('Perfect', 1)]),
 ]
 
 files = {
@@ -151,10 +153,15 @@ with ZipFile(name, 'w', ZIP_DEFLATED, compresslevel=5) as z:
     z.writestr('Play guide.txt', """KITEWAKE    /    PLAY GUIDE
 
 Extract this folder and open Kitewake.html in Chrome. No installation or
-internet connection is needed. Click an island on the world map or use
+internet connection is needed. The opening movie lasts 30 seconds.
+Click or tap Skip intro, press Esc, Space or Enter, or use A or Start
+on a controller to skip it. Choose Enable sound if the movie starts
+quietly. Reduced motion skips the opening on future launches.
+
+Click an island on the world map or use
 the arrow keys and Space to play. Press 1 through 9 for the first nine
-stages or 0 for Starbound Station. Hold Shift and press 1 through 5 to
-start stages 11 through 15.
+stages or 0 for Starbound Station. Hold Shift and press 1 through 6 to
+start stages 11 through 16.
 
 Select Normal or Hard at the top left before starting any stage.
 H on the keyboard or Y on the controller toggles difficulty on the map.
@@ -168,7 +175,7 @@ Each checkpoint saves your position for the current run.
 Each gold coin earns 100 points and each kite earns 2,500. A faster finish
 gives a bigger time bonus. Watch for falling coconuts, spore drops,
 pulse bombs, snowballs, meteors, scarabs, cupcakes, pumpkins, flying
-saucers, hay bales, teapots, urchins, gears and dragon eggs.
+saucers, hay bales, teapots, urchins, gears, dragon eggs and acorns.
 Run past the red target or wait for the impact. Hits and falls
 send you back to the last checkpoint with all your pickups.
 Collected coins on the stretch you retry come back as translucent blue
@@ -190,6 +197,7 @@ Stage 12   Lantern Market     1,175 coins, 3 kites, 27 checkpoints
 Stage 13   Coral Cathedral    1,250 coins, 3 kites, 29 checkpoints
 Stage 14   Clockwork Spire    1,350 coins, 3 kites, 31 checkpoints
 Stage 15   Dragon Crown       1,450 coins, 3 kites, 33 checkpoints
+Stage 16   Little-Big Picnic    750 coins, 3 kites, 17 checkpoints
 
 In the Hollow, run over the gold-topped spring mushrooms and jump into
 the floating purple spores to cross wider gaps. Each spore recharges your
@@ -254,6 +262,11 @@ reach the last kite. Stay on both strips after the last flag to fly
 through six crystals. Jump once more from the last crystal to reach
 the crown.
 
+In Little-Big Picnic, jump from sandwiches to watermelon slices and
+jam lids. Dodge the falling acorns. Jump from the second bee after
+flag 8 for the middle kite. After flag 17, keep running over both
+melon strips to catch a ride on seven bumblebees.
+
 Esc pauses and opens the mixer. M toggles sound. R restarts the stage.
 Listen for the occasional comeback when Pip talks back to the dispatcher.
 Use Voice to adjust both speakers together. Zero turns off both.
@@ -261,7 +274,7 @@ Uncheck Voice captions to hide their names and lines while keeping speech.
 On a standard controller use the left stick, A to jump, X to dash and
 Start to pause. Landscape works best with touch controls.
 
-The Audio folder contains all 15 original themes, the extra layers that build
+The Audio folder contains all 16 original themes, the extra layers that build
 with speed, and reels of game sounds and dialogue. We generated both
 voices locally with Kokoro v1.0. Dispatch blends bm_george and bm_daniel.
 Pip blends am_fenrir and bm_fable.

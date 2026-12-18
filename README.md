@@ -2,15 +2,17 @@
 
 [**Play Kitewake in your browser**](https://cdmichaelb.github.io/n64-platformer/) · [Course guide](#courses) · [Game plan](docs/plan.md) · [Audio design](docs/audio.md)
 
-Deliver a parcel across 15 islands with Pip, a fox courier and occasional radio critic. Jump twice, dash through the air and collect coins and sky kites on the way to each bell.
+Deliver a parcel across 16 islands with Pip, a fox courier and occasional radio critic. Jump twice, dash through the air and collect coins and sky kites on the way to each bell.
 
 ![Pip crossing a crumbling shelf in Cinderfall Caldera](docs/cinder-crust.png)
 
 ## Playing
 
-For offline play, extract **Kitewake-Stages-1-15.zip** and open **Kitewake.html** in a WebGL 2 browser. The single HTML file contains all 15 stages, artwork, fonts, effects, music and dialogue. It works from disk without an internet connection or any installed game tools. To build your own copy, see [Offline build and development](#offline-build-and-development).
+The 30-second opening movie plays once when you launch Kitewake. To go straight to the world map, click or tap **Skip intro**, press **Esc**, **Space** or **Enter**, or use **A** or **Start** on a controller. If the browser blocks autoplay, choose **Enable sound** to hear the score. **Reduced motion** skips the movie automatically.
 
-On the **world map**, click or tap an island, or use the left and right arrows to move Pip along the route and press Space to play. All 15 islands are open from the start. Use **1–9** for the first nine stages, **0** for Stage 10 and **Shift+1** through **Shift+5** for Stages 11–15. After ringing a bell, continue to the next course or return to the map.
+For offline play, extract **Kitewake-Stages-1-16.zip** and open **Kitewake.html** in a WebGL 2 browser. The single HTML file contains all 16 stages, artwork, fonts, effects, music and dialogue. It works from disk without an internet connection or any installed game tools. To build your own copy, see [Offline build and development](#offline-build-and-development).
+
+On the **world map**, click or tap an island, or use the left and right arrows to move Pip along the route and press Space to play. All 16 islands are open from the start. Use **1–9** for the first nine stages, **0** for Stage 10 and **Shift+1** through **Shift+6** for Stages 11–16. After ringing a bell, continue to the next course or return to the map.
 
 **Hard mode** runs every stage 20% faster. Choose **Hard +20%** at the top left of the map or toggle with H or the controller's Y button. Normal is the default. Return to the map to switch difficulty. The game remembers the choice and keeps separate best times and high scores per stage and difficulty. The timer shows playing time. Music and radio voices keep their original tempo.
 
@@ -20,13 +22,13 @@ When you respawn, coins you collected between the checkpoint and where you fell 
 
 **Scoring** gives 100 points for a gold coin and 2,500 for a kite. The counter updates as you collect them. Ring the bell to add a time bonus worth about 10,000 points at normal running pace. A faster delivery earns more. The [results screen](docs/cinder-results.png) shows all three contributions. Each stage and difficulty tracks its highest score independently of its fastest time.
 
-Pip trades remarks with Dispatch over the radio. The 15 stages include 450 dispatcher calls, 456 replies from Pip and 468 possible comebacks. The last five islands add 112 three-line exchanges. Each exchange stops after the dispatcher gets the last word, or sooner if the action interrupts them.
+Pip trades remarks with Dispatch over the radio. The 16 stages include 470 dispatcher calls, 476 replies from Pip and 488 possible comebacks. The last six islands add 132 three-line exchanges. Each exchange stops after the dispatcher gets the last word, or sooner if the action interrupts them.
 
 Press **Esc** and adjust **Voice** to change both voices together. Set it to zero for a quiet delivery. Uncheck **Voice captions** to hide the speaker names and subtitles while keeping speech.
 
 ## Courses
 
-Each course has three optional sky kites. The full route offers **10,618 gold coins** and **45 kites**. Distances run from spawn to bell, rounded to two decimal places. Times in seconds come from automated full-collection runs without falls or stops.
+Each course has three optional sky kites. The full route offers **11,368 gold coins** and **48 kites**. Distances run from spawn to bell, rounded to two decimal places. Times in seconds come from automated full-collection runs without falls or stops.
 
 | Stage | Course | Distance | Flags | Coins | Falling hazard | Normal (s) | Hard (s) |
 | ---: | --- | ---: | ---: | ---: | --- | ---: | ---: |
@@ -45,6 +47,7 @@ Each course has three optional sky kites. The full route offers **10,618 gold co
 | 13 | [Coral Cathedral](https://cdmichaelb.github.io/n64-platformer/?stage=13) | 2820 | 29 | 1250 | Urchin | 323.15 | 269.29 |
 | 14 | [Clockwork Spire](https://cdmichaelb.github.io/n64-platformer/?stage=14) | 3008 | 31 | 1350 | Gear | 332.74 | 277.28 |
 | 15 | [Dragon Crown](https://cdmichaelb.github.io/n64-platformer/?stage=15) | 3196 | 33 | 1450 | Dragon egg | 350.64 | 292.20 |
+| 16 | [Little-Big Picnic](https://cdmichaelb.github.io/n64-platformer/?stage=16) | 1692 | 17 | 750 | Acorn | 187.41 | 156.17 |
 
 ## Route tips
 
@@ -76,12 +79,15 @@ In Stage 14, listen to the ticking of [A Minute to Midnight](bank/clock.wav) in 
 
 In Stage 15, dodge dragon eggs to [Wings Above the Crown](bank/dragon.wav). Take the last kite with a jump from the fifth **blue crystal**. After flag 33, run over both strips, hold right through six crystals and jump once more to reach Dragon Crown.
 
+In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from sandwiches to watermelon slices and jam lids, dodging falling acorns as [A Crumb for Two](bank/picnic.wav) plays. Jump from the second **bumblebee** after flag 8 for the middle kite. Run across both melon strips after flag 17 and hold right through seven bees to reach the bell.
+
 ## Controls
 
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
+| Skip opening movie | Esc, Space or Enter | A or Start |
 | Choose an island and play | Left / right arrows, then Space or Enter | Left stick or D-pad, then A |
-| Start a stage directly | 1–9, 0, Shift+1 through Shift+5 | Choose an island with the D-pad and press A |
+| Start a stage directly | 1–9, 0, Shift+1 through Shift+6 | Choose an island with the D-pad and press A |
 | Toggle difficulty on the map | H | Y |
 | Move | A / D or left / right arrows | Left stick or D-pad |
 | Jump | Space, W or up arrow | A |
@@ -95,7 +101,7 @@ Hold jump for height. A dash recharges on landing. On touchscreens the controls 
 
 ## Browser build
 
-Pushes to `main` build and publish the site through [GitHub Actions](.github/workflows/pages.yml). The deployed folder contains just the game and encoded audio. The source audio stays in `bank/`. Link to a course with `?stage=1` through `?stage=15`.
+Pushes to `main` build and publish the site through [GitHub Actions](.github/workflows/pages.yml). The deployed folder contains just the game and encoded audio. The source audio stays in `bank/`. Link to a course with `?stage=1` through `?stage=16`.
 
 To build the site locally, install Node.js 22 and FFmpeg with libmp3lame, then run the following commands.
 
@@ -105,15 +111,15 @@ npm run pages
 npm run test:pages -- --local
 ```
 
-Serve `output/pages/` over HTTP. The smoke test needs Chrome and also accepts a deployed URL in place of `--local`. It checks all 15 stages, both music layers, controls, rendering and scoring.
+Serve `output/pages/` over HTTP. The smoke test needs Chrome and also accepts a deployed URL in place of `--local`. It watches the opening movie through to the map, then checks all 16 stages, both music layers, controls, rendering and scoring.
 
 ## Offline build and development
 
-Install Node.js 22 and FFmpeg with libmp3lame. Run `npm ci` and `npm run build` to create **output/Kitewake.html**. The build also creates `Kitewake-Stage-2.html` through `Kitewake-Stage-15.html`, each with the corresponding island selected. FFmpeg compresses only the music to MP3 in the offline game. Effects and voices keep their original PCM samples.
+Install Node.js 22 and FFmpeg with libmp3lame. Run `npm ci` and `npm run build` to create **output/Kitewake.html**. The build also creates `Kitewake-Stage-2.html` through `Kitewake-Stage-16.html`, each with the corresponding island selected. FFmpeg compresses only the music to MP3 in the offline game. Effects and voices keep their original PCM samples.
 
-Run `python tools/package.py` after building to create **output/Kitewake-Stages-1-15.zip** with the game, play guide, stage plan, soundtrack and listening reels. The archive needs only one HTML file for all 15 courses.
+Run `python tools/package.py` after building to create **output/Kitewake-Stages-1-16.zip** with the game, play guide, stage plan, soundtrack and listening reels. The archive needs only one HTML file for all 16 courses.
 
-The supplied audio bank is ready to use. Regenerating music or effects needs Python and NumPy. Run `python tools/island_scores.py` to regenerate just the five latest scores. To rebuild the 112 radio exchanges for Stages 11–15, edit [tools/voyage_dialogue.py](tools/voyage_dialogue.py), then run `python tools/dispatch.py --voyage` with the [local speech tools](docs/audio.md#regenerating-the-voice). The test and capture commands below also use Chrome. Run only the captures you need.
+The supplied audio bank is ready to use. Regenerating music or effects needs Python and NumPy. Run `python tools/island_scores.py` to regenerate just the six latest scores. To rebuild the 132 radio exchanges for Stages 11–16, edit [tools/voyage_dialogue.py](tools/voyage_dialogue.py), then run `python tools/dispatch.py --voyage` with the [local speech tools](docs/audio.md#regenerating-the-voice). The test and capture commands below also use Chrome. Run only the captures you need.
 
 ```powershell
 npm.cmd ci
@@ -151,6 +157,8 @@ node tests/capture.js clock --clock --listen
 node tests/loop.js --clock
 node tests/capture.js dragon --dragon --listen
 node tests/loop.js --dragon
+node tests/capture.js picnic --picnic --listen
+node tests/loop.js --picnic
 python tools/package.py
 ```
 
@@ -161,7 +169,7 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | File | Responsibility |
 | --- | --- |
 | [game/stage.js](game/stage.js), [game/hollow-stage.js](game/hollow-stage.js), [game/neon-stage.js](game/neon-stage.js), [game/frost-stage.js](game/frost-stage.js), [game/cinder-stage.js](game/cinder-stage.js), [game/desert-stage.js](game/desert-stage.js), [game/jungle-stage.js](game/jungle-stage.js), [game/cake-stage.js](game/cake-stage.js), [game/haunt-stage.js](game/haunt-stage.js), [game/orbit-stage.js](game/orbit-stage.js), [game/run.js](game/run.js) | Scoring, routes, portals, collisions, pickups, 120 Hz physics |
-| [game/course-data.js](game/course-data.js), [game/ridge-stage.js](game/ridge-stage.js), [game/lantern-stage.js](game/lantern-stage.js), [game/reef-stage.js](game/reef-stage.js), [game/clock-stage.js](game/clock-stage.js), [game/dragon-stage.js](game/dragon-stage.js) | Routes, lifts, gold coin arcs and gameplay tips for Stages 11–15 |
+| [game/course-data.js](game/course-data.js), [game/ridge-stage.js](game/ridge-stage.js), [game/lantern-stage.js](game/lantern-stage.js), [game/reef-stage.js](game/reef-stage.js), [game/clock-stage.js](game/clock-stage.js), [game/dragon-stage.js](game/dragon-stage.js), [game/picnic-stage.js](game/picnic-stage.js) | Routes, lifts, gold coin arcs and gameplay tips for Stages 11–16 |
 | [game/nearby.js](game/nearby.js) | Finds nearby platforms and pickups for collision checks |
 | [game/main.js](game/main.js), [game/view.js](game/view.js) | Input, HUD, game states, follow camera and rendering |
 | [game/world-map.js](game/world-map.js), [game/map-sea.js](game/map-sea.js), [game/map-wilds.js](game/map-wilds.js), [game/map-skyline.js](game/map-skyline.js) | World map layout, island models, ocean and route. Add each new course's miniature to `islands` in stage order. The map spaces the stops and generates the path and buttons from the course count. |
@@ -176,10 +184,11 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | [game/jungle.js](game/jungle.js), [game/map-jungle.js](game/map-jungle.js), [game/lifts.js](game/lifts.js) | Canopy Falls, the jungle island and water jets |
 | [game/cake.js](game/cake.js), [game/party.js](game/party.js), [game/map-cake.js](game/map-cake.js) | Birthday cakes, candles, jelly springs, rainbow strips, balloons and the cake island |
 | [game/haunt.js](game/haunt.js), [game/orbit.js](game/orbit.js), [game/map-night.js](game/map-night.js) | Moonlit Manor and Starbound Station scenery and islands |
-| [game/night-lifts.js](game/night-lifts.js) | Airborne lifts for Stages 9–15 |
+| [game/night-lifts.js](game/night-lifts.js) | Airborne lifts for Stages 9–16 |
+| [game/picnic.js](game/picnic.js) | Giant picnic platforms, garden scenery, butterfly, marching ants and map island |
 | [game/ridge.js](game/ridge.js), [game/lantern.js](game/lantern.js), [game/reef.js](game/reef.js), [game/clock.js](game/clock.js), [game/dragon.js](game/dragon.js) | Windmills, canal market, coral arches, clock tower and dragon scenery |
-| [game/voyage.js](game/voyage.js), [game/voyage-models.js](game/voyage-models.js), [game/map-voyage.js](game/map-voyage.js) | Shared scenery, models and map islands for Stages 11–15 |
-| [tools/island_scores.py](tools/island_scores.py), [tools/island_instruments.py](tools/island_instruments.py), [tools/voyage_dialogue.py](tools/voyage_dialogue.py) | Five two-layer scores and the new radio script |
+| [game/voyage.js](game/voyage.js), [game/voyage-models.js](game/voyage-models.js), [game/map-voyage.js](game/map-voyage.js) | Shared scenery, models and map islands for Stages 11–16 |
+| [tools/island_scores.py](tools/island_scores.py), [tools/island_instruments.py](tools/island_instruments.py), [tools/voyage_dialogue.py](tools/voyage_dialogue.py) | Six two-layer scores and the new radio script |
 | [tools/foley.py](tools/foley.py), [tools/score.py](tools/score.py), [tools/hollow_score.py](tools/hollow_score.py), [tools/neon_score.py](tools/neon_score.py), [tools/frost_score.py](tools/frost_score.py), [tools/cinder_score.py](tools/cinder_score.py), [tools/desert_score.py](tools/desert_score.py), [tools/jungle_score.py](tools/jungle_score.py), [tools/cake_score.py](tools/cake_score.py), [tools/haunt_score.py](tools/haunt_score.py), [tools/orbit_score.py](tools/orbit_score.py) | Deterministic synthesis and offline rendering |
 | [tools/dispatch.py](tools/dispatch.py), [tools/neon_dialogue.py](tools/neon_dialogue.py), [tools/frost_dialogue.py](tools/frost_dialogue.py), [tools/cinder_dialogue.py](tools/cinder_dialogue.py), [tools/desert_dialogue.py](tools/desert_dialogue.py), [tools/jungle_dialogue.py](tools/jungle_dialogue.py), [tools/cake_dialogue.py](tools/cake_dialogue.py), [tools/haunt_dialogue.py](tools/haunt_dialogue.py), [tools/orbit_dialogue.py](tools/orbit_dialogue.py), [tools/prosody.py](tools/prosody.py), [game/dispatch.js](game/dispatch.js) | Script, local speech rendering, reactions and timing |
 | [game/sound.js](game/sound.js) | Web Audio voices, filters, spatial mix and two synchronized music layers per stage |

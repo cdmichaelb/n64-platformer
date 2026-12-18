@@ -17,7 +17,7 @@ if (process.argv.includes('--pages')) {
   const result=await build({
     entryPoints:['game/main.js'],bundle:true,minify:true,format:'iife',
     target:'es2022',write:false,loader:{'.pcm':'binary'},
-    // Embedding thirty raw WAVs would push a single script past V8's
+    // Embedding the raw WAVs would push a single script past V8's
     // string limit. Keep speech and effects sample-exact and share the
     // seekable music encoding with Pages for gapless, portable playback.
     plugins:[{name:'offline-music',setup(builder){
@@ -28,7 +28,7 @@ if (process.argv.includes('--pages')) {
   });
   const page=template.replace('/*GAME*/',()=>result.outputFiles[0].text);
   writeFileSync('output/Kitewake.html',page);
-  for (let id=2;id<=15;id++) {
+  for (let id=2;id<=16;id++) {
     writeFileSync('output/Kitewake-Stage-'+id+'.html',page.replace('data-stage="1">','data-stage="'+id+'">'));
   }
   console.log('Offline build: output/Kitewake.html, '+(page.length/1e6).toFixed(1)+' MB');

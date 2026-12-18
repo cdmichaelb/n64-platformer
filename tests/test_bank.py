@@ -145,6 +145,9 @@ class BankTests(unittest.TestCase):
         self.assertLess(np.max(abs(mix)), 1, "No headroom with both stems at unity")
         self.check_loop(mix)
 
+    def test_picnic_music(self):
+        self.check_music("picnic", "scurry")
+
     def test_dragon_music(self):
         self.check_music("dragon", "crown")
 

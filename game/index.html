@@ -8,10 +8,20 @@
 <link rel="icon" href="data:,">
 <style>/*STYLES*/</style>
 </head>
-<body data-mode="title" data-stage="1">
+<body data-mode="loading" data-stage="1">
 <canvas id="bay" aria-label="Kitewake, a side-scrolling platformer"></canvas>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
  <defs>
+   <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".59" stop-color="#fffdef"/><stop offset=".6" stop-color="#d6f7ff"/><stop offset="1" stop-color="#82e7ff"/></linearGradient>
+   <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff786"/><stop offset=".55" stop-color="#ffdc32"/><stop offset=".56" stop-color="#ffca11"/><stop offset="1" stop-color="#ff9123"/></linearGradient>
+  <symbol id="melon" viewBox="0 0 36 36">
+   <g transform="rotate(-18 18 18)">
+    <path d="M2 11h32a16 17 0 0 1-32 0Z" fill="#59c96f" stroke="#182b40" stroke-width="3"/>
+    <path d="M4 12h28a14 13 0 0 1-28 0Z" fill="#fffbac"/>
+    <path d="M6 12h24a12 11 0 0 1-24 0Z" fill="#ff3655"/>
+    <path d="M11 14l2 3m5-1v4m7-6-2 3" stroke="#431937" stroke-width="2.4" stroke-linecap="round"/>
+   </g>
+  </symbol>
   <symbol id="flower" viewBox="0 0 36 36">
    <path d="M18 8C27-6 38 13 27 16C43 22 28 38 21 27C16 44 0 31 9 22C-6 18 3 2 14 11Z" fill="#ff629a" stroke="#381d49" stroke-width="2.5"/>
    <circle cx="18" cy="18" r="6.4" fill="#ffda2f" stroke="#833638" stroke-width="2"/>
@@ -96,6 +106,14 @@
  </defs>
 </svg>
 <div id="screen">
+<section id="intro" aria-label="Opening movie">
+  <svg id="introLogo" viewBox="0 0 843 196" aria-label="Kitewake" role="img"><use href="#wordmark"/><use href="#glints"/></svg>
+  <button id="skipIntro" aria-keyshortcuts="Escape Space Enter">
+    <kbd>Esc</kbd>Skip intro
+    <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M2 6v20l14-10ZM16 6v20l14-10Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/></svg>
+  </button>
+</section>
+<div id="introFade"></div>
 <div id="hud">
  <div class="pill"><svg><use href="#ring"/></svg><strong id="count">00</strong></div>
  <div class="pill"><svg><use href="#kite"/></svg><strong id="kites">0</strong><small>/ 3</small></div>
@@ -118,13 +136,11 @@
  <h1 aria-label="Kitewake">
  <svg viewBox="0 0 843 232" role="img" aria-label="Kitewake">
   <defs>
-   <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".59" stop-color="#fffdef"/><stop offset=".6" stop-color="#d6f7ff"/><stop offset="1" stop-color="#82e7ff"/></linearGradient>
-   <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff786"/><stop offset=".55" stop-color="#ffdc32"/><stop offset=".56" stop-color="#ffca11"/><stop offset="1" stop-color="#ff9123"/></linearGradient>
    <path id="first" d="M80 43 119 40 116 90 151 37 192 38 145 102 191 163 146 167 114 119 111 166 72 172Z M200 45 233 43 230 157 194 160Z M239 44 332 41 330 72 301 73 297 154 261 155 265 74 236 75Z M339 41 415 40 412 68 370 69 369 82 405 81 404 106 368 108 367 123 412 122 409 152 333 153Z"/>
    <path id="second" d="M420 40 455 40 459 106 482 47 509 47 518 105 536 40 570 41 531 154 496 153 489 101 467 152 432 152Z M542 154 589 42 628 43 641 158 611 157 610 138 583 137 577 155Z M591 112 608 112 605 78Z M656 43 692 45 688 90 723 45 756 48 714 101 742 162 711 160 685 115 680 159 646 158Z M766 49 830 54 825 83 794 80 791 94 820 96 816 120 787 118 785 133 820 136 815 166 748 162Z" fill-rule="evenodd"/>
    <g id="word"><use href="#first"/><use href="#second"/></g>
   </defs>
-  <g transform="translate(3,-9) skewX(-8)" stroke-linejoin="round" stroke-linecap="round">
+  <g id="wordmark" transform="translate(3,-9) skewX(-8)" stroke-linejoin="round" stroke-linecap="round">
     <path d="M64 98 6 106 57 111M62 122 23 130 54 133" fill="#fff"/>
     <use href="#word" transform="translate(0 9)" stroke="#fffaf1" stroke-width="27"/>
     <use href="#word" stroke="#fffaf1" stroke-width="27"/>
@@ -137,7 +153,7 @@
   <rect x="277" y="155" width="290" height="50" rx="13" fill="#007d87"/>
   <text x="422" y="192" font-size="33" text-anchor="middle" fill="#fffbe7" font-weight="700" letter-spacing="2">WORLD MAP</text>
   <path d="m303 172 7 9-7 9-7-9ZM541 172l7 9-7 9-7-9Z" fill="#ffd22e"/>
-  <g fill="#ffdf39" stroke="#fffbdd" stroke-linejoin="round" stroke-width="3"><path d="M32 38l5 18 14 4-14 5-5 16-5-16-14-5 14-4Z"/><path d="M800 172l4 15 14 4-14 4-4 16-5-16-14-4 14-4Z"/></g>
+  <g id="glints" fill="#ffdf39" stroke="#fffbdd" stroke-linejoin="round" stroke-width="3"><path d="M32 38l5 18 14 4-14 5-5 16-5-16-14-5 14-4Z"/><path d="M800 172l4 15 14 4-14 4-4 16-5-16-14-4 14-4Z"/></g>
  </svg>
  </h1>
  <div id="choice" role="group" aria-label="Islands"></div>

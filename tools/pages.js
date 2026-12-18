@@ -44,6 +44,7 @@ export async function buildPages(template) {
       ['cinder','eruption'],['desert','sirocco'],['jungle','cascade'],['cake','sprinkles'],
       ['haunt','wisp'],['orbit','nova'],
       ['ridge','sails'],['lantern','festival'],['reef','current'],['clock','chime'],['dragon','crown'],
+      ['picnic','scurry'],
     ].map(pair=>pair.map(name=>asset(name,'mp3',encode(name))))};
   const bundle=await build({
     entryPoints:['game/web.js'],format:'esm',target:'es2022',bundle:true,minify:true,write:false,
@@ -53,7 +54,7 @@ export async function buildPages(template) {
     }}],
   });
   const script=asset('kitewake','js',bundle.outputFiles[0].contents);
-  const page=template.replace('data-mode="title"','data-mode="loading"')
+  const page=template
     .replace('</style>',()=>readFileSync('game/web.css','utf8')+'</style>')
     .replace('<script>/*GAME*/</script>',()=>`
     <div id="loading" role="status">

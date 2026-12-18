@@ -309,6 +309,8 @@ export function createPickups(scene,items,outline=false) {
 
 // Debris from a direct hit and a ground strike use the same material.
 const debris={
+  acorn:{colors:[0x89372b,0xff9c26,0xffda70,0x673529],speed:6.8,size:.17,stretch:1.3},
+  crumbs:{colors:[0xfff4b2,0xeeb24a,0xffdfa0],speed:6.9,size:.14,stretch:1.1},
   'hay bale':{colors:[0xffbf23,0xffde64,0xc16e21,0xe49732],speed:6.2,size:.12,stretch:2.6},
   petals:{colors:[0xff4087,0xffdf42,0xfffad6],speed:5.4,size:.16,stretch:1.48},
   teapot:{colors:[0xfffff6,0x529cff,0x274ac5,0xffa830],speed:6.6,size:.175,stretch:1.33},

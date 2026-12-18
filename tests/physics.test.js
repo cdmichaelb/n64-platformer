@@ -37,9 +37,11 @@ import { clock } from '../game/clock-stage.js';
 import { route as clockRoute } from './clock-route.js';
 import { dragon } from '../game/dragon-stage.js';
 import { route as dragonRoute } from './dragon-route.js';
+import { picnic } from '../game/picnic-stage.js';
+import { route as picnicRoute } from './picnic-route.js';
 
 const voyage=[[ridge,ridgeRoute],[lantern,lanternRoute],[reef,reefRoute],
-  [clock,clockRoute],[dragon,dragonRoute]];
+  [clock,clockRoute],[dragon,dragonRoute],[picnic,picnicRoute]];
 const courses=[[bay,route],[hollow,hollowRoute],[neon,neonRoute],[frost,frostRoute],
   [cinder,cinderRoute],[desert,desertRoute],[jungle,jungleRoute],[cake,cakeRoute],
   [haunt,hauntRoute],[orbit,orbitRoute],...voyage];
@@ -144,7 +146,7 @@ function checkRoute(stage, driver, recoveries = []) {
   assert.equal(locations('ring').length, run.rings);
   assert.equal(locations('kite').length, run.kites);
   assert.deepEqual(locations('bloom'), stage.spores.map(s => s.x));
-  assert.equal(longestChain, [0,2,3,3,2,3,4,5,5,6,6,5,6,4,6][stage.id-1]);
+  assert.equal(longestChain, [0,2,3,3,2,3,4,5,5,6,6,5,6,4,6,7][stage.id-1]);
   if (!run.falls) {
     assert.equal(locations('spring').length, stage.springs.length);
     assert.equal(locations('boost').length, stage.boosts?.length ?? 0);
@@ -176,11 +178,12 @@ for (const [stage, driver] of courses) {
   }
 }
 
-test('the five long courses have clear launch pads, safe flags and readable hints',()=>{
+test('voyage courses have clear launch pads, safe flags and readable hints',()=>{
   for(const [i,[stage]] of voyage.entries()){
-    assert.equal(stage.finish,94*(26+2*i));
-    assert.equal(stage.flags.length,25+2*i);
-    assert.equal(stage.rings.length,[1100,1175,1250,1350,1450][i]);
+    const legs=[26,28,30,32,34,18][i];
+    assert.equal(stage.finish,94*legs);
+    assert.equal(stage.flags.length,legs-1);
+    assert.equal(stage.rings.length,[1100,1175,1250,1350,1450,750][i]);
     for(const x of stage.flags){
       const span=stage.floorAt(x);
       assert.ok(span.right-x>=5 && x-span.left>=5);
@@ -278,7 +281,7 @@ test('the retry trail draws translucent blue rings at the original pickups and r
 test('each stage shows its own falling object over the shared warning target',()=>{
   const parent=new Group(), draw=createProjectile(parent);
   const names=['coconut','spore drop','pulse bomb','snowball','meteor','scarab','coconut','cupcake',
-    'pumpkin','saucer','hay bale','teapot','urchin','gear','dragon egg'];
+    'pumpkin','saucer','hay bale','teapot','urchin','gear','dragon egg','acorn'];
   const render=(run,reduced)=>{
     draw(run,reduced);
     const nodes=[];
@@ -511,6 +514,25 @@ test('Starbound Station launches Pip from an alloy strip into a chain of six sta
   while(!run.player.won && run.clock<routeTimeout(orbit))run.tick(dt,drive(run));
   assert.ok(run.player.won);
   assert.deepEqual(actions,['boost','boost',...Array(6).fill('bloom')]);
+});
+
+test('Little-Big Picnic can skip all three kites and ride seven bees to the bell',()=>{
+  const drive=picnicRoute(),ending=[];
+  const run=new Run((type,x)=>{
+    if(x>picnic.flags.at(-1) && ['jump','sail','boost','bloom','dash'].includes(type))ending.push(type);
+  },picnic);
+  while(!run.player.won && run.clock<routeTimeout(picnic)){
+    const action=drive(run),x=run.player.x;
+    // Land directly from the spring and the bee pair. Take the last
+    // double jump without the extra dash across the kite.
+    if((x>238 && x<241) || (x>784 && x<786))action.jump=false;
+    if(x>1436 && x<1440)action.dash=false;
+    run.tick(dt,action);
+  }
+  assert.ok(run.player.won);
+  assert.equal(run.falls,0);
+  assert.equal(run.kites,0);
+  assert.deepEqual(ending,['jump','boost','boost',...Array(7).fill('bloom')]);
 });
 
 test('Confetti Cake links rainbow strips to a five-balloon finish',()=>{

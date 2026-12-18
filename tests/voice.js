@@ -26,9 +26,12 @@ try {
       qa.captioned||=!!document.querySelector('#subtitle').textContent;
     }};
   });
-  const title=()=>page.waitForFunction(()=>qa.mode==='title');
+  const title=async()=>{
+    await page.click('#skipIntro');
+    await page.waitForFunction(()=>qa.mode==='title');
+  };
   const start=async id=>{
-    await page.keyboard.press(String(id));
+    await page.keyboard.press(id>10?'Shift+Digit'+(id-10):String(id%10));
     await page.waitForFunction(id=>qa.mode==='run' && qa.run.stage.id===id,id);
   };
   const speaking=()=>page.waitForFunction(()=>qa.audio.dispatch.active && qa.audio.bed.gain.value<.97);
@@ -86,15 +89,17 @@ try {
   await page.waitForFunction(()=>qa.audio.ctx.currentTime-qa.started>2.5);
   assert.deepEqual(await page.evaluate(()=>[qa.spoke,qa.ducked,qa.captioned]),[false,false,false]);
 
-  // Disable every other channel and verify actual output with captions off.
+  // Verify that the new Voyage takes reach the output with all other
+  // channels and captions off.
   await page.reload();
   await title();
   await page.click('#settings');
   for(const id of ['score','effects','ambience'])await page.locator('#'+id).fill('0');
   await page.locator('#voice').fill('80');
   await page.click('#resume');
-  await start(2);
+  await start(16);
   await speaking();
+  assert.equal(await page.evaluate(()=>qa.audio.dispatch.active.cue),'picnic');
   await page.waitForFunction(()=>{
     const pcm=new Float32Array(qa.analyser.fftSize);
     qa.analyser.getFloatTimeDomainData(pcm);

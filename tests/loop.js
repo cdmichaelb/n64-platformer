@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 
 const courses=['','hollow','neon','frost','cinder','desert','jungle','cake','haunt','orbit',
-  'ridge','lantern','reef','clock','dragon'];
+  'ridge','lantern','reef','clock','dragon','picnic'];
 const stage=Math.max(0,courses.findIndex(name=>process.argv.includes('--'+name)))+1;
 const entry=stage===1?'output/Kitewake.html':`output/Kitewake-Stage-${stage}.html`;
 const prefix=stage===1?'':courses[stage-1]+'-';
@@ -18,7 +18,8 @@ try {
     localStorage.setItem('kitewake.1',JSON.stringify({audio:{effects:0,ambience:0,voice:0}}));
   });
   await page.goto(pathToFileURL(entry).href,{timeout:90000});
-  await page.waitForFunction(()=>window.sound,null,{timeout:90000});
+  await page.click('#skipIntro');
+  await page.waitForFunction(()=>window.sound && document.body.dataset.mode==='title',null,{timeout:90000});
   await page.keyboard.press('Space');
   assert.equal(await page.evaluate(()=>sound.stage.id),stage);
   const download=page.waitForEvent('download',{timeout:95000});

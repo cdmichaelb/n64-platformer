@@ -315,5 +315,5 @@ export function createHero() {
     }
   };
   update(0, { time: 0, vx: 0, vy: 0, grounded: true, facing: 1, dash: 0, jump: 0, won: false });
-  return { root, update };
+  return { root, update, head, arms };
 }

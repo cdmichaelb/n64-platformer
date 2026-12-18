@@ -2,6 +2,8 @@ import {Run,HARD_SPEED,COIN_POINTS,KITE_POINTS} from './run.js';
 import {Sound} from './sound.js';
 import {view} from './view.js';
 import {createWorldMap} from './world-map.js';
+import {createIntro,introDuration} from './intro.js';
+import {playIntroMusic} from './intro-music.js';
 import {bay} from './stage.js';
 import {jungle} from './jungle-stage.js';
 import {cake} from './cake-stage.js';
@@ -12,6 +14,7 @@ import {lantern} from './lantern-stage.js';
 import {reef} from './reef-stage.js';
 import {clock as spire} from './clock-stage.js';
 import {dragon} from './dragon-stage.js';
+import {picnic} from './picnic-stage.js';
 import {desert} from './desert-stage.js';
 import {cinder} from './cinder-stage.js';
 import {frost} from './frost-stage.js';
@@ -36,11 +39,11 @@ const clock=t=>{
   const ticks=Math.round(t*100);
   return Math.floor(ticks/6000)+':'+((ticks%6000)/100).toFixed(2).padStart(5,'0');
 };
-const stages=[bay,hollow,neon,frost,cinder,desert,jungle,cake,haunt,orbit,ridge,lantern,reef,spire,dragon];
+const stages=[bay,hollow,neon,frost,cinder,desert,jungle,cake,haunt,orbit,ridge,lantern,reef,spire,dragon,picnic];
 const recordKeys=['best','hollowBest','neonBest','frostBest','cinderBest','desertBest','jungleBest',
-  'cakeBest','hauntBest','orbitBest','ridgeBest','lanternBest','reefBest','clockBest','dragonBest'];
+  'cakeBest','hauntBest','orbitBest','ridgeBest','lanternBest','reefBest','clockBest','dragonBest','picnicBest'];
 const icons=['play','mushroom','bolt','snowflake','volcano','pyramid','palm','cake','ghost','planet',
-  'flower','lantern','shell','timepiece','crown'];
+  'flower','lantern','shell','timepiece','crown','melon'];
 const particleEffects=new Map([
   [neon,{splash:'glitch'}],[frost,{splash:'drift'}],[cinder,{splash:'lava'}],
   [desert,{splash:'quicksand',bloom:'whirlwind'}],[jungle,{bloom:'splash'}],
@@ -49,6 +52,7 @@ const particleEffects=new Map([
   [orbit,{splash:'stardust',bloom:'stardust'}],
   [ridge,{bloom:'petals'}],[lantern,{bloom:'sparks'}],[reef,{bloom:'bubbles',splash:'bubbles'}],
   [spire,{bloom:'sparks',splash:'gear'}],[dragon,{bloom:'crystal',splash:'mist'}],
+  [picnic,{bloom:'petals',splash:'crumbs',boost:'petals'}],
 ]);
 const points=new Intl.NumberFormat('en-US');
 const map=createWorldMap(stages);
@@ -173,18 +177,58 @@ function pause(){
 }
 function toggle() {
   $('sound').blur();
+  const blocked=mode==='intro' && audio.ctx?.state!=='running';
   audio.unlock();
-  audio.config.muted=!audio.config.muted;
+  audio.config.muted=!blocked && !audio.config.muted;
   audio.volume(); audio.play('click');
   refreshSound();
   save();
 }
 function refreshSound() {
-  $('sound').querySelector('use').setAttribute('href',audio.config.muted?'#mute':'#volume');
-  $('sound').setAttribute('aria-pressed',String(audio.config.muted));
+  const blocked=mode==='intro' && !audio.config.muted && audio.ctx?.state!=='running';
+  const button=$('sound');
+  button.toggleAttribute('data-blocked',blocked);
+  button.setAttribute('aria-label',blocked?'Enable sound':'Toggle sound');
+  button.querySelector('use').setAttribute('href',audio.config.muted||blocked?'#mute':'#volume');
+  button.setAttribute('aria-pressed',String(audio.config.muted));
 }
-refreshSound();
 reset();
+// Only a new document plays the opening. Retries and trips back to the
+// map never allocate it, and reduced motion goes straight to the map.
+let intro=reduced?null:createIntro(),introTime=0,lastIntroFrame,stopMusic;
+state(intro?'intro':'title');
+if(intro && !audio.config.muted)audio.unlock();
+refreshSound();
+function finishIntro(){
+  if(!intro)return;
+  stopMusic?.();
+  stopMusic=null;
+  intro.dispose();
+  intro=null;
+  state('title');
+  $('introFade').style.opacity=0;
+  refreshSound();
+}
+function playIntro(now,dt){
+  if(document.hidden)return;
+  // Use visible time, independent of difficulty and the physics frame cap.
+  introTime+=(now-(lastIntroFrame??now))*.001;
+  lastIntroFrame=now;
+  if(introTime>=introDuration){finishIntro();return;}
+  if(!stopMusic && !audio.config.muted && audio.ctx?.state==='running'){
+    stopMusic=playIntroMusic(audio,introTime);
+    refreshSound();
+  }
+  intro.draw(scene.renderer,introTime,dt);
+  if(introTime>24.55){
+    const u=Math.min(1,(introTime-24.55)/.62);
+    const zoom=1+2.6*(u-1)**3+1.6*(u-1)**2;
+    $('introLogo').style.opacity=Math.min(1,4*u);
+    $('introLogo').style.transform=`translate(-50%,-50%) rotate(${-12+8*zoom}deg) scale(${zoom})`;
+    $('introFade').style.opacity=Math.max(0,(introTime-29.45)/.55);
+  }
+}
+$('skipIntro').onclick=finishIntro;
 $('captions').checked=audio.config.captions;
 $('captions').onchange=()=>{audio.config.captions=$('captions').checked;save();};
 $('motion').checked=reduced;
@@ -229,8 +273,15 @@ function confirmStage() {
 addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey) return;
   const k=e.code;
-  if(k==='Escape'||k==='KeyP') {if(!e.repeat)pause();return;}
   if(k==='KeyM'){if(!e.repeat)toggle();return;}
+  if(mode==='intro'){
+    if(k==='Escape'||((k==='Space'||k==='Enter') && e.target!==$('sound'))){
+      e.preventDefault();
+      if(!e.repeat)finishIntro();
+    }
+    return;
+  }
+  if(k==='Escape'||k==='KeyP') {if(!e.repeat)pause();return;}
   if(k==='KeyH' && mode==='title') {
     device='keyboard';
     if(!e.repeat)difficulty(!prefs.hard);
@@ -238,7 +289,7 @@ addEventListener('keydown',e=>{
   }
   if((mode==='title'||mode==='won') && /^Digit[0-9]$/.test(k)){
     const digit=Number(k.at(-1));
-    const id=e.shiftKey && digit>=1 && digit<=5?10+digit:digit||10;
+    const id=e.shiftKey && digit>=1 && stages[9+digit]?10+digit:digit||10;
     const target=stages[id-1];
     if(!e.repeat && target)begin(target);
     return;
@@ -269,6 +320,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>{if(mode==='run' && !qa)pause();});
 document.addEventListener('visibilitychange',()=>{
+  lastIntroFrame=undefined;
   if(document.hidden) {
     if(mode==='run') pause();
     audio.hush();
@@ -299,6 +351,11 @@ function gamepad() {
   const oldStick=stick;
   stick=down(14)?-1:down(15)?1:Math.abs(pad.axes[0])>.18?pad.axes[0]:0;
   if(a||b||menu||stick||down(3)) device='pad';
+  if(mode==='intro'){
+    if((a&&!padJump)||(menu&&!padPause))finishIntro();
+    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
+    return;
+  }
   if(mode==='title' && down(3) && !padDifficulty) difficulty(!prefs.hard);
   padDifficulty=down(3);
   if(a&&!padJump) {
@@ -359,6 +416,7 @@ function frame(now) {
   const dt=Math.min(.12,(now-then)*.001);
   then=now;
   gamepad();
+  if(mode==='intro')playIntro(now,dt);
   if(mode==='run') {
     run.advance(dt,readInput);
     $('count').textContent=String(run.rings).padStart(2,'0');

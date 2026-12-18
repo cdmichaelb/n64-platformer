@@ -10,6 +10,7 @@ import {moonlitManor,starboundStation} from './map-night.js';
 import {windmillRidge,lanternMarket,coralCathedral} from './map-voyage.js';
 import {clockworkSpire} from './clock.js';
 import {dragonCrown} from './dragon.js';
+import {littleBigPicnic} from './picnic.js';
 import {neonCity,caldera} from './map-skyline.js';
 
 const {cos,sin,PI}=Math;
@@ -48,7 +49,7 @@ function bellwind(b,group,material) {
 
 // One model per course in stage order. Fill the rows from the bottom up.
 const islands=[bellwind,sporelight,neonCity,frostbell,caldera,sunscar,canopyFalls,confettiCake,
-  moonlitManor,starboundStation,windmillRidge,lanternMarket,coralCathedral,clockworkSpire,dragonCrown];
+  moonlitManor,starboundStation,windmillRidge,lanternMarket,coralCathedral,clockworkSpire,dragonCrown,littleBigPicnic];
 
 function marker(scene,material) {
   const stand=new Batch();
@@ -99,12 +100,16 @@ export function createWorldMap(stages) {
   let trail;
   function resize(){
     const w=innerWidth,h=innerHeight,tall=w<h;
-    const count=stops.length,columns=tall?3:5,rows=Math.ceil(count/columns);
+    // Spread the short rows across the same two headlands. This keeps turns
+    // vertical and avoids putting a single island in a row by itself.
+    const count=stops.length,rows=w/h<.78?6:w/h<1.39?4:3;
+    const columns=Math.ceil(count/rows);
     const top=h*(tall?.19:.16),bottom=h*(tall?.856:.816);
     const stride=(bottom-top)/rows;
     const unit=Math.min(w/(columns*12.8),stride/9.98);
     span.set(w/unit,h/unit);
     const width=Math.min(span.x*(tall?.96:.94),columns*17.2);
+    const coast=width*(columns-1)/columns;
     camera.left=-span.x/2;
     camera.right=-camera.left;
     camera.top=span.y/2;
@@ -115,9 +120,10 @@ export function createWorldMap(stages) {
     // Looking down 30 degrees, a unit of depth projects to half a unit of
     // screen height. HTML controls and scenery share the same anchor.
     stops.forEach(({group},i)=>{
-      const row=Math.floor(i/columns);
-      const column=row%2?columns-1-i%columns:i%columns;
-      const x=((column+.5)/columns-.5)*width;
+      const row=Math.ceil((i+1)*rows/count)-1;
+      const start=Math.floor(row*count/rows),end=Math.floor((row+1)*count/rows);
+      const column=row%2?end-1-i:i-start;
+      const x=(column/(end-start-1)-.5)*coast;
       const wave=.38*Math.sin(column*2.7+row*2.1);
       const y=(bottom-(row+.392)*stride-h/2)/unit+wave;
       centers[i].set(x,2*y);

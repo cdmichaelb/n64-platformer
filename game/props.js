@@ -110,6 +110,11 @@ function checkpoint(scene, stage, x) {
       post(0,3.45,0,.22,.09,navy);
       post(0,3.54,0,.14,.33,0xffad21,.18,6);
       post(0,3.87,0,.24,.23,navy,.015,6);
+    } else if(stage.id===16) {
+      // A pimento-stuffed olive on the sandwich pick.
+      ball(0,3.65,0,.286,0x81ab23);
+      ball(0,3.68,.201,.131,0xff4326);
+      post(0,3.9,0,.061,.24,ivory,.008);
     } else if(stage.id>=11) {
       const tint=[0xff3781,0xff5126,0x6fffff,0xffc52e,0x338cff][stage.id-11];
       post(0,3.45,0,.118,.13,gold,.232,6);

@@ -42,9 +42,12 @@ const beats = new Map([
   ["We're above the traffic.", .24],
   ["I liked that guy.", .32],
   ["Yeah. More floor.", .22],
+  ["I'm on top of a mountain!", .38],
+  ["How big is the squirrel?", .41],
+  ["Just a little piece, please.", .44],
 ]);
 
-const voyage=['ridge','lantern','reef','clock','dragon'];
+const voyage=['ridge','lantern','reef','clock','dragon','picnic'];
 const openings=['bay','hollow','neon','frost','cinder','desert','jungle','cake','haunt','orbit',...voyage];
 const ambientCues=[
   ['cave','reverse','idle'], ['cave','reverse','idle'],

@@ -37,11 +37,13 @@ try {
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')));
   const isHard=()=>page.getAttribute('#hard','aria-pressed');
   await page.goto(pathToFileURL('output/Kitewake.html').href);
+  await page.tap('#skipIntro');
   await state('title');
   assert.equal(await isHard(),'false');
   await page.tap('#hard');
   assert.equal(await isHard(),'true');
   await page.reload();
+  await page.tap('#skipIntro');
   await state('title');
   assert.equal(await isHard(),'true');
   await page.keyboard.press('h');

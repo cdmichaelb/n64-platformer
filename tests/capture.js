@@ -6,8 +6,11 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 const courses=['','hollow','neon','frost','cinder','desert','jungle','cake','haunt','orbit',
-  'ridge','lantern','reef','clock','dragon'];
+  'ridge','lantern','reef','clock','dragon','picnic'];
 const landmarks={
+  picnic:[[20.3,'acorn'],[37,'spring'],[54,'bee'],[113,'arrows'],[167,'pair'],
+    [241,'first-kite'],[311,'dash'],[405,'triple'],[701,'melon-race'],[786,'second-kite'],
+    [1001,'four'],[1087,'jars'],[1156,'five'],[1438,'third-kite'],[1642,'seven'],[1691.9,'bell']],
   ridge:[[20.3,'hay'],[25,'flower'],[45,'spring'],[140,'pair'],[235,'arrows'],[322,'dash'],
     [415,'kite'],[597,'four'],[775,'wind'],[960,'bounce'],[1078,'triple'],[1181,'second'],
     [1243,'five'],[1438,'hill'],[1669,'slope'],[1748,'valley'],[1912,'crossing'],
@@ -56,8 +59,8 @@ try {
       event:(type,x,y)=>events.push([+(now()-start).toFixed(3),type,+x.toFixed(2),+y.toFixed(2)]),
       frame(run,mode,audio,scene) {
         window.currentX=run.player.x;
-        window.ready=true;
-        if(!audio.ctx || window.report)return;
+        window.ready=mode==='title';
+        if(!audio.ctx || window.report || (!start && mode!=='run'))return;
         if(!start) {
           start=now();
           const out=audio.ctx.createMediaStreamDestination();
@@ -93,6 +96,7 @@ try {
     await page.addInitScript(()=>localStorage.setItem('kitewake.1',JSON.stringify({audio:{score:0,voice:0}})));
   }
   await page.goto(pathToFileURL('output/Kitewake'+(course?'-Stage-'+id:'')+'.html').href,{timeout:90000});
+  await page.click('#skipIntro');
   await page.waitForFunction(()=>window.ready,null,{timeout:90000});
   await page.evaluate(()=>document.fonts.ready);
   assert.equal(await page.getAttribute('body','data-stage'),String(id));
@@ -142,8 +146,8 @@ try {
   console.log(summary,'events',events.length);
   assert.deepEqual(errors,[]);
   assert.equal(result.kites,3);
-  assert.equal(result.rings,[81,162,200,250,320,400,500,625,780,975,1100,1175,1250,1350,1450][id-1]);
-  assert.equal(events.filter(([,type])=>type==='flag').length,[4,4,7,7,7,9,11,14,18,23,25,27,29,31,33][id-1]);
+  assert.equal(result.rings,[81,162,200,250,320,400,500,625,780,975,1100,1175,1250,1350,1450,750][id-1]);
+  assert.equal(events.filter(([,type])=>type==='flag').length,[4,4,7,7,7,9,11,14,18,23,25,27,29,31,33,17][id-1]);
   if(id>=9) {
     const counts={
       haunt:{boost:0,spring:12,bloom:31,dash:10},
@@ -153,6 +157,7 @@ try {
       reef:{boost:6,spring:20,bloom:75,dash:9},
       clock:{boost:14,spring:22,bloom:28,dash:37},
       dragon:{boost:22,spring:22,bloom:62,dash:26},
+      picnic:{boost:11,spring:9,bloom:40,dash:8},
     }[course];
     for(const [event,n] of Object.entries(counts))
       assert.equal(events.filter(([,type])=>type===event).length,n,event);

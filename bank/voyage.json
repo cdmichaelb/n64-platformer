@@ -2240,6 +2240,406 @@
           }
         ]
       }
+    ],
+    "picnic": [
+      {
+        "offset": 13412443,
+        "frames": 47195,
+        "text": "Pip, I can just see your ears.",
+        "replies": [
+          {
+            "offset": 13459638,
+            "frames": 35694,
+            "text": "I'm on top of a mountain!",
+            "comebacks": [
+              {
+                "offset": 13495332,
+                "frames": 39966,
+                "text": "That's half a sandwich."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 13535298,
+        "frames": 50545,
+        "text": "Welcome to the Little-Big Picnic.",
+        "replies": [
+          {
+            "offset": 13585843,
+            "frames": 41548,
+            "text": "Who made this giant sandwich?",
+            "comebacks": [
+              {
+                "offset": 13627391,
+                "frames": 41376,
+                "text": "You did. This morning."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "picnicImpact": [
+      {
+        "offset": 13668767,
+        "frames": 35573,
+        "text": "That was an acorn!",
+        "replies": [
+          {
+            "offset": 13704340,
+            "frames": 34889,
+            "text": "How big is the squirrel?",
+            "comebacks": [
+              {
+                "offset": 13739229,
+                "frames": 41446,
+                "text": "I'd rather not find out."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 13780675,
+        "frames": 48191,
+        "text": "The oak is dropping acorns.",
+        "replies": [
+          {
+            "offset": 13828866,
+            "frames": 31716,
+            "text": "Can you ask it to stop?",
+            "comebacks": [
+              {
+                "offset": 13860582,
+                "frames": 42070,
+                "text": "It won't take my calls."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "picnicLift": [
+      {
+        "offset": 13902652,
+        "frames": 42079,
+        "text": "A ride on a bumblebee!",
+        "replies": [
+          {
+            "offset": 13944731,
+            "frames": 32622,
+            "text": "How much do I owe her?",
+            "comebacks": [
+              {
+                "offset": 13977353,
+                "frames": 42082,
+                "text": "Two grains of pollen."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 14019435,
+        "frames": 39439,
+        "text": "That bee hardly felt you.",
+        "replies": [
+          {
+            "offset": 14058874,
+            "frames": 25554,
+            "text": "Did she say that?",
+            "comebacks": [
+              {
+                "offset": 14084428,
+                "frames": 37347,
+                "text": "She thought you were a crumb."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "picnicChain": [
+      {
+        "offset": 14121775,
+        "frames": 52208,
+        "text": "You're changing bees in mid-air!",
+        "replies": [
+          {
+            "offset": 14173983,
+            "frames": 39922,
+            "text": "Does my ticket cover this?",
+            "comebacks": [
+              {
+                "offset": 14213905,
+                "frames": 39985,
+                "text": "All the way to the hive."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 14253890,
+        "frames": 45185,
+        "text": "Listen to those little wings.",
+        "replies": [
+          {
+            "offset": 14299075,
+            "frames": 32890,
+            "text": "My teeth are rattling!",
+            "comebacks": [
+              {
+                "offset": 14331965,
+                "frames": 36468,
+                "text": "I'll turn you down a bit."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "picnicLong": [
+      {
+        "offset": 14368433,
+        "frames": 36275,
+        "text": "You've joined the swarm!",
+        "replies": [
+          {
+            "offset": 14404708,
+            "frames": 26693,
+            "text": "Do I get stripes?",
+            "comebacks": [
+              {
+                "offset": 14431401,
+                "frames": 49035,
+                "text": "After six weeks on the job."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 14480436,
+        "frames": 50010,
+        "text": "The queen bee wants to hire you.",
+        "replies": [
+          {
+            "offset": 14530446,
+            "frames": 28972,
+            "text": "Do I have to dance?",
+            "comebacks": [
+              {
+                "offset": 14559418,
+                "frames": 42436,
+                "text": "Only to give directions."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "picnicZone": [
+      {
+        "offset": 14601854,
+        "frames": 45879,
+        "text": "How far can you see from there?",
+        "replies": [
+          {
+            "offset": 14647733,
+            "frames": 43042,
+            "text": "All the way to that red mountain.",
+            "comebacks": [
+              {
+                "offset": 14690775,
+                "frames": 30387,
+                "text": "That's a strawberry."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 14721162,
+        "frames": 37982,
+        "text": "Any sign of the ants?",
+        "replies": [
+          {
+            "offset": 14759144,
+            "frames": 43200,
+            "text": "One just asked for directions.",
+            "comebacks": [
+              {
+                "offset": 14802344,
+                "frames": 35397,
+                "text": "Send him round the back."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "picnicKite": [
+      {
+        "offset": 14837741,
+        "frames": 56484,
+        "text": "A kite the size of a postage stamp!",
+        "replies": [
+          {
+            "offset": 14894225,
+            "frames": 32150,
+            "text": "I can barely lift it!",
+            "comebacks": [
+              {
+                "offset": 14926375,
+                "frames": 36648,
+                "text": "Heavy mail today."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 14963023,
+        "frames": 41482,
+        "text": "Hold tight to that kite!",
+        "replies": [
+          {
+            "offset": 15004505,
+            "frames": 31132,
+            "text": "Is it windy up there?",
+            "comebacks": [
+              {
+                "offset": 15035637,
+                "frames": 39770,
+                "text": "Somebody just sneezed."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "picnicFall": [
+      {
+        "offset": 15075407,
+        "frames": 42719,
+        "text": "I've lost you in the crumbs.",
+        "replies": [
+          {
+            "offset": 15118126,
+            "frames": 32304,
+            "text": "Send a search party!",
+            "comebacks": [
+              {
+                "offset": 15150430,
+                "frames": 43255,
+                "text": "Two ants are on the way."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 15193685,
+        "frames": 49034,
+        "text": "Back up you come, little fellow.",
+        "replies": [
+          {
+            "offset": 15242719,
+            "frames": 35715,
+            "text": "You used to call me tall.",
+            "comebacks": [
+              {
+                "offset": 15278434,
+                "frames": 42510,
+                "text": "You used to be taller."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "picnicWin": [
+      {
+        "offset": 15320944,
+        "frames": 49474,
+        "text": "Delivered! The picnic can begin.",
+        "replies": [
+          {
+            "offset": 15370418,
+            "frames": 31766,
+            "text": "What was in the parcel?",
+            "comebacks": [
+              {
+                "offset": 15402184,
+                "frames": 42073,
+                "text": "A single grain of salt."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 15444257,
+        "frames": 38034,
+        "text": "Lunch is served, Pip.",
+        "replies": [
+          {
+            "offset": 15482291,
+            "frames": 36347,
+            "text": "Can I catch a ride back?",
+            "comebacks": [
+              {
+                "offset": 15518638,
+                "frames": 49774,
+                "text": "I saved you a seat on a bee."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "picnicPerfect": [
+      {
+        "offset": 15568412,
+        "frames": 58971,
+        "text": "Every coin and kite! Pick a souvenir.",
+        "replies": [
+          {
+            "offset": 15627383,
+            "frames": 29687,
+            "text": "Can I keep a crumb?",
+            "comebacks": [
+              {
+                "offset": 15657070,
+                "frames": 38793,
+                "text": "I'll send it by lorry."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 15695863,
+        "frames": 56631,
+        "text": "Perfect delivery! Now for dessert.",
+        "replies": [
+          {
+            "offset": 15752494,
+            "frames": 38482,
+            "text": "Just a little piece, please.",
+            "comebacks": [
+              {
+                "offset": 15790976,
+                "frames": 30230,
+                "text": "Stand back."
+              }
+            ]
+          }
+        ]
+      }
     ]
   }
 }

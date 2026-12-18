@@ -1,4 +1,4 @@
-"""Render the last five stage scores with python tools/island_scores.py.
+"""Render the later island scores with python tools/island_scores.py.
 
 Pass one or more stage keys to render just those pairs, e.g.
 python tools/island_scores.py ridge lantern. Each loop lasts 60 seconds.
@@ -36,6 +36,10 @@ CHORDS = {
     'Bb':   'Bb1 F2 F3 Bb3 D4 F4',
     'Bm':   'B1 F#2 F#3 B3 D4 F#4',
     'B7':   'B1 F#2 F#3 A3 B3 D#4',
+    'D6':   'D2 A2 F#3 A3 B3 D4',
+    'G6':   'G1 D2 G3 B3 D4 E4',
+    'A9':   'A1 E2 G3 B3 C#4 E4',
+    'E7':   'E2 B2 G#3 B3 D4 E4',
 }
 
 
@@ -342,6 +346,84 @@ def dragon(main, fast, bar, at, row, root, fifth, ch):
             main.hit(at+3+j/6,'snare',.138+.053*j,-.31+.127*j)
 
 
+# A Crumb for Two. A little swing quartet, with a wooden mallet melody
+# and a much bigger bass taking two long strides for every four beats.
+PICNIC = ('D6 Bm Em A9 F#m B7 Em A7 '
+          'D6 Bm Em A9 F#m B7 Em D6 '
+          'G6 Gm D/F# Bm E7 E7 A9 A7 '
+          'D6 Bm Em A9 G6 Gm D6 A7')
+SKIP = [
+    'A4 . . . . F#4 A4 . B4 D5 _ .', 'F#5 _ _ . . D5 B4 _ _ . . .',
+    'G4 . . . . E4 G4 . A4 B4 _ .', 'C#5 _ _ . . B4 A4 _ . . . .',
+]
+SCURRY = [
+    *SKIP,
+    'F#4 . A4 C#5 _ _ E5 _ . . . C#5', 'D#5 _ _ . . F#5 B4 . . A4 . .',
+    'G4 . B4 D5 _ . E5 . D5 B4 . G4', 'A4 _ _ _ _ . . . . E4 . F#4',
+    *SKIP,
+    'C#5 . . . . A4 C#5 . D5 E5 _ .', 'F#5 _ _ . . A5 F#5 . . D#5 . .',
+    'E5 _ . D5 . B4 G4 _ . . . E4', 'F#4 _ _ _ _ . . . . A4 . D5',
+    'B4 _ _ _ _ D5 E5 _ _ D5 . .', 'Bb4 _ _ _ _ D5 G5 _ _ . . .',
+    'F#5 _ _ _ _ E5 D5 _ _ A4 . .', 'B4 _ _ _ _ A4 F#4 _ _ . . .',
+    'G#4 . . . . B4 D5 . E5 B4 _ .', 'G#4 . . . . B4 D5 . E5 G#5 _ .',
+    'A5 _ _ E5 _ . C#5 . B4 A4 . G4', 'E4 _ _ _ _ . . . . C#4 . E4',
+    *SKIP,
+    'B4 . . . . D5 E5 . G5 B5 _ .', 'Bb5 _ _ . . G5 D5 _ . Bb4 . .',
+    'A4 . B4 D5 _ . F#5 . E5 D5 . A4', 'C#5 _ . B4 . . A4 _ . G4 . E4',
+]
+
+
+def wood(track, at, key, gain, pan):
+    # A carved wooden bar with a hollow resonator. A soft mallet excites
+    # the two higher bending modes, which die well before the fundamental.
+    t = score.time(.64)
+    f = 440*2**((key-69)/12)
+    p = score.TAU*f*t
+    y = np.sin(p)*np.exp(-t*(6.2+.004*f))
+    y += .33*np.sin(p*4.01)*np.exp(-t*28)
+    if 9.9*f<score.RATE*.45:
+        y += .17*np.sin(p*9.9)*np.exp(-t*59)
+    y += .19*np.sin(2*p)*np.exp(-t*17)
+    y += .12*score.band(t,1850,3700)*np.exp(-t*114)
+    track.event(at,y*score.swell(t,.002,.49,.15),gain,pan,.32)
+
+
+def picnic(main, fast, bar, at, row, root, fifth, ch):
+    bridge = 16<=bar<24
+    if bridge or 8<=bar<16:
+        tune(main,at,row,1/3,('flute',.39,-.12,0))
+    if not bridge:
+        for i,token in enumerate(row.split()):
+            if token not in ('.','_'):
+                wood(main,at+i/3,score.note(token),.82 if bar<8 or bar>=24 else .42,.1)
+    if bar>=24:
+        tune(main,at,row,1/3,('guitar',.56,-.21,-1))
+    for i,key in enumerate((root,fifth)):
+        start = at+2*i
+        main.play(start,'bass',key,1.21,.747 if i==0 else .577)
+        main.hit(start,'kick',.694 if i==0 else .574)
+        main.hit(start+1,'rim',.287,-.31)
+        chord(main,start+1,'guitar',ch if i==0 else ch[::-1],.32,.355,.46)
+        if bridge:
+            chord(main,start,'piano',ch,1.38,.128,-.48)
+        else:
+            main.play(start+2/3,'guitar',ch[i+1],.256,.362,-.45)
+        if i==1 and bar%2:
+            main.play(start+5/3,'bass',root+12,.26,.483)
+        fast.hit(start+1,'snare',.324,.16)
+        fast.hit(start+5/3,'tip',.278,-.47)
+    # The little feet on the speed track dart between bass notes.
+    for i,n in enumerate((0,2,1,3,2,1,3,2)):
+        pos = at+i//2+(2/3 if i%2 else 0)
+        main.hit(pos-.048,'shake',.149 if i%2 else .077,-.56)
+        fast.play(pos,'guitar',ch[n]+12,.246,.424,-.45)
+        if i%2:
+            wood(fast,pos-1/3,ch[3-n]+12,.345,.54)
+    if bar%4==3:
+        for i,drum in enumerate(('tip','low','tom')):
+            main.hit(at+3+i/3,drum,.317+.053*i,.44-.31*i)
+
+
 # stage, second stem, quarter-note tempo, beats per bar, pulse grid,
 # harmony, melody, arrangement
 SCORES = {
@@ -350,6 +432,7 @@ SCORES = {
     'reef':    ('current',96,3,.5,REEF,CURRENT,reef),
     'clock':   ('chime',120,5,.5,CLOCK,CHIME,clock),
     'dragon':  ('crown',128,4,1/3,DRAGON,CROWN,dragon),
+    'picnic':  ('scurry',128,4,1/3,PICNIC,SCURRY,picnic),
 }
 
 

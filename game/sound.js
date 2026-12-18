@@ -28,6 +28,7 @@ const hazardEffects={
   urchin:      {impact:'splash',  rate:1.76,hit:'quicksand'},
   gear:        {impact:'land-alloy',rate:.84,hit:'launch'},
   'dragon egg':{impact:'land-basalt',rate:.79,hit:'crumble'},
+  acorn:       {impact:'land-wood',rate:.71,hit:'crack'},
   meteor:      {impact:'crumble',  rate:1.32,hit:'melt'},
 };
 const surface=(mat,sample)=>({['step-'+mat]:'step-'+sample,['land-'+mat]:'land-'+sample});
@@ -46,12 +47,14 @@ const courseEffects={
   13:{...surface('coral','basalt'),...surface('shell','ice'),spring:'boing',bloom:'whirlwind'},
   14:{...surface('brass','alloy'),...surface('copper','grid'),spring:'launch',bloom:'gate',splash:'crash'},
   15:{...surface('marble','stone'),...surface('jade','ice'),spring:'vent',bloom:'flake',splash:'melt'},
+  16:{...surface('sandwich','crust'),...surface('melon','moss'),...surface('lid','alloy'),
+    spring:'boing',splash:'drift'},
 };
 // Distance at which the second stem begins to swell, and length of the swell.
 const finales=[
   [117,27],[274,52],[307,57],[405,85],[491,104],
   [721,132],[903,170],[1128,212],[1411,265],[1764,331],
-  [1955,367],[2106,395],[2256,423],[2406,451],[2557,479],
+  [1955,367],[2106,395],[2256,423],[2406,451],[2557,479],[1354,254],
 ];
 const movingBeds=new Set(['magma','traffic','surf','breeze','crickets','confetti','fizz',
   'leaves','reactor','shuttle','sails','paper','bubbles','undertow','gears','steam','wings']);
@@ -59,7 +62,7 @@ const focus = {boost:[.77,.28],bloom:[.76,.21],win: [.17, 2.43], kite: [.67, .39
   splash: [.51, .43], start: [.58, .21], spring: [.83, .13], dash: [.87, .13]};
 
 const ringPhrases=[[0,2,5,7,9,7,5,2],[-3,0,2,5,7,2,5,0],[5,2,0,2,5,9,7,5]];
-const liftPhrase=[0,3,8,12,15,20]; // F#, A, D, then repeat an octave higher.
+const liftPhrase=[0,3,8,12,15,20,24]; // F#, A, D, climbing through two octaves.
 
 export class Sound {
   config = {master: .9, score: .85, effects: .9, ambience: .82, voice: .82, captions: true, muted: false};
@@ -227,14 +230,14 @@ export class Sound {
       this.returnFx.push(send);
     }
     this.volume();
-    this.startCourse();
+    if (this.mode!=='intro') this.startCourse();
   }
   select(stage) {
     this.hush();
     this.dispatch.reset();
     if (stage===this.stage) return;
     this.stage=stage;
-    if (!this.ctx) return;
+    if (!this.ctx || this.mode==='intro') return;
     const t=this.ctx.currentTime;
     for (const {source,nodes} of this.emitters) {
       this.target(nodes.volume.gain,0,.037);
@@ -332,7 +335,11 @@ export class Sound {
     };
     const {flags,finish,floorAt,id}=this.stage;
     for (const side of [-1,1]) {
-      if(id===15) {
+      if(id===16) {
+        loop('breeze',[side*4,8,-3],.059,15,.84+side*.054);
+        loop('crickets',[side*6,2,-4],.063,12,.71-side*.068);
+        loop('bees',[side*.46,0,-.38],.095,2.76,2.43+side*.034,'relay');
+      } else if(id===15) {
         loop('breeze',[side*6,8,-3],.102,16,.75+side*.046);
         loop('wings',[side*6,10,-6],.107,15,.53-side*.021,'pennant');
       } else if(id===14) {
@@ -443,6 +450,9 @@ export class Sound {
       this.lastRing=t;
       src.playbackRate.value=2**(line[this.note%line.length]/12);
       intensity*= (this.note++? .84:1.16) * (t<this.duckUntil?.62:1);
+    } else if (this.stage.id===16 && (key==='step' || key==='land')) {
+      // Tiny boots over the crackle of toast, wet melon and tin lids.
+      src.playbackRate.value=(key==='step'?1.43:1.21)+Math.random()*.12;
     } else if (this.stage.id===8 && (key==='hit' || key==='boost')) {
       // A short splat of frosting and the faster zip of a candy strip.
       src.playbackRate.value=key==='hit'?1.56:1.23;
@@ -480,7 +490,12 @@ export class Sound {
     const {player} = run;
     this.x = player.x;
     this.y = player.y+.84;
-    if (!this.ctx) return;
+    // The launch movie owns the mix until the map or a course takes over.
+    if (!this.ctx || mode==='intro') {
+      this.mode=mode;
+      return;
+    }
+    if (this.mode==='intro') this.startCourse();
     const t = this.ctx.currentTime;
     if (t < (this.nextTick||0) && mode === this.mode) return;
     this.mode = mode;
@@ -507,9 +522,19 @@ export class Sound {
     // Pan the spray past each waterfall. Reuse the same stereo pairs in
     // the quiet stretch between falls instead of running one set per cliff.
     const falls=this.stage.waterfalls?.reduce((a,b)=>Math.abs(a-this.x)<Math.abs(b-this.x)?a:b);
+    // The wing buzz follows the nearest unspent bee. One detuned pair
+    // serves the whole route, even on the final seven-bee crossing.
+    const bee=this.stage.id===16 && this.stage.spores.reduce((near,lift)=>
+      run.spentSpores.has(lift) || (near && Math.abs(near.x-this.x)<Math.abs(lift.x-this.x))
+        ? near : lift,null);
     for (const {source,name,pos,amp,range,nodes} of this.emitters) {
       let [x,y,z]=pos, mult=1;
-      if (falls!=null && (name==='surf'||name==='drips')) {
+      if (name==='bees') {
+        if (bee) {
+          x+=bee.x;
+          y+=bee.y;
+        } else mult=0;
+      } else if (falls!=null && (name==='surf'||name==='drips')) {
         x+=falls;
         mult=clamp((17-Math.abs(falls-this.x))/8,0,1);
       } else if (movingBeds.has(name)) x+=this.x;

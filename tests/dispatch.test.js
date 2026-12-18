@@ -23,6 +23,8 @@ import {clock} from '../game/clock-stage.js';
 import {route as clockRoute} from './clock-route.js';
 import {dragon} from '../game/dragon-stage.js';
 import {route as dragonRoute} from './dragon-route.js';
+import {picnic} from '../game/picnic-stage.js';
+import {route as picnicRoute} from './picnic-route.js';
 import {jungle} from '../game/jungle-stage.js';
 import {route as jungleRoute} from './jungle-route.js';
 import {cinder} from '../game/cinder-stage.js';
@@ -40,7 +42,7 @@ const {clips}=original;
 const bankFor=stage=>stage.id>=11?voyage:original;
 const voyageCourses=[
   [ridge,ridgeRoute,'ridge'],[lantern,lanternRoute,'lantern'],[reef,reefRoute,'reef'],
-  [clock,clockRoute,'clock'],[dragon,dragonRoute,'dragon'],
+  [clock,clockRoute,'clock'],[dragon,dragonRoute,'dragon'],[picnic,picnicRoute,'picnic'],
 ];
 const courses=[
   [bay,route,'bay',54],[hollow,hollowRoute,'hollow',54],[neon,neonRoute,'neon',61],

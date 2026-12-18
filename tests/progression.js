@@ -24,6 +24,7 @@ const courses=[
   ['reef','Coral Cathedral',1250,29,6,75],
   ['clock','Clockwork Spire',1350,31,14,28],
   ['dragon','Dragon Crown',1450,33,22,62],
+  ['picnic','Little-Big Picnic',750,17,11,40],
 ];
 const names=['',...courses.map(([,name])=>name)];
 const routes=courses.map(([key])=>key?key+'-route':'route');
@@ -104,7 +105,7 @@ try {
     assert.deepEqual(result.pair,[true,true]);
     if(id>=11) {
       const beds=[['breeze','sails'],['breeze','crickets','paper'],['bubbles','undertow'],
-        ['gears','steam'],['breeze','wings']][id-11];
+        ['gears','steam'],['breeze','wings'],['breeze','crickets','bees']][id-11];
       const markers=Array(courses[id-1][3]+1).fill(id===13?'pearl':id===14?'relay':'pennant');
       assert.deepEqual(result.beds.sort(),[...beds,...beds,...markers].sort());
       return;
@@ -185,6 +186,8 @@ try {
   };
 
   await page.goto(pathToFileURL('output/Kitewake.html').href,{timeout:90000});
+  await state(1,'intro');
+  await page.keyboard.press('Enter');
   await state(1,'title');
   await page.evaluate(()=>document.fonts.ready);
   // Switch while decoding, visit every score and check the last selector clamps.
@@ -223,6 +226,7 @@ try {
   await page.click('#start');
   await finish(1,true);
   await page.reload({timeout:90000});
+  await page.click('#skipIntro');
   await state(1,'title');
   await checkRecords();
   for(let id=1;id<names.length;id++){

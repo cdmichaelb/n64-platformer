@@ -33,23 +33,40 @@ try {
   // Observe production frames without supplying any inputs or changing the clock.
   await page.addInitScript(()=>{
     let meter;
+    const intro={start:null,end:null,frames:0,gameplay:false};
     window.__kitewakeTest={frame(run,mode,sound,scene){
+      const calls=scene.renderer.info.render.calls;
+      if(mode==='intro'){
+        intro.start??=performance.now();
+        intro.gameplay||=run.clock!==0 || sound.stems.length>0 || sound.emitters.length>0 || !!sound.dispatch.active;
+        if(calls>0)intro.frames++;
+      } else if(mode==='title')intro.end??=performance.now();
       if(!meter && sound.ctx){
         meter=sound.ctx.createAnalyser();
         sound.limiter.connect(meter);
       }
-      window.qa={run,mode,sound,meter,calls:scene.renderer.info.render.calls};
+      window.qa={run,mode,sound,meter,calls,intro};
     }};
   });
   const cold={timeout:180000};
   const response=await page.goto(url,{waitUntil:'domcontentloaded',...cold});
   assert.ok(response?.ok(),'Could not open '+url);
+  await page.waitForFunction(()=>window.qa,null,cold);
+  assert.equal(await page.evaluate(()=>qa.mode),'intro');
+  assert.ok(await page.isVisible('#skipIntro'));
   await page.waitForFunction(()=>window.qa?.mode==='title' && qa.calls>0,null,cold);
+  const intro=await page.evaluate(()=>qa.intro);
+  const seconds=(intro.end-intro.start)/1000;
+  assert.ok(seconds>=27 && seconds<=40,'Unexpected intro duration of '+seconds+' seconds');
+  assert.ok(intro.frames>1 && !intro.gameplay,'The movie must render with gameplay and stage audio idle');
+  console.log('Intro completed in',seconds,'seconds across',intro.frames,'frames');
+  assert.equal(await page.evaluate(()=>qa.run.clock),0);
+  assert.equal(await page.isVisible('#skipIntro'),false);
   assert.ok(await page.isVisible('#bay'));
-  assert.equal(await page.locator('#choice button').count(),15);
+  assert.equal(await page.locator('#choice button').count(),16);
   const initial=Number(new URL(url).searchParams.get('stage'))||1;
   assert.equal(await page.evaluate(()=>qa.run.stage.id),initial);
-  for(let id=1;id<=15;id++){
+  for(let id=1;id<=16;id++){
     await page.click(id===1?'#start':'#start'+id);
     await page.waitForFunction(id=>{
       const {run,mode,sound,meter,calls}=qa;

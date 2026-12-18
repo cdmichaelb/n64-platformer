@@ -10,9 +10,9 @@ This is a 2.5D platformer with a side-on path through a 3D world. Bright polygon
 
 The Bay and Canopy Falls drop coconuts, the Hollow drips luminous green spore drops, the city drops electric pulse bombs, the Pass sheds snowballs, the Caldera rains meteors, scarabs dive over the Sands and cupcakes fall over Confetti Cake. Moonlit Manor drops grinning pumpkins. Flying saucers dive at Starbound Station. Each has its own trail, debris and impact sounds. The Hollow's green drops are dangerous. Its purple lift spores still give Pip a boost.
 
-The final five islands add hay bales at Windmill Ridge, teapots at Lantern Market, urchins in Coral Cathedral, gears at Clockwork Spire and dragon eggs above Dragon Crown.
+The later islands add hay bales at Windmill Ridge, teapots at Lantern Market, urchins in Coral Cathedral, gears at Clockwork Spire, dragon eggs above Dragon Crown and acorns at Little-Big Picnic.
 
-All 15 courses mark the landing spot with a red target, a warning sign and a sound. Crossing the approach point starts a 0.45-second warning followed by a 0.65-second fall at normal speed. The target stays put, so Pip can race past or wait for the impact. Only the round core can hit Pip. The trail and debris are harmless. A hit costs the same recovery time as a fall and returns Pip to the last flag with pickups intact.
+All 16 courses mark the landing spot with a red target, a warning sign and a sound. Crossing the approach point starts a 0.45-second warning followed by a 0.65-second fall at normal speed. The target stays put, so Pip can race past or wait for the impact. Only the round core can hit Pip. The trail and debris are harmless. A hit costs the same recovery time as a fall and returns Pip to the last flag with pickups intact.
 
 On a retry, collected gold coins between the last flag and the point of death reappear as translucent blue guides. These mark takeoff points, jump arcs and landings without increasing the coin count or score. Missed gold coins retain their value. The next checkpoint clears any remaining guides.
 
@@ -172,7 +172,7 @@ The 2205.371856689453-unit course crosses lunar rock and alloy platforms. Gather
 | Flags 14 to 19 | Cross four stars from a double boost. Link two pairs of strips, then spring into a five-star ascent. |
 | Flag 19 to the bell | Jump from the fourth star for the last kite. After flag 22 keep running across both speed strips to ride six stars. One final boost and a lone star lead to the bell. |
 
-## Stages 11–15 · The final five islands
+## Stages 11–16 · The six later islands
 
 Each leg spans 94 units. Flags divide the legs, with a bell at the end of the last one. Each course has three optional sky kites. The main route follows the gold coin trail through every lift. An airborne lift restores the second jump and dash. A ground spring gives Pip height for a jump at the top of the bounce or a horizontal dash across a wide opening.
 
@@ -183,6 +183,7 @@ Each leg spans 94 units. Flags divide the legs, with a bell at the end of the la
 | Coral Cathedral | 2,820 | 29 | 1,250 | 20 | 75 | 6 | 103 |
 | Clockwork Spire | 3,008 | 31 | 1,350 | 22 | 28 | 14 | 108 |
 | Dragon Crown | 3,196 | 33 | 1,450 | 22 | 62 | 22 | 110 |
+| Little-Big Picnic | 1,692 | 17 | 750 | 9 | 40 | 11 | 68 |
 
 ## Stage 11 · Windmill Ridge
 
@@ -224,15 +225,24 @@ Marble terraces and jade ledges lead past falling dragon eggs. The route brings 
 - After flag 6, run off the strip into two blue crystals. Jump from the second for the first kite.
 - After flag 16, take the spring through the crystal pair. Drop to the next spring, then jump at the top of the bounce for the second kite.
 - After flag 26, ride five crystals and jump for the final kite. Save the dash for the gap beyond the next short platform.
-- After flag 33, cross both strips without jumping. Each crystal plays a higher note. Jump from the sixth crystal to land on the crown and ring the last bell.
+- After flag 33, cross both strips without jumping. Each crystal plays a higher note. Jump from the sixth crystal to land on the crown and ring the bell.
+
+## Stage 16 · Little-Big Picnic
+
+Pip is small enough to hitch a ride on a bumblebee. The camera pulls back to show the size of a single strawberry, with ants hauling crumbs below. Sandwich crusts, watermelon slices and jam lids form the route. Dropping to the blanket sends Pip back to the last flag.
+
+- After flag 2, jump at the top of the spring bounce to catch the first kite above the sandwich.
+- After flag 8, jump from the second bee for the middle kite.
+- After flag 15, double jump from the jar lid and dash at the peak to reach the last kite.
+- After flag 17, run over both melon strips and hold right through seven bees to the delivery bell.
 
 ## Points and records
 
 Coins give 100 points each and kites give 2,500. When Pip rings the bell, add a time bonus based on average pace. If T is the playing time in seconds and D the course length, award the nearest integer to `20,000 × D / (D + 8.55 × T)`. This gives 10,000 points at standard running speed on every course. A faster finish improves the bonus. The clock pauses with the game. A fall costs recovery time and leaves collected items in the total.
 
-The world map connects 15 islands with a dotted route. Pip marks the selected island. The path winds up from the bottom in three rows of five in landscape and five rows of three in portrait. Each island shows landmarks from its stage, from the striped lighthouse to the windmills and the dragon.
+The world map connects 16 islands with a dotted route. Pip marks the selected island. The path winds up from the bottom in three rows on wide screens, four on squarer displays and six on narrow screens. Each island shows landmarks from its stage, from the striped lighthouse to the picnic blanket.
 
-Start any course from the map or continue directly from one bell to the next. Use the arrow keys and Space, click or tap an island, or select a course with the controller and press A. The number keys 1–9 start those stages, 0 starts Starbound Station, and Shift+1 through Shift+5 start Stages 11–15. Save fastest times and highest scores independently for each course and difficulty. All 15 share the mix sliders, voice captions and reduced motion settings.
+Start any course from the map or continue directly from one bell to the next. Use the arrow keys and Space, click or tap an island, or select a course with the controller and press A. The number keys 1–9 start those stages, 0 starts Starbound Station, and Shift+1 through Shift+6 start Stages 11–16. Save fastest times and highest scores independently for each course and difficulty. All 16 share the mix sliders, voice captions and reduced motion settings.
 
 ## Hard mode
 
@@ -244,7 +254,7 @@ A 20% speed increase makes a route take five sixths as long. In the Bay test rou
 
 A dry-witted postal dispatcher follows Pip's deliveries. Give the player a beat to hear each event before a reaction. Save the jokes for particular moments, like recognising a repeat swim or congratulating a two-spore connection. Leave room for the score, vary the lines across retries and stop teasing the player after a few falls. A clean sweep earns different praise from a full delivery with a damp parcel.
 
-The [script for Stages 11–15](../tools/voyage_dialogue.py) adds 112 three-line exchanges. Each features an opening call, Pip’s reply and a possible closing comment from Dispatch. The windmill delivery, lantern wishes, pearl choir, clockmaker and royal parcel give each course its own running jokes.
+The [script for Stages 11–16](../tools/voyage_dialogue.py) adds 132 three-line exchanges. Each features an opening call, Pip’s reply and a possible closing comment from Dispatch. The windmill delivery, lantern wishes, pearl choir, clockmaker, royal parcel and picnic give each course its own running jokes.
 
 Pip answers with his own quick, sarcastic observations. Pair each retort with the exact line that provoked it. If Dispatch claims the tide knows Pip by name, Pip can reveal that it calls him Bob. Sometimes the dispatcher gets the last word. When Pip mentions Bob, the dispatcher can answer, “Only when you surface.” End the exchange there. Give Pip the next punchline and let an unexpected fall or the finish bell take precedence over pending dialogue. Keep their voices distinct and identify each speaker in the caption. Leave full stretches quiet so players can hear the route.
 
