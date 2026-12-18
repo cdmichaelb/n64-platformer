@@ -58,6 +58,7 @@ const finales=[
 ];
 const movingBeds=new Set(['magma','traffic','surf','breeze','crickets','confetti','fizz',
   'leaves','reactor','shuttle','sails','paper','bubbles','undertow','gears','steam','wings']);
+const usesCourseAudio=mode=>mode!=='intro' && mode!=='title';
 const focus = {boost:[.77,.28],bloom:[.76,.21],win: [.17, 2.43], kite: [.67, .39], flag: [.63, .36],
   splash: [.51, .43], start: [.58, .21], spring: [.83, .13], dash: [.87, .13]};
 
@@ -230,14 +231,21 @@ export class Sound {
       this.returnFx.push(send);
     }
     this.volume();
-    if (this.mode!=='intro') this.startCourse();
+    if (usesCourseAudio(this.mode)) this.startCourse();
   }
   select(stage) {
     this.hush();
     this.dispatch.reset();
     if (stage===this.stage) return;
     this.stage=stage;
-    if (!this.ctx || this.mode==='intro') return;
+    if (!this.ctx || !usesCourseAudio(this.mode)) return;
+    this.stopCourse();
+    this.startCourse();
+  }
+  stopCourse() {
+    // A decode that finishes after leaving the map must not start new stems.
+    this.ready=null;
+    this.musicReady=false;
     const t=this.ctx.currentTime;
     for (const {source,nodes} of this.emitters) {
       this.target(nodes.volume.gain,0,.037);
@@ -251,7 +259,6 @@ export class Sound {
     this.energy=this.duckUntil=this.nextTick=0;
     this.lastRing=-5;
     this.nextGull=t+3.75;
-    this.startCourse();
   }
   startCourse() {
     this.startBeds();
@@ -490,12 +497,12 @@ export class Sound {
     const {player} = run;
     this.x = player.x;
     this.y = player.y+.84;
-    // The launch movie owns the mix until the map or a course takes over.
-    if (!this.ctx || mode==='intro') {
+    if (!this.ctx || !usesCourseAudio(mode)) {
+      if(this.ctx && usesCourseAudio(this.mode))this.stopCourse();
       this.mode=mode;
       return;
     }
-    if (this.mode==='intro') this.startCourse();
+    if (!usesCourseAudio(this.mode)) this.startCourse();
     const t = this.ctx.currentTime;
     if (t < (this.nextTick||0) && mode === this.mode) return;
     this.mode = mode;

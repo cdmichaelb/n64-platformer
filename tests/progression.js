@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
+import {checkAccess,resetAll,unlockAll} from './map-controls.js';
 
 const driver=name=>`(()=>{${readFileSync('tests/'+name+'.js','utf8')
   .replace('export function route','function route')};return route;})()`;
@@ -42,7 +43,13 @@ try {
   `});
   await page.addInitScript(()=>{
     const raf=window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame=callback=>raf(t=>callback(t*8));
+    // A large offline document can still be loading when the first frames
+    // play. Leave the movie in real time until the test skips it.
+    let start;
+    window.requestAnimationFrame=callback=>raf(t=>{
+      if(document.body?.dataset.mode==='map')start??=t;
+      callback(start===undefined?t:start+(t-start)*8);
+    });
     const loops=new Set();
     let previous,buttons,analyser;
     const attempts=window.routes.map(()=>0);
@@ -138,6 +145,7 @@ try {
   };
   const finish=async (id,replay=false)=>{
     await state(id,'run');
+    if(!replay)await checkAccess(page,id);
     await checkAudio(id);
     const live=await page.evaluate(()=>({
       value:document.getElementById('scoreValue').textContent,
@@ -189,49 +197,72 @@ try {
   await state(1,'intro');
   await page.keyboard.press('Enter');
   await state(1,'title');
+  await page.keyboard.press('Enter');
+  await state(1,'map');
   await page.evaluate(()=>document.fonts.ready);
+  await checkAccess(page,1);
+  await unlockAll(page);
   // Switch while decoding, visit every score and check the last selector clamps.
   await page.keyboard.press('Escape');
   await state(1,'settings');
   await page.keyboard.press('Escape');
   for(let i=0;i<9;i++)await page.keyboard.press(i%2?'ArrowLeft':'ArrowRight');
   for(let id=2;id<names.length;id++) {
-    await state(id,'title');
+    await state(id,'map');
     await checkAudio(id);
     await page.keyboard.press('ArrowRight');
   }
-  await state(names.length-1,'title');
+  await state(names.length-1,'map');
   for(let id=names.length-2;id>=2;id--) {
     await page.keyboard.press('ArrowLeft');
-    await state(id,'title');
+    await state(id,'map');
   }
   for(let i=0;i<9;i++)await page.keyboard.press(i%2?'ArrowRight':'ArrowLeft');
-  await state(1,'title');
+  await state(1,'map');
   await checkAudio(1);
   await checkRecords();
 
-  await page.keyboard.press('Space');
+  // Clear the override before running the entire route from the first bell.
+  await resetAll(page);
+  await page.click('#playStage');
   await finish(1);
   await page.setViewportSize({width:1280,height:720});
   await page.screenshot({path:'output/next.png'});
   await page.setViewportSize(small);
-  for(let id=2;id<names.length;id++){
+  await page.keyboard.press('3');
+  assert.equal(await page.getAttribute('body','data-mode'),'won');
+  await page.click('#home');
+  await state(1,'map');
+  await checkAccess(page,2);
+  assert.equal(await page.locator('#choice button[data-fog]').count(),15);
+  await page.keyboard.press('ArrowRight');
+  await state(2,'map');
+  assert.equal(await page.locator('#choice button[data-fog]').count(),14);
+  assert.equal(await page.getAttribute('#start2','data-fog'),null);
+  await page.keyboard.press('ArrowRight');
+  await state(2,'map');
+  await page.click('#playStage');
+  await finish(2);
+  for(let id=3;id<names.length;id++){
     await page.click('#next');
     await finish(id);
   }
   assert.equal(new Set(expected.times).size,routes.length);
   await page.click('#home');
-  await state(courses.length,'title');
+  await state(courses.length,'map');
   assert.equal(await page.textContent('#courseBest'),'Best score  '+points(expected.scores[courses.length]));
   await page.click('#start');
   await finish(1,true);
   await page.reload({timeout:90000});
-  await page.click('#skipIntro');
   await state(1,'title');
+  await page.click('#startGame');
+  await state(1,'map');
   await checkRecords();
+  await checkAccess(page,16);
+  assert.equal(await page.locator('#choice button[data-fog]').count(),0);
   for(let id=1;id<names.length;id++){
     await page.hover(id===1?'#start':'#start'+id);
-    await state(id,'title');
+    await state(id,'map');
     assert.equal(await page.textContent('#courseBest'),'Best score  '+points(expected.scores[id]));
   }
   for(let id=9;id<=courses.length;id++){
@@ -240,7 +271,7 @@ try {
     await checkAudio(id);
     await page.keyboard.press('Escape');
     await page.click('#select');
-    await state(id,'title');
+    await state(id,'map');
   }
   await checkRecords();
   assert.deepEqual(errors,[]);

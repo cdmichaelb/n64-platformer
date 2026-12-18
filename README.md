@@ -8,13 +8,23 @@ Deliver a parcel across 16 islands with Pip, a fox courier and occasional radio 
 
 ## Playing
 
-The 30-second opening movie plays once when you launch Kitewake. To go straight to the world map, click or tap **Skip intro**, press **Esc**, **Space** or **Enter**, or use **A** or **Start** on a controller. If the browser blocks autoplay, choose **Enable sound** to hear the score. **Reduced motion** skips the movie automatically.
+The 30-second opening movie plays automatically on the first launch unless **Reduced motion** is on. To skip it, click or tap **Skip intro**, press **Esc**, **Space** or **Enter**, or use **A** or **Start** on a controller. When local storage is available, later launches go straight to the title screen even if you skipped the movie or reset your progress.
+
+Choose **Start** to open the world map, **Replay Intro** to watch the movie again, or **Settings** to adjust sound and accessibility. Replay works even with **Reduced motion** on. Choose **Done** to leave Settings. From the map, select **Title screen** to return here.
+
+The title has its own looping theme, *Sails at Sunrise*. Adjust it with the **Music** slider. If your browser blocks autoplay, choose **Enable sound**.
 
 For offline play, extract **Kitewake-Stages-1-16.zip** and open **Kitewake.html** in a WebGL 2 browser. The single HTML file contains all 16 stages, artwork, fonts, effects, music and dialogue. It works from disk without an internet connection or any installed game tools. To build your own copy, see [Offline build and development](#offline-build-and-development).
 
-On the **world map**, click or tap an island, or use the left and right arrows to move Pip along the route and press Space to play. All 16 islands are open from the start. Use **1–9** for the first nine stages, **0** for Stage 10 and **Shift+1** through **Shift+6** for Stages 11–16. After ringing a bell, continue to the next course or return to the map.
+Start at **Stage 1, Bellwind Bay**. Dark storm clouds cover the rest of the **world map**. Ring the bell at the end of each stage to unlock the next island and reveal its nameplate. The clouds clear around each island when Pip first visits it. Continue straight from the results screen or return to the map to replay any unlocked stage.
 
-**Hard mode** runs every stage 20% faster. Choose **Hard +20%** at the top left of the map or toggle with H or the controller's Y button. Normal is the default. Return to the map to switch difficulty. The game remembers the choice and keeps separate best times and high scores per stage and difficulty. The timer shows playing time. Music and radio voices keep their original tempo.
+Lightning occasionally arcs between clouds or strikes the surface below. Turn on **Reduced motion** to stop the clouds drifting and switch off lightning.
+
+Click or tap an unlocked island, or use the left and right arrows to move Pip along the route and press Space to play. Number shortcuts and direct links also respect stage locks.
+
+**Debug** in the bottom-left corner of the map has two controls. **Unlock all** opens all 16 stages without awarding scores or times. **Reset all** asks for confirmation, then returns you to Stage 1 and clears exploration, unlocks and records on all three difficulties. Your difficulty, audio and accessibility settings stay the same.
+
+Choose **Normal**, **Hard +20%** or **Very Hard +40%** at the top left of the world map. Press **H** or the controller’s **Y** button to cycle through them. Normal is the default. The faster modes speed up the whole stage, including jumps and falling hazards. The timer measures actual playing time, and music and radio voices keep their original tempo. All three difficulties share island unlocks and keep separate best times and high scores.
 
 Flags save your position for the current run. A red target and exclamation mark warn where the next hazard will land. Run past the target or wait for the impact before crossing. A hit or a fall sends you back to the last flag and keeps your pickups.
 
@@ -30,24 +40,24 @@ Press **Esc** and adjust **Voice** to change both voices together. Set it to zer
 
 Each course has three optional sky kites. The full route offers **11,368 gold coins** and **48 kites**. Distances run from spawn to bell, rounded to two decimal places. Times in seconds come from automated full-collection runs without falls or stops.
 
-| Stage | Course | Distance | Flags | Coins | Falling hazard | Normal (s) | Hard (s) |
-| ---: | --- | ---: | ---: | ---: | --- | ---: | ---: |
-| 1 | [Bellwind Bay](https://cdmichaelb.github.io/n64-platformer/?stage=1) | 185 | 4 | 81 | Coconut | 21.92 | 18.26 |
-| 2 | [Sporelight Hollow](https://cdmichaelb.github.io/n64-platformer/?stage=2) | 370 | 4 | 162 | Spore drop | 42.70 | 35.58 |
-| 3 | [Neon Overdrive](https://cdmichaelb.github.io/n64-platformer/?stage=3) | 462.5 | 7 | 200 | Pulse bomb | 50.30 | 41.92 |
-| 4 | [Frostbell Pass](https://cdmichaelb.github.io/n64-platformer/?stage=4) | 578.13 | 7 | 250 | Snowball | 64.59 | 53.83 |
-| 5 | [Cinderfall Caldera](https://cdmichaelb.github.io/n64-platformer/?stage=5) | 722.66 | 7 | 320 | Meteor | 79.27 | 66.06 |
-| 6 | [Sunscar Sands](https://cdmichaelb.github.io/n64-platformer/?stage=6) | 903.32 | 9 | 400 | Scarab | 105.08 | 87.56 |
-| 7 | [Canopy Falls](https://cdmichaelb.github.io/n64-platformer/?stage=7) | 1129.15 | 11 | 500 | Coconut | 131.28 | 109.40 |
-| 8 | [Confetti Cake](https://cdmichaelb.github.io/n64-platformer/?stage=8) | 1411.44 | 14 | 625 | Cupcake | 152.82 | 127.35 |
-| 9 | [Moonlit Manor](https://cdmichaelb.github.io/n64-platformer/?stage=9) | 1764.3 | 18 | 780 | Pumpkin | 204.28 | 170.24 |
-| 10 | [Starbound Station](https://cdmichaelb.github.io/n64-platformer/?stage=10) | 2205.37 | 23 | 975 | Saucer | 235.98 | 196.65 |
-| 11 | [Windmill Ridge](https://cdmichaelb.github.io/n64-platformer/?stage=11) | 2444 | 25 | 1100 | Hay bale | 277.77 | 231.48 |
-| 12 | [Lantern Market](https://cdmichaelb.github.io/n64-platformer/?stage=12) | 2632 | 27 | 1175 | Teapot | 273.44 | 227.87 |
-| 13 | [Coral Cathedral](https://cdmichaelb.github.io/n64-platformer/?stage=13) | 2820 | 29 | 1250 | Urchin | 323.15 | 269.29 |
-| 14 | [Clockwork Spire](https://cdmichaelb.github.io/n64-platformer/?stage=14) | 3008 | 31 | 1350 | Gear | 332.74 | 277.28 |
-| 15 | [Dragon Crown](https://cdmichaelb.github.io/n64-platformer/?stage=15) | 3196 | 33 | 1450 | Dragon egg | 350.64 | 292.20 |
-| 16 | [Little-Big Picnic](https://cdmichaelb.github.io/n64-platformer/?stage=16) | 1692 | 17 | 750 | Acorn | 187.41 | 156.17 |
+| Stage | Course | Distance | Flags | Coins | Falling hazard | Normal (s) | Hard (s) | Very Hard (s) |
+| ---: | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| 1 | [Bellwind Bay](https://cdmichaelb.github.io/n64-platformer/?stage=1) | 185 | 4 | 81 | Coconut | 21.92 | 18.26 | 15.65 |
+| 2 | [Sporelight Hollow](https://cdmichaelb.github.io/n64-platformer/?stage=2) | 370 | 4 | 162 | Spore drop | 42.70 | 35.58 | 30.50 |
+| 3 | [Neon Overdrive](https://cdmichaelb.github.io/n64-platformer/?stage=3) | 462.5 | 7 | 200 | Pulse bomb | 50.30 | 41.92 | 35.93 |
+| 4 | [Frostbell Pass](https://cdmichaelb.github.io/n64-platformer/?stage=4) | 578.13 | 7 | 250 | Snowball | 64.59 | 53.83 | 46.14 |
+| 5 | [Cinderfall Caldera](https://cdmichaelb.github.io/n64-platformer/?stage=5) | 722.66 | 7 | 320 | Meteor | 79.27 | 66.06 | 56.62 |
+| 6 | [Sunscar Sands](https://cdmichaelb.github.io/n64-platformer/?stage=6) | 903.32 | 9 | 400 | Scarab | 105.08 | 87.56 | 75.05 |
+| 7 | [Canopy Falls](https://cdmichaelb.github.io/n64-platformer/?stage=7) | 1129.15 | 11 | 500 | Coconut | 131.28 | 109.40 | 93.77 |
+| 8 | [Confetti Cake](https://cdmichaelb.github.io/n64-platformer/?stage=8) | 1411.44 | 14 | 625 | Cupcake | 152.82 | 127.35 | 109.15 |
+| 9 | [Moonlit Manor](https://cdmichaelb.github.io/n64-platformer/?stage=9) | 1764.3 | 18 | 780 | Pumpkin | 204.28 | 170.24 | 145.92 |
+| 10 | [Starbound Station](https://cdmichaelb.github.io/n64-platformer/?stage=10) | 2205.37 | 23 | 975 | Saucer | 235.98 | 196.65 | 168.56 |
+| 11 | [Windmill Ridge](https://cdmichaelb.github.io/n64-platformer/?stage=11) | 2444 | 25 | 1100 | Hay bale | 277.77 | 231.48 | 198.41 |
+| 12 | [Lantern Market](https://cdmichaelb.github.io/n64-platformer/?stage=12) | 2632 | 27 | 1175 | Teapot | 273.44 | 227.87 | 195.32 |
+| 13 | [Coral Cathedral](https://cdmichaelb.github.io/n64-platformer/?stage=13) | 2820 | 29 | 1250 | Urchin | 323.15 | 269.29 | 230.82 |
+| 14 | [Clockwork Spire](https://cdmichaelb.github.io/n64-platformer/?stage=14) | 3008 | 31 | 1350 | Gear | 332.74 | 277.28 | 237.67 |
+| 15 | [Dragon Crown](https://cdmichaelb.github.io/n64-platformer/?stage=15) | 3196 | 33 | 1450 | Dragon egg | 350.64 | 292.20 | 250.46 |
+| 16 | [Little-Big Picnic](https://cdmichaelb.github.io/n64-platformer/?stage=16) | 1692 | 17 | 750 | Acorn | 187.41 | 156.17 | 133.86 |
 
 ## Route tips
 
@@ -57,7 +67,7 @@ Stage 3 takes Pip above a neon city. Run over the mint arrows to shoot across ga
 
 In Stage 4, blue ice lets you build speed and coast. Steer against the slide to brake or land on snow for a quick stop. Jump into the pink snowflakes to cross the ravines. Follow [Ribbons of Snow](bank/frost.wav) from the village to the northern lights.
 
-In Stage 5, **dash as you land** on the [orange ledges](docs/cinder-crust.png), then jump from the edge. They drop after 0.45 seconds on Normal or 0.375 seconds on Hard. After the second kite, dash across the shelf, jump twice and dash again in midair to clear the long gap. Dark basalt holds firm. Catch the steam jets and follow the turquoise updrafts across the lava. [Fire on the Rim](bank/cinder.wav) builds from a brass call to a drum and string finale.
+In Stage 5, **dash as you land** on the [orange ledges](docs/cinder-crust.png), then jump from the edge. They drop after 0.45 seconds on Normal, 0.375 seconds on Hard and about 0.32 seconds on Very Hard. After the second kite, dash across the shelf, jump twice and dash again in midair to clear the long gap. Dark basalt holds firm. Catch the steam jets and follow the turquoise updrafts across the lava. [Fire on the Rim](bank/cinder.wav) builds from a brass call to a drum and string finale.
 
 In Stage 6, follow the coins through five sandstorms. Gold springs launch Pip off the sandstone terraces. Jump into the turquoise whirlwinds to cross ravines and dodge the jeweled scarabs above the red targets. At each wide canyon, take off near the edge, jump again and **dash as you descend**. Ride all three whirlwinds near the last pyramid and jump once more to reach the final kite. [Race the Mirage](bank/desert.wav) accompanies the run from the oasis to sunset.
 
@@ -86,9 +96,11 @@ In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from s
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
 | Skip opening movie | Esc, Space or Enter | A or Start |
+| Choose a title screen option | Up / down arrows, then Enter or Space | Left stick or D-pad up / down, then A |
+| Open the map with Start selected | Enter or Space | A or Start |
 | Choose an island and play | Left / right arrows, then Space or Enter | Left stick or D-pad, then A |
-| Start a stage directly | 1–9, 0, Shift+1 through Shift+6 | Choose an island with the D-pad and press A |
-| Toggle difficulty on the map | H | Y |
+| Start an unlocked stage directly | 1–9, 0 for Stage 10, Shift+1 through Shift+6 for Stages 11–16 | Choose an island with the D-pad and press A |
+| Cycle difficulty on the map | H | Y |
 | Move | A / D or left / right arrows | Left stick or D-pad |
 | Jump | Space, W or up arrow | A |
 | Double jump | Press jump again in midair | A again |
@@ -97,7 +109,7 @@ In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from s
 | Mute | M | Speaker button on screen |
 | Restart | R | Restart stage in pause menu |
 
-Hold jump for height. A dash recharges on landing. On touchscreens the controls appear along the lower edge. Landscape gives the longest view ahead. Use the on-screen sliders with touch, pointer or keyboard. The local browser profile stores master, music, effects, ambience, voice, captions, mute, reduced motion and separate best times and high scores for each stage when storage is available.
+Hold jump for height. A dash recharges on landing. On touchscreens the controls appear along the lower edge. Landscape gives the longest view ahead. Use the on-screen sliders with touch, pointer or keyboard. When local storage is available, your browser remembers map progress, including **Unlock all**, along with difficulty, sound settings, captions, reduced motion and stage records.
 
 ## Browser build
 
@@ -111,11 +123,11 @@ npm run pages
 npm run test:pages -- --local
 ```
 
-Serve `output/pages/` over HTTP. The smoke test needs Chrome and also accepts a deployed URL in place of `--local`. It watches the opening movie through to the map, then checks all 16 stages, both music layers, controls, rendering and scoring.
+Serve `output/pages/` over HTTP. The smoke test needs Chrome and also accepts a deployed URL in place of `--local`. It watches the opening movie through to the title screen, opens the map and checks all 16 stages, both music layers, controls, rendering and scoring.
 
 ## Offline build and development
 
-Install Node.js 22 and FFmpeg with libmp3lame. Run `npm ci` and `npm run build` to create **output/Kitewake.html**. The build also creates `Kitewake-Stage-2.html` through `Kitewake-Stage-16.html`, each with the corresponding island selected. FFmpeg compresses only the music to MP3 in the offline game. Effects and voices keep their original PCM samples.
+Install Node.js 22 and FFmpeg with libmp3lame. Run `npm ci` and `npm run build` to create **output/Kitewake.html**. The build also creates `Kitewake-Stage-2.html` through `Kitewake-Stage-16.html`. Each file selects its island if unlocked, otherwise the furthest available island. FFmpeg compresses only the music to MP3 in the offline game. Effects and voices keep their original PCM samples.
 
 Run `python tools/package.py` after building to create **output/Kitewake-Stages-1-16.zip** with the game, play guide, stage plan, soundtrack and listening reels. The archive needs only one HTML file for all 16 courses.
 
@@ -172,6 +184,10 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | [game/course-data.js](game/course-data.js), [game/ridge-stage.js](game/ridge-stage.js), [game/lantern-stage.js](game/lantern-stage.js), [game/reef-stage.js](game/reef-stage.js), [game/clock-stage.js](game/clock-stage.js), [game/dragon-stage.js](game/dragon-stage.js), [game/picnic-stage.js](game/picnic-stage.js) | Routes, lifts, gold coin arcs and gameplay tips for Stages 11–16 |
 | [game/nearby.js](game/nearby.js) | Finds nearby platforms and pickups for collision checks |
 | [game/main.js](game/main.js), [game/view.js](game/view.js) | Input, HUD, game states, follow camera and rendering |
+| [game/intro.js](game/intro.js), [game/intro-music.js](game/intro-music.js), [game/title-music.js](game/title-music.js) | Opening movie, its score and the title screen theme |
+| [game/difficulty.js](game/difficulty.js) | Speed and record storage for each difficulty, including support for older saves |
+| [game/progress.js](game/progress.js) | Stage unlocks from saved records and progress reset |
+| [game/map-storm.js](game/map-storm.js) | Moving cloud banks, lightning and the clearings around explored islands |
 | [game/world-map.js](game/world-map.js), [game/map-sea.js](game/map-sea.js), [game/map-wilds.js](game/map-wilds.js), [game/map-skyline.js](game/map-skyline.js) | World map layout, island models, ocean and route. Add each new course's miniature to `islands` in stage order. The map spaces the stops and generates the path and buttons from the course count. |
 | [game/hazards.js](game/hazards.js), [game/projectile.js](game/projectile.js) | Falling hazards, timing, collisions, warning markers and rendering |
 | [game/hero.js](game/hero.js), [game/props.js](game/props.js) | Character rig, poses and interactive scenery |

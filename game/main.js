@@ -1,9 +1,13 @@
-import {Run,HARD_SPEED,COIN_POINTS,KITE_POINTS} from './run.js';
+import {Run,COIN_POINTS,KITE_POINTS} from './run.js';
+import {difficulties,savedDifficulty} from './difficulty.js';
 import {Sound} from './sound.js';
 import {view} from './view.js';
 import {createWorldMap} from './world-map.js';
+import {recordKeys,unlockedThrough,exploredThrough,clearProgress} from './progress.js';
 import {createIntro,introDuration} from './intro.js';
 import {playIntroMusic} from './intro-music.js';
+import {createTitle} from './title.js';
+import {playTitleMusic} from './title-music.js';
 import {bay} from './stage.js';
 import {jungle} from './jungle-stage.js';
 import {cake} from './cake-stage.js';
@@ -26,6 +30,9 @@ const qa=window.__kitewakeTest;
 const scene=view();
 let prefs={};
 try {prefs=JSON.parse(localStorage.getItem('kitewake.1'))||{};} catch {}
+prefs.difficulty=savedDifficulty(prefs);
+delete prefs.hard;
+const difficultyIds=Object.keys(difficulties);
 const audio=new Sound(prefs.audio, (text,speaker)=>{
   $('dispatch').dataset.speaker=text ? speaker : '';
   $('speaker').textContent=text ? (speaker==='pip' ? 'Pip' : 'Dispatch') : '';
@@ -40,8 +47,6 @@ const clock=t=>{
   return Math.floor(ticks/6000)+':'+((ticks%6000)/100).toFixed(2).padStart(5,'0');
 };
 const stages=[bay,hollow,neon,frost,cinder,desert,jungle,cake,haunt,orbit,ridge,lantern,reef,spire,dragon,picnic];
-const recordKeys=['best','hollowBest','neonBest','frostBest','cinderBest','desertBest','jungleBest',
-  'cakeBest','hauntBest','orbitBest','ridgeBest','lanternBest','reefBest','clockBest','dragonBest','picnicBest'];
 const icons=['play','mushroom','bolt','snowflake','volcano','pyramid','palm','cake','ghost','planet',
   'flower','lantern','shell','timepiece','crown','melon'];
 const particleEffects=new Map([
@@ -56,8 +61,13 @@ const particleEffects=new Map([
 ]);
 const points=new Intl.NumberFormat('en-US');
 const map=createWorldMap(stages);
-let stage=stages[Number(document.body.dataset.stage)-1]??bay;
-let mode='title',run,winTime=0,noticeTime=0,device='keyboard';
+let unlocked=unlockedThrough(prefs);
+// A stage link selects an island on the same route as the map controls.
+let stage=stages[Math.min(Number(document.body.dataset.stage),unlocked)-1]??bay;
+let mode='title',settingsFrom,run,winTime=0,noticeTime=0,device='keyboard';
+let titleScene,stopTitle,stopMusic,intro,lastIntroFrame,introTime;
+const onTitle=()=>mode==='title' || (mode==='settings' && settingsFrom==='title');
+const mixMode=()=>onTitle()?'title':mode;
 const keys=new Set(), touch=new Set();
 let jump=false,dash=false;
 function say(msg,seconds=1.1) {
@@ -80,12 +90,14 @@ function emit(type,x,y,strength) {
   if (type==='win') {
     winTime=0;
     const key=recordKeys[stage.id-1];
-    const records=run.speed>1 ? (prefs.hardBests??={}) : prefs;
+    const group=run.difficulty.records;
+    const records=group ? (prefs[group]??={}) : prefs;
     const record=!records[key] || run.elapsed<records[key];
     if(record) records[key]=run.elapsed;
     const scores=records.highScores??={};
     const high=run.score>(scores[stage.id]??0);
     if(high) scores[stage.id]=run.score;
+    unlocked=unlockedThrough(prefs);
     save();
     $('coinTally').textContent=run.rings+' / '+stage.rings.length;
     $('kiteTally').textContent=run.kites+' / 3';
@@ -99,17 +111,22 @@ function emit(type,x,y,strength) {
   qa?.event?.(type,x,y);
 }
 function reset() {
-  const hard=prefs.hard===true;
-  run=new Run(emit,stage,hard);
-  document.body.dataset.difficulty=hard?'hard':'normal';
-  $('normal').setAttribute('aria-pressed',String(!hard));
-  $('hard').setAttribute('aria-pressed',String(hard));
+  run=new Run(emit,stage,prefs.difficulty);
+  const {label,records}=run.difficulty;
+  document.body.dataset.difficulty=prefs.difficulty;
+  for(const id of difficultyIds)$(id).setAttribute('aria-pressed',String(id===prefs.difficulty));
+  $('hardTag').textContent=label;
   audio.select(stage);
   document.body.dataset.stage=String(stage.id);
   document.title='Kitewake · '+stage.name;
-  $('stageResult').textContent='STAGE '+stage.id+'  ·  '+stage.name.toUpperCase()+(hard?'  ·  HARD':'');
-  const best=(hard?prefs.hardBests:prefs)?.highScores?.[stage.id];
-  map.select(stage,best?'Best score  '+points.format(best):'');
+  $('stageResult').textContent='STAGE '+stage.id+'  ·  '+stage.name.toUpperCase()+(run.speed>1?'  ·  '+label.toUpperCase():'');
+  const best=(records?prefs[records]:prefs)?.highScores?.[stage.id];
+  const explored=exploredThrough(prefs,unlocked);
+  if(stage.id>explored){
+    prefs.explored=stage.id;
+    save();
+  }
+  map.select(stage,best?'Best score  '+points.format(best):'',unlocked,Math.max(stage.id,explored));
   const next=stages[stage.id];
   $('next').hidden=!next;
   if(next){
@@ -120,43 +137,60 @@ function reset() {
   scene.snap(0,0);
 }
 function state(next) {
+  closeDebug();
+  if(next==='settings')settingsFrom=mode;
   mode=document.body.dataset.mode=next;
+  if(stopTitle && !onTitle()){
+    stopTitle();
+    stopTitle=null;
+  }
+  document.title=onTitle()||mode==='intro'?'Kitewake':'Kitewake · '+stage.name;
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   keys.clear(); touch.clear();
   for(const b of $('touch').children) b.classList.remove('active');
   jump=dash=false;
-  $('menuTitle').textContent=next==='settings'?'Settings':'Stage '+stage.id+' paused'+(run.speed>1?' · Hard':'');
+  $('menuTitle').textContent=next==='settings'?'Settings':'Stage '+stage.id+' paused'+(run.speed>1?' · '+run.difficulty.label:'');
   $('resume').textContent=next==='settings'?'Done':'Resume';
   document.querySelector('.controls').innerHTML=device==='touch'
     ? 'Tap <b>Jump</b> again in the air for a double jump.'
     : device==='pad' ? '<b>Move</b> Stick &nbsp; <b>Jump twice</b> A &nbsp; <b>Dash</b> X'
     : '<b>Move</b> A / D &nbsp; <b>Jump twice</b> Space &nbsp; <b>Dash</b> Shift';
-  audio.update(run,mode);
+  audio.update(run,mixMode());
+  refreshSound();
 }
-function difficulty(hard) {
-  if (mode!=='title') return;
+function setDifficulty(id) {
+  if (mode!=='map') return;
   if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
-  if (hard===(prefs.hard===true)) return;
-  prefs.hard=hard;
+  if (id===prefs.difficulty) return;
+  prefs.difficulty=id;
   reset();
   save();
   audio.play('click');
 }
-$('speedBonus').textContent='+'+Math.round((HARD_SPEED-1)*100)+'%';
-$('normal').onclick=()=>difficulty(false);
-$('hard').onclick=()=>difficulty(true);
+function cycleDifficulty(){
+  const next=(difficultyIds.indexOf(prefs.difficulty)+1)%difficultyIds.length;
+  setDifficulty(difficultyIds[next]);
+}
+for(const id of difficultyIds){
+  const button=$(id),{label,speed}=difficulties[id];
+  const bonus=button.querySelector('.speedBonus');
+  if(bonus)bonus.textContent='+'+Math.round((speed-1)*100)+'%';
+  button.title=label+' · '+(bonus?bonus.textContent+' speed':'Standard speed')+' (H to cycle)';
+  button.onclick=()=>setDifficulty(id);
+}
 
 function choose(direction) {
   preview(stages[stage.id-1+direction]??stage);
 }
 function preview(target) {
-  if (mode!=='title' || stage===target) return;
+  if (mode!=='map' || stage===target || target.id>unlocked || !$('debugPanel').hidden) return;
   if($('choice').contains(document.activeElement) && document.activeElement!==map.choices[target.id-1])
     document.activeElement.blur();
   stage=target;
   reset();
 }
 function begin(target=stage){
+  if(target.id>unlocked)return;
   stage=target;
   reset();
   audio.unlock();
@@ -167,17 +201,20 @@ function begin(target=stage){
 function pause(){
   if(mode==='won'||run.player.won) return;
   audio.unlock();
-  if(mode==='run' || mode==='title') {
+  if(mode==='run' || mode==='map' || mode==='title') {
     state(mode==='run'?'paused':'settings');
     audio.play('open');
   } else {
-    state(mode==='paused'?'run':'title');
+    state(mode==='paused'?'run':settingsFrom);
     audio.play('click');
   }
 }
+function soundBlocked(){
+  return (mode==='intro'||onTitle()) && !audio.config.muted && audio.ctx?.state!=='running';
+}
 function toggle() {
   $('sound').blur();
-  const blocked=mode==='intro' && audio.ctx?.state!=='running';
+  const blocked=soundBlocked();
   audio.unlock();
   audio.config.muted=!blocked && !audio.config.muted;
   audio.volume(); audio.play('click');
@@ -185,20 +222,85 @@ function toggle() {
   save();
 }
 function refreshSound() {
-  const blocked=mode==='intro' && !audio.config.muted && audio.ctx?.state!=='running';
+  const blocked=soundBlocked();
   const button=$('sound');
   button.toggleAttribute('data-blocked',blocked);
   button.setAttribute('aria-label',blocked?'Enable sound':'Toggle sound');
   button.querySelector('use').setAttribute('href',audio.config.muted||blocked?'#mute':'#volume');
   button.setAttribute('aria-pressed',String(audio.config.muted));
 }
-reset();
-// Only a new document plays the opening. Retries and trips back to the
-// map never allocate it, and reduced motion goes straight to the map.
-let intro=reduced?null:createIntro(),introTime=0,lastIntroFrame,stopMusic;
-state(intro?'intro':'title');
-if(intro && !audio.config.muted)audio.unlock();
-refreshSound();
+function closeDebug(){
+  $('debugPanel').hidden=true;
+  $('debugToggle').setAttribute('aria-expanded','false');
+  $('debugActions').hidden=false;
+  $('resetPrompt').hidden=true;
+}
+$('debugToggle').onclick=()=>{
+  if(!$('debugPanel').hidden){closeDebug();return;}
+  $('debugPanel').hidden=false;
+  $('debugToggle').setAttribute('aria-expanded','true');
+  $('openCount').textContent=unlocked+' / '+stages.length+' open';
+};
+function applyProgress(){
+  closeDebug();
+  unlocked=unlockedThrough(prefs);
+  if(stage.id>unlocked)stage=bay;
+  save();
+  reset();
+  audio.play('click');
+}
+$('unlockAll').onclick=()=>{
+  prefs.unlockAll=true;
+  applyProgress();
+};
+$('resetAll').onclick=()=>{
+  $('debugActions').hidden=true;
+  $('resetPrompt').hidden=false;
+  $('cancelReset').focus();
+};
+$('cancelReset').onclick=()=>{
+  $('resetPrompt').hidden=true;
+  $('debugActions').hidden=false;
+  $('resetAll').focus();
+};
+$('confirmReset').onclick=()=>{
+  clearProgress(prefs);
+  applyProgress();
+};
+addEventListener('pointerdown',e=>{
+  if(!$('debugPanel').hidden && !$('debug').contains(e.target))closeDebug();
+});
+addEventListener('focusin',e=>{
+  if(!$('debugPanel').hidden && !$('debug').contains(e.target))closeDebug();
+});
+const titleButtons=[$('startGame'),$('replayIntro'),$('titleSettings')];
+const titleIndex=()=>Math.max(0,titleButtons.indexOf(document.activeElement));
+function chooseTitle(direction){
+  audio.unlock();
+  titleButtons[(titleIndex()+direction+titleButtons.length)%titleButtons.length].focus();
+  audio.play('click');
+}
+$('startGame').onclick=()=>{
+  audio.unlock();
+  state('map');
+  audio.play('open');
+};
+$('backToTitle').onclick=()=>{
+  audio.unlock();
+  state('title');
+  audio.play('click');
+};
+$('titleSettings').onclick=pause;
+$('replayIntro').onclick=startIntro;
+function startIntro(){
+  intro=createIntro();
+  introTime=0;
+  lastIntroFrame=undefined;
+  $('introLogo').style.opacity=0;
+  $('introFade').style.opacity=0;
+  state('intro');
+  if(!audio.config.muted)audio.unlock();
+}
 function finishIntro(){
   if(!intro)return;
   stopMusic?.();
@@ -207,7 +309,20 @@ function finishIntro(){
   intro=null;
   state('title');
   $('introFade').style.opacity=0;
-  refreshSound();
+  if(!audio.config.muted)audio.unlock();
+}
+reset();
+// Remember the first launch even if the player skips, reloads mid-movie
+// or uses reduced motion. Replay is always an explicit choice.
+const firstLaunch=prefs.introSeen!==true;
+if(firstLaunch){
+  prefs.introSeen=true;
+  save();
+}
+if(firstLaunch && !reduced)startIntro();
+else {
+  state('title');
+  if(!audio.config.muted)audio.unlock();
 }
 function playIntro(now,dt){
   if(document.hidden)return;
@@ -260,13 +375,13 @@ for(const [i,button] of map.choices.entries()) {
 for(const [id,offset] of [['previousStage',-1],['followingStage',1]]){
   $(id).onclick=e=>{
     if(e.detail)e.currentTarget.blur();
-    preview(stages[(stage.id-1+offset+stages.length)%stages.length]);
+    preview(stages[(stage.id-1+offset+unlocked)%unlocked]);
   };
 }
 $('playStage').onclick=()=>begin();
 $('again').onclick=$('restart').onclick=()=>begin();
 $('next').onclick=()=>begin(stages[stage.id]);
-$('select').onclick=$('home').onclick=()=>{reset();state('title');audio.play('click');};
+$('select').onclick=$('home').onclick=()=>{reset();state('map');audio.play('click');};
 function confirmStage() {
   begin(mode==='won'?stages[stage.id]:stage);
 }
@@ -281,20 +396,39 @@ addEventListener('keydown',e=>{
     }
     return;
   }
-  if(k==='Escape'||k==='KeyP') {if(!e.repeat)pause();return;}
-  if(k==='KeyH' && mode==='title') {
-    device='keyboard';
-    if(!e.repeat)difficulty(!prefs.hard);
+  if(!$('debugPanel').hidden){
+    if(k==='Escape'){
+      e.preventDefault();
+      closeDebug();
+      $('debugToggle').focus();
+    }
     return;
   }
-  if((mode==='title'||mode==='won') && /^Digit[0-9]$/.test(k)){
+  if(k==='Escape'||k==='KeyP') {if(!e.repeat)pause();return;}
+  if(mode==='title'){
+    device='keyboard';
+    if(k==='ArrowUp'||k==='ArrowDown'){
+      e.preventDefault();
+      if(!e.repeat)chooseTitle(k==='ArrowUp'?-1:1);
+    } else if((k==='Space'||k==='Enter') && e.target!==$('sound')){
+      e.preventDefault();
+      if(!e.repeat)titleButtons[titleIndex()].click();
+    }
+    return;
+  }
+  if(k==='KeyH' && mode==='map') {
+    device='keyboard';
+    if(!e.repeat)cycleDifficulty();
+    return;
+  }
+  if((mode==='map'||mode==='won') && /^Digit[0-9]$/.test(k)){
     const digit=Number(k.at(-1));
     const id=e.shiftKey && digit>=1 && stages[9+digit]?10+digit:digit||10;
     const target=stages[id-1];
     if(!e.repeat && target)begin(target);
     return;
   }
-  if (mode==='title' && (k==='KeyA'||k==='KeyD'||k==='ArrowLeft'||k==='ArrowRight')){
+  if (mode==='map' && (k==='KeyA'||k==='KeyD'||k==='ArrowLeft'||k==='ArrowRight')){
     e.preventDefault();
     device='keyboard';
     if(!e.repeat) {
@@ -307,7 +441,7 @@ addEventListener('keydown',e=>{
   device='keyboard';
   if(k==='Space'||k.startsWith('Arrow')) e.preventDefault();
   if(e.repeat) return;
-  if(mode==='title'||mode==='won') {
+  if(mode==='map'||mode==='won') {
     if(k==='Space'||k==='Enter') confirmStage();
     return;
   }
@@ -341,30 +475,50 @@ for(const b of $('touch').children){
 }
 addEventListener('pointerdown',e=>{
   if (e.pointerType==='touch') device='touch';
+  if(soundBlocked() && !$('sound').contains(e.target))audio.unlock();
 });
-let padJump=false,padDash=false,padPause=false,padDifficulty=false,stick=0;
+let padJump=false,padDash=false,padPause=false,padDifficulty=false,padBack=false,stick=0,vertical=0;
 function gamepad() {
   const pad=navigator.getGamepads?.()[0];
-  if (!pad) {stick=0;padJump=padDash=padPause=padDifficulty=false;return;}
+  if (!pad) {stick=vertical=0;padJump=padDash=padPause=padDifficulty=padBack=false;return;}
   const down=i=>!!pad.buttons[i]?.pressed;
   const a=down(0),b=down(2)||down(5),menu=down(9);
-  const oldStick=stick;
+  const back=down(1)&&!padBack;
+  padBack=down(1);
+  const oldStick=stick,oldVertical=vertical;
+  vertical=down(12)?-1:down(13)?1:Math.abs(pad.axes[1])>.5?Math.sign(pad.axes[1]):0;
   stick=down(14)?-1:down(15)?1:Math.abs(pad.axes[0])>.18?pad.axes[0]:0;
-  if(a||b||menu||stick||down(3)) device='pad';
+  if(a||b||menu||stick||vertical||down(3)) device='pad';
+  if(mode==='title'){
+    if(vertical && oldVertical!==vertical)chooseTitle(vertical);
+    if(menu&&!padPause)$('startGame').click();
+    else if(a&&!padJump)titleButtons[titleIndex()].click();
+    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
+    return;
+  }
   if(mode==='intro'){
     if((a&&!padJump)||(menu&&!padPause))finishIntro();
     padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
     return;
   }
-  if(mode==='title' && down(3) && !padDifficulty) difficulty(!prefs.hard);
+  if(!$('debugPanel').hidden){
+    if((menu&&!padPause) || back)closeDebug();
+    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
+    return;
+  }
+  if(mode==='map' && down(3) && !padDifficulty) cycleDifficulty();
   padDifficulty=down(3);
   if(a&&!padJump) {
-    if(mode==='title'||mode==='won') confirmStage();
+    if(mode==='map'||mode==='won') confirmStage();
     else if(mode==='run') jump=true;
     else pause();
   }
-  if(mode==='title' && Math.abs(stick)>.5 && oldStick*Math.sign(stick)<=.5) choose(Math.sign(stick));
-  if(mode==='paused' && down(1)) $('select').click();
+  if(mode==='map' && Math.abs(stick)>.5 && oldStick*Math.sign(stick)<=.5) choose(Math.sign(stick));
+  if(back){
+    if(mode==='paused')$('select').click();
+    else if(mode==='settings')pause();
+    else if(mode==='map')$('backToTitle').click();
+  }
   if(b&&!padDash && mode==='run') dash=true;
   if(menu&&!padPause) pause();
   padJump=a; padDash=b; padPause=menu;
@@ -485,8 +639,15 @@ function frame(now) {
     if(hint!==lastHint){$('hint').innerHTML=lastHint=hint;$('hint').classList.toggle('show',!!hint);}
     if(run.player.won && (winTime+=dt)>1.48) state('won');
   }
-  audio.update(run,mode);
-  if(mode==='title') map.draw(scene.renderer,dt,reduced,device);
+  audio.update(run,mixMode());
+  if(onTitle()){
+    if(!stopTitle && !audio.config.muted && audio.ctx?.state==='running'){
+      stopTitle=playTitleMusic(audio);
+      refreshSound();
+    }
+    titleScene??=createTitle();
+    titleScene.draw(scene.renderer,reduced?0:dt);
+  } else if(mode==='map') map.draw(scene.renderer,dt,reduced,device);
   else if(mode==='run'||mode==='won') scene.draw(mode==='run'?dt*run.speed:dt,run,reduced);
   qa?.frame?.(run,mode,audio,scene);
   requestAnimationFrame(frame);

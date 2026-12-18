@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
+import {openMap,unlockAll} from './map-controls.js';
 
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 try {
@@ -26,10 +27,6 @@ try {
       qa.captioned||=!!document.querySelector('#subtitle').textContent;
     }};
   });
-  const title=async()=>{
-    await page.click('#skipIntro');
-    await page.waitForFunction(()=>qa.mode==='title');
-  };
   const start=async id=>{
     await page.keyboard.press(id>10?'Shift+Digit'+(id-10):String(id%10));
     await page.waitForFunction(id=>qa.mode==='run' && qa.run.stage.id===id,id);
@@ -43,7 +40,8 @@ try {
   };
 
   await page.goto(pathToFileURL('output/Kitewake.html').href);
-  await title();
+  await openMap(page);
+  await unlockAll(page);
   await start(1);
   await speaking();
   assert.ok(await page.isVisible('#subtitle'));
@@ -53,7 +51,7 @@ try {
   // Reload for a fresh opening line each time, independent of retry cooldowns.
   for(const key of ['Escape','r','m']){
     await page.reload();
-    await title();
+    await openMap(page);
     await start(2);
     await speaking();
     assert.ok(await page.isVisible('#subtitle'));
@@ -64,7 +62,7 @@ try {
     if(key==='Escape'){
       await quiet('paused');
       await page.click('#select');
-      await quiet('title');
+      await quiet('map');
     } else {
       if(key==='m')assert.equal(await page.evaluate(()=>qa.audio.config.muted),true);
       if(key==='r')await page.waitForFunction(()=>qa.run!==qa.previous);
@@ -73,13 +71,13 @@ try {
   }
 
   await page.reload();
-  await title();
+  await openMap(page);
   await page.click('#settings');
   assert.equal(await page.locator('#mix input[type=range]').count(),5);
   await page.locator('#voice').fill('0');
   await page.uncheck('#captions');
   await page.reload();
-  await title();
+  await openMap(page);
   await page.click('#settings');
   assert.equal(await page.inputValue('#voice'),'0');
   assert.equal(await page.isChecked('#captions'),false);
@@ -92,7 +90,7 @@ try {
   // Verify that the new Voyage takes reach the output with all other
   // channels and captions off.
   await page.reload();
-  await title();
+  await openMap(page);
   await page.click('#settings');
   for(const id of ['score','effects','ambience'])await page.locator('#'+id).fill('0');
   await page.locator('#voice').fill('80');

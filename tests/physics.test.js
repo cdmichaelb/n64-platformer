@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Group, Matrix4, Vector3 } from 'three';
 import { Run } from '../game/run.js';
+import { difficulties } from '../game/difficulty.js';
 import { WARNING_TIME, IMPACT_TIME, updateProjectile } from '../game/hazards.js';
 import { createProjectile } from '../game/projectile.js';
 import { createPickups } from '../game/islands.js';
@@ -309,9 +310,9 @@ test('each stage shows its own falling object over the shared warning target',()
 });
 
 test('a coconut warns, falls, hits once and resets at the flag with pickups intact',()=>{
-  for (const hard of [false,true]) {
+  for (const difficulty of Object.keys(difficulties)) {
     const events=[];
-    const run=new Run((name,x)=>events.push([name,x]),bay,hard);
+    const run=new Run((name,x)=>events.push([name,x]),bay,difficulty);
     const drive=route(), flag=bay.flags[0], [,target]=bay.strikes[1];
     const p=run.player;
     for (let i=0;i<8/dt && run.checkpoint!==flag;i++) run.tick(dt,drive(run));
@@ -447,20 +448,23 @@ test('the city tunnels block outside traffic without muffling events on the same
   }
 });
 
-test('Hard advances 20% more physics time and counts real playing seconds', () => {
-  const run = new Run(()=>{},bay,true);
-  const input = ()=>({axis:0});
-  for (let n=0;n<60;n++) run.advance(1/60,input);
-  assert.ok(Math.abs(run.clock-1.2)<1e-6);
-  assert.ok(Math.abs(run.elapsed-1)<1e-6);
+test('Hard and Very Hard advance physics by 20% and 40% while counting playing seconds', () => {
+  for(const [difficulty,speed] of [['normal',1],['hard',1.2],['veryHard',1.4]]){
+    const run=new Run(()=>{},bay,difficulty);
+    const input=()=>({axis:0});
+    for(let n=0;n<60;n++)run.advance(1/60,input);
+    assert.equal(run.speed,speed);
+    assert.ok(Math.abs(run.clock-speed)<1e-6);
+    assert.ok(Math.abs(run.elapsed-1)<1e-6);
+  }
 });
 
 for(const [stage,routeForStage] of courses) {
-  test(stage.name+' Hard preserves jump arcs, all pickups and recovery across frame rates',()=>{
+  test(stage.name+' preserves jump arcs, all pickups and recovery at every speed and frame rate',()=>{
     for(const splash of [false,true]){
-      const play=(hard,hz)=>{
+      const play=(difficulty,hz)=>{
         const events=[];
-        const run=new Run((name,x,y)=>events.push([name,x,y]),stage,hard);
+        const run=new Run((name,x,y)=>events.push([name,x,y]),stage,difficulty);
         const input=routeForStage({splash});
         for(let n=0;n<hz*routeTimeout(stage) && !run.player.won;n++) run.advance(1/hz,input);
         assert.ok(run.player.won);
@@ -468,13 +472,15 @@ for(const [stage,routeForStage] of courses) {
         assert.equal(run.falls,Number(splash));
         return {events,elapsed:run.elapsed,score:run.score};
       };
-      const normal=play(false,60);
+      const normal=play('normal',60);
       for(const hz of [30,60,144]){
-        if(hz!==60)assert.deepEqual(play(false,hz),normal);
-        const hard=play(true,hz);
-        assert.ok(hard.score>normal.score);
+        if(hz!==60)assert.deepEqual(play('normal',hz),normal);
+        const hard=play('hard',hz),veryHard=play('veryHard',hz);
+        assert.ok(veryHard.score>hard.score && hard.score>normal.score);
         assert.deepEqual(hard.events,normal.events);
+        assert.deepEqual(veryHard.events,normal.events);
         assert.equal(hard.elapsed,normal.elapsed/1.2);
+        assert.equal(veryHard.elapsed,normal.elapsed/1.4);
       }
     }
   });
@@ -575,8 +581,8 @@ test('Canopy Falls crosses the jungle on water jets, springs and four airborne d
 });
 
 function checkGuideTrail(stage,driver) {
-  for(const hard of [false,true]) {
-    const run=new Run(()=>{},stage,hard),drive=driver();
+  for(const difficulty of Object.keys(difficulties)) {
+    const run=new Run(()=>{},stage,difficulty),drive=driver();
     const [,target]=stage.strikes[0];
     for(let i=0;i<4/dt && !run.falls;i++)
       run.tick(dt,run.player.x<target-.5?drive(run):{axis:0});
@@ -633,9 +639,9 @@ test('Cinderfall adds a quarter to Frostbell and keeps all seven checkpoints on 
 });
 
 test('the shelf cracks once, falls out from under Pip and rebuilds when clear',()=>{
-  for (const hard of [false,true]) {
+  for (const difficulty of Object.keys(difficulties)) {
     const events=[];
-    const run=new Run(type=>events.push(type),cinder,hard);
+    const run=new Run(type=>events.push(type),cinder,difficulty);
     const p=run.player, floor=cinder.floorAt(32);
     Object.assign(p,{floor,x:32,y:floor.top});
     const idle=()=>run.tick(dt,{axis:0});

@@ -153,20 +153,42 @@ with ZipFile(name, 'w', ZIP_DEFLATED, compresslevel=5) as z:
     z.writestr('Play guide.txt', """KITEWAKE    /    PLAY GUIDE
 
 Extract this folder and open Kitewake.html in Chrome. No installation or
-internet connection is needed. The opening movie lasts 30 seconds.
-Click or tap Skip intro, press Esc, Space or Enter, or use A or Start
-on a controller to skip it. Choose Enable sound if the movie starts
-quietly. Reduced motion skips the opening on future launches.
+internet connection is needed. The 30-second opening plays automatically
+on the first launch unless Reduced motion is on. Click or tap Skip intro,
+press Esc, Space or Enter, or use A or Start on a controller to skip it.
+With local storage available, later launches go to the title screen even
+if you skipped the movie or reset your progress.
 
-Click an island on the world map or use
-the arrow keys and Space to play. Press 1 through 9 for the first nine
-stages or 0 for Starbound Station. Hold Shift and press 1 through 6 to
-start stages 11 through 16.
+On the title screen, click or tap Start to open the world map. You can
+also press Enter or Space, or use A or Start on a controller. Use up and
+down to select Replay Intro or Settings. Replay Intro works even with
+Reduced motion on. Choose Enable sound if the game starts quietly.
+In Settings, the Music slider adjusts the title theme, Sails at Sunrise.
+Choose Done to return. On the map, choose Title screen to come back here.
 
-Select Normal or Hard at the top left before starting any stage.
-H on the keyboard or Y on the controller toggles difficulty on the map.
-Hard plays 20% faster. Fastest times and high scores are saved separately
-for each stage and difficulty.
+Start at Stage 1, Bellwind Bay. Dark storm clouds cover the rest of the
+map. Ring each bell to unlock the next island and reveal its nameplate.
+The clouds clear around each island when Pip first visits it.
+Lightning occasionally arcs between clouds or strikes the surface below.
+Reduced motion stops the clouds drifting and turns off lightning.
+
+Click or tap any unlocked island to play, or use the arrow keys and Space.
+For unlocked stages, press 1 through 9 for the first nine stages or 0
+for Starbound Station. Hold Shift and press 1 through 6 for stages 11
+through 16. Direct links also require the island to be unlocked.
+
+Choose Normal, Hard (+20% speed) or Very Hard (+40% speed) at the top left
+of the world map. Press H on the keyboard or Y on the controller to cycle
+through them. The timer measures actual playing time. Music and radio voices
+keep their usual pace. All three difficulties share island unlocks and
+keep separate best times and high scores for each stage.
+
+Open Debug at the bottom left of the map to use Unlock all or Reset all.
+Unlock all opens every island without awarding scores or times. Reset all
+asks for confirmation, then clears map progress, unlocks and records in
+all three modes. It keeps your difficulty, sound and accessibility settings.
+Your browser saves progress, including Unlock all, when local storage
+is available.
 
 Run with A and D or the arrow keys. Hold Space to jump higher and press it
 again in the air to double jump. Shift dashes. Springs launch automatically.
@@ -213,9 +235,9 @@ movement to brake. Ride the gold springs, jump again for the high kites
 and run through the floating snowflakes to gain height over the ravines.
 
 In Cinderfall Caldera, dash across each cracked orange shelf and jump
-from the edge. They drop after 0.45 seconds on Normal or 0.375 seconds
-on Hard. After the second kite, dash across the shelf, jump twice and
-dash in midair to clear the long gap.
+from the edge. They drop after 0.45 seconds on Normal, 0.375 seconds on
+Hard and about 0.32 seconds on Very Hard. After the second kite, dash
+across the shelf, jump twice and dash in midair to clear the long gap.
 Rest on dark basalt, ride steam vents and jump into turquoise updrafts.
 
 In Sunscar Sands, follow the coins through five sandstorms. Ride the
@@ -274,7 +296,7 @@ Uncheck Voice captions to hide their names and lines while keeping speech.
 On a standard controller use the left stick, A to jump, X to dash and
 Start to pause. Landscape works best with touch controls.
 
-The Audio folder contains all 16 original themes, the extra layers that build
+The Audio folder contains all 16 stage themes, the extra layers that build
 with speed, and reels of game sounds and dialogue. We generated both
 voices locally with Kokoro v1.0. Dispatch blends bm_george and bm_daniel.
 Pip blends am_fenrir and bm_fable.

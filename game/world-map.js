@@ -2,6 +2,7 @@ import * as T from 'three';
 import {createHero} from './hero.js';
 import {Batch,palm,lighthouse,cottage} from './scenery.js';
 import {ocean,route,openWater} from './map-sea.js';
+import {mapStorm} from './map-storm.js';
 import {sporelight,frostbell} from './map-wilds.js';
 import {sunscar} from './map-desert.js';
 import {canopyFalls} from './map-jungle.js';
@@ -74,7 +75,6 @@ function marker(scene,material) {
 function islandButton({id,name}) {
   const button=document.createElement('button');
   button.id=id===1?'start':'start'+id;
-  button.setAttribute('aria-label','Play Stage '+id+' · '+name);
   button.innerHTML=`<span class="islandLabel"><b>${id}</b><span>${name}</span></span>`;
   $('choice').append(button);
   return button;
@@ -87,6 +87,7 @@ export function createWorldMap(stages) {
   const material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   const centers=stages.map(()=>new T.Vector2());
   const {span,time}=ocean(scene,centers);
+  const storm=mapStorm(scene,centers,span,time);
   const surroundings=openWater(scene,material);
   const pip=marker(scene,material);
   const choices=stages.map(islandButton);
@@ -141,11 +142,21 @@ export function createWorldMap(stages) {
   addEventListener('resize',resize);
   resize();
 
-  let current,age=1;
-  function select(stage,record){
+  let current,age=1,explored,unlocked;
+  function select(stage,record,available,visited){
     if(current && current!==stage)age=0;
     current=stage;
-    choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(stage===stages[i])));
+    if(available!==unlocked) lastDevice=null;
+    unlocked=available;
+    explored=visited;
+    choices.forEach((button,i)=>{
+      const {id,name}=stages[i];
+      button.disabled=id>unlocked;
+      button.toggleAttribute('data-fog',id>explored);
+      button.setAttribute('aria-pressed',String(stage===stages[i]));
+      button.setAttribute('aria-label',button.disabled?'Stage '+id+' locked':'Play Stage '+id+' · '+name);
+    });
+    $('previousStage').disabled=$('followingStage').disabled=unlocked===1;
     $('stageName').textContent=stage.name;
     $('playStage').setAttribute('aria-label','Play '+stage.name);
     $('courseBest').textContent=record;
@@ -156,7 +167,9 @@ export function createWorldMap(stages) {
     const input=device==='pad'?'pad':coarse.matches?'touch':'keyboard';
     if(input!==lastDevice) {
       const pad=input==='pad';
-      $('prompt').innerHTML=input==='touch'?'Tap an island to play':
+      const play=input==='touch'?'Tap to play':`<kbd>${pad?'A':'Space'}</kbd> Play`;
+      $('prompt').innerHTML=unlocked===1?`<span>${play}</span><span>Ring the bell to unlock Stage 2</span>`:
+        input==='touch'?'Tap an island to play':
         `<span><kbd>←</kbd><kbd>→</kbd> Stage</span><span><kbd>${pad?'Y':'H'}</kbd> Difficulty</span><span><kbd>${pad?'A':'Space'}</kbd> Play</span>`;
       lastDevice=input;
     }
@@ -164,6 +177,7 @@ export function createWorldMap(stages) {
     age=reduced?1:age+dt;
     for(const stop of stops)stop.animate?.(time.value);
     surroundings.animate(time.value);
+    storm(dt,reduced,explored);
     pip(centers[current.id-1],time.value,reduced?0:dt,age);
     renderer.render(scene,camera);
   }

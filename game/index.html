@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Kitewake · Bellwind Bay</title>
+<title>Kitewake</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#113351">
 <link rel="icon" href="data:,">
@@ -114,6 +114,19 @@
   </button>
 </section>
 <div id="introFade"></div>
+<section id="titleScreen" aria-label="Title screen">
+  <svg id="titleLogo" viewBox="0 0 843 196" aria-label="Kitewake" role="img"><use href="#wordmark"/><use href="#glints"/></svg>
+  <div id="titleActions">
+    <button class="action" id="startGame"><svg aria-hidden="true"><use href="#play"/></svg>Start</button>
+    <button id="replayIntro">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M7 9a12 12 0 1 1-2 11M6 3v8h8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13 12v10l9-5Z" fill="currentColor"/>
+      </svg>Replay Intro
+    </button>
+    <button id="titleSettings"><svg aria-hidden="true"><use href="#tune"/></svg>Settings</button>
+  </div>
+</section>
 <div id="hud">
  <div class="pill"><svg><use href="#ring"/></svg><strong id="count">00</strong></div>
  <div class="pill"><svg><use href="#kite"/></svg><strong id="kites">0</strong><small>/ 3</small></div>
@@ -121,16 +134,23 @@
  <div class="pill" id="watch"><span id="hardTag">Hard</span><time id="time">0:00.00</time></div>
 </div>
 <div id="tools">
+ <button id="backToTitle" title="Title screen" aria-label="Title screen" class="round">
+   <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M2 14 14 3Q16 1 18 3L30 14Q32 17 28 17H26V27Q26 29 24 29H19V19H13V29H8Q6 29 6 27V17H4Q0 17 2 14"/></svg>
+ </button>
  <button title="Toggle sound (M)" aria-label="Toggle sound" id="sound" class="round"><svg><use href="#volume"/></svg></button>
  <button title="Settings" aria-label="Settings" id="settings" class="round"><svg><use href="#tune"/></svg></button>
  <button title="Pause (Esc)" aria-label="Pause" id="pauseBtn" class="round"><svg><use href="#pause"/></svg></button>
 </div>
 <section id="splash" aria-label="World map">
- <div id="difficulty" role="group" aria-label="Difficulty">
-  <button id="normal" aria-pressed="true" title="Normal speed">Normal</button>
-  <button id="hard" aria-pressed="false" title="Faster gameplay (H)" aria-keyshortcuts="H">
+ <div id="difficulty" role="group" aria-label="Difficulty" aria-keyshortcuts="H">
+  <button id="normal" aria-pressed="true">Normal</button>
+  <button id="hard" aria-pressed="false">
    <svg aria-hidden="true" viewBox="0 0 26 22"><path d="M1 2h8l6 9-6 9H1l6-9zm11 0h8l6 9-6 9h-8l6-9z" fill="currentColor"/></svg>
-   Hard <span id="speedBonus"></span>
+   Hard <span class="speedBonus"></span>
+  </button>
+  <button id="veryHard" aria-pressed="false">
+   <svg aria-hidden="true" viewBox="0 0 37 22"><path d="M1 2h8l6 9-6 9H1l6-9zm11 0h8l6 9-6 9h-8l6-9zm11 0h8l6 9-6 9h-8l6-9z" fill="currentColor"/></svg>
+   Very Hard <span class="speedBonus"></span>
   </button>
  </div>
  <h1 aria-label="Kitewake">
@@ -163,6 +183,39 @@
    <button class="round" id="followingStage" aria-label="Next stage"><svg viewBox="0 0 32 32"><path d="m12 6 10 10-10 10" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
    <div id="courseBest"></div>
    <div id="prompt"></div>
+ </div>
+ <div id="debug">
+   <button id="debugToggle" aria-expanded="false" aria-controls="debugPanel" aria-label="Debug" title="Debug">
+     <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+       <path d="m10 3 2 3m6-3-2 3M3 8l4 3m-5 5h5m-4 7 4-3M25 8l-4 3m5 5h-5m4 7-4-3"/>
+       <rect x="7" y="6" width="14" height="19" rx="7" fill="currentColor"/>
+       <path d="M7 12h14m-7 5v8" stroke="#102f50"/>
+     </svg>
+     <span>Debug</span>
+   </button>
+   <section id="debugPanel" aria-label="Debug controls" hidden>
+     <div id="debugActions">
+       <h2>Stages <span id="openCount"></span></h2>
+       <button id="unlockAll">
+         <svg aria-hidden="true" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+           <path d="M6 12V8a6 6 0 0 1 12 0"/><rect x="3" y="12" width="18" height="12" rx="3"/><path d="M12 17v2"/>
+         </svg>Unlock all
+       </button>
+       <button id="resetAll">
+         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+           <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>
+         </svg>Reset all
+       </button>
+     </div>
+     <div id="resetPrompt" hidden>
+       <h2>Reset progress?</h2>
+       <p id="resetInfo">This locks stages 2–16 and erases best times and scores on all difficulties.</p>
+       <div>
+         <button id="cancelReset">Cancel</button>
+         <button id="confirmReset" aria-describedby="resetInfo">Reset all</button>
+       </div>
+     </div>
+   </section>
  </div>
 </section>
 <div id="toast"></div>

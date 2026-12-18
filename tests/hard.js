@@ -3,7 +3,8 @@ import {chromium} from 'playwright-core';
 import {pathToFileURL} from 'node:url';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {HARD_SPEED} from '../game/run.js';
+import {difficulties} from '../game/difficulty.js';
+import {checkAccess,openMap,resetAll} from './map-controls.js';
 
 const chrome=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 try {
@@ -14,7 +15,7 @@ try {
   await page.addInitScript({content:route+';window.drive=route;'});
   await page.addInitScript(()=>{
     const key='kitewake.1';
-    if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({best:25}));
+    if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({best:25,hard:true}));
     window.pad=[];
     navigator.getGamepads=()=>[{axes:[0],buttons:Array.from({length:16},(_,i)=>({pressed:pad.includes(i)}))}];
     let previous, input, start;
@@ -35,59 +36,82 @@ try {
   });
   const state=mode=>page.waitForFunction(m=>window.qa?.mode===m,mode);
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')));
-  const isHard=()=>page.getAttribute('#hard','aria-pressed');
+  const selected=async id=>assert.equal(await page.locator('#difficulty [aria-pressed=true]').getAttribute('id'),id);
   await page.goto(pathToFileURL('output/Kitewake.html').href);
-  await page.tap('#skipIntro');
-  await state('title');
-  assert.equal(await isHard(),'false');
-  await page.tap('#hard');
-  assert.equal(await isHard(),'true');
-  await page.reload();
-  await page.tap('#skipIntro');
-  await state('title');
-  assert.equal(await isHard(),'true');
-  await page.keyboard.press('h');
-  assert.equal(await isHard(),'false');
-  await page.evaluate(()=>{window.pad=[3];});
-  await page.waitForFunction(()=>qa.run.speed>1);
-  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
-  assert.equal(await isHard(),'true');
-  await page.evaluate(()=>{window.pad=[];});
-  await page.keyboard.press('Space');
-  await state('run');
-  assert.ok(await page.isVisible('#hardTag'));
-  await page.keyboard.press('h');
-  await page.keyboard.press('Escape');
-  await state('paused');
-  assert.match(await page.textContent('#menuTitle'),/Hard/);
-  await page.click('#restart');
-  await state('run');
-  await state('won');
-  const {elapsed,clock,seconds,rings,kites}=await page.evaluate(()=>({
-    elapsed:qa.run.elapsed,clock:qa.run.clock,seconds:window.seconds,rings:qa.run.rings,kites:qa.run.kites
-  }));
-  assert.equal(rings,81);
-  assert.equal(kites,3);
-  assert.equal(elapsed,clock/HARD_SPEED);
-  assert.ok(Math.abs(seconds-elapsed)<.45,`elapsed ${elapsed}, browser ${seconds}`);
-  assert.match(await page.textContent('#stageResult'),/HARD/);
-  assert.ok((await page.textContent('#record')).startsWith('0:'+elapsed.toFixed(2)));
+  await openMap(page);
+  await selected('hard'); // Older saves used a boolean.
+  await checkAccess(page,2); // The existing Normal best counts as a Stage 1 win.
+  await page.tap('#normal');
+  const pressY=()=>page.evaluate(async()=>{
+    window.pad=[3];
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame); // Holding Y must only advance once.
+    window.pad=[];
+    await new Promise(requestAnimationFrame);
+  });
+  for(const cycle of [()=>page.keyboard.press('h'),pressY]){
+    for(const id of ['hard','veryHard','normal']){
+      await cycle();
+      await selected(id);
+    }
+  }
+  const records={};
+  for(const [id,label] of [['hard','Hard'],['veryHard','Very Hard']]){
+    const {speed}=difficulties[id];
+    await page.tap('#'+id);
+    await selected(id);
+    assert.equal((await saved()).difficulty,id);
+    await page.reload();
+    await openMap(page);
+    await selected(id);
+    await checkAccess(page,2);
+    await page.keyboard.press('Space');
+    await state('run');
+    assert.ok(await page.isVisible('#hardTag'));
+    assert.equal(await page.textContent('#hardTag'),label);
+    await page.keyboard.press('h');
+    await page.keyboard.press('Escape');
+    await state('paused');
+    assert.ok((await page.textContent('#menuTitle')).endsWith(label));
+    await page.click('#restart');
+    await state('run');
+    await state('won');
+    const {elapsed,clock,seconds,rings,kites,score}=await page.evaluate(() => ({
+      elapsed:qa.run.elapsed,clock:qa.run.clock,seconds:window.seconds,
+      rings:qa.run.rings,kites:qa.run.kites,score:qa.run.score
+    }));
+    assert.equal(rings,81);
+    assert.equal(kites,3);
+    assert.equal(elapsed,clock/speed);
+    assert.ok(Math.abs(seconds-elapsed)<.45,`elapsed ${elapsed}, browser ${seconds}`);
+    assert.ok((await page.textContent('#stageResult')).endsWith(label.toUpperCase()));
+    assert.ok((await page.textContent('#record')).startsWith('0:'+elapsed.toFixed(2)));
+    assert.ok(score>15600);
+    records[id+'Bests']={best:elapsed,highScores:{1:score}};
+    await page.click('#next');
+    await state('run');
+    assert.equal(await page.evaluate(()=>qa.run.speed),speed);
+    await page.click('#pauseBtn');
+    await page.click('#select');
+    await selected(id);
+    console.log(label,{clock,elapsed,seconds});
+  }
+  await page.tap('#normal');
+  await selected('normal');
+  await page.waitForFunction(()=>qa.run.speed===1);
   const data=await saved();
+  assert.equal(data.difficulty,'normal');
   assert.equal(data.best,25);
   assert.equal(data.highScores,undefined);
-  assert.equal(data.hardBests.highScores[1],await page.evaluate(()=>qa.run.score));
-  assert.ok(data.hardBests.highScores[1]>15600);
-  assert.equal(data.hardBests.best,elapsed);
-  await page.click('#next');
-  await state('run');
-  assert.equal(await page.evaluate(()=>qa.run.speed),HARD_SPEED);
-  await page.click('#pauseBtn');
-  await page.click('#select');
-  await page.click('#normal');
-  assert.equal(await isHard(),'false');
-  await page.waitForFunction(()=>qa.run.speed===1);
-  assert.equal((await saved()).hard,false);
-  assert.equal((await saved()).hardBests.best,elapsed);
+  assert.deepEqual(data.hardBests,records.hardBests);
+  assert.deepEqual(data.veryHardBests,records.veryHardBests);
+  await checkAccess(page,2);
+  await resetAll(page);
+  const cleared=await saved();
+  assert.equal(cleared.introSeen,true);
+  assert.equal(cleared.best,undefined);
+  assert.equal(cleared.hardBests,undefined);
+  assert.equal(cleared.veryHardBests,undefined);
   assert.deepEqual(errors,[]);
-  console.log('Hard mode controls and records passed',{clock,elapsed,seconds});
+  console.log('Difficulty controls, real-time clocks, and independent records passed');
 } finally {await chrome.close();}

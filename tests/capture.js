@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+import {selectForCapture} from './map-controls.js';
 const courses=['','hollow','neon','frost','cinder','desert','jungle','cake','haunt','orbit',
   'ridge','lantern','reef','clock','dragon','picnic'];
 const landmarks={
@@ -59,7 +60,6 @@ try {
       event:(type,x,y)=>events.push([+(now()-start).toFixed(3),type,+x.toFixed(2),+y.toFixed(2)]),
       frame(run,mode,audio,scene) {
         window.currentX=run.player.x;
-        window.ready=mode==='title';
         if(!audio.ctx || window.report || (!start && mode!=='run'))return;
         if(!start) {
           start=now();
@@ -96,13 +96,10 @@ try {
     await page.addInitScript(()=>localStorage.setItem('kitewake.1',JSON.stringify({audio:{score:0,voice:0}})));
   }
   await page.goto(pathToFileURL('output/Kitewake'+(course?'-Stage-'+id:'')+'.html').href,{timeout:90000});
-  await page.click('#skipIntro');
-  await page.waitForFunction(()=>window.ready,null,{timeout:90000});
-  await page.evaluate(()=>document.fonts.ready);
-  assert.equal(await page.getAttribute('body','data-stage'),String(id));
+  await selectForCapture(page,id);
   if(course) await page.screenshot({path:'output/'+prefix+'title.png'});
   const download=page.waitForEvent('download',{timeout:id>=11?600000:id>=9?350000:cake?245000:jungle?225000:155000});
-  await page.keyboard.press('Space');
+  await page.click('#playStage');
   if (!process.argv.includes('--no-shots')) {
     const shots=landmarks[course]?[[.5,prefix+'start'],...landmarks[course].map(([x,label])=>[x,prefix+label])]:
       id===10?[[.5,'orbit-start'],[20.3,'orbit-saucer'],[26,'orbit-boost'],[44,'orbit-star'],

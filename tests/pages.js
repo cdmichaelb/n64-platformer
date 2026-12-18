@@ -2,6 +2,7 @@
 // Usage: node tests/pages.js https://cdmichaelb.github.io/n64-platformer/
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
+import {checkAccess,unlockAll} from './map-controls.js';
 
 const local=process.argv[2]==='--local';
 const url=local?'https://example.invalid/n64-platformer/':process.argv[2];
@@ -49,7 +50,7 @@ try {
     }};
   });
   const cold={timeout:180000};
-  const response=await page.goto(url,{waitUntil:'domcontentloaded',...cold});
+  const response=await page.goto(local?url+'?stage=16':url,{waitUntil:'domcontentloaded',...cold});
   assert.ok(response?.ok(),'Could not open '+url);
   await page.waitForFunction(()=>window.qa,null,cold);
   assert.equal(await page.evaluate(()=>qa.mode),'intro');
@@ -63,9 +64,21 @@ try {
   assert.equal(await page.evaluate(()=>qa.run.clock),0);
   assert.equal(await page.isVisible('#skipIntro'),false);
   assert.ok(await page.isVisible('#bay'));
-  assert.equal(await page.locator('#choice button').count(),16);
-  const initial=Number(new URL(url).searchParams.get('stage'))||1;
-  assert.equal(await page.evaluate(()=>qa.run.stage.id),initial);
+  assert.ok(await page.isVisible('#replayIntro'));
+  assert.ok(await page.isVisible('#titleSettings'));
+  assert.equal(await page.isVisible('#choice'),false);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')).introSeen),true);
+  if(local){
+    await page.reload({waitUntil:'domcontentloaded',...cold});
+    await page.waitForFunction(()=>window.qa,null,cold);
+    assert.equal(await page.evaluate(()=>qa.mode),'title');
+    assert.equal(await page.evaluate(()=>qa.intro.start),null,'A completed intro stays skipped on reload');
+  }
+  await page.click('#startGame');
+  await page.waitForFunction(()=>qa.mode==='map');
+  await checkAccess(page,1);
+  assert.equal(await page.evaluate(()=>qa.run.stage.id),1,'A fresh profile cannot skip ahead via ?stage=');
+  await unlockAll(page);
   for(let id=1;id<=16;id++){
     await page.click(id===1?'#start':'#start'+id);
     await page.waitForFunction(id=>{
@@ -93,7 +106,7 @@ try {
     console.log(result);
     await page.keyboard.press('Escape');
     await page.click('#select');
-    await page.waitForFunction(()=>qa.mode==='title');
+    await page.waitForFunction(()=>qa.mode==='map');
   }
   assert.deepEqual(errors,[]);
   console.log('Hosted game passed rendering, audio, controls and scoring checks at',page.url());

@@ -6,6 +6,12 @@ Leap from a wharf, skim over the water and ring the great bell before the last f
 
 This is a 2.5D platformer with a side-on path through a 3D world. Bright polygon silhouettes, bands of grass and rock, nimble arcade movement and a melodic percussion-led score recall early 3D consoles. The cast, scenery, sounds and music are original. The first deliverable targets a local browser on a desktop computer.
 
+## Opening movie and title screen
+
+Play the skippable 30-second opening on the first launch unless reduced motion is on. Remember the first launch in local storage, even if the player skips the movie or later uses **Reset all**. Subsequent launches open the title screen.
+
+The title screen loops its own theme, *Sails at Sunrise*. **Start** opens the world map. **Replay Intro** plays the movie from the beginning, even with reduced motion on. Finishing or skipping the movie returns to the title screen. **Settings** opens the mixer and accessibility controls, and **Done** returns to the screen that opened them. Players can also return from the map with **Title screen**.
+
 ## Falling hazards
 
 The Bay and Canopy Falls drop coconuts, the Hollow drips luminous green spore drops, the city drops electric pulse bombs, the Pass sheds snowballs, the Caldera rains meteors, scarabs dive over the Sands and cupcakes fall over Confetti Cake. Moonlit Manor drops grinning pumpkins. Flying saucers dive at Starbound Station. Each has its own trail, debris and impact sounds. The Hollow's green drops are dangerous. Its purple lift spores still give Pip a boost.
@@ -240,15 +246,29 @@ Pip is small enough to hitch a ride on a bumblebee. The camera pulls back to sho
 
 Coins give 100 points each and kites give 2,500. When Pip rings the bell, add a time bonus based on average pace. If T is the playing time in seconds and D the course length, award the nearest integer to `20,000 × D / (D + 8.55 × T)`. This gives 10,000 points at standard running speed on every course. A faster finish improves the bonus. The clock pauses with the game. A fall costs recovery time and leaves collected items in the total.
 
-The world map connects 16 islands with a dotted route. Pip marks the selected island. The path winds up from the bottom in three rows on wide screens, four on squarer displays and six on narrow screens. Each island shows landmarks from its stage, from the striped lighthouse to the picnic blanket.
+## World map and progression
 
-Start any course from the map or continue directly from one bell to the next. Use the arrow keys and Space, click or tap an island, or select a course with the controller and press A. The number keys 1–9 start those stages, 0 starts Starbound Station, and Shift+1 through Shift+6 start Stages 11–16. Save fastest times and highest scores independently for each course and difficulty. All 16 share the mix sliders, voice captions and reduced motion settings.
+The world map connects 16 islands with a dotted route. Pip marks the selected island. The path winds up from the bottom in three rows on wide screens, four on squarer displays and six on narrow screens. Each island's nameplate stays hidden until the stage unlocks.
 
-## Hard mode
+Dark storm clouds initially cover the entire map except Stage 1, Bellwind Bay. Each time Pip visits a new island, the storm clears around it. Lightning occasionally arcs between clouds or strikes the surface below. Reduced motion stops cloud drift and disables lightning.
 
-Choose Normal or Hard on the world map. Hard runs 144 physics steps per playing second instead of 120. Each step still simulates 1/120 second, so jumps, skids, launchers and checkpoints line up with the same landmarks. The camera and character animations follow the faster simulation. The timer, captions, music and radio keep their regular pace.
+Only Bellwind Bay is open on a fresh save. Ring each bell in order to unlock the next island. All three difficulties share the same route. For an existing save, count consecutive finishes from Stage 1 on any combination of Normal, Hard and Very Hard. Keep all best times and high scores separate by stage and difficulty.
 
-A 20% speed increase makes a route take five sixths as long. In the Bay test route the two closest jumps are now 174 milliseconds apart, down from 208. Difficulty stays fixed through a run, retry and progression to the next stage. Each difficulty saves its own records.
+Continue directly from one bell to the next or replay any unlocked stage from the map. Use the arrow keys and Space, click or tap an island, or select a course with the controller and press A. The number keys 1–9 start those stages, 0 starts Starbound Station, and Shift+1 through Shift+6 start Stages 11–16. Shortcuts, stage links and stage-specific offline files follow the same unlock rules.
+
+The **Debug** menu at the bottom left of the map offers **Unlock all** to open every stage without creating records. **Reset all** requires confirmation and clears exploration, unlocks and records for all three difficulties. It leaves difficulty, mix levels, mute, voice captions and reduced motion intact. Map progress and the debug unlock persist in the browser when local storage is available.
+
+## Difficulty and speed
+
+Choose Normal, Hard or Very Hard on the world map, or cycle through them with H on the keyboard or Y on a controller. The choice carries through retries and the next stage. Change it by returning to the map.
+
+| Difficulty | Speed | Physics steps per playing second | Shortest gap between jumps on the Bellwind Bay test route |
+| --- | ---: | ---: | ---: |
+| Normal | 100% | 120 | 208 ms |
+| Hard | 120% | 144 | 174 ms |
+| Very Hard | 140% | 168 | 149 ms |
+
+Each step simulates 1/120 second, so jumps, skids, launchers and checkpoints line up with the same landmarks. The camera and character animations follow the faster simulation. The timer measures actual playing time. Captions, music and radio voices keep their regular pace.
 
 ## Pip and the dispatcher
 

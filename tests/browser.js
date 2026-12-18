@@ -1,6 +1,17 @@
 import {chromium} from 'playwright-core';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
+import {checkAccess,resetAll,unlockAll} from './map-controls.js';
+
+async function checkTitle(page) {
+  await page.waitForFunction(()=>document.body.dataset.mode==='title');
+  assert.equal(await page.isVisible('#skipIntro'),false);
+  assert.equal(await page.isVisible('#choice'),false);
+  assert.equal(await page.isVisible('#debugToggle'),false);
+  for(const id of ['startGame','replayIntro','titleSettings']){
+    await page.locator('#'+id).click({trial:true,timeout:4000});
+  }
+}
 
 // Check actual hit targets after layout and rotation, including any overlaid UI.
 async function checkMap(page,selected) {
@@ -8,9 +19,9 @@ async function checkMap(page,selected) {
   const markers=await page.locator('#choice button').evaluateAll(buttons=>buttons.map(b=>{
     const {left,top,width,height}=b.getBoundingClientRect();
     const x=left+width/2,y=top+height/2;
-    const label=b.firstElementChild.getBoundingClientRect();
-    const reachable=b.contains(document.elementFromPoint(x,y)) &&
-      [.1,.5,.9].every(u=>b.contains(document.elementFromPoint(label.x+u*label.width,label.y+label.height/2)));
+    const label=b.querySelector('.islandLabel').getBoundingClientRect();
+    const reachable=b.disabled || (b.contains(document.elementFromPoint(x,y)) &&
+      [.1,.5,.9].every(u=>b.contains(document.elementFromPoint(label.x+u*label.width,label.y+label.height/2))));
     return {id:b.id,x,y,pressed:b.getAttribute('aria-pressed')==='true',reachable};
   }));
   assert.equal(markers.length,16);
@@ -34,12 +45,14 @@ try {
   const shot=name=>page.screenshot({path:'output/'+name+'.png'});
   await page.addInitScript(()=>{
     window.__kitewakeTest={frame(run,mode,sound,scene){
+      window.firstMode??=mode;
       window.game={run,mode,sound,calls:scene.renderer.info.render.calls};
     }};
   });
   const url=pathToFileURL('output/Kitewake.html').href;
   await page.goto(url);
   await page.waitForFunction(()=>window.game?.mode==='intro' && game.calls>0,null,{timeout:8000});
+  assert.equal(await page.isVisible('#debugToggle'),false);
   assert.ok(await page.isVisible('#skipIntro'));
   assert.equal(await page.isVisible('#choice'),false);
   if(await page.isVisible('#sound[data-blocked]'))await page.click('#sound');
@@ -57,17 +70,75 @@ try {
   await page.waitForFunction(()=>game.sound.config.muted && !hearIntro());
   await page.keyboard.press('m');
   await page.waitForFunction(()=>!game.sound.config.muted && hearIntro());
-  // Holding the skip key through the cut must not confirm the first island.
+  // Holding the skip key through the cut must not activate Start.
   await page.keyboard.down('Space');
   await page.waitForFunction(()=>window.game?.mode==='title',null,{timeout:8000});
   await page.keyboard.down('Space');
   await page.keyboard.up('Space');
-  assert.equal(await page.getAttribute('body','data-mode'),'title');
+  await checkTitle(page);
   assert.equal(await page.evaluate(()=>game.run.clock),0);
-  assert.equal(await page.isVisible('#skipIntro'),false);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')).introSeen),true);
   await page.evaluate(()=>document.fonts.ready);
-  await checkMap(page,'start');
   await shot('title');
+  // Measure just the score bus after the movie's fade, excluding UI sounds.
+  await page.evaluate(()=>{
+    const sound=game.sound,meter=sound.ctx.createAnalyser(),samples=new Float32Array(meter.fftSize);
+    sound.score.connect(meter);
+    const since=sound.ctx.currentTime;
+    window.hearTitle=()=>{
+      meter.getFloatTimeDomainData(samples);
+      return sound.ctx.currentTime>since+.5 && samples.some(v=>Math.abs(v)>.001);
+    };
+  });
+  await page.waitForFunction(()=>game.mode==='title' && hearTitle(),null,{timeout:6000});
+  assert.equal(await page.evaluate(()=>game.sound.stems.length+game.sound.emitters.length),0);
+  await page.click('#titleSettings');
+  await page.waitForFunction(()=>game.mode==='settings');
+  const volume=await page.inputValue('#score');
+  await page.locator('#score').fill('0');
+  await page.click('#resume');
+  await checkTitle(page);
+  await page.waitForFunction(()=>!hearTitle());
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'titleSettings');
+  await page.keyboard.press('Enter');
+  await page.locator('#score').fill(volume);
+  await page.keyboard.press('Escape');
+  await checkTitle(page);
+  await page.waitForFunction(()=>hearTitle());
+  await page.click('#replayIntro');
+  await page.waitForFunction(()=>game.mode==='intro' && game.calls>0 && hearIntro());
+  assert.equal(await page.isVisible('#startGame'),false);
+  await page.keyboard.press('Escape');
+  await checkTitle(page);
+  await page.keyboard.press('1');
+  assert.equal(await page.getAttribute('body','data-mode'),'title');
+  await page.click('#startGame');
+  await page.waitForFunction(()=>game.mode==='map' && game.sound.musicReady);
+  await page.click('#backToTitle');
+  await checkTitle(page);
+  await page.waitForFunction(()=>game.mode==='title' && !game.sound.stems.length &&
+    !game.sound.emitters.length && hearTitle());
+  await page.keyboard.press('Space');
+  await page.waitForFunction(()=>game.mode==='map');
+  await checkMap(page,'start');
+  await checkAccess(page,1);
+  assert.ok(await page.isVisible('#start:not([data-fog])'));
+  assert.equal(await page.locator('#choice button[data-fog]').count(),15);
+  await shot('world-map');
+  // A locked island must reject mouse previews and clicks, arrow navigation,
+  // ordinary number keys and shifted number keys, even for the last island.
+  const locked=await page.locator('#start2').evaluate(b=>b.getBoundingClientRect().toJSON());
+  await page.mouse.click(locked.x+locked.width/2,locked.y+locked.height/2);
+  for(const key of ['ArrowRight','ArrowLeft','2','0','Shift+Digit1','Shift+Digit6']){
+    await page.keyboard.press(key);
+    assert.equal(await page.getAttribute('body','data-mode'),'map');
+    assert.equal(await page.getAttribute('body','data-stage'),'1');
+  }
+  const debug=await page.locator('#debugToggle').boundingBox();
+  assert.ok(debug.x<1366/4 && debug.y>768*.75,'Debug should be at the bottom left');
+  await unlockAll(page);
+  await checkMap(page,'start');
   await page.click('#previousStage');
   await checkMap(page,'start16');
   await page.click('#followingStage');
@@ -75,6 +146,7 @@ try {
   await page.keyboard.press('Space');
   await page.waitForFunction(()=>game.sound.musicReady===true,null,{timeout:6000});
   assert.equal(await page.isVisible('#choice'),false);
+  assert.equal(await page.isVisible('#debugToggle'),false);
   await shot('start');
   const verified=await page.evaluate(()=>{
     const s=game.sound;
@@ -110,9 +182,11 @@ try {
   await page.keyboard.press('m');
   assert.equal(await page.evaluate(()=>game.sound.config.muted),true);
   await page.reload();
-  await page.waitForFunction(()=>window.game?.mode==='intro');
-  await page.keyboard.press('Escape');
-  await page.waitForFunction(()=>window.game?.mode==='title');
+  await page.waitForFunction(()=>window.game);
+  assert.equal(await page.evaluate(()=>firstMode),'title','Skipping the movie persists across launches');
+  await page.click('#startGame');
+  await page.waitForFunction(()=>game.mode==='map');
+  await checkAccess(page,16);
   await page.click('#settings');
   assert.equal(await page.inputValue('#score'),'52');
   await page.click('#resume');
@@ -125,7 +199,7 @@ try {
   await page.waitForFunction(()=>game.mode==='run' && game.run.stage.id===3);
   await page.keyboard.press('Escape');
   await page.click('#select');
-  await page.waitForFunction(()=>game.mode==='title');
+  await page.waitForFunction(()=>game.mode==='map');
   await page.click('#playStage');
   await page.waitForFunction(()=>game.mode==='run' && game.run.stage.id===3);
   assert.equal(await page.evaluate(()=>game.sound.config.muted),true);
@@ -134,16 +208,58 @@ try {
   await page.reload();
   await page.waitForFunction(()=>window.game);
   assert.equal(await page.evaluate(()=>game.mode),'title','Reduced motion should bypass the movie');
-  assert.equal(await page.isVisible('#skipIntro'),false);
+  await checkTitle(page);
+  await page.click('#replayIntro');
+  await page.waitForFunction(()=>game.mode==='intro');
+  await page.click('#skipIntro');
+  await checkTitle(page);
+  await page.click('#startGame');
+  await page.waitForFunction(()=>game.mode==='map');
+  await page.focus('#start16');
+  await page.click('#debugToggle');
+  await page.click('#resetAll');
+  await page.click('#cancelReset');
+  await checkAccess(page,16);
+  assert.ok(await page.isVisible('#resetAll'));
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#resetAll'),false);
+  assert.equal(await page.getAttribute('body','data-mode'),'map');
+  await checkMap(page,'start16');
+  await resetAll(page);
+  await checkMap(page,'start');
+  await page.reload();
+  await page.waitForFunction(()=>window.game);
+  assert.equal(await page.evaluate(()=>firstMode),'title');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')).introSeen),true);
+  await page.click('#startGame');
+  await page.waitForFunction(()=>game.mode==='map');
+  await checkAccess(page,1);
+  assert.equal(await page.evaluate(()=>game.sound.config.muted),true);
+  assert.equal(await page.inputValue('#score'),'52');
+  assert.ok(await page.isChecked('#motion'));
   assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
   // Exercise pointer capture and both held and edge-triggered actions.
-  const phone=await browser.newPage({viewport:{width:915,height:412},hasTouch:true,isMobile:true});
+  const phone=await browser.newPage({viewport:{width:915,height:412},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   phone.on('pageerror',e=>errors.push(String(e)));
   await phone.addInitScript(()=>{window.__kitewakeTest={frame(run){window.run=run;}};});
   await phone.goto(url);
+  await phone.waitForFunction(()=>window.run);
+  assert.equal(await phone.getAttribute('body','data-mode'),'title','Reduced motion skips the first automatic intro');
+  await checkTitle(phone);
+  await phone.screenshot({path:'output/title-landscape.png'});
+  await phone.setViewportSize({width:390,height:844});
+  await checkTitle(phone);
+  await phone.screenshot({path:'output/title-portrait.png'});
+  await phone.tap('#titleSettings');
+  await phone.uncheck('#motion');
+  await phone.tap('#resume');
+  await phone.tap('#replayIntro');
   await phone.tap('#skipIntro');
+  await phone.setViewportSize({width:915,height:412});
+  await phone.tap('#startGame');
   await checkMap(phone,'start');
+  await checkAccess(phone,1);
   await phone.tap('#start');
   await phone.tap('[data-control="jump"]');
   await phone.waitForFunction(()=>run.player.y>.22,null,{timeout:3000});
@@ -158,7 +274,16 @@ try {
   await phone.tap('#pauseBtn');
   await phone.getByRole('button',{name:/^World map$/i}).tap();
   await checkMap(phone,'start');
+  await checkAccess(phone,1);
+  assert.ok(await phone.evaluate(()=>{
+    const bar=document.querySelector('#difficulty').getBoundingClientRect();
+    return bar.right<document.querySelector('#tools').getBoundingClientRect().left;
+  }),'All difficulties fit beside the map controls in portrait');
   await phone.screenshot({path:'output/map-portrait.png'});
+  await phone.tap('#debugToggle');
+  await phone.tap('#unlockAll');
+  await checkAccess(phone,16);
+  await checkMap(phone,'start');
   await phone.tap('#start4');
   await phone.waitForFunction(()=>run.stage.id===4 && document.body.dataset.mode==='run');
   await phone.tap('#pauseBtn');
@@ -187,6 +312,7 @@ try {
     await phone.tap('#select');
     await checkMap(phone,'start'+(id-1));
     if(id===15)await phone.tap('#hard');
+    if(id===16)await phone.tap('#veryHard');
     await phone.tap('#start'+id);
     await phone.waitForFunction(n=>run.stage.id===n && document.body.dataset.mode==='run',id);
   }
@@ -194,26 +320,43 @@ try {
   // same frame as the four-digit text so the HUD cannot refresh first.
   await phone.setViewportSize({width:512,height:384});
   assert.ok(await phone.isVisible('#hardTag'));
+  assert.equal(await phone.textContent('#hardTag'),'Very Hard');
   assert.ok(await phone.evaluate(()=>{
     document.getElementById('count').textContent=1450;
     const bounds=id=>document.getElementById(id).getBoundingClientRect();
     return bounds('hud').right<bounds('watch').left && bounds('watch').right<bounds('tools').left;
-  }),'The coin counter, Hard timer and pause controls need separate space');
+  }),'The coin counter, Very Hard timer and pause controls need separate space');
   await phone.close();
   const pad=await browser.newPage();
   await pad.addInitScript(()=>{
     window.buttons=[];
     window.axis=0;
-    navigator.getGamepads=()=>[{axes:[window.axis],buttons:Array.from({length:16},(_,i)=>({pressed:window.buttons.includes(i)}))}];
+    navigator.getGamepads=()=>[{axes:[window.axis,0],buttons:Array.from({length:16},(_,i)=>({pressed:window.buttons.includes(i)}))}];
     window.__kitewakeTest={frame(run,mode){window.run=run;window.current=mode;}};
   });
   pad.on('pageerror',e=>errors.push(String(e)));
-  await pad.goto(url);
+  await pad.goto(pathToFileURL('output/Kitewake-Stage-16.html').href);
   await pad.waitForFunction(()=>window.current==='intro');
   await pad.evaluate(()=>{window.buttons=[0];window.axis=.9;});
   await pad.waitForFunction(()=>window.current==='title');
   await pad.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.deepEqual(await pad.evaluate(()=>[current,run.stage.id,run.clock]),['title',1,0]);
+  await pad.evaluate(()=>{window.buttons=[13];window.axis=0;});
+  await pad.waitForFunction(()=>document.activeElement.id==='replayIntro');
+  await pad.evaluate(()=>{window.buttons=[0];});
+  await pad.waitForFunction(()=>window.current==='intro');
+  await pad.evaluate(()=>new Promise(requestAnimationFrame));
+  assert.equal(await pad.evaluate(()=>current),'intro');
+  await pad.evaluate(()=>{window.buttons=[];});
+  await pad.evaluate(()=>new Promise(requestAnimationFrame));
+  await pad.evaluate(()=>{window.buttons=[0];});
+  await pad.waitForFunction(()=>window.current==='title');
+  await pad.evaluate(()=>{window.buttons=[];});
+  await pad.evaluate(()=>new Promise(requestAnimationFrame));
+  await pad.evaluate(()=>{window.buttons=[9];});
+  await pad.waitForFunction(()=>window.current==='map');
+  await pad.evaluate(()=>new Promise(requestAnimationFrame));
+  assert.equal(await pad.evaluate(()=>current),'map');
   await pad.evaluate(()=>{window.buttons=[];window.axis=0;});
   await pad.evaluate(()=>new Promise(requestAnimationFrame));
   await pad.evaluate(()=>{window.buttons=[0];window.axis=.9;});
@@ -226,10 +369,18 @@ try {
   await pad.waitForFunction(()=>!window.run.player.available);
   await pad.evaluate(()=>{window.buttons=[9];});
   await pad.waitForFunction(()=>window.current==='paused');
+  await pad.evaluate(()=>{window.buttons=[];window.axis=0;});
   await pad.click('#select');
+  await pad.waitForFunction(()=>window.current==='map');
+  await checkAccess(pad,1);
+  await pad.evaluate(()=>{window.buttons=[15];});
+  await pad.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await pad.evaluate(()=>run.stage.id),1);
+  await pad.evaluate(()=>{window.buttons=[];});
+  await unlockAll(pad);
   for (let id=2;id<=16;id++) {
     await pad.evaluate(()=>{window.axis=0;window.buttons=[];});
-    await pad.waitForFunction(()=>window.current==='title');
+    await pad.waitForFunction(()=>window.current==='map');
     await pad.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
     await pad.evaluate(()=>{window.buttons=[15];});
     await pad.waitForFunction(n=>window.run.stage.id===n,id);

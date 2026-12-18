@@ -1,8 +1,8 @@
 import {bay, clamp01} from './stage.js';
 import {updateProjectile} from './hazards.js';
 import {nearby} from './nearby.js';
+import {difficulties} from './difficulty.js';
 
-export const HARD_SPEED=1.2;
 const step=1/120;
 const runSpeed=8.55;
 export const COIN_POINTS=100, KITE_POINTS=2500;
@@ -15,11 +15,12 @@ function spawn(stage,x) {
 
 // All motion, pickups and sounds are driven by a 120 Hz simulation.
 export class Run {
-  constructor(emit,stage=bay,hard=false) {
+  constructor(emit,stage=bay,difficulty='normal') {
     this.stage=stage;
     this.pickupsAt=nearby(stage.items,.79);
     this.spansAt=nearby(stage.spans,.16);
-    this.speed=hard ? HARD_SPEED : 1;
+    this.difficulty=difficulties[difficulty];
+    this.speed=this.difficulty.speed;
     this.accumulator=0;
     this.spentSpores=new Set();
     this.crumbling=new Map();
@@ -47,9 +48,11 @@ export class Run {
     // Run more fixed steps per frame so arcs, friction and collisions stay
     // in sync with the authored routes, including the shortest boost gaps.
     this.accumulator+=seconds*this.speed;
-    while(this.accumulator>=step && !this.player.won) {
+    // At 1.4x five 60 Hz frames span exactly 14 ticks. Allow for rounding
+    // at this boundary so the last tick isn't deferred to the next frame.
+    while(this.accumulator>=step-1e-12 && !this.player.won) {
       this.tick(step,readInput(this));
-      this.accumulator-=step;
+      this.accumulator=Math.max(0,this.accumulator-step);
     }
   }
   isBroken(span) {

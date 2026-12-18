@@ -1,7 +1,9 @@
 // The First Gust • D major, 120 bpm. Make one sample per instrument and
 // transpose it for each note, like the small sound bank on a cartridge.
 const {sin, exp, PI, min, max} = Math;
-function instruments(ctx) {
+const banks=new WeakMap();
+export function instruments(ctx) {
+  if(banks.has(ctx))return banks.get(ctx);
   function voice(root, seconds, wave) {
     const buffer=ctx.createBuffer(1,seconds*24000,24000);
     const pcm=buffer.getChannelData(0), hz=440*2**((root-69)/12);
@@ -37,7 +39,9 @@ function instruments(ctx) {
     seed=(seed*16807)%2147483647;
     return min(1,t*590)*exp(-t*17)*((sin(p)+.27*sin(1.62*p))*exp(-t*14)+seed/1073741824-1);
   });
-  return {harp,bell,bow,flute,horn,drum,snare};
+  const bank={harp,bell,bow,flute,horn,drum,snare};
+  banks.set(ctx,bank);
+  return bank;
 }
 
 export function playIntroMusic(audio,elapsed) {

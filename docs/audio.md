@@ -4,7 +4,13 @@
 
 [The First Gust](../game/intro-music.js) is a 30-second score in D major at 120 BPM. Web Audio builds the instruments locally and mixes them with the Bay's surf, gulls, footsteps and wind. The harp picks up the pace as Pip starts running at 10.5 seconds. The horns enter on takeoff at 14.5 seconds, and the melody resolves as the title appears at 25 seconds.
 
-The opening uses the saved music, effects, ambience and master levels. When a browser requires a gesture, **Enable sound** joins the music at the current shot. Skipping fades the cue and cancels the remaining notes. The selected island's music and ambience start after the opening.
+The opening uses the saved music, effects, ambience and master levels. When a browser requires a gesture, **Enable sound** joins the music at the current shot. Skipping fades the cue and cancels the remaining notes. Finishing or skipping the movie leads to the title theme.
+
+## Title screen
+
+[Sails at Sunrise](../game/title-music.js) is a 40-second loop in D major. Its 6/8 rhythm moves at 96 dotted-quarter beats per minute. A flute carries the melody over harp, bells, bowed strings and percussion. The horn takes over for the bridge. The game mixes the opening's synthesized instruments into a stereo buffer, wrapping note tails to the beginning so the loop plays seamlessly.
+
+The **Music** slider controls the title theme. **Replay Intro** switches to the movie score from the beginning. **Start** opens the world map and brings in the selected island's music and ambience.
 
 ## Pip and Dispatch
 
@@ -208,7 +214,7 @@ I reviewed the entire revised [MP4](../output/hollow.mp4). The underground jumps
 
 ## Rendering and playback
 
-All waveforms originate in local Python generators. The effects and scores use mathematical synthesis and physical modelling. Speech uses the offline voice model described above.
+Local Python generators synthesize the stage scores and effects using mathematical synthesis and physical modelling. The opening and title themes use Web Audio in the browser. Speech uses the offline voice model described above.
 
 [The effects generator](../tools/foley.py) writes interleaved 16-bit PCM at 44.1 kHz. Each entry in [the index](../bank/bay.json) stores an offset in 16-bit samples, frame count and channel count. The Bay accounts for **107 individual effects takes, eight ambience loops and two stereo impulse responses**. The shared bank holds 387 entries across all 16 courses. The runtime converts each take to an AudioBuffer once on demand. A shuffled bag per event keeps takes distinct across cycle boundaries.
 

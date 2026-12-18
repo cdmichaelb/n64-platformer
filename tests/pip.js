@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
+import {openMap,unlockAll} from './map-controls.js';
 
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 try {
@@ -41,8 +42,8 @@ try {
   const start=async (id,roll=0)=>{
     // A new document gets an independent opening even after the retry test.
     await page.goto(pathToFileURL('output/Kitewake.html').href);
-    await page.click('#skipIntro');
-    await page.waitForFunction(()=>qa.mode==='title');
+    await openMap(page);
+    if(id>1)await unlockAll(page);
     // Control only the final turn. The real mixer still selects the lines.
     await page.evaluate(roll=>{
       const d=qa.audio.dispatch;
