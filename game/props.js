@@ -106,6 +106,16 @@ function checkpoint(scene, stage, x) {
       post(0,3.54,0,.292,.156,0xec4b95,.158);
       post(0,3.696,0,.158,.058,0xff92c6,.045);
       for(const side of [-1,1]) ball(side*.14,3.643,.144,.047,ivory);
+    } else if(stage.id===8) {
+      post(0,3.45,0,.097,.44,0x31dfdd);
+      for(let i=0;i<3;i++)post(0,3.5+.14*i,0,.102,.055,ivory);
+      post(0,3.89,0,.036,.09,brown);
+      ball(0,4.04,0,.115,0xff7914);
+      post(0,4.07,0,.11,.24,0xffca25,.008);
+      ball(0,4.05,.049,.075,0xfffbac);
+    } else if(stage.id===7) {
+      post(0,3.447,0,.09,.16,gold,.225,4);
+      post(0,3.607,0,.225,.226,0x33faca,.01,4);
     } else ball(0, 3.529, 0, .146, gold);
   });
   const flutter = pennant(group, 0, 2.332, 1, 1.05, red);
@@ -120,7 +130,7 @@ function checkpoint(scene, stage, x) {
 }
 
 function spring(scene, stage, x) {
-  const desert=stage.id===6;
+  const gilded=stage.id===6 || stage.id===7;
   const group = anchor(scene, stage, x, 0);
   assemble(group, ({post}) => {
     post(0, 0, 0, .602, .073, navy, .565);
@@ -132,10 +142,10 @@ function spring(scene, stage, x) {
   });
   piston.position.y = .106;
   const cap = assemble(group, ({post, ball}) => {
-    post(0, -.01, 0, .524, .063, desert?navy:0xcb1d3c, .61);
+    post(0, -.01, 0, .524, .063, gilded?navy:0xcb1d3c, .61);
     post(0, .053, 0, .604, .048, ivory);
-    post(0, .101, 0, .615, .068, desert?gold:red, .573);
-    post(0, .169, 0, .57, .029, desert?0xffed68:0xff5843, .464);
+    post(0, .101, 0, .615, .068, gilded?gold:red, .573);
+    post(0, .169, 0, .57, .029, gilded?0xffed68:0xff5843, .464);
     post(0, .198, 0, .356, .012, gold);
     for (let i=0;i<8;i++) ball(.57*sin(i*PI/4), .119, .57*cos(i*PI/4), .047, gold);
   });
@@ -261,7 +271,7 @@ function gateway(scene, stage) {
 
 export function createProps(scene,stage) {
   const updates = [...stage.flags.map(x => checkpoint(scene,stage,x)),gateway(scene,stage)];
-  if(stage.id===1 || stage.id===6) for(const x of stage.springs) updates.push(spring(scene,stage,x));
+  if(stage.id===1 || stage.id===6 || stage.id===7) for(const x of stage.springs) updates.push(spring(scene,stage,x));
   return (time, run) => {
     for (const update of updates) update(time, run);
   };

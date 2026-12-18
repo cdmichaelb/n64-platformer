@@ -4,6 +4,8 @@ import {Batch,palm,lighthouse,cottage} from './scenery.js';
 import {ocean,route,openWater} from './map-sea.js';
 import {sporelight,frostbell} from './map-wilds.js';
 import {sunscar} from './map-desert.js';
+import {canopyFalls} from './map-jungle.js';
+import {confettiCake} from './map-cake.js';
 import {neonCity,caldera} from './map-skyline.js';
 
 const {cos,sin,PI}=Math;
@@ -42,7 +44,7 @@ function bellwind(b,group,material) {
 
 // One model per course in stage order. Each occupies about 10 × 8 projected
 // units. The chart grows by one column (half a row in portrait) per new stop.
-const islands=[bellwind,sporelight,neonCity,frostbell,caldera,sunscar];
+const islands=[bellwind,sporelight,neonCity,frostbell,caldera,sunscar,canopyFalls,confettiCake];
 
 function marker(scene,material) {
   const stand=new Batch();
@@ -103,7 +105,7 @@ export function createWorldMap(stages) {
     camera.bottom=-camera.top;
     camera.updateProjectionMatrix();
     $('choice').style.setProperty('--unit',unit+'px');
-    $('choice').classList.toggle('compact',unit<13.8);
+    $('choice').classList.toggle('compact',unit<11.2);
     // Looking down 30 degrees, a unit of depth projects to half a unit of
     // screen height. HTML controls and scenery share the same anchor.
     stops.forEach(({group},i)=>{

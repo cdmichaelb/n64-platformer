@@ -39,8 +39,10 @@ function bank(name,kbps) {
 export async function buildPages(template) {
   mkdirSync(out,{recursive:true});
   const media={bay:bank('bay',128),dispatch:bank('dispatch',64),
-    music:[['score','lift'],['hollow','bloom'],['neon','turbo'],['frost','flurry'],['cinder','eruption'],['desert','sirocco']]
-      .map(pair=>pair.map(name=>encode(name,0,192)))};
+    music:[
+      ['score','lift'],['hollow','bloom'],['neon','turbo'],['frost','flurry'],
+      ['cinder','eruption'],['desert','sirocco'],['jungle','cascade'],['cake','sprinkles'],
+    ].map(pair=>pair.map(name=>encode(name,0,192)))};
   const bundle=await build({
     entryPoints:['game/web.js'],format:'esm',target:'es2022',bundle:true,minify:true,write:false,
     define:{WEB_AUDIO:JSON.stringify(media)},

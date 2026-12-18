@@ -5,15 +5,15 @@ import {pathToFileURL} from 'node:url';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
-const desert=process.argv.includes('--desert');
-const lava=process.argv.includes('--cinder');
-const winter=process.argv.includes('--frost');
-const city=process.argv.includes('--neon');
-const forest=process.argv.includes('--hollow');
-const tag=process.argv.slice(2).find(s=>!s.startsWith('--'))||(desert?'desert':lava?'cinder':winter?'frost':city?'neon':forest?'hollow':'gameplay');
+const courses=['','hollow','neon','frost','cinder','desert','jungle','cake'];
+const course=courses.find(name=>process.argv.includes('--'+name))||'';
+const id=courses.indexOf(course)+1;
+const prefix=course?course+'-':'';
+const forest=id===2,city=id===3,winter=id===4,lava=id===5,desert=id===6,jungle=id===7,cake=id===8;
+const tag=process.argv.slice(2).find(s=>!s.startsWith('--'))||course||'gameplay';
 const recovery=!process.argv.includes('--direct');
 const listen=process.argv.includes('--listen');
-const twice=!desert && !lava && !winter && !city && !forest && recovery && process.argv.includes('--twice');
+const twice=id===1 && recovery && process.argv.includes('--twice');
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 const base='output/'+tag;
 const page=await browser.newPage({viewport:{width:1280,height:720},acceptDownloads:true});
@@ -21,7 +21,7 @@ const errors=[];
 page.on('pageerror',e=>{errors.push(e.message);console.error(e);});
 page.on('console',m=>console.log(m.text().slice(0,600)));
 try {
-  const driver=readFileSync(desert?'tests/desert-route.js':lava?'tests/cinder-route.js':winter?'tests/frost-route.js':city?'tests/neon-route.js':forest?'tests/hollow-route.js':'tests/route.js','utf8').replace('export function route','function route');
+  const driver=readFileSync('tests/'+prefix+'route.js','utf8').replace('export function route','function route');
   await page.addInitScript({content:driver+'; window.driver=route({splash:'+recovery+',listen:'+listen+',twice:'+twice+'});'});
   await page.addInitScript(()=>{
     const now=()=>performance.now()/1000;
@@ -69,19 +69,23 @@ try {
   if(process.argv.includes('--foley')){
     await page.addInitScript(()=>localStorage.setItem('kitewake.1',JSON.stringify({audio:{score:0,voice:0}})));
   }
-  await page.goto(pathToFileURL(desert?'output/Kitewake-Stage-6.html':lava?'output/Kitewake-Stage-5.html':winter?'output/Kitewake-Stage-4.html':city?'output/Kitewake-Stage-3.html':forest?'output/Kitewake-Stage-2.html':'output/Kitewake.html').href);
+  await page.goto(pathToFileURL('output/Kitewake'+(course?'-Stage-'+id:'')+'.html').href);
   await page.waitForFunction(()=>window.ready);
   await page.evaluate(()=>document.fonts.ready);
-  assert.equal(await page.getAttribute('body','data-stage'),desert?'6':lava?'5':winter?'4':city?'3':forest?'2':'1');
-  if(desert) await page.screenshot({path:'output/desert-title.png'});
-  if(lava) await page.screenshot({path:'output/cinder-title.png'});
-  if(winter) await page.screenshot({path:'output/frost-title.png'});
-  if(city) await page.screenshot({path:'output/neon-title.png'});
-  if(forest) await page.screenshot({path:'output/hollow-title.png'});
-  const download=page.waitForEvent('download',{timeout:155000});
+  assert.equal(await page.getAttribute('body','data-stage'),String(id));
+  if(course) await page.screenshot({path:'output/'+prefix+'title.png'});
+  const download=page.waitForEvent('download',{timeout:cake?245000:jungle?225000:155000});
   await page.keyboard.press('Space');
   if (!process.argv.includes('--no-shots')) {
-    const shots=desert?[[.5,'desert-start'],[20.35,'desert-scarab'],[35,'desert-storm'],[61,'desert-lift'],
+    const shots=cake?[[.5,'cake-start'],[21,'cake-cupcake'],[27,'cake-boost'],[50,'cake-jelly'],[68,'cake-lift'],
+      [93,'cake-flag'],[145,'cake-kite'],[248,'cake-pair'],[322,'cake-dash'],[412,'cake-link'],
+      [532,'cake-chocolate'],[634,'cake-bounce'],[717,'cake-second'],[782,'cake-triple'],[906,'cake-tower'],
+      [987,'cake-rainbow'],[1100,'cake-icing'],[1187,'cake-crown'],[1276,'cake-sprint'],[1373,'cake-five'],[1411,'cake-bell']]:
+      jungle?[[.5,'jungle-start'],[20.3,'jungle-coconut'],[33.5,'jungle-lift'],[93,'jungle-flag'],
+      [145,'jungle-pair'],[158,'jungle-kite'],[229,'jungle-dash'],[345,'jungle-triple'],[410,'jungle-spring'],
+      [529,'jungle-arch'],[645,'jungle-gardens'],[800,'jungle-canopy'],[915,'jungle-summit'],
+      [1081,'jungle-quad'],[1129,'jungle-bell']]:
+      desert?[[.5,'desert-start'],[20.35,'desert-scarab'],[35,'desert-storm'],[61,'desert-lift'],
       [89,'desert-flag'],[138,'desert-summit'],[218,'desert-pair'],[308,'desert-dash'],[398,'desert-triple'],
       [476,'desert-kite'],[644,'desert-oasis'],[777,'desert-ascent'],[903,'desert-bell']]:lava?[[.5,'cinder-start'],[32,'cinder-crust'],[54,'cinder-kite'],[114,'cinder-cave'],[136,'cinder-lift'],[220,'cinder-steps'],[318,'cinder-high'],[373,'cinder-crack'],[409,'cinder-pair'],[526,'cinder-glow'],[640,'cinder-rim'],[722.55,'cinder-bell']]:winter?[[.5,'frost-start'],[20,'frost-glide'],[46,'frost-kite'],[99,'frost-cave'],
       [124,'frost-flake'],[188,'frost-peak'],[257,'frost-pair'],[311,'frost-spring'],[397,'frost-grotto'],
@@ -96,7 +100,7 @@ try {
       await page.screenshot({path:'output/'+name+'.png'});
     }
     await page.waitForFunction(()=>document.body.dataset.mode==='won');
-    await page.screenshot({path:desert?'output/desert-results.png':lava?'output/cinder-results.png':winter?'output/frost-results.png':city?'output/neon-results.png':forest?'output/hollow-results.png':'output/results.png'});
+    await page.screenshot({path:'output/'+prefix+'results.png'});
   }
   await (await download).saveAs(base+'.webm');
   const result=await page.evaluate(()=>window.report);
@@ -105,8 +109,26 @@ try {
   console.log(summary,'events',events.length);
   assert.deepEqual(errors,[]);
   assert.equal(result.kites,3);
-  assert.equal(result.rings,desert?400:lava?320:winter?250:city?200:forest?162:81);
-  assert.equal(events.filter(([,type])=>type==='flag').length,desert?9:lava||winter||city?7:4);
+  assert.equal(result.rings,[81,162,200,250,320,400,500,625][id-1]);
+  assert.equal(events.filter(([,type])=>type==='flag').length,[4,4,7,7,7,9,11,14][id-1]);
+  if(cake) {
+    for(const [event,n] of [['boost',14],['spring',11],['bloom',26],['dash',5]])
+      assert.equal(events.filter(([,type])=>type===event).length,n,event);
+    assert.equal(result.score,70000+result.timeBonus);
+    if(!process.argv.includes('--foley')){
+      assert.ok(result.lines.length>0);
+      assert.ok(result.lines.every(([,cue])=>cue.startsWith('cake') || ['pip','comeback'].includes(cue)));
+    }
+  }
+  if(jungle) {
+    assert.equal(events.filter(([,type])=>type==='spring').length,10);
+    assert.equal(events.filter(([,type])=>type==='bloom').length,24);
+    assert.equal(result.score,57500+result.timeBonus);
+    if(!process.argv.includes('--foley')){
+      assert.ok(result.lines.length>0);
+      assert.ok(result.lines.every(([,cue])=>cue.startsWith('jungle') || ['pip','comeback'].includes(cue)));
+    }
+  }
   if(desert) {
     assert.equal(events.filter(([,type])=>type==='spring').length,7);
     assert.equal(events.filter(([,type])=>type==='bloom').length,14);

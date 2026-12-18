@@ -1,0 +1,120 @@
+"""Canopy Falls radio exchanges, from the first coconut to the last water jet."""
+
+LINES = {
+    'jungle': [
+        ("Canopy Falls. Keep the parcel dry.",
+         ("It's a waterfall.", "Go round the wet bit.")),
+        ("Welcome to Canopy Falls. Mind the coconuts.",
+         ("Do they mind me?", "They've got you on a list.")),
+        ("Pip, the temple's expecting a delivery.",
+         ("How long have they been waiting?", "Three dynasties.")),
+    ],
+    'jungleTemple': [
+        ("That carving is a thousand years old.",
+         ("What's it say?", "Please use the other entrance.")),
+        ("See those ruins? That was our first post office.",
+         ("What happened?", "We put a fountain upstairs.")),
+    ],
+    'jungleNut': [
+        ("Fresh coconut, straight from the tree.",
+         ("Can I get it sliced?", "I'll put in a request.")),
+        ("The palms are dropping fruit again.",
+         ("That's the third warning today.", "Try wearing a bowl.")),
+    ],
+    'jungleSpring': [
+        ("How's the view above the canopy?",
+         ("I can see my house!", "That's a bird's nest.")),
+        ("You'll clear the treetops at this rate.",
+         ("I just passed a parrot.", "Did it ask for a lift?")),
+    ],
+    'jungleLift': [
+        ("That jet runs on spring water.",
+         ("Where's the off switch?", "Upstream.")),
+        ("Water pressure looks good.",
+         ("I got some up my nose.", "Excellent coverage.")),
+    ],
+    'junglePair': [
+        ("Two jets in a row. Still dry?",
+         ("One ear is.", "Protect it.")),
+        ("A double fountain! Nicely done.",
+         ("Was that on purpose?", "It is on the brochure.")),
+    ],
+    'jungleTriple': [
+        ("Three fountains without touching the ground.",
+         ("Is there ground?", "Let me check.")),
+        ("Three jets! The judges are impressed.",
+         ("The frogs?", "They know a good jump.")),
+    ],
+    'jungleQuad': [
+        ("Four in a row! That's a new temple record.",
+         ("Who held the old one?", "A very surprised fish.")),
+        ("All four jets! How's the parcel?",
+         ("It's growing leaves.", "Then it's still alive.")),
+    ],
+    'jungleKite': [
+        ("A sky kite! The parrots want it back.",
+         ("They can file a claim.", "They've eaten the forms.")),
+        ("That kite was stuck up there all winter.",
+         ("Why didn't you get a ladder?", "We did. You're carrying it.")),
+    ],
+    'jungleFlag': [
+        ("Flag raised. I can see you through the leaves.",
+         ("Give us a wave.", "Wrong tree.")),
+        ("Checkpoint logged. Hear that call?",
+         ("Is it a rare bird?", "It's my kettle.")),
+    ],
+    'jungleFall': [
+        ("How deep is the river?",
+         ("About one fox.", "I'll mark the map.")),
+        ("That's the plunge pool, Pip.",
+         ("I found the bottom.", "Did you see my keys?")),
+    ],
+    'jungleAgain': [
+        ("The fish are getting used to you.",
+         ("One just waved.", "That's our local agent.")),
+        ("Back in the river?",
+         ("I'm taking a shortcut.", "You're swimming upstream.")),
+    ],
+    'jungleBack': [
+        ("You're heading back to the jungle entrance.",
+         ("I heard my name.", "That'll be the parrots.")),
+        ("The bell is downstream.",
+         ("Which way's that?", "The other way, Pip.")),
+    ],
+    'jungleIdle': [
+        ("Pip? The vines are gaining on you.",
+         ("I'm blending in.", "Your tail's sticking out.")),
+        ("What are you listening for?",
+         ("A moment of silence.", "I'll call back.")),
+    ],
+    'jungleWin': [
+        ("Canopy Falls delivered. Any souvenirs?",
+         ("A frog in my pocket.", "Give him a uniform.")),
+        ("There's the bell! Time for a break.",
+         ("Somewhere quiet?", "I know a lovely waterfall.")),
+    ],
+    'junglePerfect': [
+        ("Every coin and all three kites! The temple is yours.",
+         ("Does it come with a roof?", "It used to.")),
+        ("Perfect delivery! Even the statues are smiling.",
+         ("Were they watching?", "They had the best seats.")),
+    ],
+}
+
+DIRECTION = {
+    "Canopy Falls. Keep the parcel dry.": (1.04, -1, 145),
+    "Welcome to Canopy Falls. Mind the coconuts.": (1.04, -1, 150),
+    "Do they mind me?": (.98, -1, 0, 213),
+    "Three dynasties.": (.97, 1),
+    "What's it say?": (.97, -1, 0, 209),
+    "Please use the other entrance.": (1.045, -2),
+    "I can see my house!": (1.02, -1),
+    "One ear is.": (.95, 1),
+    "Is there ground?": (.99, -1, 0, 214),
+    "Four in a row! That's a new temple record.": (1.055, 1, 128),
+    "A very surprised fish.": (1.01, 3),
+    "About one fox.": (.98, 2),
+    "I'm blending in.": (.98, 2),
+    "Does it come with a roof?": (.99, -1, 0, 211),
+    "It used to.": (.94, 2),
+}

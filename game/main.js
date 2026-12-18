@@ -3,6 +3,8 @@ import {Sound} from './sound.js';
 import {view} from './view.js';
 import {createWorldMap} from './world-map.js';
 import {bay} from './stage.js';
+import {jungle} from './jungle-stage.js';
+import {cake} from './cake-stage.js';
 import {desert} from './desert-stage.js';
 import {cinder} from './cinder-stage.js';
 import {frost} from './frost-stage.js';
@@ -27,7 +29,12 @@ const clock=t=>{
   const ticks=Math.round(t*100);
   return Math.floor(ticks/6000)+':'+((ticks%6000)/100).toFixed(2).padStart(5,'0');
 };
-const stages=[bay,hollow,neon,frost,cinder,desert];
+const stages=[bay,hollow,neon,frost,cinder,desert,jungle,cake];
+const particleEffects=new Map([
+  [neon,{splash:'glitch'}],[frost,{splash:'drift'}],[cinder,{splash:'lava'}],
+  [desert,{splash:'quicksand',bloom:'whirlwind'}],[jungle,{bloom:'splash'}],
+  [cake,{splash:'milk',bloom:'confetti',boost:'confetti'}],
+]);
 const points=new Intl.NumberFormat('en-US');
 const map=createWorldMap(stages);
 let stage=stages[Number(document.body.dataset.stage)-1]??bay;
@@ -44,9 +51,7 @@ function emit(type,x,y,strength) {
   audio.play(type,x,y,strength,run.spentSpores.size);
   audio.comment(type,run);
   if (type!=='warning' && (!reduced || ['kite','ring','splash','win','bloom','hit'].includes(type))) {
-    const fall=stage===desert?'quicksand':stage===cinder?'lava':stage===neon?'glitch':stage===frost?'drift':'splash';
-    const effect=type==='hit'||type==='impact'?stage.hazard:type==='splash'?fall:
-      type==='bloom' && stage===desert?'whirlwind':type;
+    const effect=type==='hit'||type==='impact'?stage.hazard:particleEffects.get(stage)?.[type]??type;
     scene.burst(effect,x,y,run.player.facing);
   }
   if (type==='hit') say(stage.hazard[0].toUpperCase()+stage.hazard.slice(1)+' hit!');
@@ -55,7 +60,7 @@ function emit(type,x,y,strength) {
   if (type==='return') scene.snap(x,run.player.y);
   if (type==='win') {
     winTime=0;
-    const key=['best','hollowBest','neonBest','frostBest','cinderBest','desertBest'][stage.id-1];
+    const key=['best','hollowBest','neonBest','frostBest','cinderBest','desertBest','jungleBest','cakeBest'][stage.id-1];
     const records=run.speed>1 ? (prefs.hardBests??={}) : prefs;
     const record=!records[key] || run.elapsed<records[key];
     if(record) records[key]=run.elapsed;
@@ -89,7 +94,7 @@ function reset() {
   const next=stages[stage.id];
   $('next').hidden=!next;
   if(next){
-    const icon=['play','mushroom','bolt','snowflake','volcano','pyramid'][next.id-1]??'play';
+    const icon=['play','mushroom','bolt','snowflake','volcano','pyramid','palm','cake'][next.id-1]??'play';
     $('next').innerHTML=`<svg><use href="#${icon}"/></svg>Play Stage ${next.id}`;
   }
   noticeTime=winTime=0;
@@ -321,6 +326,24 @@ function frame(now) {
     const firstStrike=(x>approach-3 && x<approach) || run.projectile?.x===target;
     const hint=run.wait>0?'':
       firstStrike?'Dodge the '+stage.hazard+'! Stay off the <b>red target</b>':
+      stage===cake && x>20 && x<31?'Run straight over the <b>rainbow arrows</b> for a boost':
+      stage===cake && x>43 && x<55?'Run onto the <b>gold jelly</b> to bounce':
+      stage===cake && x>58 && x<70?'Jump into the <b>blue balloon</b> for a lift':
+      stage===cake && x>127 && x<143?'Jump again at the <b>top of the bounce</b> for the kite':
+      stage===cake && x>195 && x<225?'Hold <b>right</b> across both rainbow strips':
+      stage===cake && ((x>301 && x<315)||(x>576 && x<592)||(x>900 && x<914)||(x>1052 && x<1066)||(x>1320 && x<1334))?'<b>Jump twice</b>, then <b>dash</b> as you descend':
+      stage===cake && x>391 && x<417?'Run over the arrows <b>without jumping</b> to reach the balloon':
+      stage===cake && x>687 && x<714?'Ride <b>both balloons</b>, then jump for the kite':
+      stage===cake && x>1144 && x<1182?'Ride <b>four balloons</b>, then jump again':
+      stage===cake && x>1349 && x<1399?'Hold <b>right</b> through all five balloons':
+      stage===jungle && x>23 && x<35?'Jump from the edge into the <b>water jet</b>':
+      stage===jungle && x>42 && x<53?'Run over the <b>gold spring</b> to launch':
+      stage===jungle && x>129 && x<154?'Ride <b>both jets</b>, then jump again for the kite':
+      stage===jungle && ((x>207 && x<221)||(x>481 && x<498)||(x>695 && x<711)||(x>1035 && x<1051))?'<b>Jump twice</b>, then <b>dash</b> as you descend':
+      stage===jungle && x>390 && x<418?'Ride the spring. Hold <b>right</b> through both jets':
+      stage===jungle && x>511 && x<526?'Jump at the <b>top of the spring arc</b> for the kite':
+      stage===jungle && x>877 && x<910?'Ride <b>three jets</b>, then jump again':
+      stage===jungle && x>1061 && x<1103?'Ride the spring. Hold <b>right</b> through all four jets':
       stage===desert && x>22 && x<35?'Follow the <b>coins</b> through the sandstorm':
       stage===desert && x>=35 && x<41?'Run over the <b>gold spring</b> to launch':
       stage===desert && x>53 && x<64?'Jump into the <b>turquoise whirlwind</b> for a lift':

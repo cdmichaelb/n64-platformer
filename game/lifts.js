@@ -1,4 +1,55 @@
 import * as T from 'three';
+import {Batch} from './islands.js';
+
+// A fan of water and a pair of bright chevrons mark the lift at torso
+// height. Share the mesh across all crossings, including the four-jet run.
+export function createWaterJets(scene,stage) {
+  const water=new Batch(),spray=new Batch();
+  const {sin,cos,PI}=Math;
+  const gem=new T.OctahedronGeometry(),stroke=new T.BoxGeometry();
+  for(let i=0;i<8;i++){
+    const angle=i*PI/4;
+    const at=t=>{
+      const r=.032+.87*t*t;
+      return [r*cos(angle),-1.08+3.86*t-2.28*t*t,r*sin(angle)];
+    };
+    for(let j=0;j<6;j++){
+      const c=j===5?0xc0ffff:i%2?0x0990ec:0x42faff;
+      const radius=.024+j*.024;
+      water.rod(c,at(j/6),at((j+1)/6),radius,1+.024/radius,6);
+    }
+    spray.add(gem,0xaeffff,1.05*cos(angle),.46+.36*cos(5*i),1.05*sin(angle),.07,.14,.07);
+  }
+  for(const s of [-1,1]){
+    spray.add(gem,0x67ffff,s*.18,-1.06,.09,.063,.136,.06);
+    spray.add(gem,0x77e5ff,s*.12,-1.44,s*.08,.05,.08,.045);
+  }
+  water.add(new T.IcosahedronGeometry(1,1),0x0353ac,0,0,0,.61,.66,.61);
+  for(const s of [-1,1])for(const h of [-.19,.17]){
+    water.add(stroke,0x0b345c,s*.19,h,.65,.63,.26,.06,0,0,-s*.57);
+    water.add(stroke,0xffffde,s*.19,h,.7,.56,.14,.05,0,0,-s*.57);
+  }
+  const material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+  const base=water.build(null,material);
+  base.add(spray.build(null,material));
+  const jets=stage.spores.map(point=>{
+    const jet=base.clone();
+    scene.add(jet);
+    return {jet,point};
+  });
+  return (time,run,reduced,camera)=>{
+    for(const {jet,point} of jets) {
+      jet.visible=Math.abs(point.x-run.player.x)<25 && !run.spentSpores.has(point);
+      if(!jet.visible) continue;
+      const t=reduced?0:time*6+point.x;
+      jet.position.set(point.x,point.y+.075*sin(t),0);
+      jet.lookAt(camera.position);
+      const drops=jet.children[0];
+      drops.rotation.y=.37*t;
+      drops.position.y=.18*sin(t*1.6);
+    }
+  };
+}
 
 // Distinguish the airborne lift from both small rings and grounded mushrooms.
 // A pearl membrane, paired arrows and dangling filaments mark the contact point.

@@ -60,7 +60,7 @@ function leaf(b,x,y,z,a,l,h,drop,w,color,tip=color) {
   }
 }
 
-function palm(b,x,y,z,size,bend) {
+export function palm(b,x,y,z,size,bend) {
   const point=t=>[x+size*bend*(t+t*t)/2,y+size*t*3.73,z+.13*t];
   for(let i=0;i<11;i++){
     b.rod(i%2?0xca7238:0x9f5329,point(i/11),point((i+1)/11),size*(.24-i*.0105),.81);
@@ -299,6 +299,9 @@ export function createPickups(scene,items,outline=false) {
 
 // Debris from a direct hit and a ground strike use the same material.
 const debris={
+  cupcake:{colors:[0x7a3331,0xffd069,0xff255d,0xfff2d4,0xff78b2],speed:6.3,size:.17,stretch:1.3},
+  confetti:{colors:[0x02e3ff,0xff3c7e,0xffca2c,0x84fa5f,0xfff4da],speed:6.6,size:.105,stretch:2.4},
+  milk:{colors:[0xff659f,0xffadd5,0xfff5e8],speed:8.8,size:.18,stretch:1.17},
   coconut:{colors:[0x542222,0xb3541f,0xffeeb8,0x7bce26],speed:5.5,size:.19,stretch:1.7},
   'spore drop':{colors:[0x0dd889,0xabff27,0xefff91,0x62ff33],speed:7,size:.135,stretch:.74},
   'pulse bomb':{colors:[0x3231ae,0xff32c5,0x30faff,0xffffff],speed:8,size:.1,stretch:3},
@@ -318,11 +321,12 @@ export function particles(scene) {
   const single=new T.Object3D(),color=new T.Color();
   function burst(type,x,y,dir) {
     const pieces=debris[type];
-    const lava=type==='lava', drift=type==='drift', glitch=type==='glitch', water=lava||drift||type==='splash'||glitch, star=['ring','kite','flag','win','return'].includes(type);
+    const lava=type==='lava', drift=type==='drift', glitch=type==='glitch', water=lava||drift||type==='splash'||type==='milk'||glitch, star=['ring','kite','flag','win','return'].includes(type);
     const braking=type==='brake-ice', skating=braking||type==='glide-ice';
     const run=type.startsWith('step')||skating, boost=type==='boost', dash=type==='dash'||boost;
     const n=pieces||type==='crumble'?24:skating?(braking?3:1):type==='step-ice'?5:type==='land-snow'?18:boost?24:type==='bloom'?28:water?44:type==='win'?110:run?2:type==='kite'?30:10;
     const colors=pieces?pieces.colors:lava||type==='crumble'||type==='crack'?[0xff7611,0xffdf63,0xff3c18]:
+      type.endsWith('sponge')?[0xffba55,0xffe59d]:type.endsWith('chocolate')?[0x813245,0xee9444]:
       type.endsWith('sand')||type.endsWith('sandstone')?[0xffdfa0,0xd68236,0xffca5a]:
       type.endsWith('crust')?[0xd37c31,0xf9c966]:type.endsWith('basalt')?[0x655272,0x9890ac]:drift||type.endsWith('snow')?[0xfffaff,0xf6fdff,0xadceff]:
       type.endsWith('ice')?[0x73eeff,0xf0fdff,0x9acaff]:glitch?[0xff3292,0x5576ff,0x36fbff]:boost?[0x13ffc4,0xb3fff0,0x00e8ff]:

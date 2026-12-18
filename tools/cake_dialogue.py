@@ -1,0 +1,132 @@
+"""Radio calls and replies for the birthday delivery in Confetti Cake."""
+
+LINES = {
+    'cake': [
+        ("Confetti Cake. One birthday present for delivery.",
+         ("Who's it for?", "No peeking.")),
+        ("You're on the guest list, Pip. Bring the parcel.",
+         ("Can I bring a friend?", "Only if he brings a fork.")),
+        ("Happy birthday to our favourite courier!",
+         ("It's my birthday?", "Check the tag on that box.")),
+    ],
+    'cakeCocoa': [
+        ("You're on the chocolate layer.",
+         ("How can you tell?", "I can hear you chewing.")),
+        ("Careful with the chocolate, Pip.",
+         ("I only took a corner.", "We needed that corner.")),
+    ],
+    'cakeCupcake': [
+        ("Another cupcake just landed.",
+         ("Who ordered those?", "You did. In bulk.")),
+        ("Fresh from the oven!",
+         ("Can't they use a tray?", "Duck. That's coming next.")),
+    ],
+    'cakeBoost': [
+        ("That's some sugar rush!",
+         ("I can see tomorrow!", "Am I working?")),
+        ("Express delivery on the rainbow.",
+         ("My feet aren't moving!", "Keep them that way.")),
+    ],
+    'cakeSpring': [
+        ("That jelly has quite a bounce.",
+         ("My ears are still down there.", "I'll send them on.")),
+        ("The jelly's set nicely.",
+         ("I think it's fighting back.", "Give it a wobble.")),
+    ],
+    'cakeLift': [
+        ("You popped a party balloon.",
+         ("I thought it was a pinata!", "That's how they get you.")),
+        ("A little lift from the party committee.",
+         ("Could they build a bridge?", "We've spent it all on ribbons.")),
+    ],
+    'cakePair': [
+        ("Two balloons! Have you made a wish?",
+         ("I wished for a chair.", "It's at the top.")),
+        ("Two pops in perfect time.",
+         ("Can I join the band?", "We've a vacancy on triangle.")),
+    ],
+    'cakeTriple': [
+        ("Three in a row. The crowd goes wild!",
+         ("That was you clapping.", "With both hands.")),
+        ("Three balloons down. Any sign of the party?",
+         ("I can smell icing.", "That might be your shoes.")),
+    ],
+    'cakeQuad': [
+        ("Four balloons! Mind that last kite.",
+         ("I can almost reach it!", "Stretch those whiskers.")),
+        ("Four pops and you're above the candles.",
+         ("Should I blow them out?", "Save your breath for the bell.")),
+    ],
+    'cakeFive': [
+        ("Five balloons! Make a wish!",
+         ("More cake!", "I had a feeling.")),
+        ("Five! Take a bow!",
+         ("Let me land first!", "Fair point.")),
+    ],
+    'cakeKite': [
+        ("A sky kite! Did you save the ribbon?",
+         ("It's tied to my tail.", "That's a lovely bow.")),
+        ("Another present from the sky.",
+         ("Can I keep this one?", "I've got the receipt.")),
+    ],
+    'cakeFlag': [
+        ("There's a candle on that flag.",
+         ("Do I count them all?", "We ran out of matches.")),
+        ("The invitations said to follow the flags.",
+         ("Where's everybody else?", "They followed the smell.")),
+    ],
+    'cakeFall': [
+        ("You've landed in strawberry milk.",
+         ("I could use a straw.", "I'll find a long one.")),
+        ("How's the milk down there?",
+         ("Needs more strawberries.", "I'll tell the chef.")),
+    ],
+    'cakeAgain': [
+        ("Another dip in the milk?",
+         ("I dropped my spoon.", "You brought a spoon?")),
+        ("Pip, you're turning pink.",
+         ("Does it suit me?", "It matches the frosting.")),
+    ],
+    'cakeBack': [
+        ("Going back for seconds?",
+         ("I skipped breakfast.", "Save some for the guests.")),
+        ("The party's the other way.",
+         ("I lost my party hat.", "I'll fold you a new one.")),
+    ],
+    'cakeIdle': [
+        ("Pip? We're about to start singing.",
+         ("I'll wait till you're done.", "There are twelve verses.")),
+        ("Are you waiting for a slice?",
+         ("A small one, please.", "Stand clear of the knife.")),
+    ],
+    'cakeWin': [
+        ("Surprise! The whole cake is yours!",
+         ("Even the chocolate bit?", "Especially the chocolate bit.")),
+        ("Happy birthday, Pip. Open your parcel.",
+         ("It's a fork!", "You'll need it.")),
+    ],
+    'cakePerfect': [
+        ("Every coin, every kite. Happy birthday, Pip!",
+         ("Can I open the box now?", "Of course. It's your present.")),
+        ("Perfect delivery! You get the first slice.",
+         ("I'll take the top floor.", "I hope you're hungry.")),
+    ],
+}
+
+DIRECTION = {
+    "Confetti Cake. One birthday present for delivery.": (1.045, 4, 145),
+    "Happy birthday to our favourite courier!": (1.025, 2),
+    "It's my birthday?": (.96, 2, 0, 222),
+    "We needed that corner.": (.97, 2),
+    "You did. In bulk.": (1.01, -1, 186),
+    "I can see tomorrow!": (1.02, 4),
+    "Am I working?": (.98, 1, 0, 205),
+    "That was you clapping.": (.98, 3),
+    "With both hands.": (.98, 2),
+    "Let me land first!": (1.01, 3),
+    "You brought a spoon?": (.99, 2, 0, 161),
+    "Happy birthday, Pip. Open your parcel.": (1.01, 2, 171),
+    "It's a fork!": (.98, 3),
+    "Every coin, every kite. Happy birthday, Pip!": (1.05, 4, 140),
+    "I'll take the top floor.": (1.01, 4),
+}

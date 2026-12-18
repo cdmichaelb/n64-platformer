@@ -8,9 +8,9 @@ This is a 2.5D platformer with a side-on path through a 3D world. Bright polygon
 
 ## Falling hazards
 
-The Bay drops coconuts, the Hollow drips luminous green spore drops, the city drops electric pulse bombs, the Pass sheds snowballs, the Caldera rains meteors and scarabs dive over the Sands. Each has its own trail, debris and impact sounds. The Hollow's green drops are dangerous. Its purple lift spores still give Pip a boost.
+The Bay and Canopy Falls drop coconuts, the Hollow drips luminous green spore drops, the city drops electric pulse bombs, the Pass sheds snowballs, the Caldera rains meteors, scarabs dive over the Sands and cupcakes fall over Confetti Cake. Each has its own trail, debris and impact sounds. The Hollow's green drops are dangerous. Its purple lift spores still give Pip a boost.
 
-All six courses mark the landing spot with a red target, a warning sign and a sound. Crossing the approach point starts a 0.45-second warning followed by a 0.65-second fall at normal speed. The target stays put, so Pip can race past or wait for the impact. Only the round core can hit Pip. The trail and debris are harmless. A hit costs the same recovery time as a fall and returns Pip to the last flag with pickups intact.
+All eight courses mark the landing spot with a red target, a warning sign and a sound. Crossing the approach point starts a 0.45-second warning followed by a 0.65-second fall at normal speed. The target stays put, so Pip can race past or wait for the impact. Only the round core can hit Pip. The trail and debris are harmless. A hit costs the same recovery time as a fall and returns Pip to the last flag with pickups intact.
 
 ## Stage 1 · Bellwind Bay
 
@@ -103,13 +103,54 @@ From the oasis to the sunset bell, the route spans 903.3203125 units, with nine 
 | 810 | Jump after the third whirlwind to collect the last kite over the dunes. |
 | 903.3203125 | Cross the last canyon, ride the spring and catch two whirlwinds before the bell. |
 
+## Stage 7 · Canopy Falls
+
+The 1129.150390625-unit course follows a jungle river past carved guardians, waterfalls and ruined viaducts. Eleven flags stand on temple terraces. The route has 500 coins, three kites, 36 falling coconuts, ten gold springs and 24 water jets. Each jet restores one midair jump and the dash. The waterfalls flow behind the path and mark the next stretch of the river.
+
+| Reach | Route |
+| ---: | --- |
+| 94 | Jump into the first water jet and run over the spring. Double jump down to the first terrace. |
+| 188 | Climb the temple, ride two jets and jump once more for the first kite. |
+| 282 | Spring up to the canopy. Double jump and dash on the descent to cross the first wide ravine. |
+| 376 | Jump down three steps and ride three jets back up to the flag. |
+| 470 | Let the spring carry you straight into two jets. |
+| 564 | Dash across the gap and jump at the top of the spring arc to reach the second kite. |
+| 658 | Take a pair of jets, two steps, a spring and a single jet. |
+| 752 | Double jump between broken terraces and dash across the third ravine. |
+| 846 | Follow the spring into a rising chain of three jets. |
+| 940 | Jump after the third jet for the last kite. |
+| 1034 | Cross the sunken gardens, then take a spring and a single water jet. |
+| 1129.150390625 | Dash across the last broken span, then hold right from the final spring through four jets. |
+
+## Stage 8 · Confetti Cake
+
+Pip's birthday delivery crosses 1411.43798828125 units of sponge and chocolate above a strawberry milk river. The course has 14 checkpoints, 625 coins, three kites and 52 falling cupcakes. The rainbow strips carry Pip over gaps at deck height. Each balloon pops on contact and restores an air dash and a jump. The sky darkens as the party moves into the evening.
+
+| Reach | Route |
+| ---: | --- |
+| 94 | Dodge the first cupcake, ride a rainbow strip and bounce off a gold jelly. Jump into the first blue balloon. |
+| 188 | Climb the frosting, then jump from the top of the jelly bounce for the first kite. |
+| 282 | Run straight across two rainbow strips. Jump from the last step into two balloons. |
+| 376 | Double jump and dash on the descent to reach the chocolate stepping stones. |
+| 470 | Let the strip launch you into a balloon, then take the jelly to the high ledge. |
+| 564 | Cross the low layer on a balloon and take the strip to another jelly. |
+| 658 | Dash over the gap and ride the jelly through a pair of balloons. |
+| 752 | Ride two strips into two balloons. Jump once more for the second kite. |
+| 846 | Take a jelly into three balloons and double jump down to the next layer. |
+| 940 | Let the jelly launch you to the highest layer. Double jump and dash across. |
+| 1034 | Hold right across three strips and three balloons. |
+| 1128 | Bounce, dash across to the chocolate layer and jump for the balloon. |
+| 1222 | Follow the four-balloon chain and jump again for the last kite. |
+| 1316 | Run across two strips, then bounce into a balloon. |
+| 1411.43798828125 | Dash over the last split. Hold right over the strip to pop five balloons and ring the bell. |
+
 ## Points and records
 
 Coins give 100 points each and kites give 2,500. When Pip rings the bell, add a time bonus based on average pace. If T is the playing time in seconds and D the course length, award the nearest integer to `20,000 × D / (D + 8.55 × T)`. This gives 10,000 points at standard running speed on every course. A faster finish improves the bonus. The clock pauses with the game. A fall costs recovery time and leaves collected items in the total.
 
-The world map connects six islands with a dotted route. Pip marks the selected island. Each miniature shows its course's landmarks, from the striped lighthouse to the golden pyramids. The route continues into the clouds beyond the last playable stop. The map runs across the screen in landscape and climbs from the bottom in portrait.
+The world map connects eight islands with a dotted route. Pip marks the selected island. Each miniature shows its course's landmarks, from the striped lighthouse to the tiered birthday cake. The route continues into the clouds beyond the last playable stop. The map runs across the screen in landscape and climbs from the bottom in portrait.
 
-Start any course from the map or continue directly from one bell to the next. Save fastest times and highest scores independently for each course and difficulty. All six share the mix sliders, voice captions and reduced motion settings.
+Start any course from the map or continue directly from one bell to the next. Save fastest times and highest scores independently for each course and difficulty. All eight share the mix sliders, voice captions and reduced motion settings.
 
 ## Hard mode
 
@@ -130,6 +171,6 @@ Pip answers with his own quick, sarcastic observations. Pair each retort with th
 - **Sound pass**. Synthesize the entire bank and score offline. Compare dry foley variations, pitch gestures and the full track by ear. Record the live browser mix during real inputs. Test pause, retry, zone transitions, repeat runs, busy pickup lines and completion. Keep reproduction instructions and listening notes.
 - **Release check**. Package a single offline build. Verify it opens without network access, supports a complete run and retains preferences, best times and high scores. Check frame pacing, controls and mix on target hardware.
 
-## Beyond Sunscar Sands
+## Beyond Confetti Cake
 
 For the next milestone, playtest landing predictability and time-to-first-checkpoint, then tune forgiving and expert routes separately. Try a race against a locally stored best-run ghost, remappable controls, assist speed and a separate no-fall medal. Expand to a windmill ridge with moving sails, then a night market built around bouncing awnings. Give each area its own material set, acoustic spaces, instrumentation and rhythmic variation. Gate further stages on playtests of the first course and real controller and mobile checks.

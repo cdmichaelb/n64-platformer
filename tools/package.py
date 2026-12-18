@@ -1,4 +1,4 @@
-"""Bundle the six playable courses and local listening reels after npm run build."""
+"""Bundle the eight playable courses and local listening reels after npm run build."""
 import json
 import wave
 from pathlib import Path
@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 out = ROOT / 'output'
-name = out / 'Kitewake-Stages-1-6.zip'
+name = out / 'Kitewake-Stages-1-8.zip'
 # Assemble the listening reel directly from the shipped takes. Packaging
 # doesn't require a speech model or any of the synthesis dependencies.
 meta = json.loads((ROOT / 'bank/dispatch.json').read_text())
@@ -63,7 +63,19 @@ reel('cinder-banter.wav', [('cinder', 1), ('cinderBreak', 0), ('cinderFall', 0),
 reel('desert-banter.wav', [('desert', 0), ('desertStorm', 1), ('desertPair', 0),
                            ('desertFall', 1)], turns=3)
 
+reel('jungle-banter.wav', [('jungle', 0), ('jungleTemple', 0), ('junglePair', 0),
+                           ('jungleQuad', 0)], turns=3)
+
+reel('cake-banter.wav', [('cake', 2), ('cakeCocoa', 0), ('cakeTriple', 0),
+                         ('cakeWin', 1)], turns=3)
+
 files = {
+    'bank/cake.wav': 'Audio/Make a Wish.wav',
+    'bank/sprinkles.wav': 'Audio/Confetti Cake - additional layer.wav',
+    'output/cake-banter.wav': 'Audio/Confetti Cake radio.wav',
+    'bank/jungle.wav': 'Audio/Roots of the River.wav',
+    'bank/cascade.wav': 'Audio/Canopy Falls - additional layer.wav',
+    'output/jungle-banter.wav': 'Audio/Canopy Falls radio.wav',
     'bank/desert.wav': 'Audio/Race the Mirage.wav',
     'bank/sirocco.wav': 'Audio/Sunscar Sands - additional layer.wav',
     'output/desert-effects.wav': 'Audio/Sand, scarabs and wind.wav',
@@ -97,11 +109,11 @@ files = {
 with ZipFile(name, 'w', ZIP_DEFLATED, compresslevel=5) as z:
     for source, target in files.items():
         z.write(ROOT / source, target)
-    z.writestr('Play guide.txt', """KITEWAKE    /    BELLWIND BAY    +    SPORELIGHT HOLLOW    +    NEON OVERDRIVE    +    FROSTBELL PASS    +    CINDERFALL CALDERA    +    SUNSCAR SANDS
+    z.writestr('Play guide.txt', """KITEWAKE    /    BELLWIND BAY    +    SPORELIGHT HOLLOW    +    NEON OVERDRIVE    +    FROSTBELL PASS    +    CINDERFALL CALDERA    +    SUNSCAR SANDS    +    CANOPY FALLS    +    CONFETTI CAKE
 
 Extract this folder and open Kitewake.html in Chrome. No installation or
 internet connection is needed. Click an island on the world map or use
-the arrow keys and Space to play. You can also press a number from 1 to 6.
+the arrow keys and Space to play. You can also press a number from 1 to 8.
 
 Select Normal or Hard at the top left before starting any stage.
 H on the keyboard or Y on the controller toggles difficulty on the map.
@@ -114,7 +126,7 @@ Reach each bell with as many gold coins and sky kites as you can find.
 Each checkpoint saves your position for the current run.
 Each gold coin earns 100 points and each kite earns 2,500. A faster finish
 gives a bigger time bonus. Watch for falling coconuts, spore drops,
-pulse bombs, snowballs, meteors and scarabs on their respective islands.
+pulse bombs, snowballs, meteors, scarabs and cupcakes on their respective islands.
 Run past the red target or wait for the impact. Hits and falls
 send you back to the last checkpoint with all your pickups.
 Collected coins on the stretch you retry come back as translucent blue
@@ -127,6 +139,8 @@ Stage 3    Neon Overdrive     200 coins, 3 kites, 7 checkpoints
 Stage 4    Frostbell Pass     250 coins, 3 kites, 7 checkpoints
 Stage 5    Cinderfall Caldera 320 coins, 3 kites, 7 checkpoints
 Stage 6    Sunscar Sands      400 coins, 3 kites, 9 checkpoints
+Stage 7    Canopy Falls       500 coins, 3 kites, 11 checkpoints
+Stage 8    Confetti Cake      625 coins, 3 kites, 14 checkpoints
 
 In the Hollow, run over the gold-topped spring mushrooms and jump into
 the floating purple spores to cross wider gaps. Each spore recharges your
@@ -151,6 +165,16 @@ In Sunscar Sands, follow the coins through five sandstorms. Ride the
 turquoise whirlwinds across the ravines. At the three wide canyons,
 jump twice and dash as you descend. Dodge the diving scarabs.
 
+In Canopy Falls, dodge falling coconuts and jump into blue water jets.
+Jump again after the second jet for the first kite. At the longest gaps,
+double jump and dash on the way down. For the last four jets, run onto
+the gold spring and keep holding right all the way across.
+
+In Confetti Cake, run across the rainbow arrows without jumping. Gold
+jellies bounce you upwards. Jump into the blue balloons to recharge
+your air dash and jump again. Hold right over the last rainbow strip to
+ride the five balloons through the confetti. Watch for falling cupcakes!
+
 Esc pauses and opens the mixer. M toggles sound. R restarts the stage.
 Listen for the occasional comeback when Pip talks back to the dispatcher.
 Use Voice to adjust both speakers together. Zero turns off both.
@@ -158,7 +182,7 @@ Uncheck Voice captions to hide their names and lines while keeping speech.
 On a standard controller use the left stick, A to jump, X to dash and
 Start to pause. Landscape works best with touch controls.
 
-The Audio folder contains all six original themes, the extra layers that build
+The Audio folder contains all eight original themes, the extra layers that build
 with speed, and reels of game sounds and dialogue. We generated both
 voices locally with Kokoro v1.0. Dispatch blends bm_george and bm_daniel.
 Pip blends am_fenrir and bm_fable.

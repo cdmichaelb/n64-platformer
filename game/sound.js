@@ -19,16 +19,26 @@ const hazardEffects={
   'pulse bomb':{impact:'launch',   rate:.78, hit:'crash'},
   snowball:    {impact:'land-snow',rate:1.18,hit:'drift'},
   scarab:      {impact:'scarab',   rate:1.09,hit:'quicksand'},
+  cupcake:     {impact:'land-cap', rate:1.39,hit:'splash'},
   meteor:      {impact:'crumble',  rate:1.32,hit:'melt'},
 };
-const desertEffects={bloom:'whirlwind',splash:'quicksand'};
-const volcanicEffects={spring:'vent',bloom:'thermal',splash:'melt'};
-const winterEffects={spring:'ski',bloom:'flake',splash:'drift'};
-const cityEffects={spring:'launch',bloom:'gate',splash:'crash'};
+const courseEffects={
+  2:{spring:'boing'},
+  3:{spring:'launch',bloom:'gate',splash:'crash'},
+  4:{spring:'ski',bloom:'flake',splash:'drift'},
+  5:{spring:'vent',bloom:'thermal',splash:'melt'},
+  6:{bloom:'whirlwind',splash:'quicksand'},
+  7:{'step-temple':'step-stone','land-temple':'land-stone'},
+  8:{'step-sponge':'step-cap','land-sponge':'land-cap',
+     'step-chocolate':'step-crust','land-chocolate':'land-crust',spring:'boing',bloom:'flake'},
+};
+// Distance at which the second stem begins to swell, and length of the swell.
+const finales=[[117,27],[274,52],[307,57],[405,85],[491,104],[721,132],[903,170],[1128,212]];
 const focus = {boost:[.77,.28],bloom:[.76,.21],win: [.17, 2.43], kite: [.67, .39], flag: [.63, .36],
   splash: [.51, .43], start: [.58, .21], spring: [.83, .13], dash: [.87, .13]};
 
 const ringPhrases=[[0,2,5,7,9,7,5,2],[-3,0,2,5,7,2,5,0],[5,2,0,2,5,9,7,5]];
+const liftPhrase=[0,3,8,12,15]; // F#, A, D, high F#, high A.
 
 export class Sound {
   config = {master: .9, score: .85, effects: .9, ambience: .82, voice: .82, captions: true, muted: false};
@@ -280,10 +290,10 @@ export class Sound {
     }
   }
   startBeds() {
-    const loop = (name, pos, amp, range, rate) => {
+    const loop = (name, pos, amp, range, rate, clip=name) => {
       const source = this.ctx.createBufferSource();
       const nodes = this.spatial(this.ambience);
-      source.buffer = this.pick(name);
+      source.buffer = this.pick(clip);
       source.loop = true;
       source.playbackRate.value = rate;
       source.connect(nodes.filter);
@@ -292,7 +302,18 @@ export class Sound {
     };
     const {flags,finish,floorAt,id}=this.stage;
     for (const side of [-1,1]) {
-      if(id===6) {
+      if(id===8) {
+        // Raise the pitch of the bubble and cloth beds for the frothy
+        // strawberry river below and little paper streamers overhead.
+        loop('fizz',[side*5,-2,-2],.088,13,2.46+side*.171,'magma');
+        loop('confetti',[side*5,7,-2],.067,12,1.56+side*.092,'pennant');
+        loop('breeze',[side*3,8,1],.037,15,1.13-side*.063);
+      } else if(id===7) {
+        loop('crickets',[side*6,6,-2],.072,14,1+side*.092);
+        loop('breeze',[side*4,8,1],.047,14,.85-side*.059);
+        loop('surf',[side*3,2,-4],.158,13,1.21+side*.083);
+        loop('drips',[side*2,3,-3],.096,9,1.12-side*.081);
+      } else if(id===6) {
         loop('breeze',[side*4,6,-2],.046,15,.91+side*.044);
         loop('sandstorm',[side*6,3,-2],.21,17,1+side*.063);
       } else if(id===5) {
@@ -333,8 +354,7 @@ export class Sound {
     if (this.voices.size > 20 && (key === 'step' || key === 'gull')) return;
     const ui = ['start','click','open','win','return'].includes(key);
     const src = c.createBufferSource();
-    const alias = this.stage.id===6 ? desertEffects[name] : this.stage.id===5 ? volcanicEffects[name] : this.stage.id===4 ? winterEffects[name] : this.stage.id===3 ? cityEffects[name] :
-                  this.stage.id===2 && name==='spring' ? 'boing' : null;
+    const alias = courseEffects[this.stage.id]?.[name];
     const hazard = hazardEffects[this.stage.hazard]??hazardEffects.meteor;
     src.buffer = this.pick(name==='warning'?'crash':hazard[name]??alias??name);
     if (this.stage.id===2 && key==='jump') intensity*=1-.17*this.room;
@@ -348,16 +368,15 @@ export class Sound {
       if (key==='jump'||key==='dash') intensity*=.82;
       if (key==='bloom') intensity*=1.14;
     }
-    if (this.stage.id===3) {
-      // Keep the pitch steps of the gate sequence distinct from ordinary jumps.
+    if (this.stage.id===3 || this.stage.id===8) {
+      // Keep each gate or balloon in a chain distinct from ordinary jumps.
       if (key==='jump') intensity*=.84;
       if (key==='bloom') intensity*=1.16;
     }
     if (key==='warning' || key==='impact') {
       src.playbackRate.value=key==='warning'?1.45:hazard.rate;
     } else if (key === 'bloom') {
-      // Consecutive lifts ascend from F# to A, then D.
-      src.playbackRate.value=chain>1 ? 2**((chain===3?8:3)/12) : 1;
+      src.playbackRate.value=2**(liftPhrase[clamp(chain-1,0,liftPhrase.length-1)]/12);
     } else if (key === 'ring') {
       if (t-this.lastRing > .55) {
         this.note=0;
@@ -368,6 +387,9 @@ export class Sound {
       this.lastRing=t;
       src.playbackRate.value=2**(line[this.note%line.length]/12);
       intensity*= (this.note++? .84:1.16) * (t<this.duckUntil?.62:1);
+    } else if (this.stage.id===8 && (key==='hit' || key==='boost')) {
+      // A short splat of frosting and the faster zip of a candy strip.
+      src.playbackRate.value=key==='hit'?1.56:1.23;
     } else if (!['kite','start','flag','win','return'].includes(key)) {
       src.playbackRate.value = .955 + Math.random()*.09;
     }
@@ -422,12 +444,21 @@ export class Sound {
     this.target(this.returnFx[0].gain,.21*(1-cave));
     this.target(this.returnFx[1].gain,(this.stage.id===2?.51:.685)*cave);
     const fast = Math.min(1,Math.abs(player.vx)/8);
-    const finale=this.stage.id===6?(this.x-721)/132:this.stage.id===5?(this.x-491)/104:this.stage.id===4?(this.x-405)/85:this.stage.id===3?(this.x-307)/57:this.stage.id===2?(this.x-274)/52:(this.x-117)/27;
+    const [start,length]=finales[this.stage.id-1];
+    const finale=(this.x-start)/length;
     this.energy += ((mode==='run'? (.49*fast + .51*clamp(finale,0,1)) : 0)-this.energy)*.053;
     this.target(this.excitement.gain,.98*this.energy*(1-.76*cave),.21);
+    // Pan the spray past each waterfall. Reuse the same stereo pairs in
+    // the quiet stretch between falls instead of running one set per cliff.
+    const falls=this.stage.waterfalls?.reduce((a,b)=>Math.abs(a-this.x)<Math.abs(b-this.x)?a:b);
     for (const {source,name,pos,amp,range,nodes} of this.emitters) {
       let [x,y,z]=pos, mult=1;
-      if (name==='magma'||name==='traffic'||name==='surf'||name==='breeze'||name==='crickets') x+=this.x;
+      if (falls!=null && (name==='surf'||name==='drips')) {
+        x+=falls;
+        mult=clamp((17-Math.abs(falls-this.x))/8,0,1);
+      } else if (name==='magma'||name==='traffic'||name==='surf'||name==='breeze'||
+                 name==='crickets'||name==='confetti'||name==='fizz') x+=this.x;
+      else if (name==='drips'||name==='glacier'||name==='fumarole') mult=cave;
       if (name==='sandstorm') {
         x+=this.x;
         mult=this.stage.stormAmount(this.x);
@@ -446,7 +477,6 @@ export class Sound {
       }
       if (name==='breeze') mult=.74+fast*.75;
       if (name==='crickets') mult=1-.71*cave;
-      if (name==='drips'||name==='glacier'||name==='fumarole') mult=cave;
       this.project(nodes,this.path(x,y,z,range),amp*mult*(quiet?.49:1));
     }
     for (const m of this.moving) {

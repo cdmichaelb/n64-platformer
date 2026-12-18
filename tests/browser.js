@@ -13,7 +13,7 @@ async function checkMap(page,selected) {
       [.1,.5,.9].every(u=>b.contains(document.elementFromPoint(label.x+u*label.width,label.y+label.height/2)));
     return {id:b.id,x,y,pressed:b.getAttribute('aria-pressed')==='true',reachable};
   }));
-  assert.ok(markers.length===6);
+  assert.equal(markers.length,8);
   assert.deepEqual(markers.filter(m=>m.pressed).map(m=>m.id),[selected]);
   for(const m of markers)assert.ok(m.reachable,'Blocked world map target: '+m.id);
   for(const axis of ['x','y']) {
@@ -44,7 +44,7 @@ try {
   await checkMap(page,'start');
   await shot('title');
   await page.click('#previousStage');
-  await checkMap(page,'start6');
+  await checkMap(page,'start8');
   await page.click('#followingStage');
   await checkMap(page,'start');
   await page.keyboard.press('Space');
@@ -138,6 +138,16 @@ try {
   await checkMap(phone,'start5');
   await phone.tap('#start6');
   await phone.waitForFunction(()=>run.stage.id===6 && document.body.dataset.mode==='run');
+  await phone.tap('#pauseBtn');
+  await phone.tap('#select');
+  await checkMap(phone,'start6');
+  await phone.tap('#start7');
+  await phone.waitForFunction(()=>run.stage.id===7 && document.body.dataset.mode==='run');
+  await phone.tap('#pauseBtn');
+  await phone.tap('#select');
+  await checkMap(phone,'start7');
+  await phone.tap('#start8');
+  await phone.waitForFunction(()=>run.stage.id===8 && document.body.dataset.mode==='run');
   await phone.close();
   const pad=await browser.newPage();
   await pad.addInitScript(()=>{
@@ -159,7 +169,7 @@ try {
   await pad.evaluate(()=>{window.buttons=[9];});
   await pad.waitForFunction(()=>window.current==='paused');
   await pad.click('#select');
-  for (const id of [2,3,4,5,6]) {
+  for (const id of [2,3,4,5,6,7,8]) {
     await pad.evaluate(()=>{window.axis=0;window.buttons=[];});
     await pad.waitForFunction(()=>window.current==='title');
     await pad.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
@@ -169,7 +179,7 @@ try {
     assert.equal(await pad.evaluate(()=>run.stage.id),id);
   }
   await pad.evaluate(()=>{window.buttons=[0];window.axis=0;});
-  await pad.waitForFunction(()=>window.current==='run' && window.run.stage.id===6);
+  await pad.waitForFunction(()=>window.current==='run' && window.run.stage.id===8);
   await pad.close();
   assert.deepEqual(errors,[]);
   console.log('Browser checks passed');

@@ -1,4 +1,4 @@
-"""Check all six stages' locally rendered audio with python tests/test_bank.py."""
+"""Check the locally rendered audio for every stage with python tests/test_bank.py."""
 import json
 from pathlib import Path
 import unittest
@@ -138,6 +138,12 @@ class BankTests(unittest.TestCase):
             mix += x
         self.assertLess(np.max(abs(mix)), 1, "No headroom with both stems at unity")
         self.check_loop(mix)
+
+    def test_cake_music(self):
+        self.check_music("cake", "sprinkles")
+
+    def test_jungle_music(self):
+        self.check_music("jungle", "cascade")
 
     def test_desert_music(self):
         self.check_music("desert", "sirocco")

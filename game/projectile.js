@@ -274,12 +274,63 @@ function meteor(parent) {
   };
 }
 
+// A pleated wrapper, two twists of buttercream and a cherry. Keep the
+// wrapper upright enough to read at speed as the cupcake tumbles down.
+function cupcake(parent) {
+  const cake=facets(parent,tri=>{
+    const band=(bottom,top,colors,pleats=0)=>{
+      const edge=([y,r,lean=0],i)=>{
+        const a=i*PI/12,d=r-(i%2)*pleats;
+        return [lean+d*cos(a),y,d*sin(a)];
+      };
+      for(let i=0;i<24;i++){
+        const a=edge(bottom,i),b=edge(bottom,i+1),c=edge(top,i+1),d=edge(top,i);
+        const tint=colors[i%colors.length];
+        tri(a,b,c,tint);
+        tri(c,d,a,tint);
+      }
+    };
+    const rows=[
+      [-.92,0,[0x591530]],[-.88,.68,[0x661944]],
+      [-.77,.74,[0xff3372,0xb60d57,0xff96ad,0xff5274]],
+      [.02,.97,[0x9c214d]],[.12,1,[0x632133]],[.28,.95,[0xff9e31]],
+      [.42,.87,[0xc85f4a]],[.51,.97,[0xffdfaa]],[.7,.89,[0xfffced]],
+      [.78,.62,[0xf69d71]],[.88,.69,[0xfff3ce]],[1.03,.55,[0xffffff]],
+      [1.14,.17,[0xeb2150]],[1.26,.31,[0xff1432]],[1.47,.25,[0xff563d]],[1.54,0]
+    ];
+    for(let i=1;i<rows.length;i++){
+      const [y,r,palette]=rows[i-1];
+      const lean=y=>y>.75?.11:0;
+      band([y,r,lean(y)],[rows[i][0],rows[i][1],lean(rows[i][0])],palette,i===3?.1:0);
+    }
+    tri([.09,1.5,0],[.2,1.46,0],[.48,1.89,0],0x543146);
+    tri([.26,1.65,0],[.67,1.71,0],[.81,1.5,0],0x339228,0x86e43a);
+    spot(tri,.035,1.38,.31,.061,.075,ivory);
+    for(let i=0;i<7;i++){
+      const x=.75*cos(i*.88),y=.63+.1*sin(i*4);
+      spot(tri,x,y,.97,.072,.066,[0x1bb8f2,0xff2861,0xa14ac9][i%3]);
+    }
+  });
+  const sprinkles=facets(parent,tri=>{
+    for(let i=0;i<15;i++){
+      const x=1.16*cos(i*2.4),y=1.59+i*.185,s=.22*sin(i*7);
+      const a=[x-.08,y,-.4],b=[x+.08,y,-.4],c=[x+s+.08,y+.33,-.4],d=[x+s-.08,y+.33,-.4];
+      const color=[0xff375f,0xffd625,0x19ebff,ivory,0xb348ff][i%5];
+      tri(a,b,c,color);tri(c,d,a,color);
+    }
+  });
+  return (t,stretch)=>{
+    cake.rotation.set(.1,.19*sin(9*t),.35*sin(11*t));
+    sprinkles.scale.y=stretch;
+  };
+}
+
 export function createProjectile(parent) {
   const root=new T.Group();
   parent.add(root);
   const target=facets(root,bullseye),pin=facets(root,warning);
   target.position.y=.045;
-  const models={coconut,'spore drop':sporeDrop,'pulse bomb':pulseBomb,snowball,meteor,scarab};
+  const models={coconut,'spore drop':sporeDrop,'pulse bomb':pulseBomb,snowball,meteor,scarab,cupcake};
   const cache=new Map();
   let active;
   return (run,reduced)=>{

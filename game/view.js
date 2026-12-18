@@ -8,6 +8,9 @@ import {clamp01} from './stage.js';
 import {createHollow} from './hollow.js';
 import {createFungi} from './fungi.js';
 import {createDesert} from './desert.js';
+import {createJungle} from './jungle.js';
+import {createCake} from './cake.js';
+import {createParty} from './party.js';
 import {createRuins} from './ruins.js';
 import {createVolcano} from './volcano.js';
 import {createBasalt} from './basalt.js';
@@ -15,7 +18,7 @@ import {createAlps} from './alps.js';
 import {createIce} from './ice.js';
 import {createNeon} from './neon.js';
 import {createCircuit} from './circuit.js';
-import {createLifts} from './lifts.js';
+import {createLifts,createWaterJets} from './lifts.js';
 import {createProjectile} from './projectile.js';
 
 export function view() {
@@ -39,9 +42,15 @@ export function view() {
   function world(stage){
     const scene=new T.Scene();
     const props=stage.id===6?createRuins(scene,stage):stage.id===5?createBasalt(scene,stage):stage.id===4?createIce(scene,stage):stage.id===3?createCircuit(scene,stage):createProps(scene,stage);
-    const coins=createPickups(scene,stage.items,stage.id===5||stage.id===6);
+    const coins=createPickups(scene,stage.items,stage.id>=5);
     let backdrop,terrain,lifts;
-    if(stage.id===6){
+    if(stage.id===8){
+      backdrop=createCake(scene,stage);
+      lifts=createParty(scene,stage);
+    } else if(stage.id===7){
+      backdrop=createJungle(scene,stage);
+      lifts=createWaterJets(scene,stage);
+    } else if(stage.id===6){
       backdrop=createDesert(scene,stage);
     } else if(stage.id===5){
       backdrop=createVolcano(scene,stage);

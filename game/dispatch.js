@@ -1,6 +1,8 @@
 // Seconds from the previous buffer's end to scheduling the reply. Playback
 // adds a 55 ms lead for ducking, plus up to one mixer tick.
 const pipBeats = {
+  cakeBoost:.19, cakeQuad:.18, cakeFall:.32, cakeAgain:.31, cakeIdle:.38,
+  junglePair:.2, jungleQuad:.22, jungleFall:.34, jungleAgain:.32, jungleIdle:.38,
   cinderCrack:.2, cinderBreak:.23, cinderPair:.21, cinderFall:.32, cinderAgain:.35, cinderIdle:.39,
   frostIce:.18, frostSnow:.21, frostPair:.21, frostTriple:.2, frostFall:.33, frostAgain:.35, frostIdle:.39,
   neonBoost:.18, neonPair:.20, neonTriple:.18, neonCrash:.32, neonAgain:.31, neonIdle:.38,
@@ -41,11 +43,12 @@ const beats = new Map([
   ["Yeah. More floor.", .22],
 ]);
 
-const openings=['bay','hollow','neon','frost','cinder','desert'];
+const openings=['bay','hollow','neon','frost','cinder','desert','jungle','cake'];
 const ambientCues=[
   ['cave','reverse','idle'], ['cave','reverse','idle'],
   ['neonTunnel','neonBack','neonIdle'], ['frostCave','frostBack','frostIdle'],
   ['cinderCave','cinderBack','cinderIdle'], ['desertStorm','desertBack','desertIdle'],
+  ['jungleTemple','jungleBack','jungleIdle'], ['cakeCocoa','cakeBack','cakeIdle'],
 ];
 
 // Gameplay offers a topic. Only one short-lived reaction can be waiting, so
@@ -136,27 +139,28 @@ export class Dispatch {
   event(type, run, now) {
     const {stage, falls, hits, kites, rings, spentSpores, player} = run;
     const splashes = falls - hits;
-    const hollow = stage.id === 2, city = stage.id === 3, winter = stage.id === 4, lava = stage.id === 5, sand = stage.id === 6;
+    const hollow = stage.id === 2, city = stage.id === 3, winter = stage.id === 4, lava = stage.id === 5;
+    const course=openings[stage.id-1];
     if (type === 'win') {
       this.reply = null;
       const all = kites === 3 && rings === stage.rings.length;
-      const cue = stage.id>=3 ? openings[stage.id-1]+(all?'Perfect':'Win') :
+      const cue = stage.id>=3 ? course+(all?'Perfect':'Win') :
                   all && !falls ? 'clean' : all && splashes ? 'haul' : (hollow ? 'finishHollow' : 'finishBay');
       this.offer(cue, now, .82, 4);
     } else if (type === 'start') {
-      if (now-this.lastIntro > 12) this.offer(openings[stage.id-1], now, .46, 1);
+      if (now-this.lastIntro > 12) this.offer(course, now, .46, 1);
     } else if (type === 'splash' || type === 'hit') {
       this.pending = this.reply = null;
       this.turnFrom = this.idleSince = null;
       if (type === 'hit') return;
       this.fallsHere++;
       if (this.fallLines >= 3 || falls > 5) return;
-      const first = ['sea','pond','neonCrash','frostFall','cinderFall','desertFall'][stage.id-1];
-      const later = stage.id>=3 ? openings[stage.id-1]+'Again' : !hollow && splashes === 2 ? 'tide' : 'again';
+      const first = stage.id>=4 ? course+'Fall' : ['sea','pond','neonCrash'][stage.id-1];
+      const later = stage.id>=3 ? course+'Again' : !hollow && splashes === 2 ? 'tide' : 'again';
       this.offer(splashes === 1 ? first : later, now, .32, 3);
     } else if (type === 'flag') {
-      if (sand || lava) {
-        if (player.x < stage.flags.at(-1)) this.offer(openings[stage.id-1]+'Flag', now, .32);
+      if (stage.id>=5) {
+        if (player.x < stage.flags.at(-1)) this.offer(course+'Flag', now, .32);
       } else if (winter) {
         if (player.x < stage.flags.at(-1)) this.offer('frostFlag', now, .34);
       } else if (city) {
@@ -166,11 +170,14 @@ export class Dispatch {
       } else if (this.fallsHere >= 2) this.offer('recovery', now, .38, 2);
       else if (player.x < stage.finish-22) this.offer('flag', now, .38);
       this.fallsHere = 0;
-    } else if (player.x < stage.finish-22) {
-      if (winter || city || lava || sand) {
-        if (sand) {
-          if (type==='spring') this.offer('desertSpring', now, .24);
-          if (type==='kite') this.offer('desertKite', now, .32, 1);
+    } else if (player.x < stage.finish-22 || (course==='cake' && type==='bloom')) {
+      if (stage.id>=3) {
+        if (stage.id>=6) {
+          if (course==='cake' && type==='boost') this.offer('cakeBoost', now, .25, 1);
+          if (course==='cake' && type==='impact') this.offer('cakeCupcake', now, .3);
+          if (course==='jungle' && type==='impact') this.offer('jungleNut', now, .35);
+          if (type==='spring') this.offer(course+'Spring', now, .24);
+          if (type==='kite') this.offer(course+'Kite', now, .32, 1);
         } else if (lava) {
           // Only joke about a collapse if the courier actually escaped it.
           if (type==='crack') this.offer('cinderCrack', now, .14, 1);
@@ -191,7 +198,7 @@ export class Dispatch {
         }
         if (type === 'bloom' && !stage.spores.some(g=>g.x>player.x+1 && g.x<player.x+10)) {
           const links = spentSpores.size;
-          this.offer(openings[stage.id-1]+['Lift','Pair','Triple'][links-1], now, .29, links>1?3:2);
+          this.offer(course+['Lift','Pair','Triple','Quad','Five'][links-1], now, .29, links>1?3:2);
         }
         return;
       }
@@ -216,7 +223,9 @@ export class Dispatch {
     const {stage, player:p, wait} = run;
     if (!p.won && wait <= 0) {
       const [zoneCue,back,idle] = ambientCues[stage.id-1];
-      const inside = (stage.stormAmount ?? stage.caveAmount)(p.x) > .78;
+      const inside = stage.id===8 ? p.grounded && p.floor.mat==='chocolate' :
+        stage.id===7 ? p.grounded && p.floor.mat==='temple' :
+        (stage.stormAmount ?? stage.caveAmount)(p.x) > .78;
       if (inside && !this.inZone) this.offer(zoneCue, now, .25, 1);
       this.inZone = inside;
       if (p.vx < -1) {

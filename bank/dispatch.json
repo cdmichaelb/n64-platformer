@@ -3984,6 +3984,1404 @@
           }
         ]
       }
+    ],
+    "jungle": [
+      {
+        "offset": 26335033,
+        "frames": 67909,
+        "text": "Canopy Falls. Keep the parcel dry.",
+        "replies": [
+          {
+            "offset": 26402942,
+            "frames": 29039,
+            "text": "It's a waterfall.",
+            "comebacks": [
+              {
+                "offset": 26431981,
+                "frames": 35489,
+                "text": "Go round the wet bit."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 26467470,
+        "frames": 79215,
+        "text": "Welcome to Canopy Falls. Mind the coconuts.",
+        "replies": [
+          {
+            "offset": 26546685,
+            "frames": 26457,
+            "text": "Do they mind me?",
+            "comebacks": [
+              {
+                "offset": 26573142,
+                "frames": 41679,
+                "text": "They've got you on a list."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 26614821,
+        "frames": 59763,
+        "text": "Pip, the temple's expecting a delivery.",
+        "replies": [
+          {
+            "offset": 26674584,
+            "frames": 39369,
+            "text": "How long have they been waiting?",
+            "comebacks": [
+              {
+                "offset": 26713953,
+                "frames": 33374,
+                "text": "Three dynasties."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleTemple": [
+      {
+        "offset": 26747327,
+        "frames": 60633,
+        "text": "That carving is a thousand years old.",
+        "replies": [
+          {
+            "offset": 26807960,
+            "frames": 26585,
+            "text": "What's it say?",
+            "comebacks": [
+              {
+                "offset": 26834545,
+                "frames": 48173,
+                "text": "Please use the other entrance."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 26882718,
+        "frames": 72930,
+        "text": "See those ruins? That was our first post office.",
+        "replies": [
+          {
+            "offset": 26955648,
+            "frames": 22363,
+            "text": "What happened?",
+            "comebacks": [
+              {
+                "offset": 26978011,
+                "frames": 46910,
+                "text": "We put a fountain upstairs."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleNut": [
+      {
+        "offset": 27024921,
+        "frames": 56362,
+        "text": "Fresh coconut, straight from the tree.",
+        "replies": [
+          {
+            "offset": 27081283,
+            "frames": 30522,
+            "text": "Can I get it sliced?",
+            "comebacks": [
+              {
+                "offset": 27111805,
+                "frames": 39251,
+                "text": "I'll put in a request."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 27151056,
+        "frames": 54885,
+        "text": "The palms are dropping fruit again.",
+        "replies": [
+          {
+            "offset": 27205941,
+            "frames": 38687,
+            "text": "That's the third warning today.",
+            "comebacks": [
+              {
+                "offset": 27244628,
+                "frames": 36595,
+                "text": "Try wearing a bowl."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleSpring": [
+      {
+        "offset": 27281223,
+        "frames": 53135,
+        "text": "How's the view above the canopy?",
+        "replies": [
+          {
+            "offset": 27334358,
+            "frames": 33092,
+            "text": "I can see my house!",
+            "comebacks": [
+              {
+                "offset": 27367450,
+                "frames": 33375,
+                "text": "That's a bird's nest."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 27400825,
+        "frames": 53193,
+        "text": "You'll clear the treetops at this rate.",
+        "replies": [
+          {
+            "offset": 27454018,
+            "frames": 32443,
+            "text": "I just passed a parrot.",
+            "comebacks": [
+              {
+                "offset": 27486461,
+                "frames": 36972,
+                "text": "Did it ask for a lift?"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleLift": [
+      {
+        "offset": 27523433,
+        "frames": 56090,
+        "text": "That jet runs on spring water.",
+        "replies": [
+          {
+            "offset": 27579523,
+            "frames": 29935,
+            "text": "Where's the off switch?",
+            "comebacks": [
+              {
+                "offset": 27609458,
+                "frames": 24879,
+                "text": "Upstream."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 27634337,
+        "frames": 40701,
+        "text": "Water pressure looks good.",
+        "replies": [
+          {
+            "offset": 27675038,
+            "frames": 34662,
+            "text": "I got some up my nose.",
+            "comebacks": [
+              {
+                "offset": 27709700,
+                "frames": 33108,
+                "text": "Excellent coverage."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "junglePair": [
+      {
+        "offset": 27742808,
+        "frames": 55775,
+        "text": "Two jets in a row. Still dry?",
+        "replies": [
+          {
+            "offset": 27798583,
+            "frames": 24549,
+            "text": "One ear is.",
+            "comebacks": [
+              {
+                "offset": 27823132,
+                "frames": 25009,
+                "text": "Protect it."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 27848141,
+        "frames": 53350,
+        "text": "A double fountain! Nicely done.",
+        "replies": [
+          {
+            "offset": 27901491,
+            "frames": 32405,
+            "text": "Was that on purpose?",
+            "comebacks": [
+              {
+                "offset": 27933896,
+                "frames": 36735,
+                "text": "It is on the brochure."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleTriple": [
+      {
+        "offset": 27970631,
+        "frames": 63591,
+        "text": "Three fountains without touching the ground.",
+        "replies": [
+          {
+            "offset": 28034222,
+            "frames": 27139,
+            "text": "Is there ground?",
+            "comebacks": [
+              {
+                "offset": 28061361,
+                "frames": 24059,
+                "text": "Let me check."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 28085420,
+        "frames": 59227,
+        "text": "Three jets! The judges are impressed.",
+        "replies": [
+          {
+            "offset": 28144647,
+            "frames": 21265,
+            "text": "The frogs?",
+            "comebacks": [
+              {
+                "offset": 28165912,
+                "frames": 37510,
+                "text": "They know a good jump."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleQuad": [
+      {
+        "offset": 28203422,
+        "frames": 69285,
+        "text": "Four in a row! That's a new temple record.",
+        "replies": [
+          {
+            "offset": 28272707,
+            "frames": 31400,
+            "text": "Who held the old one?",
+            "comebacks": [
+              {
+                "offset": 28304107,
+                "frames": 43888,
+                "text": "A very surprised fish."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 28347995,
+        "frames": 52189,
+        "text": "All four jets! How's the parcel?",
+        "replies": [
+          {
+            "offset": 28400184,
+            "frames": 29604,
+            "text": "It's growing leaves.",
+            "comebacks": [
+              {
+                "offset": 28429788,
+                "frames": 36299,
+                "text": "Then it's still alive."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleKite": [
+      {
+        "offset": 28466087,
+        "frames": 58345,
+        "text": "A sky kite! The parrots want it back.",
+        "replies": [
+          {
+            "offset": 28524432,
+            "frames": 31293,
+            "text": "They can file a claim.",
+            "comebacks": [
+              {
+                "offset": 28555725,
+                "frames": 37182,
+                "text": "They've eaten the forms."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 28592907,
+        "frames": 60167,
+        "text": "That kite was stuck up there all winter.",
+        "replies": [
+          {
+            "offset": 28653074,
+            "frames": 32954,
+            "text": "Why didn't you get a ladder?",
+            "comebacks": [
+              {
+                "offset": 28686028,
+                "frames": 41603,
+                "text": "We did. You're carrying it."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleFlag": [
+      {
+        "offset": 28727631,
+        "frames": 68937,
+        "text": "Flag raised. I can see you through the leaves.",
+        "replies": [
+          {
+            "offset": 28796568,
+            "frames": 25134,
+            "text": "Give us a wave.",
+            "comebacks": [
+              {
+                "offset": 28821702,
+                "frames": 26105,
+                "text": "Wrong tree."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 28847807,
+        "frames": 53112,
+        "text": "Checkpoint logged. Hear that call?",
+        "replies": [
+          {
+            "offset": 28900919,
+            "frames": 28146,
+            "text": "Is it a rare bird?",
+            "comebacks": [
+              {
+                "offset": 28929065,
+                "frames": 29919,
+                "text": "It's my kettle."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleFall": [
+      {
+        "offset": 28958984,
+        "frames": 37774,
+        "text": "How deep is the river?",
+        "replies": [
+          {
+            "offset": 28996758,
+            "frames": 29605,
+            "text": "About one fox.",
+            "comebacks": [
+              {
+                "offset": 29026363,
+                "frames": 31615,
+                "text": "I'll mark the map."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 29057978,
+        "frames": 42330,
+        "text": "That's the plunge pool, Pip.",
+        "replies": [
+          {
+            "offset": 29100308,
+            "frames": 28553,
+            "text": "I found the bottom.",
+            "comebacks": [
+              {
+                "offset": 29128861,
+                "frames": 37772,
+                "text": "Did you see my keys?"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleAgain": [
+      {
+        "offset": 29166633,
+        "frames": 46861,
+        "text": "The fish are getting used to you.",
+        "replies": [
+          {
+            "offset": 29213494,
+            "frames": 28092,
+            "text": "One just waved.",
+            "comebacks": [
+              {
+                "offset": 29241586,
+                "frames": 38236,
+                "text": "That's our local agent."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 29279822,
+        "frames": 29151,
+        "text": "Back in the river?",
+        "replies": [
+          {
+            "offset": 29308973,
+            "frames": 33426,
+            "text": "I'm taking a shortcut.",
+            "comebacks": [
+              {
+                "offset": 29342399,
+                "frames": 39373,
+                "text": "You're swimming upstream."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleBack": [
+      {
+        "offset": 29381772,
+        "frames": 59552,
+        "text": "You're heading back to the jungle entrance.",
+        "replies": [
+          {
+            "offset": 29441324,
+            "frames": 27708,
+            "text": "I heard my name.",
+            "comebacks": [
+              {
+                "offset": 29469032,
+                "frames": 34407,
+                "text": "That'll be the parrots."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 29503439,
+        "frames": 41868,
+        "text": "The bell is downstream.",
+        "replies": [
+          {
+            "offset": 29545307,
+            "frames": 26867,
+            "text": "Which way's that?",
+            "comebacks": [
+              {
+                "offset": 29572174,
+                "frames": 33170,
+                "text": "The other way, Pip."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleIdle": [
+      {
+        "offset": 29605344,
+        "frames": 51869,
+        "text": "Pip? The vines are gaining on you.",
+        "replies": [
+          {
+            "offset": 29657213,
+            "frames": 26919,
+            "text": "I'm blending in.",
+            "comebacks": [
+              {
+                "offset": 29684132,
+                "frames": 39732,
+                "text": "Your tail's sticking out."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 29723864,
+        "frames": 33738,
+        "text": "What are you listening for?",
+        "replies": [
+          {
+            "offset": 29757602,
+            "frames": 32277,
+            "text": "A moment of silence.",
+            "comebacks": [
+              {
+                "offset": 29789879,
+                "frames": 28922,
+                "text": "I'll call back."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jungleWin": [
+      {
+        "offset": 29818801,
+        "frames": 68583,
+        "text": "Canopy Falls delivered. Any souvenirs?",
+        "replies": [
+          {
+            "offset": 29887384,
+            "frames": 33741,
+            "text": "A frog in my pocket.",
+            "comebacks": [
+              {
+                "offset": 29921125,
+                "frames": 37779,
+                "text": "Give him a uniform."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 29958904,
+        "frames": 48876,
+        "text": "There's the bell! Time for a break.",
+        "replies": [
+          {
+            "offset": 30007780,
+            "frames": 26544,
+            "text": "Somewhere quiet?",
+            "comebacks": [
+              {
+                "offset": 30034324,
+                "frames": 47048,
+                "text": "I know a lovely waterfall."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "junglePerfect": [
+      {
+        "offset": 30081372,
+        "frames": 80590,
+        "text": "Every coin and all three kites! The temple is yours.",
+        "replies": [
+          {
+            "offset": 30161962,
+            "frames": 31427,
+            "text": "Does it come with a roof?",
+            "comebacks": [
+              {
+                "offset": 30193389,
+                "frames": 33028,
+                "text": "It used to."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 30226417,
+        "frames": 72958,
+        "text": "Perfect delivery! Even the statues are smiling.",
+        "replies": [
+          {
+            "offset": 30299375,
+            "frames": 26044,
+            "text": "Were they watching?",
+            "comebacks": [
+              {
+                "offset": 30325419,
+                "frames": 34810,
+                "text": "They had the best seats."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cake": [
+      {
+        "offset": 30360229,
+        "frames": 82444,
+        "text": "Confetti Cake. One birthday present for delivery.",
+        "replies": [
+          {
+            "offset": 30442673,
+            "frames": 23256,
+            "text": "Who's it for?",
+            "comebacks": [
+              {
+                "offset": 30465929,
+                "frames": 27251,
+                "text": "No peeking."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 30493180,
+        "frames": 65718,
+        "text": "You're on the guest list, Pip. Bring the parcel.",
+        "replies": [
+          {
+            "offset": 30558898,
+            "frames": 28920,
+            "text": "Can I bring a friend?",
+            "comebacks": [
+              {
+                "offset": 30587818,
+                "frames": 45274,
+                "text": "Only if he brings a fork."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 30633092,
+        "frames": 59446,
+        "text": "Happy birthday to our favourite courier!",
+        "replies": [
+          {
+            "offset": 30692538,
+            "frames": 29650,
+            "text": "It's my birthday?",
+            "comebacks": [
+              {
+                "offset": 30722188,
+                "frames": 45441,
+                "text": "Check the tag on that box."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeCocoa": [
+      {
+        "offset": 30767629,
+        "frames": 43153,
+        "text": "You're on the chocolate layer.",
+        "replies": [
+          {
+            "offset": 30810782,
+            "frames": 26576,
+            "text": "How can you tell?",
+            "comebacks": [
+              {
+                "offset": 30837358,
+                "frames": 39070,
+                "text": "I can hear you chewing."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 30876428,
+        "frames": 47502,
+        "text": "Careful with the chocolate, Pip.",
+        "replies": [
+          {
+            "offset": 30923930,
+            "frames": 32323,
+            "text": "I only took a corner.",
+            "comebacks": [
+              {
+                "offset": 30956253,
+                "frames": 39332,
+                "text": "We needed that corner."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeCupcake": [
+      {
+        "offset": 30995585,
+        "frames": 51282,
+        "text": "Another cupcake just landed.",
+        "replies": [
+          {
+            "offset": 31046867,
+            "frames": 29003,
+            "text": "Who ordered those?",
+            "comebacks": [
+              {
+                "offset": 31075870,
+                "frames": 41678,
+                "text": "You did. In bulk."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 31117548,
+        "frames": 35935,
+        "text": "Fresh from the oven!",
+        "replies": [
+          {
+            "offset": 31153483,
+            "frames": 32777,
+            "text": "Can't they use a tray?",
+            "comebacks": [
+              {
+                "offset": 31186260,
+                "frames": 40734,
+                "text": "Duck. That's coming next."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeBoost": [
+      {
+        "offset": 31226994,
+        "frames": 36207,
+        "text": "That's some sugar rush!",
+        "replies": [
+          {
+            "offset": 31263201,
+            "frames": 32798,
+            "text": "I can see tomorrow!",
+            "comebacks": [
+              {
+                "offset": 31295999,
+                "frames": 31452,
+                "text": "Am I working?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 31327451,
+        "frames": 57306,
+        "text": "Express delivery on the rainbow.",
+        "replies": [
+          {
+            "offset": 31384757,
+            "frames": 31728,
+            "text": "My feet aren't moving!",
+            "comebacks": [
+              {
+                "offset": 31416485,
+                "frames": 32910,
+                "text": "Keep them that way."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeSpring": [
+      {
+        "offset": 31449395,
+        "frames": 43505,
+        "text": "That jelly has quite a bounce.",
+        "replies": [
+          {
+            "offset": 31492900,
+            "frames": 38502,
+            "text": "My ears are still down there.",
+            "comebacks": [
+              {
+                "offset": 31531402,
+                "frames": 29594,
+                "text": "I'll send them on."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 31560996,
+        "frames": 41319,
+        "text": "The jelly's set nicely.",
+        "replies": [
+          {
+            "offset": 31602315,
+            "frames": 32946,
+            "text": "I think it's fighting back.",
+            "comebacks": [
+              {
+                "offset": 31635261,
+                "frames": 28702,
+                "text": "Give it a wobble."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeLift": [
+      {
+        "offset": 31663963,
+        "frames": 39961,
+        "text": "You popped a party balloon.",
+        "replies": [
+          {
+            "offset": 31703924,
+            "frames": 34498,
+            "text": "I thought it was a pinata!",
+            "comebacks": [
+              {
+                "offset": 31738422,
+                "frames": 35210,
+                "text": "That's how they get you."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 31773632,
+        "frames": 55432,
+        "text": "A little lift from the party committee.",
+        "replies": [
+          {
+            "offset": 31829064,
+            "frames": 30848,
+            "text": "Could they build a bridge?",
+            "comebacks": [
+              {
+                "offset": 31859912,
+                "frames": 44935,
+                "text": "We've spent it all on ribbons."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakePair": [
+      {
+        "offset": 31904847,
+        "frames": 49315,
+        "text": "Two balloons! Have you made a wish?",
+        "replies": [
+          {
+            "offset": 31954162,
+            "frames": 27928,
+            "text": "I wished for a chair.",
+            "comebacks": [
+              {
+                "offset": 31982090,
+                "frames": 28708,
+                "text": "It's at the top."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 32010798,
+        "frames": 47357,
+        "text": "Two pops in perfect time.",
+        "replies": [
+          {
+            "offset": 32058155,
+            "frames": 31552,
+            "text": "Can I join the band?",
+            "comebacks": [
+              {
+                "offset": 32089707,
+                "frames": 54110,
+                "text": "We've a vacancy on triangle."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeTriple": [
+      {
+        "offset": 32143817,
+        "frames": 64891,
+        "text": "Three in a row. The crowd goes wild!",
+        "replies": [
+          {
+            "offset": 32208708,
+            "frames": 29599,
+            "text": "That was you clapping.",
+            "comebacks": [
+              {
+                "offset": 32238307,
+                "frames": 35628,
+                "text": "With both hands."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 32273935,
+        "frames": 69186,
+        "text": "Three balloons down. Any sign of the party?",
+        "replies": [
+          {
+            "offset": 32343121,
+            "frames": 32466,
+            "text": "I can smell icing.",
+            "comebacks": [
+              {
+                "offset": 32375587,
+                "frames": 40942,
+                "text": "That might be your shoes."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeQuad": [
+      {
+        "offset": 32416529,
+        "frames": 58754,
+        "text": "Four balloons! Mind that last kite.",
+        "replies": [
+          {
+            "offset": 32475283,
+            "frames": 34642,
+            "text": "I can almost reach it!",
+            "comebacks": [
+              {
+                "offset": 32509925,
+                "frames": 36786,
+                "text": "Stretch those whiskers."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 32546711,
+        "frames": 62367,
+        "text": "Four pops and you're above the candles.",
+        "replies": [
+          {
+            "offset": 32609078,
+            "frames": 30489,
+            "text": "Should I blow them out?",
+            "comebacks": [
+              {
+                "offset": 32639567,
+                "frames": 42270,
+                "text": "Save your breath for the bell."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeFive": [
+      {
+        "offset": 32681837,
+        "frames": 46070,
+        "text": "Five balloons! Make a wish!",
+        "replies": [
+          {
+            "offset": 32727907,
+            "frames": 21629,
+            "text": "More cake!",
+            "comebacks": [
+              {
+                "offset": 32749536,
+                "frames": 29786,
+                "text": "I had a feeling."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 32779322,
+        "frames": 36362,
+        "text": "Five! Take a bow!",
+        "replies": [
+          {
+            "offset": 32815684,
+            "frames": 30862,
+            "text": "Let me land first!",
+            "comebacks": [
+              {
+                "offset": 32846546,
+                "frames": 26283,
+                "text": "Fair point."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeKite": [
+      {
+        "offset": 32872829,
+        "frames": 56808,
+        "text": "A sky kite! Did you save the ribbon?",
+        "replies": [
+          {
+            "offset": 32929637,
+            "frames": 31938,
+            "text": "It's tied to my tail.",
+            "comebacks": [
+              {
+                "offset": 32961575,
+                "frames": 36465,
+                "text": "That's a lovely bow."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 32998040,
+        "frames": 45981,
+        "text": "Another present from the sky.",
+        "replies": [
+          {
+            "offset": 33044021,
+            "frames": 29966,
+            "text": "Can I keep this one?",
+            "comebacks": [
+              {
+                "offset": 33073987,
+                "frames": 33085,
+                "text": "I've got the receipt."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeFlag": [
+      {
+        "offset": 33107072,
+        "frames": 48748,
+        "text": "There's a candle on that flag.",
+        "replies": [
+          {
+            "offset": 33155820,
+            "frames": 29945,
+            "text": "Do I count them all?",
+            "comebacks": [
+              {
+                "offset": 33185765,
+                "frames": 39203,
+                "text": "We ran out of matches."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 33224968,
+        "frames": 64182,
+        "text": "The invitations said to follow the flags.",
+        "replies": [
+          {
+            "offset": 33289150,
+            "frames": 33051,
+            "text": "Where's everybody else?",
+            "comebacks": [
+              {
+                "offset": 33322201,
+                "frames": 36145,
+                "text": "They followed the smell."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeFall": [
+      {
+        "offset": 33358346,
+        "frames": 53108,
+        "text": "You've landed in strawberry milk.",
+        "replies": [
+          {
+            "offset": 33411454,
+            "frames": 30726,
+            "text": "I could use a straw.",
+            "comebacks": [
+              {
+                "offset": 33442180,
+                "frames": 35843,
+                "text": "I'll find a long one."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 33478023,
+        "frames": 42562,
+        "text": "How's the milk down there?",
+        "replies": [
+          {
+            "offset": 33520585,
+            "frames": 33603,
+            "text": "Needs more strawberries.",
+            "comebacks": [
+              {
+                "offset": 33554188,
+                "frames": 31374,
+                "text": "I'll tell the chef."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeAgain": [
+      {
+        "offset": 33585562,
+        "frames": 43214,
+        "text": "Another dip in the milk?",
+        "replies": [
+          {
+            "offset": 33628776,
+            "frames": 32501,
+            "text": "I dropped my spoon.",
+            "comebacks": [
+              {
+                "offset": 33661277,
+                "frames": 36570,
+                "text": "You brought a spoon?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 33697847,
+        "frames": 37657,
+        "text": "Pip, you're turning pink.",
+        "replies": [
+          {
+            "offset": 33735504,
+            "frames": 26295,
+            "text": "Does it suit me?",
+            "comebacks": [
+              {
+                "offset": 33761799,
+                "frames": 40664,
+                "text": "It matches the frosting."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeBack": [
+      {
+        "offset": 33802463,
+        "frames": 36238,
+        "text": "Going back for seconds?",
+        "replies": [
+          {
+            "offset": 33838701,
+            "frames": 30500,
+            "text": "I skipped breakfast.",
+            "comebacks": [
+              {
+                "offset": 33869201,
+                "frames": 40556,
+                "text": "Save some for the guests."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 33909757,
+        "frames": 44591,
+        "text": "The party's the other way.",
+        "replies": [
+          {
+            "offset": 33954348,
+            "frames": 35139,
+            "text": "I lost my party hat.",
+            "comebacks": [
+              {
+                "offset": 33989487,
+                "frames": 40643,
+                "text": "I'll fold you a new one."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeIdle": [
+      {
+        "offset": 34030130,
+        "frames": 46649,
+        "text": "Pip? We're about to start singing.",
+        "replies": [
+          {
+            "offset": 34076779,
+            "frames": 31129,
+            "text": "I'll wait till you're done.",
+            "comebacks": [
+              {
+                "offset": 34107908,
+                "frames": 37074,
+                "text": "There are twelve verses."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 34144982,
+        "frames": 42549,
+        "text": "Are you waiting for a slice?",
+        "replies": [
+          {
+            "offset": 34187531,
+            "frames": 30760,
+            "text": "A small one, please.",
+            "comebacks": [
+              {
+                "offset": 34218291,
+                "frames": 43501,
+                "text": "Stand clear of the knife."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakeWin": [
+      {
+        "offset": 34261792,
+        "frames": 55181,
+        "text": "Surprise! The whole cake is yours!",
+        "replies": [
+          {
+            "offset": 34316973,
+            "frames": 34431,
+            "text": "Even the chocolate bit?",
+            "comebacks": [
+              {
+                "offset": 34351404,
+                "frames": 45982,
+                "text": "Especially the chocolate bit."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 34397386,
+        "frames": 68921,
+        "text": "Happy birthday, Pip. Open your parcel.",
+        "replies": [
+          {
+            "offset": 34466307,
+            "frames": 24044,
+            "text": "It's a fork!",
+            "comebacks": [
+              {
+                "offset": 34490351,
+                "frames": 24571,
+                "text": "You'll need it."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cakePerfect": [
+      {
+        "offset": 34514922,
+        "frames": 77672,
+        "text": "Every coin, every kite. Happy birthday, Pip!",
+        "replies": [
+          {
+            "offset": 34592594,
+            "frames": 37217,
+            "text": "Can I open the box now?",
+            "comebacks": [
+              {
+                "offset": 34629811,
+                "frames": 43146,
+                "text": "Of course. It's your present."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "offset": 34672957,
+        "frames": 60231,
+        "text": "Perfect delivery! You get the first slice.",
+        "replies": [
+          {
+            "offset": 34733188,
+            "frames": 35358,
+            "text": "I'll take the top floor.",
+            "comebacks": [
+              {
+                "offset": 34768546,
+                "frames": 33166,
+                "text": "I hope you're hungry."
+              }
+            ]
+          }
+        ]
+      }
     ]
   }
 }
