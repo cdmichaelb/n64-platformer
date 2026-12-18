@@ -3,7 +3,7 @@ import {difficulties,savedDifficulty} from './difficulty.js';
 import {Sound} from './sound.js';
 import {view} from './view.js';
 import {createWorldMap} from './world-map.js';
-import {recordKeys,unlockedThrough,exploredThrough,clearProgress} from './progress.js';
+import {recordKeys,unlockedThrough,clearProgress} from './progress.js';
 import {createIntro,introDuration} from './intro.js';
 import {playIntroMusic} from './intro-music.js';
 import {createTitle} from './title.js';
@@ -60,8 +60,8 @@ const particleEffects=new Map([
   [picnic,{bloom:'petals',splash:'crumbs',boost:'petals'}],
 ]);
 const points=new Intl.NumberFormat('en-US');
-const map=createWorldMap(stages);
 let unlocked=unlockedThrough(prefs);
+const map=createWorldMap(stages,unlocked);
 // A stage link selects an island on the same route as the map controls.
 let stage=stages[Math.min(Number(document.body.dataset.stage),unlocked)-1]??bay;
 let mode='title',settingsFrom,run,winTime=0,noticeTime=0,device='keyboard';
@@ -121,12 +121,7 @@ function reset() {
   document.title='Kitewake · '+stage.name;
   $('stageResult').textContent='STAGE '+stage.id+'  ·  '+stage.name.toUpperCase()+(run.speed>1?'  ·  '+label.toUpperCase():'');
   const best=(records?prefs[records]:prefs)?.highScores?.[stage.id];
-  const explored=exploredThrough(prefs,unlocked);
-  if(stage.id>explored){
-    prefs.explored=stage.id;
-    save();
-  }
-  map.select(stage,best?'Best score  '+points.format(best):'',unlocked,Math.max(stage.id,explored));
+  map.select(stage,best?'Best score  '+points.format(best):'',unlocked);
   const next=stages[stage.id];
   $('next').hidden=!next;
   if(next){

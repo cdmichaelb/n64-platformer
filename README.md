@@ -16,13 +16,13 @@ The title has its own looping theme, *Sails at Sunrise*. Adjust it with the **Mu
 
 For offline play, extract **Kitewake-Stages-1-16.zip** and open **Kitewake.html** in a WebGL 2 browser. The single HTML file contains all 16 stages, artwork, fonts, effects, music and dialogue. It works from disk without an internet connection or any installed game tools. To build your own copy, see [Offline build and development](#offline-build-and-development).
 
-Start at **Stage 1, Bellwind Bay**. Dark storm clouds cover the rest of the **world map**. Ring the bell at the end of each stage to unlock the next island and reveal its nameplate. The clouds clear around each island when Pip first visits it. Continue straight from the results screen or return to the map to replay any unlocked stage.
+Start at **Stage 1, Bellwind Bay**. Dark storm clouds cover the rest of the **world map**. Ring the bell at the end of each stage to unlock the next island. When you return to the map, the clouds lift automatically around newly unlocked islands. You can also continue straight to the next stage from the results screen.
 
 Lightning occasionally arcs between clouds or strikes the surface below. Turn on **Reduced motion** to stop the clouds drifting and switch off lightning.
 
 Click or tap an unlocked island, or use the left and right arrows to move Pip along the route and press Space to play. Number shortcuts and direct links also respect stage locks.
 
-**Debug** in the bottom-left corner of the map has two controls. **Unlock all** opens all 16 stages without awarding scores or times. **Reset all** asks for confirmation, then returns you to Stage 1 and clears exploration, unlocks and records on all three difficulties. Your difficulty, audio and accessibility settings stay the same.
+**Debug** in the bottom-left corner of the map has two controls. **Unlock all** opens all 16 stages without awarding scores or times. **Reset all** asks for confirmation, then returns you to Stage 1 and clears unlocks and records on all three difficulties. Your difficulty, audio and accessibility settings stay the same.
 
 Choose **Normal**, **Hard +20%** or **Very Hard +40%** at the top left of the world map. Press **H** or the controller’s **Y** button to cycle through them. Normal is the default. The faster modes speed up the whole stage, including jumps and falling hazards. The timer measures actual playing time, and music and radio voices keep their original tempo. All three difficulties share island unlocks and keep separate best times and high scores.
 
@@ -187,7 +187,7 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | [game/intro.js](game/intro.js), [game/intro-music.js](game/intro-music.js), [game/title-music.js](game/title-music.js) | Opening movie, its score and the title screen theme |
 | [game/difficulty.js](game/difficulty.js) | Speed and record storage for each difficulty, including support for older saves |
 | [game/progress.js](game/progress.js) | Stage unlocks from saved records and progress reset |
-| [game/map-storm.js](game/map-storm.js) | Moving cloud banks, lightning and the clearings around explored islands |
+| [game/map-storm.js](game/map-storm.js) | Moving cloud banks, lightning and the clearings around unlocked islands |
 | [game/world-map.js](game/world-map.js), [game/map-sea.js](game/map-sea.js), [game/map-wilds.js](game/map-wilds.js), [game/map-skyline.js](game/map-skyline.js) | World map layout, island models, ocean and route. Add each new course's miniature to `islands` in stage order. The map spaces the stops and generates the path and buttons from the course count. |
 | [game/hazards.js](game/hazards.js), [game/projectile.js](game/projectile.js) | Falling hazards, timing, collisions, warning markers and rendering |
 | [game/hero.js](game/hero.js), [game/props.js](game/props.js) | Character rig, poses and interactive scenery |

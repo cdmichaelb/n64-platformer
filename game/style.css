@@ -302,11 +302,6 @@ input[type=range]{min-width:0;flex:1;height:1.55em;margin:0}
 #choice.compact .islandLabel{padding:0;font-size:clamp(13px,3.1vmin,17px);border-width:2px}
 #choice.compact .islandLabel span{display:none}
 #choice button:disabled{visibility:hidden;pointer-events:none}
-#choice button[data-fog]:enabled .islandLabel{
- border-color:#fff7d0;background:#103767;color:white;
- box-shadow:0 .1em #08244a,0 0 0 .15em #ffcf26,0 0 1.2em .2em #ffe580aa
-}
-#choice button[data-fog]:enabled b{background:#ffda34}
 #launch .round:disabled{opacity:.46;cursor:default;transform:none}
 #debug{position:absolute;left:var(--gap);bottom:var(--gap);z-index:3;font-size:clamp(14px,2.08vmin,22px);pointer-events:auto}
 #debugToggle{gap:.46em;padding:.58em 1em;border-radius:2em;min-height:40px;background:#102f50ed;box-shadow:inset 0 0 0 1.5px #c4f4ff70,0 .15em #07234266}

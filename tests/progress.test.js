@@ -1,7 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {Scene,Vector2} from 'three';
 import {savedDifficulty} from '../game/difficulty.js';
-import {clearProgress,recordKeys,unlockedThrough,exploredThrough} from '../game/progress.js';
+import {clearProgress,recordKeys,unlockedThrough} from '../game/progress.js';
+import {mapStorm} from '../game/map-storm.js';
 
 test('only Bellwind Bay is playable before the first win',()=>{
   assert.equal(unlockedThrough({}),1);
@@ -30,7 +32,6 @@ test('wins on all three difficulties count once, including time-only and score-o
   assert.equal(unlockedThrough(prefs),5);
   prefs.veryHardBests={best:16,cinderBest:58,highScores:{6:36000}};
   assert.equal(unlockedThrough(prefs),7);
-  assert.equal(exploredThrough(prefs,7),6);
 });
 
 test('legacy records after a gap count once all preceding stages have wins',()=>{
@@ -49,23 +50,30 @@ test('each first win opens one more island up to the last stage',()=>{
     prefs[key]=15+i;
   }
   assert.equal(unlockedThrough(prefs),16);
-  assert.equal(exploredThrough(prefs,16),16);
 });
 
-test('the newest island stays misty until the first visit, then stays clear',()=>{
-  const prefs={};
-  const visible=()=>exploredThrough(prefs,unlockedThrough(prefs));
-  assert.equal(visible(),1);
-  prefs.best=30;
-  assert.equal(visible(),1);
-  prefs.explored=2;
-  assert.equal(visible(),2);
-  prefs.hardBests={hollowBest:43};
-  assert.equal(visible(),2);
-  prefs.unlockAll=true;
-  assert.equal(visible(),16);
-  clearProgress(prefs);
-  assert.equal(visible(),1);
+test('saved islands start clear and new unlocks animate until the last cloud lifts',t=>{
+  // The lightning canvas stays idle during this short sequence.
+  globalThis.document={createElement:()=>({getContext:()=>({})})};
+  t.after(()=>{delete globalThis.document;});
+  const scene=new Scene(),centers=Array.from({length:4},()=>new Vector2());
+  const draw=mapStorm(scene,centers,new Vector2(),{value:0},2);
+  const [storm]=scene.children;
+  const clear=storm.material.uniforms.clear.value;
+  assert.deepEqual([...clear],[1,1,0,0]);
+  draw(.1,false,3);
+  assert.ok(clear[2]>0 && clear[2]<1);
+  assert.equal(clear[3],0);
+  draw(.8,false,3);
+  assert.deepEqual([...clear],[1,1,1,0]);
+  draw(.1,false,4);
+  assert.ok(storm.visible && clear[3]>0 && clear[3]<1);
+  draw(.8,false,4);
+  assert.equal(storm.visible,false);
+  draw(0,true,1);
+  assert.deepEqual([...clear],[1,0,0,0]);
+  draw(0,true,3);
+  assert.deepEqual([...clear],[1,1,1,0]);
 });
 
 test('debug unlock leaves records untouched and reset preserves player settings',()=>{

@@ -89,8 +89,10 @@ function lightning(){
   return {texture,strike};
 }
 
-export function mapStorm(scene,centers,span,time){
+export function mapStorm(scene,centers,span,time,initialUnlocked){
   const count=centers.length,clear=new Float32Array(count);
+  // Start saved islands clear. New unlocks animate only while the map is visible.
+  clear.fill(1,0,initialUnlocked);
   const bolt=lightning(),flash=new T.Vector4();
   const storm=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     transparent:true,depthTest:false,depthWrite:false,
@@ -183,19 +185,18 @@ export function mapStorm(scene,centers,span,time){
   storm.renderOrder=10;
   scene.add(storm);
 
-  let first=true,next=1.8,age=1,ground=false;
-  return (dt,reduced,explored)=>{
-    const step=first||reduced?1:dt*1.16;
+  let next=1.8,age=1,ground=false;
+  return (dt,reduced,unlocked)=>{
+    const step=reduced?1:dt*1.16;
     for(let i=0;i<count;i++)
-      clear[i]=i<explored?Math.min(1,clear[i]+step):Math.max(0,clear[i]-step);
-    first=false;
+      clear[i]=i<unlocked?Math.min(1,clear[i]+step):Math.max(0,clear[i]-step);
     storm.visible=clear[count-1]<1;
     flash.z=0;
-    if(reduced || explored===count){age=1;return;}
+    if(reduced || unlocked===count){age=1;return;}
     age+=dt;
     next-=dt;
     if(next<=0){
-      const target=centers[explored+Math.floor(Math.random()*(count-explored))];
+      const target=centers[unlocked+Math.floor(Math.random()*(count-unlocked))];
       ground=!ground;
       bolt.strike(ground);
       const limit=Math.max(0,span.x*.5-(ground?6:11));

@@ -80,14 +80,14 @@ function islandButton({id,name}) {
   return button;
 }
 
-export function createWorldMap(stages) {
+export function createWorldMap(stages,initialUnlocked) {
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,500);
   camera.position.set(0,100,100*Math.sqrt(3));
   camera.lookAt(0,0,0);
   const material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   const centers=stages.map(()=>new T.Vector2());
   const {span,time}=ocean(scene,centers);
-  const storm=mapStorm(scene,centers,span,time);
+  const storm=mapStorm(scene,centers,span,time,initialUnlocked);
   const surroundings=openWater(scene,material);
   const pip=marker(scene,material);
   const choices=stages.map(islandButton);
@@ -142,17 +142,16 @@ export function createWorldMap(stages) {
   addEventListener('resize',resize);
   resize();
 
-  let current,age=1,explored,unlocked;
-  function select(stage,record,available,visited){
+  let current,age=1,unlocked=initialUnlocked;
+  function select(stage,record,available){
     if(current && current!==stage)age=0;
     current=stage;
     if(available!==unlocked) lastDevice=null;
     unlocked=available;
-    explored=visited;
     choices.forEach((button,i)=>{
       const {id,name}=stages[i];
       button.disabled=id>unlocked;
-      button.toggleAttribute('data-fog',id>explored);
+      button.toggleAttribute('data-fog',button.disabled);
       button.setAttribute('aria-pressed',String(stage===stages[i]));
       button.setAttribute('aria-label',button.disabled?'Stage '+id+' locked':'Play Stage '+id+' · '+name);
     });
@@ -177,7 +176,7 @@ export function createWorldMap(stages) {
     age=reduced?1:age+dt;
     for(const stop of stops)stop.animate?.(time.value);
     surroundings.animate(time.value);
-    storm(dt,reduced,explored);
+    storm(dt,reduced,unlocked);
     pip(centers[current.id-1],time.value,reduced?0:dt,age);
     renderer.render(scene,camera);
   }

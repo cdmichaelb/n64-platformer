@@ -17,13 +17,6 @@ export function unlockedThrough(prefs){
   return id;
 }
 
-// All preceding islands have been visited. The newest can still be misty
-// until Pip arrives, unless this is a completed route or a debug unlock.
-export function exploredThrough(prefs,unlocked){
-  if(prefs.unlockAll===true || prefs.explored===unlocked || completed(prefs,unlocked))return unlocked;
-  return Math.max(1,unlocked-1);
-}
-
 export function clearProgress(prefs){
   for(const key of recordKeys)delete prefs[key];
   delete prefs.highScores;

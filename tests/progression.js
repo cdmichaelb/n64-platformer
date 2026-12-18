@@ -234,11 +234,12 @@ try {
   await page.click('#home');
   await state(1,'map');
   await checkAccess(page,2);
-  assert.equal(await page.locator('#choice button[data-fog]').count(),15);
+  // Stage 2 clears while Pip is still on Stage 1.
+  assert.equal(await page.locator('#choice button[data-fog]').count(),14);
+  assert.equal(await page.getAttribute('#start2','data-fog'),null);
   await page.keyboard.press('ArrowRight');
   await state(2,'map');
   assert.equal(await page.locator('#choice button[data-fog]').count(),14);
-  assert.equal(await page.getAttribute('#start2','data-fog'),null);
   await page.keyboard.press('ArrowRight');
   await state(2,'map');
   await page.click('#playStage');
