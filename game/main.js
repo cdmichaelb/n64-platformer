@@ -60,7 +60,7 @@ const particleEffects=new Map([
   [picnic,{bloom:'petals',splash:'crumbs',boost:'petals'}],
 ]);
 const points=new Intl.NumberFormat('en-US');
-let unlocked=unlockedThrough(prefs);
+let unlocked=unlockedThrough(prefs),pendingIsland;
 const map=createWorldMap(stages,unlocked);
 // A stage link selects an island on the same route as the map controls.
 let stage=stages[Math.min(Number(document.body.dataset.stage),unlocked)-1]??bay;
@@ -97,7 +97,13 @@ function emit(type,x,y,strength) {
     const scores=records.highScores??={};
     const high=run.score>(scores[stage.id]??0);
     if(high) scores[stage.id]=run.score;
+    const previous=unlocked;
     unlocked=unlockedThrough(prefs);
+    if(unlocked>previous){
+      pendingIsland=stages[unlocked-1];
+      // Load the music during the celebration, keeping the winning stage audible.
+      audio.prepareMusic(unlocked);
+    }
     save();
     $('coinTally').textContent=run.rings+' / '+stage.rings.length;
     $('kiteTally').textContent=run.kites+' / 3';
@@ -133,6 +139,7 @@ function reset() {
 }
 function state(next) {
   closeDebug();
+  if(next==='run' || next==='title')pendingIsland=null;
   if(next==='settings')settingsFrom=mode;
   mode=document.body.dataset.mode=next;
   if(stopTitle && !onTitle()){
@@ -179,6 +186,7 @@ function choose(direction) {
 }
 function preview(target) {
   if (mode!=='map' || stage===target || target.id>unlocked || !$('debugPanel').hidden) return;
+  pendingIsland=null;
   if($('choice').contains(document.activeElement) && document.activeElement!==map.choices[target.id-1])
     document.activeElement.blur();
   stage=target;
@@ -238,6 +246,7 @@ $('debugToggle').onclick=()=>{
 };
 function applyProgress(){
   closeDebug();
+  pendingIsland=null;
   unlocked=unlockedThrough(prefs);
   if(stage.id>unlocked)stage=bay;
   save();
@@ -633,6 +642,10 @@ function frame(now) {
       x>16 && x<31.3 && run.clock<35?'Press <b>'+h[1]+'</b> again in the air to double jump':'';
     if(hint!==lastHint){$('hint').innerHTML=lastHint=hint;$('hint').classList.toggle('show',!!hint);}
     if(run.player.won && (winTime+=dt)>1.48) state('won');
+  }
+  if(mode==='map'){
+    const revealed=map.update(dt,reduced);
+    if(revealed && pendingIsland)preview(pendingIsland);
   }
   audio.update(run,mixMode());
   if(onTitle()){

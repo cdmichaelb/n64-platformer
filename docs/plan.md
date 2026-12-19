@@ -250,7 +250,7 @@ Coins give 100 points each and kites give 2,500. When Pip rings the bell, add a 
 
 The world map connects 16 islands with a dotted route. Pip marks the selected island. The path winds up from the bottom in three rows on wide screens, four on squarer displays and six on narrow screens. Each island's nameplate stays hidden until the stage unlocks.
 
-Dark storm clouds initially cover the entire map except Stage 1, Bellwind Bay. When the player returns to the map, the clouds part around every newly unlocked island without moving Pip. Lightning occasionally arcs between clouds or strikes the surface below. Reduced motion clears the clouds instantly, stops cloud drift and disables lightning.
+Dark storm clouds initially cover the entire map except Stage 1, Bellwind Bay. When a win opens a new island, the clouds part on the player's return to the map. As soon as they clear, Pip moves to the new island and its stage music starts. A replay that unlocks nothing leaves Pip on the completed island. Lightning occasionally arcs between clouds or strikes the surface below. Reduced motion clears the clouds instantly, stops cloud drift and disables lightning.
 
 Only Bellwind Bay is open on a fresh save. Ring each bell in order to unlock the next island. All three difficulties share the same route. For an existing save, count consecutive finishes from Stage 1 on any combination of Normal, Hard and Very Hard. Keep all best times and high scores separate by stage and difficulty.
 

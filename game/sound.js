@@ -260,17 +260,14 @@ export class Sound {
     this.lastRing=-5;
     this.nextGull=t+3.75;
   }
-  startCourse() {
-    this.startBeds();
-    const c=this.ctx, id=this.stage.id;
-    this.musicReady=false;
+  prepareMusic(id) {
     // A decoded stereo pair occupies about 42 MB. Refresh its position in
     // insertion order on every visit, keeping only the three latest pairs.
     let pair=this.decoded.get(id);
     if (pair) {
       this.decoded.delete(id);
     } else {
-      pair=decodeMusic(c,id).catch(error=>{
+      pair=decodeMusic(this.ctx,id).catch(error=>{
         // An evicted preview can fail after a later visit started a new decode.
         if (this.decoded.get(id)===pair) this.decoded.delete(id);
         console.warn('Music unavailable',error);
@@ -279,7 +276,13 @@ export class Sound {
     }
     this.decoded.set(id,pair);
     if (this.decoded.size>3) this.decoded.delete(this.decoded.keys().next().value);
-    const ready=pair.then(tracks=>{
+    return pair;
+  }
+  startCourse() {
+    this.startBeds();
+    const c=this.ctx;
+    this.musicReady=false;
+    const ready=this.prepareMusic(this.stage.id).then(tracks=>{
       if(this.ready!==ready || !tracks.length)return;
       const t=c.currentTime+.055;
       tracks.forEach((buffer,i)=>{

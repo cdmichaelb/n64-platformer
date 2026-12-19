@@ -160,6 +160,12 @@ export function createWorldMap(stages,initialUnlocked) {
     $('playStage').setAttribute('aria-label','Play '+stage.name);
     $('courseBest').textContent=record;
   }
+  function update(dt,reduced){
+    if(!reduced)time.value+=dt;
+    for(const stop of stops)stop.animate?.(time.value);
+    surroundings.animate(time.value);
+    return storm(dt,reduced,unlocked);
+  }
   const coarse=matchMedia('(pointer:coarse)');
   let lastDevice;
   function draw(renderer,dt,reduced,device){
@@ -172,13 +178,9 @@ export function createWorldMap(stages,initialUnlocked) {
         `<span><kbd>←</kbd><kbd>→</kbd> Stage</span><span><kbd>${pad?'Y':'H'}</kbd> Difficulty</span><span><kbd>${pad?'A':'Space'}</kbd> Play</span>`;
       lastDevice=input;
     }
-    if(!reduced)time.value+=dt;
     age=reduced?1:age+dt;
-    for(const stop of stops)stop.animate?.(time.value);
-    surroundings.animate(time.value);
-    storm(dt,reduced,unlocked);
     pip(centers[current.id-1],time.value,reduced?0:dt,age);
     renderer.render(scene,camera);
   }
-  return {choices,select,draw};
+  return {choices,select,update,draw};
 }

@@ -191,8 +191,9 @@ export function mapStorm(scene,centers,span,time,initialUnlocked){
     for(let i=0;i<count;i++)
       clear[i]=i<unlocked?Math.min(1,clear[i]+step):Math.max(0,clear[i]-step);
     storm.visible=clear[count-1]<1;
+    const revealed=clear[unlocked-1]===1;
     flash.z=0;
-    if(reduced || unlocked===count){age=1;return;}
+    if(reduced || unlocked===count){age=1;return revealed;}
     age+=dt;
     next-=dt;
     if(next<=0){
@@ -208,5 +209,6 @@ export function mapStorm(scene,centers,span,time,initialUnlocked){
     }
     // Local illumination only, one short pulse and a longer afterglow.
     flash.z=1-T.MathUtils.smoothstep(age,.09,.68);
+    return revealed;
   };
 }

@@ -34,7 +34,7 @@ const points=n=>n.toLocaleString('en-US');
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 try {
   const small={width:832,height:468};
-  const page=await browser.newPage({viewport:small});
+  const page=await browser.newPage({viewport:small,reducedMotion:'no-preference'});
   const errors=[];
   page.on('pageerror',error=>{errors.push(error.message);console.error(error);});
   page.on('console',message=>{if(message.type()==='error') errors.push(message.text());});
@@ -153,6 +153,10 @@ try {
     }));
     assert.equal(live.value,points(100*live.rings+2500*live.kites));
     await state(id,'won');
+    if(!replay && id<courses.length){
+      // The next score should be loading while the completed stage still plays.
+      assert.deepEqual(await page.evaluate(()=>[qa.audio.stage.id,qa.audio.decoded.has(qa.run.stage.id+1)]),[id,true]);
+    }
     const score=await page.evaluate(()=>{
       const {rings,kites,falls,elapsed,score,timeBonus}=qa.run;
       const count=type=>qa.events.filter(e=>e===type).length;
@@ -231,15 +235,18 @@ try {
   await page.setViewportSize(small);
   await page.keyboard.press('3');
   assert.equal(await page.getAttribute('body','data-mode'),'won');
-  await page.click('#home');
-  await state(1,'map');
+  // Sample the first map frame before the accelerated animation can finish.
+  const opening=await page.evaluate(async()=>{
+    document.getElementById('home').click();
+    await new Promise(requestAnimationFrame);
+    return [qa.mode,qa.run.stage.id,qa.audio.stage.id];
+  });
+  assert.deepEqual(opening,['map',1,1]);
+  await state(2,'map');
+  await checkAudio(2);
   await checkAccess(page,2);
-  // Stage 2 clears while Pip is still on Stage 1.
   assert.equal(await page.locator('#choice button[data-fog]').count(),14);
   assert.equal(await page.getAttribute('#start2','data-fog'),null);
-  await page.keyboard.press('ArrowRight');
-  await state(2,'map');
-  assert.equal(await page.locator('#choice button[data-fog]').count(),14);
   await page.keyboard.press('ArrowRight');
   await state(2,'map');
   await page.click('#playStage');
@@ -254,6 +261,9 @@ try {
   assert.equal(await page.textContent('#courseBest'),'Best score  '+points(expected.scores[courses.length]));
   await page.click('#start');
   await finish(1,true);
+  await page.click('#home');
+  await state(1,'map');
+  await checkAudio(1);
   await page.reload({timeout:90000});
   await state(1,'title');
   await page.click('#startGame');

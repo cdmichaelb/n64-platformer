@@ -61,18 +61,18 @@ test('saved islands start clear and new unlocks animate until the last cloud lif
   const [storm]=scene.children;
   const clear=storm.material.uniforms.clear.value;
   assert.deepEqual([...clear],[1,1,0,0]);
-  draw(.1,false,3);
+  assert.equal(draw(.1,false,3),false);
   assert.ok(clear[2]>0 && clear[2]<1);
   assert.equal(clear[3],0);
-  draw(.8,false,3);
+  assert.equal(draw(.8,false,3),true);
   assert.deepEqual([...clear],[1,1,1,0]);
-  draw(.1,false,4);
+  assert.equal(draw(.1,false,4),false);
   assert.ok(storm.visible && clear[3]>0 && clear[3]<1);
-  draw(.8,false,4);
+  assert.equal(draw(.8,false,4),true);
   assert.equal(storm.visible,false);
   draw(0,true,1);
   assert.deepEqual([...clear],[1,0,0,0]);
-  draw(0,true,3);
+  assert.equal(draw(0,true,3),true);
   assert.deepEqual([...clear],[1,1,1,0]);
 });
 
