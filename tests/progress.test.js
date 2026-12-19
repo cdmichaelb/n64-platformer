@@ -1,9 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Scene,Vector2} from 'three';
+import {MeshBasicMaterial,Scene,Vector2} from 'three';
 import {savedDifficulty} from '../game/difficulty.js';
 import {clearProgress,recordKeys,unlockedThrough} from '../game/progress.js';
 import {mapStorm} from '../game/map-storm.js';
+import {route,routeHop} from '../game/map-sea.js';
 
 test('only Bellwind Bay is playable before the first win',()=>{
   assert.equal(unlockedThrough({}),1);
@@ -74,6 +75,32 @@ test('saved islands start clear and new unlocks animate until the last cloud lif
   assert.deepEqual([...clear],[1,0,0,0]);
   assert.equal(draw(0,true,3),true);
   assert.deepEqual([...clear],[1,1,1,0]);
+});
+
+test('Pip takes three hops along the dotted curves, including turns and leftward crossings',()=>{
+  const centers=[[-9,10],[9,10],[9,-10],[-9,-10]].map(p=>new Vector2(...p));
+  const {legs}=route(new Scene(),new MeshBasicMaterial(),centers,false,new Vector2(36,22));
+  assert.equal(legs.length,3); // The fading trail beyond the last island is decorative.
+  for(const [i,{curve,steps}] of legs.entries()){
+    const at=t=>routeHop(legs,i,i+1,t);
+    assert.ok(at(0).point.equals(curve.v0));
+    assert.equal(at(0).lift,0);
+    for(let hop=0;hop<3;hop++){
+      const start=hop*.37;
+      assert.ok(at(start+.08).vy>0 && at(start+.24).vy<0);
+      assert.ok(at(start+.16).lift>1);
+      const landing=at(start+.34);
+      assert.equal(landing.lift,0);
+      const dot=Math.round(steps*(hop+1)/3);
+      assert.ok(landing.point.distanceTo(curve.getPointAt(dot/steps))<1e-6);
+    }
+    assert.equal(at(1.2),null);
+  }
+  assert.ok(routeHop(legs,1,2,.53).point.x>centers[1].x);
+  assert.ok(routeHop(legs,2,3,.53).heading<0);
+  // A legacy save can unlock the whole row and its turn at once.
+  assert.ok(routeHop(legs,0,3,.53).point.x>centers[1].x);
+  assert.equal(routeHop(legs,0,3,2.4),null);
 });
 
 test('debug unlock leaves records untouched and reset preserves player settings',()=>{

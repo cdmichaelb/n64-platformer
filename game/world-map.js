@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {createHero} from './hero.js';
 import {Batch,palm,lighthouse,cottage} from './scenery.js';
-import {ocean,route,openWater} from './map-sea.js';
+import {ocean,route,routeHop,openWater} from './map-sea.js';
 import {mapStorm} from './map-storm.js';
 import {sporelight,frostbell} from './map-wilds.js';
 import {sunscar} from './map-desert.js';
@@ -53,22 +53,34 @@ const islands=[bellwind,sporelight,neonCity,frostbell,caldera,sunscar,canopyFall
   moonlitManor,starboundStation,windmillRidge,lanternMarket,coralCathedral,clockworkSpire,dragonCrown,littleBigPicnic];
 
 function marker(scene,material) {
+  const token=new T.Group();
+  token.name='Pip';
+  scene.add(token);
   const stand=new Batch();
   stand.lathe(0,0,0,24,[[0,1.05,0x0a3456],[.16,1.15,0xfa8d14],[.33,1.17,0xffda1c],
     [.46,1.1,0xfffbd0],[.46,.89,0xffcd23],[.48,.79,0xffec71]]);
-  const disc=stand.mesh(scene,material);
+  const disc=stand.mesh(token,material);
   const hero=createHero();
   hero.root.scale.setScalar(1.27);
-  hero.root.position.y=.47;
-  hero.root.rotation.set(-.35,-.64,0);
-  disc.add(hero.root);
+  hero.root.rotation.x=-.35;
+  token.add(hero.root);
   const sun=new T.DirectionalLight(0xfff2d9,2.2);
   sun.position.set(-4,9,8);
   scene.add(new T.HemisphereLight(0xfff6e9,0xb6dafa,1.99),sun);
-  return (center,t,dt,age)=>{
-    disc.position.set(center.x,.57,center.y+3.72);
-    hero.root.position.y=.47+.52*sin(PI*Math.min(1,age*4));
-    hero.update(dt,{time:t,grounded:true,facing:1,vx:0,vy:0});
+  const base=.57,feet=.47;
+  const trailOffset=Math.sqrt(3)*(base+feet-.035);
+  return (center,t,dt,age,hop)=>{
+    const away=hop?.away??0,airborne=hop?.lift>0;
+    const x=hop?hop.point.x:center.x,z=hop?2*hop.point.y:center.y;
+    // Leave the island's front edge and line the top of the smaller disc
+    // up with the dots. Move toward the camera to clear tall landmarks.
+    const depth=6*away;
+    const offset=T.MathUtils.lerp(3.72,trailOffset,away);
+    token.position.set(x,base+depth,z+offset+Math.sqrt(3)*depth);
+    disc.scale.x=disc.scale.z=1-.48*away;
+    hero.root.rotation.y=hop?T.MathUtils.lerp(-.64,hop.heading-1,away):-.64;
+    hero.root.position.y=feet+(hop?hop.lift:.52*sin(PI*Math.min(1,age*4)));
+    hero.update(dt,{time:t,grounded:!airborne,facing:1,vx:airborne?6:0,vy:airborne?hop.vy:0});
   };
 }
 
@@ -133,8 +145,8 @@ export function createWorldMap(stages,initialUnlocked) {
       choices[i].style.top=h/2+unit*y+'px';
     });
     if(trail){
-      scene.remove(trail);
-      trail.geometry.dispose();
+      scene.remove(trail.mesh);
+      trail.mesh.geometry.dispose();
     }
     trail=route(scene,material,centers,tall,span);
     surroundings.layout(span,tall,count);
@@ -142,9 +154,12 @@ export function createWorldMap(stages,initialUnlocked) {
   addEventListener('resize',resize);
   resize();
 
-  let current,age=1,unlocked=initialUnlocked;
-  function select(stage,record,available){
-    if(current && current!==stage)age=0;
+  let current,age=1,unlocked=initialUnlocked,hopFrom;
+  function select(stage,record,available,hop){
+    if(current && current!==stage){
+      hopFrom=hop?current.id-1:null;
+      age=0;
+    }
     current=stage;
     if(available!==unlocked) lastDevice=null;
     unlocked=available;
@@ -162,6 +177,7 @@ export function createWorldMap(stages,initialUnlocked) {
   }
   function update(dt,reduced){
     if(!reduced)time.value+=dt;
+    age=reduced?1:age+dt;
     for(const stop of stops)stop.animate?.(time.value);
     surroundings.animate(time.value);
     return storm(dt,reduced,unlocked);
@@ -178,9 +194,11 @@ export function createWorldMap(stages,initialUnlocked) {
         `<span><kbd>←</kbd><kbd>→</kbd> Stage</span><span><kbd>${pad?'Y':'H'}</kbd> Difficulty</span><span><kbd>${pad?'A':'Space'}</kbd> Play</span>`;
       lastDevice=input;
     }
-    age=reduced?1:age+dt;
-    pip(centers[current.id-1],time.value,reduced?0:dt,age);
+    const hop=hopFrom!=null && !reduced?routeHop(trail.legs,hopFrom,current.id-1,age):null;
+    if(!hop)hopFrom=null;
+    // Settle the landing spring immediately if reduced motion was enabled mid-hop.
+    pip(centers[current.id-1],time.value,reduced?1:dt,age,hop);
     renderer.render(scene,camera);
   }
-  return {choices,select,update,draw};
+  return {choices,select,update,draw,finishHop(){hopFrom=null;age=1;}};
 }

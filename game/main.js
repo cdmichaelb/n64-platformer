@@ -116,7 +116,7 @@ function emit(type,x,y,strength) {
   }
   qa?.event?.(type,x,y);
 }
-function reset() {
+function reset(hop=false) {
   run=new Run(emit,stage,prefs.difficulty);
   const {label,records}=run.difficulty;
   document.body.dataset.difficulty=prefs.difficulty;
@@ -127,7 +127,7 @@ function reset() {
   document.title='Kitewake · '+stage.name;
   $('stageResult').textContent='STAGE '+stage.id+'  ·  '+stage.name.toUpperCase()+(run.speed>1?'  ·  '+label.toUpperCase():'');
   const best=(records?prefs[records]:prefs)?.highScores?.[stage.id];
-  map.select(stage,best?'Best score  '+points.format(best):'',unlocked);
+  map.select(stage,best?'Best score  '+points.format(best):'',unlocked,hop);
   const next=stages[stage.id];
   $('next').hidden=!next;
   if(next){
@@ -139,7 +139,10 @@ function reset() {
 }
 function state(next) {
   closeDebug();
-  if(next==='run' || next==='title')pendingIsland=null;
+  if(next==='run' || next==='title'){
+    pendingIsland=null;
+    map.finishHop();
+  }
   if(next==='settings')settingsFrom=mode;
   mode=document.body.dataset.mode=next;
   if(stopTitle && !onTitle()){
@@ -184,13 +187,13 @@ for(const id of difficultyIds){
 function choose(direction) {
   preview(stages[stage.id-1+direction]??stage);
 }
-function preview(target) {
+function preview(target,hop=false) {
   if (mode!=='map' || stage===target || target.id>unlocked || !$('debugPanel').hidden) return;
   pendingIsland=null;
   if($('choice').contains(document.activeElement) && document.activeElement!==map.choices[target.id-1])
     document.activeElement.blur();
   stage=target;
-  reset();
+  reset(hop);
 }
 function begin(target=stage){
   if(target.id>unlocked)return;
@@ -645,7 +648,7 @@ function frame(now) {
   }
   if(mode==='map'){
     const revealed=map.update(dt,reduced);
-    if(revealed && pendingIsland)preview(pendingIsland);
+    if(revealed && pendingIsland)preview(pendingIsland,true);
   }
   audio.update(run,mixMode());
   if(onTitle()){

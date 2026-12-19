@@ -71,7 +71,7 @@ export function ocean(scene,centers) {
 
 // Sample in projected space so the dots stay round and equally spaced on bends.
 export function route(scene,material,centers,tall,span) {
-  const b=new Batch();
+  const b=new Batch(),legs=[];
   const points=centers.map(({x,y})=>new T.Vector2(x,y*.5));
   const last=points.at(-1);
   const onward=new T.Vector2(Math.sign(last.x||1)*span.x*.475,last.y-6.2);
@@ -87,6 +87,7 @@ export function route(scene,material,centers,tall,span) {
       a.x===d.x?[turn,-1.16,turn,1.16]:[reach,bump,-reach,bump];
     const curve=new T.CubicBezierCurve(a,new T.Vector2(a.x+bx,a.y+by),new T.Vector2(d.x+cx,d.y+cy),d);
     const steps=Math.ceil(curve.getLength()/.61);
+    if(!end)legs.push({curve,steps});
     for(let j=1;j<steps;j++) {
       const u=j/steps,{x,y}=curve.getPointAt(u);
       const size=.16*(end?1-u*u*u:1);
@@ -95,7 +96,31 @@ export function route(scene,material,centers,tall,span) {
       }
     }
   }
-  return b.mesh(scene,material);
+  return {mesh:b.mesh(scene,material),legs};
+}
+
+// Use the same arc lengths and dot indices as the trail. Older saves can
+// open several islands together, so keep the whole journey short.
+export function routeHop(legs,from,to,age) {
+  const hopsPerLeg=Math.ceil(3/(to-from));
+  const total=hopsPerLeg*(to-from),period=Math.min(.37,2.4/total);
+  const beat=age/period;
+  if(beat>=total)return null;
+  const index=Math.floor(beat),leg=Math.floor(index/hopsPerLeg);
+  const {curve,steps}=legs[from+leg];
+  const dot=i=>Math.round(steps*i/hopsPerLeg);
+  const hop=index%hopsPerLeg;
+  // A parabolic flight followed by a brief planted landing.
+  const p=Math.min(1,(beat-index)/.86);
+  const u=T.MathUtils.lerp(dot(hop),dot(hop+1),p)/steps;
+  const point=curve.getPointAt(u),tangent=curve.getTangentAt(u);
+  const height=1.42;
+  return {
+    point,heading:Math.atan2(tangent.x,2*tangent.y),
+    away:T.MathUtils.smoothstep(Math.min(u,1-u),0,.24),
+    lift:4*height*p*(1-p),
+    vy:4*height*(1-2*p)/(.86*period),
+  };
 }
 
 function cloud(b,x,z,s) {

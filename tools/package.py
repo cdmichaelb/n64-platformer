@@ -172,10 +172,10 @@ Choose Done to return. On the map, choose Title screen to come back here.
 
 Start at Stage 1, Bellwind Bay. Dark storm clouds cover the rest of the
 map. Ring each bell to unlock the next island and reveal its nameplate.
-When you return to the map, Pip moves to the new island and its music
-starts as soon as the clouds lift.
+When the clouds lift, the new island's music starts and Pip hops along
+the dotted path to it.
 Lightning occasionally arcs between clouds or strikes the surface below.
-Reduced motion stops the clouds drifting and turns off lightning.
+Reduced motion moves Pip instantly, stops cloud drift and turns off lightning.
 
 Click or tap any unlocked island to play, or use the arrow keys and Space.
 For unlocked stages, press 1 through 9 for the first nine stages or 0

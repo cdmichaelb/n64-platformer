@@ -66,7 +66,7 @@ try {
         }
         return buttons(run);
       },
-      frame(run,mode,audio){
+      frame(run,mode,audio,{renderer}){
         if(audio.ctx && !analyser) {
           analyser=audio.ctx.createAnalyser();
           audio.limiter.connect(analyser);
@@ -76,7 +76,7 @@ try {
           loops.add(source);
           source.addEventListener('ended',()=>loops.delete(source),{once:true});
         }
-        window.qa={run,mode,audio,loops,analyser,events};
+        window.qa={run,mode,audio,loops,analyser,events,renderer};
       }
     };
   });
@@ -235,14 +235,29 @@ try {
   await page.setViewportSize(small);
   await page.keyboard.press('3');
   assert.equal(await page.getAttribute('body','data-mode'),'won');
-  // Sample the first map frame before the accelerated animation can finish.
+  // Observe the rendered marker independently of the selected button and music.
   const opening=await page.evaluate(async()=>{
+    const {renderer,audio}=qa,render=renderer.render;
+    const goal=parseFloat(document.getElementById('start2').style.left);
+    const crossing=window.crossing=[];
+    renderer.render=function(scene,camera){
+      render.call(this,scene,camera);
+      const pip=scene.getObjectByName('Pip');
+      const x=(1+pip.position.clone().project(camera).x)*innerWidth/2;
+      const arrived=Math.abs(x-goal)<.1;
+      crossing.push({x,music:audio.stage.id,arrived});
+      if(arrived)renderer.render=render;
+    };
     document.getElementById('home').click();
     await new Promise(requestAnimationFrame);
     return [qa.mode,qa.run.stage.id,qa.audio.stage.id];
   });
   assert.deepEqual(opening,['map',1,1]);
   await state(2,'map');
+  await page.waitForFunction(()=>crossing.at(-1)?.arrived);
+  const frames=await page.evaluate(()=>crossing);
+  assert.equal(frames.find(f=>f.music===2).x,frames[0].x);
+  assert.ok(frames.some(f=>f.music===2 && f.x>frames[0].x+1 && f.x<frames.at(-1).x-1));
   await checkAudio(2);
   await checkAccess(page,2);
   assert.equal(await page.locator('#choice button[data-fog]').count(),14);

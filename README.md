@@ -16,9 +16,9 @@ The title has its own looping theme, *Sails at Sunrise*. Adjust it with the **Mu
 
 For offline play, extract **Kitewake-Stages-1-16.zip** and open **Kitewake.html** in a WebGL 2 browser. The single HTML file contains all 16 stages, artwork, fonts, effects, music and dialogue. It works from disk without an internet connection or any installed game tools. To build your own copy, see [Offline build and development](#offline-build-and-development).
 
-Start at **Stage 1, Bellwind Bay**. Dark storm clouds cover the rest of the **world map**. Ring the bell at the end of each stage to unlock the next island. When you return to the map, Pip moves to the new island and its music starts as soon as the clouds lift. You can also continue straight to the next stage from the results screen.
+Start at **Stage 1, Bellwind Bay**. Dark storm clouds cover the rest of the **world map**. Ring the bell at the end of each stage to unlock the next island. When you return to the map and the clouds lift, the new island's music starts and Pip hops along the dotted path to it. You can also continue straight to the next stage from the results screen.
 
-Lightning occasionally arcs between clouds or strikes the surface below. Turn on **Reduced motion** to stop the clouds drifting and switch off lightning.
+Lightning occasionally arcs between clouds or strikes the surface below. Turn on **Reduced motion** to move Pip instantly, stop the clouds drifting and switch off lightning.
 
 Click or tap an unlocked island, or use the left and right arrows to move Pip along the route and press Space to play. Number shortcuts and direct links also respect stage locks.
 
