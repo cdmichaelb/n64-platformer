@@ -12,26 +12,26 @@ The opening uses the saved music, effects, ambience and master levels. When a br
 
 The **Music** slider controls the title theme. **Replay Intro** switches to the movie score from the beginning. **Start** opens the world map and brings in the selected island's music and ambience.
 
-## Pip and Dispatch
+## Pip and Gale
 
-[Updated banter reel](../output/banter.wav) · [Previous takes](../output/banter-before.wav) · [Bay delivery](../output/bay-natural.mp4) · [Hollow delivery](../output/hollow-natural.mp4) · [Pip caption](../output/pip-caption.png) · [Dispatch comeback](../output/comeback-caption.png) · [Pause mixer](../output/pause.png)
+[Pip and Gale, six exchanges](../output/banter.wav) · [Previous takes](../output/banter-before.wav) · [Early Bay run](../output/bay-natural.mp4) · [Early Hollow run](../output/hollow-natural.mp4) · [Pip caption](../output/pip-caption.png) · [Gale’s comeback](../output/comeback-caption.png) · [Pause mixer](../output/pause.png)
 
-The 16 stages contain 470 dispatcher calls in 219 groups, 476 replies from Pip and 488 possible comebacks from the dispatcher. The [voice renderer](../tools/dispatch.py) writes two mono PCM banks at 24 kHz. Each index includes the text, sample offsets and lengths for its own bank.
+The 16 stages contain 470 calls from Gale in 219 groups, 476 replies from Pip and 488 possible comebacks from Gale. The [voice renderer](../tools/dispatch.py) writes two mono PCM banks at 24 kHz. Each index includes the text, sample offsets and lengths for its own bank.
 
 | Stages | Audio | Index | Clips |
 | --- | --- | --- | ---: |
 | 1–10 | [Dispatch](../bank/dispatch.pcm) | [dispatch.json](../bank/dispatch.json) | 1,038 |
 | 11–16 | [Voyage](../bank/voyage.pcm) | [voyage.json](../bank/voyage.json) | 396 |
 
-A 72/28 blend of the bm_george and bm_daniel styles gave the dispatcher a dry delivery with clear consonants. I listened to the individual lines and revised the log and mushroom jokes for pacing. The second half of the echo joke gets quieter.
+A 72/28 blend of the bm_george and bm_daniel styles gave Gale a dry tone with clear consonants. I listened to the individual lines and revised the log and mushroom jokes for pacing. The second half of the echo joke gets quieter.
 
-Pip speaks with a quicker, younger American delivery. I auditioned eight presets and several blends, then chose 58% am_fenrir and 42% bm_fable. A 6.5% pitch and speed lift gives his voice a lighter sound. The first renders rushed through the punchlines. Rendering short sentences separately left a clearer beat before the punchline.
+Pip has a younger American voice and a quicker pace. I auditioned eight presets and several blends, then chose 58% am_fenrir and 42% bm_fable. A 6.5% pitch and speed lift gives his voice a lighter sound. The first renders rushed through the punchlines. Rendering short sentences separately left a clearer beat before the punchline.
 
-Each dispatcher take in the index owns its own list of replies. The opening lines in the Bay and Hollow each have two possible replies. Pip usually answers on the first run. After that, he leaves at least 11.5 seconds between replies and skips intervening calls. Pip waits for the source to end. His reaction to a lost bet comes quickly, while a retort about paperwork takes longer. A new fall, a finish, a high-priority reaction or an interruption can cancel a pending comeback.
+The index pairs each call from Gale with its possible replies. The opening lines in the Bay and Hollow each have two possible replies. Pip usually answers on the first run. After that, he leaves at least 11.5 seconds between replies and skips intervening calls. Pip waits for the source to end. His reaction to a lost bet comes quickly, while a retort about resting takes longer. A new fall, a finish, a high-priority reaction or an interruption can cancel a pending comeback.
 
-Each of Pip's replies has its own set of closing lines. When Pip speaks, the dispatcher has a 38% chance to respond if enough time has passed. The dispatcher tries to answer by Pip's third turn. Each comeback ends the exchange. The dispatcher then leaves Pip the last word on the next exchange and waits at least 24 seconds between comebacks. Retrying a stage preserves that spacing. The gap between voices varies from about 0.18 to 0.56 seconds, depending on the exchange and mixer timing. Both gaps use the same interruption checks.
+Each of Pip's replies has its own set of closing lines. When Pip speaks, Gale has a 38% chance to respond if enough time has passed. Gale tries to answer by Pip's third turn. Each comeback ends the exchange. Gale then leaves Pip the last word on the next exchange and waits at least 24 seconds between comebacks. Retrying a stage preserves that spacing. The gap between voices varies from about 0.18 to 0.56 seconds, depending on the exchange and mixer timing. Both gaps use the same interruption checks.
 
-[Dispatch](../game/dispatch.js) listens to gameplay events and watches for sustained idling and backtracking. It holds one pending remark. A more important event can replace it. Comments expire quickly, and the dispatcher speaks only one at a time. A new shuffle of each group avoids repeating the last selection. Quick retries skip the greeting. In the Bay and Hollow, after two falls in the same stretch, reaching the next flag can earn an encouraging callback. The dispatcher initiates at most three exchanges about falling in one run.
+[Dispatch](../game/dispatch.js) listens to gameplay events and watches for sustained idling and backtracking. It holds one pending remark. A more important event can replace it. Unused comments expire before they can queue up. A new shuffle of each group avoids repeating the last selection. Quick retries skip the greeting. In the Bay and Hollow, after two falls in the same stretch, reaching the next flag can earn an encouraging callback. Gale initiates at most three exchanges about falling in one run.
 
 [The mixer](../game/sound.js) reads and caches the selected buffer on demand. Speech stays centred and bypasses environmental reflections. At the default Voice level of 82%, a line lowers the game mix by about 3.35 dB. The game starts this gain change 55 ms before speech. The master limiter still covers the whole mix. Voice at zero stops commentary and its volume changes. The captions checkbox controls text separately while speech is enabled. Pause, mute, retry, stage changes and hiding the tab cancel speech.
 
@@ -69,7 +69,7 @@ npm.cmd run browser
 python tools/package.py
 ```
 
-The raw takes are cached under `.voice-tools/takes`. The cache key includes the source of both renderer files. The pitch and timing controls expect the specific ONNX graph listed below. In each tuple put the dispatcher call first. Follow it with one or more tuples pairing a Pip line with its possible comebacks. Keep opening calls within 58 characters and replies and closing lines within 40. A separate pronunciation can go in `READINGS`. The game and ZIP ship only the rendered speech and captions. No speech service or network access is involved in synthesis or playback.
+The raw takes are cached under `.voice-tools/takes`. The cache key includes the spoken words, speaker, direction, rendering function and prosody code. Changing one line leaves the other performances cached. The pitch and timing controls expect the specific ONNX graph listed below. In each tuple put Gale's call first. Follow it with one or more tuples pairing a Pip line with its possible comebacks. Keep opening calls within 58 characters and replies and closing lines within 40. A separate pronunciation can go in `READINGS`. The game and ZIP ship only the rendered speech and captions. No speech service or network access is involved in synthesis or playback.
 
 ### Local file checksums
 
@@ -96,7 +96,7 @@ Pip’s tiny footsteps crackle on toast, squish on melon and ring on tin lids. T
 
 [Wings Above the Crown](../bank/dragon.wav) opens with a horn fanfare in 12/8 at 128 dotted quarters per minute. Halfway through the 32 bars, glass bells and a wordless choir take over the tune. The [second part](../bank/crown.wav) adds galloping drums and guitar triplets. Listen for the horn and fiddle playing an octave apart on the last ascent.
 
-Wingbeats and wind pass overhead. Each of the six crystals after the final checkpoint plays a higher note. The last one cues the jump to the crown. The [radio reel](../output/dragon-banter.wav) follows Pip from his first question about the dragon to a perfect royal delivery.
+Wingbeats and wind pass overhead. Each of the six crystals after the final checkpoint plays a higher note. The last one cues the jump to the crown. The [radio reel](../output/dragon-banter.wav) follows Pip from his first question about the dragon to the dragon’s happy purr at the finish.
 
 ## Clockwork Spire
 
@@ -120,7 +120,7 @@ Paper rustles above the crickets along the canal. Footsteps change from hard til
 
 [Turn the Sails](../bank/ridge.wav) is a 32-bar two-step in 4/4 at 128 BPM. Accordion and fiddle trade the tune above offbeat guitar chords. The [second part](../bank/sails.wav) adds picked guitar and short fiddle answers as Pip runs through the tulips.
 
-Listen for heavy cloth turning in the breeze and the change from grass to wooden planks. The [radio reel](../output/ridge-banter.wav) features the baker’s deadline and the hazards of the hay harvest.
+Listen for heavy cloth turning in the breeze and the change from grass to wooden planks. The [radio reel](../output/ridge-banter.wav) features a race against the wind and the hazards of the hay harvest.
 
 ## Starbound Station
 
@@ -158,13 +158,13 @@ Two independent 12-second sandstorm loops follow Pip, one on either side. The sa
 
 The [effects reel](../output/cinder-effects.wav) moves from firm basalt to loose crust, fracture, collapse, vent, thermal, lava entry, boiling magma and escaping steam. The 64 new samples include six variations for each new action. Two pools of bubbles move alongside the listener. Vents stay fixed inside four lava tubes, where the outside wash recedes. The second thermal in a pair sounds a minor third higher.
 
-The [radio reel](../output/cinder-banter.wav) features four of the 37 new exchanges. The dispatcher has separate calls for the first crack, an escaped collapse and falling into lava. Pip can question the volcano’s official status or ask for a ride back across a bridge that no longer exists. The dialogue system skips replies on the approach to the paired lifts.
+The [radio reel](../output/cinder-banter.wav) features four of the 37 new exchanges. Gale has separate calls for the first crack, an escaped collapse and falling into lava. Pip can question the volcano’s official status or ask for a ride back across a bridge that no longer exists. The dialogue system skips replies on the approach to the paired lifts.
 
 ### Listening pass
 
 In the first browser run the small pitched impacts blended into the percussion and the warning was easy to miss. I replaced the sliding pitch with several dry snaps, added a longer fall of gravel and raised the warning and collapse levels. I added a little more of the bubbling bed under the open stretches.
 
-I listened through the [final browser run](../output/cinder.mp4). At 44 seconds a sharp snap gives way to falling stone, then a separate hiss as Pip drops into lava. The upward pitches of the paired thermals around 51 seconds land before the next call. At 70 seconds Pip delivers the wax seal punchline over a quieter stretch of the score. The 92-second recording measured −15.3 LUFS integrated and −0.9 dBTP. It includes all 320 coins, three kites, seven checkpoints and one recovery. The video captures the game canvas and stereo mix. See the [cracking shelf](../output/cinder-crust.png) and [49,301-point finish](../output/cinder-results.png) for the HUD and captions.
+I listened through the [final browser run](../output/cinder.mp4). At 44 seconds a sharp snap gives way to falling stone, then a separate hiss as Pip drops into lava. The upward pitches of the paired thermals around 51 seconds land before the next call. The 92-second recording measured −15.3 LUFS integrated and −0.9 dBTP. It includes all 320 coins, three kites, seven checkpoints and one recovery. The video captures the game canvas and stereo mix. See the [cracking shelf](../output/cinder-crust.png) and [updated results screen](cinder-results.png) for the HUD and captions.
 
 ## Frostbell Pass
 
@@ -172,7 +172,7 @@ I listened through the [final browser run](../output/cinder.mp4). At 44 seconds 
 
 [The effects reel](../output/frost-effects.wav) demonstrates 54 new sounds. Nine steps and six landings per surface cover the muffled crunch of a snow crust and the ringing contact of boots on ice. A continuous filtered scrape tracks Pip's actual speed and grows louder when he brakes. Two takes each cover skate pressure, alpine wind and distant cracking ice. Traffic and coastal sounds stay off. Each gallery has a pair of fixed ice emitters, sheltered from the outside wind. Six variations each cover the spring launch, pitched snowflake lift and deep powder impact.
 
-[The winter radio reel](../output/frost-banter.wav) features four of the 36 new exchanges. Each has a call, Pip's reply and a possible final line from Dispatch. Cue selection follows landings, snowflakes, flags, falls, caves and the summit delivery. The voices leave the approach to both double lifts and the triple lift clear.
+[The winter radio reel](../output/frost-banter.wav) features four of the 36 new exchanges. Each has a call, Pip's reply and a possible final line from Gale. Cue selection follows landings, snowflakes, flags, falls, caves and the summit bell. The voices leave the approach to both double lifts and the triple lift clear.
 
 ### Winter playthrough
 
@@ -186,11 +186,11 @@ I listened through the [final Chrome run](../output/frost.mp4) from start to bel
 
 [The effects reel](../output/neon-effects.wav) starts with steel and glass footfalls. Each surface has nine steps and six landings. A strip spools up a turbine, a gold pad fires a pneumatic launcher and the gates sound F♯, A and D on successive links. Falling breaks a descending FM signal into pulses. Each action has six variations. Two city loops include passing electric motors with Doppler shift. Eight fixed emitters share two relay hum loops. These additions bring 58 new sounds to the bank.
 
-[The radio reel](../output/neon-banter.wav) samples four of the 33 new exchanges. All 99 new takes were rendered locally with the existing voices. They cover speed strips, gates, scanner checkpoints, digital crashes and deliveries. The last gate of each chain triggers the radio reaction. The preceding gates get space for their rising pitch cues.
+[The radio reel](../output/neon-banter.wav) samples four of the 33 new exchanges. All 99 new takes were rendered locally with the existing voices. They cover speed strips, gates, scanner checkpoints, digital crashes and finishes. The last gate of each chain triggers the radio reaction. The preceding gates get space for their rising pitch cues.
 
 ### Listening pass
 
-The first gameplay recording made it hard to distinguish a regular jump from a lift in a busy passage. I reduced the jump level, lengthened the pitched decay of the gates, brought those notes forward and softened the rush of air around launches. Pip's original opening question sometimes went unanswered. His new line about being a day early works on its own and sets up the dispatcher's correction.
+The first gameplay recording made it hard to distinguish a regular jump from a lift in a busy passage. I reduced the jump level, lengthened the pitched decay of the gates, brought those notes forward and softened the rush of air around launches. Pip's original opening question sometimes went unanswered. His new line about being a day early works on its own and sets up Gale's correction.
 
 I listened to the [final Chrome run](../output/neon.mp4) from the opening through the last radio response. Listen for the crash and recovery at 27 seconds, the two lifts around 32 seconds and the triple link around 48 seconds. The bell and scoreboard exchange close out a full collection. The recording measured −15.7 LUFS integrated and −1.9 dBTP. The [music-only loop check](../output/neon-join.wav) captured the transition in Web Audio. The repeated phrase measured 0.9999 correlation after Opus encoding.
 

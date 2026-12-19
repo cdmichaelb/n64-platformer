@@ -181,7 +181,7 @@ export function createHero() {
       [.285, .19, .158], [.376, .158, .141]
     ]);
     oval(cream, [0, .285, .148], [.113, .131, .044]);
-    // Courier's satchel and cross-body strap.
+    // Pip's satchel and cross-body strap.
     oval(leather, [0, .183, -.174], [.204, .155, .102]);
     oval(0xd87934, [0, .219, -.212], [.207, .105, .091]);
     oval(leather, [0, .225, .181], [.031, .204, .021], [0, 0, -.85]);

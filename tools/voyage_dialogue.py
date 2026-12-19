@@ -1,4 +1,4 @@
-"""The second radio bank. Each short exchange is Dispatch, Pip, Dispatch."""
+"""The second radio bank. Each short exchange is Gale, Pip, Gale."""
 
 # A whole conversation stays together when a shuffle picks a new take.
 def scene(*takes):
@@ -7,7 +7,7 @@ def scene(*takes):
 
 LINES = {
     'ridge': scene(
-        ("Windmill Ridge. The baker needs this by noon.", "What's in the box?", "A floury little secret."),
+        ("Windmill Ridge. Race the wind to the bell.", "It got a head start!", "It's been here all winter."),
         ("Follow the windmills, Pip.", "They're going round in circles.", "You keep going straight.")),
     'ridgeImpact': scene(
         ("Another bale of hay!", "Is it feeding time?", "You're standing in the trough."),
@@ -25,19 +25,19 @@ LINES = {
         ("Those planks came from an old mill.", "They still smell of bread.", "That's my lunch on the radio."),
         ("Listen to the wooden boards.", "They're playing a tune!", "I taught them the chorus.")),
     'ridgeKite': scene(
-        ("That kite's caught a lovely breeze.", "I could sail to work.", "You're at work now."),
+        ("That kite's caught a lovely breeze.", "I could sail all the way home.", "That's the other way."),
         ("Keep that kite away from the sails.", "Are they sharp?", "They're quick.")),
     'ridgeFall': scene(
         ("Mind the stream at the bottom.", "I'm already in it!", "How are the ducks?"),
-        ("That's the irrigation channel.", "I'm watering the flowers.", "You're doing a splendid job.")),
+        ("That's the irrigation channel.", "I'm watering the flowers.", "The daisies are delighted.")),
     'ridgeWin': scene(
-        ("Just in time for the morning bake.", "What did I bring him?", "One very small rolling pin."),
+        ("Pip, you beat the wind!", "Then what's in my face?", "A very sore loser."),
         ("The baker's got a treat for you.", "Is it warm?", "Straight from the oven.")),
     'ridgePerfect': scene(
         ("A clean sweep! The baker's delighted.", "Can I have the crust?", "He saved you the whole loaf."),
         ("Everything collected. Even the pollen.", "I feel a sneeze coming.", "Aim away from the flour.")),
     'lantern': scene(
-        ("Lantern Market. Last delivery before the parade.", "Can we stay for it?", "We're leading it."),
+        ("Lantern Market. The parade's about to start.", "Can we stay for it?", "We're leading it."),
         ("Follow the lights along the canal.", "I smell noodles.", "Follow the lights, Pip.")),
     'lanternImpact': scene(
         ("A teapot just fell out of the sky.", "Milk and sugar?", "A helmet, please."),
@@ -61,14 +61,14 @@ LINES = {
         ("You've joined the boat race.", "I haven't got a boat.", "That'll cost you a place."),
         ("Pip, you're in the canal.", "The fish look pleased.", "They ordered dinner too.")),
     'lanternWin': scene(
-        ("The last parcel of the night!", "Now can we get noodles?", "I've booked a table."),
+        ("You rang the dinner bell!", "Now can we get noodles?", "I've booked a table."),
         ("The market's ringing the bell for you.", "I can hear it!", "So can the next island.")),
     'lanternPerfect': scene(
         ("Every coin and kite! Enjoy the festival.", "Where did you park?", "Under the red lantern."),
         ("Perfect! They've named a dish after you.", "Something spicy?", "A very quick noodle.")),
     'reef': scene(
         ("Welcome to Coral Cathedral.", "Why are you whispering?", "The clams are asleep."),
-        ("Your parcel's sealed against the sea.", "What about my socks?", "I can promise you nothing.")),
+        ("The kites are waterproof, Pip.", "What about my socks?", "I can promise you nothing.")),
     'reefImpact': scene(
         ("Those urchins look sharp.", "One of them winked at me.", "That's the dangerous one."),
         ("Watch the spines on that urchin.", "Can I comb them?", "Just keep your distance.")),
@@ -91,13 +91,13 @@ LINES = {
         ("That's the deep end, Pip.", "How deep does it go?", "We ran out of rope."),
         ("You found the trench.", "I found a boot as well.", "That'll be mine.")),
     'reefWin': scene(
-        ("The choir has its sheet music.", "What are they singing?", "Something in sea minor."),
+        ("The choir's warming up for you.", "What are they singing?", "Something in sea minor."),
         ("You've rung the bell under the sea.", "Did the clams wake up?", "They're giving you a standing ovation.")),
     'reefPerfect': scene(
         ("Every last coin, all three kites!", "Am I a treasure hunter now?", "You're a treasure, certainly."),
-        ("A perfect crossing of the reef.", "Can we go diving again?", "After we dry the mail.")),
+        ("A perfect crossing of the reef.", "Can we go diving again?", "When the tide gives your socks back.")),
     'clock': scene(
-        ("Clockwork Spire. The night shift starts now.", "Time to get moving.", "I was going to say that."),
+        ("Clockwork Spire. Nearly midnight, Pip.", "Time to get moving.", "I was going to say that."),
         ("Mind the gears on the way up, Pip.", "Is the clock running fast?", "Only when you're late.")),
     'clockImpact': scene(
         ("A gear just came loose!", "Is that important?", "We'll find out at midnight."),
@@ -116,18 +116,18 @@ LINES = {
         ("The copper's polished every morning.", "I can see my reflection.", "Straighten your goggles.")),
     'clockKite': scene(
         ("A kite snagged on the clock!", "I got it just in time.", "That's my second best joke."),
-        ("A kite for the clockmaker.", "Why does he need one?", "He likes to see time fly.")),
+        ("That's the clockmaker's kite.", "Why does he need one?", "He likes to see time fly.")),
     'clockFall': scene(
         ("Down the clock shaft you go.", "Can we rewind that bit?", "I'll turn the hands back."),
         ("You've slipped between the gears.", "Did the clock stop?", "Just my heart.")),
     'clockWin': scene(
-        ("Delivery on the stroke of the bell.", "Am I late?", "By half a whisker."),
-        ("The clockmaker sends his thanks.", "What's he making next?", "A watch for a very small mouse.")),
+        ("Midnight at the top of the spire!", "Am I late?", "By half a whisker."),
+        ("The clockmaker's taking notes.", "What's he making next?", "A watch for a very small mouse.")),
     'clockPerfect': scene(
         ("All collected. Like clockwork!", "You saved that one for me.", "For three whole hours."),
-        ("Perfect timing and a full bag.", "Do we get a minute off?", "Take two. You've earned it.")),
+        ("Every coin, every kite, right on time!", "Can I catch my breath?", "You've got a second.")),
     'dragon': scene(
-        ("Dragon Crown. A royal delivery.", "Should I bow?", "Wait until you land."),
+        ("Dragon Crown. The king's watching.", "Should I bow?", "Wait until you land."),
         ("The dragon's waiting for you, Pip.", "Is he hungry?", "I packed a sandwich.")),
     'dragonImpact': scene(
         ("That was a dragon egg!", "Did it crack?", "I heard a little sneeze."),
@@ -151,26 +151,26 @@ LINES = {
         ("Straight through the cloud cover.", "It's colder than it looks!", "I'll send down a blanket."),
         ("Pip, you're below the castle.", "I thought clouds were solid.", "Only in the pictures.")),
     'dragonWin': scene(
-        ("The dragon accepts your parcel.", "Is that a smile?", "That's a very big smile."),
+        ("The dragon heard your bell!", "Is that a smile?", "That's a very big smile."),
         ("You've made it to the crown!", "You stayed with me.", "All the way from the bay.")),
     'dragonPerfect': scene(
         ("Every coin and kite. Take a bow, Pip.", "We did it together.", "Best team in the sky."),
-        ("A perfect delivery for the dragon king!", "What's in the royal parcel?", "Your very first pair of wings.")),
+        ("A perfect run! Hear that rumble?", "Is that thunder?", "The dragon's purring.")),
     'voyageFlag': scene(
         ("Flag secured. How are the boots?", "Still got both!", "That's one up on yesterday."),
         ("I'll keep your place here.", "Save me a seat too.", "Window or aisle?")),
     'voyageBoost': scene(
-        ("Express lane coming through!", "Where did my shadow go?", "It's catching up."),
+        ("A blur of orange!", "Where did my shadow go?", "It's catching up."),
         ("Easy on those speed strips.", "My scarf's gone straight!", "It looks good on you.")),
     'voyageSpring': scene(
-        ("Nice bounce! Mind the parcel.", "I tied it down twice.", "Good thinking."),
+        ("Nice bounce! Hang on to your scarf.", "I tied it down twice.", "Good thinking."),
         ("That spring's got some life in it.", "I nearly lost my goggles.", "Tighten the little strap.")),
     'voyageBack': scene(
         ("Going back for something?", "I missed a shiny bit.", "Worth the detour."),
         ("Is the map upside down?", "I know a shortcut.", "That's what worries me.")),
     'voyageIdle': scene(
         ("Everything all right out there?", "I'm taking a picture.", "Get my good side."),
-        ("Still with me, courier?", "Just catching my breath.", "I'll keep the line open.")),
+        ("Still with me, Pip?", "Just catching my breath.", "I'll keep the line open.")),
     'voyageAgain': scene(
         ("Same flag, fresh start.", "I know the tricky bit now.", "Show me how it's done."),
         ("Take a moment, Pip.", "I can see the way across.", "I knew you would.")),
@@ -187,35 +187,35 @@ LINES = {
         ("You're changing bees in mid-air!", "Does my ticket cover this?", "All the way to the hive."),
         ("Listen to those little wings.", "My teeth are rattling!", "I'll turn you down a bit.")),
     'picnicLong': scene(
-        ("You've joined the swarm!", "Do I get stripes?", "After six weeks on the job."),
-        ("The queen bee wants to hire you.", "Do I have to dance?", "Only to give directions.")),
+        ("You've joined the swarm!", "Do I get stripes?", "Only if you sit in the jam."),
+        ("The queen bee's asking for directions.", "Do I have to dance?", "Just wiggle your tail.")),
     'picnicZone': scene(
         ("How far can you see from there?", "All the way to that red mountain.", "That's a strawberry."),
         ("Any sign of the ants?", "One just asked for directions.", "Send him round the back.")),
     'picnicKite': scene(
-        ("A kite the size of a postage stamp!", "I can barely lift it!", "Heavy mail today."),
+        ("A kite the size of a sesame seed!", "I can barely lift it!", "The wind's still full size."),
         ("Hold tight to that kite!", "Is it windy up there?", "Somebody just sneezed.")),
     'picnicFall': scene(
         ("I've lost you in the crumbs.", "Send a search party!", "Two ants are on the way."),
         ("Back up you come, little fellow.", "You used to call me tall.", "You used to be taller.")),
     'picnicWin': scene(
-        ("Delivered! The picnic can begin.", "What was in the parcel?", "A single grain of salt."),
+        ("You rang the bell! Time for a picnic.", "What's that white boulder?", "A single grain of salt."),
         ("Lunch is served, Pip.", "Can I catch a ride back?", "I saved you a seat on a bee.")),
     'picnicPerfect': scene(
-        ("Every coin and kite! Pick a souvenir.", "Can I keep a crumb?", "I'll send it by lorry."),
-        ("Perfect delivery! Now for dessert.", "Just a little piece, please.", "Stand back.")),
+        ("Every coin and kite! Pick a souvenir.", "Can I keep a crumb?", "You'll need a bigger pocket."),
+        ("Perfect run! Now for dessert.", "Just a little piece, please.", "Stand back.")),
 }
 
 DIRECTION = {
-    "Windmill Ridge. The baker needs this by noon.": (1.04, 2, 146),
-    "You're at work now.": (.97, 3),
+    "Windmill Ridge. Race the wind to the bell.": (1.04, 2, 146),
+    "That's the other way.": (.97, 3),
     "Follow the lights, Pip.": (1.02, 3),
     "We're leading it.": (.97, 2),
     "Why are you whispering?": (1.01, 4, 0, 206),
     "You're standing in it.": (1.02, 2),
-    "Clockwork Spire. The night shift starts now.": (1.04, 2, 151),
+    "Clockwork Spire. Nearly midnight, Pip.": (1.04, 2, 151),
     "For three whole hours.": (.98, 3),
-    "Dragon Crown. A royal delivery.": (1.03, 2, 153),
+    "Dragon Crown. The king's watching.": (1.03, 2, 153),
     "You stayed with me.": (.96, 2),
     "All the way from the bay.": (.97, 3),
     "Best team in the sky.": (.98, 1),

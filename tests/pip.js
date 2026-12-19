@@ -71,7 +71,7 @@ try {
     }else await page.screenshot({path:'output/pip-caption.png'});
     await silent();
     const {turns,gaps}=await page.evaluate(()=>({turns:qa.turns,gaps:qa.gaps}));
-    assert.deepEqual(turns.map(t=>t.label),comeback?['Dispatch','Pip','Dispatch']:['Dispatch','Pip']);
+    assert.deepEqual(turns.map(t=>t.label),comeback?['Gale','Pip','Gale']:['Gale','Pip']);
     assert.deepEqual(turns.map(t=>t.cue),comeback?['hollow','pip','comeback']:['hollow','pip']);
     for(const [i,turn] of turns.entries()){
       assert.ok(turn.heard && turn.line && turn.end>turn.start);

@@ -6,7 +6,7 @@ LINES = {
          ("Counting the little ones?", "Oh. Good question.")),
         ("Pip, did you remember the water?",
          ("I brought a whole bottle.", "That was for the camel.")),
-        ("Your parcel today is an hourglass.",
+        ("I'm timing you with an hourglass.",
          ("Sounds empty.", "You fill it on the way.")),
     ],
     'desertStorm': [
@@ -25,7 +25,7 @@ LINES = {
         ("Nice work catching the whirlwind.",
          ("It caught me first.", "Call it a draw.")),
         ("A little tailwind for you.",
-         ("My tail's still down there!", "I'll send it on.")),
+         ("My tail's still down there!", "It's gaining on you.")),
     ],
     'desertPair': [
         ("Twice round the spin cycle.",
@@ -60,7 +60,7 @@ LINES = {
     'desertAgain': [
         ("Another dive into the dunes.",
          ("I'm looking for my keys.", "You don't drive.")),
-        ("Leave some sand for the next courier.",
+        ("Leave a little sand for the dunes.",
          ("Come empty my boots.", "I'll bring a wheelbarrow.")),
     ],
     'desertBack': [
@@ -76,15 +76,15 @@ LINES = {
          ("Put me on the map.", "You already are.")),
     ],
     'desertWin': [
-        ("Delivery complete. The camel's here.",
+        ("The camel beat you to the bell.",
          ("Can I ride home?", "He's waiting for a lift too.")),
-        ("That's the last delivery before sunset.",
+        ("You made it before sunset! Fancy a swim?",
          ("Great. Where's the pool?", "Behind the fourth pyramid.")),
     ],
     'desertPerfect': [
         ("Every coin and all three kites, even in that dust!",
          ("Can I keep the sand?", "You've earned every grain.")),
-        ("A perfect delivery across the desert.",
+        ("A flawless run through the dunes!",
          ("Put that on a monument.", "How do you draw a fox?")),
     ],
 }
@@ -95,6 +95,8 @@ DIRECTION = {
     "Oh. Good question.": (1.015, -1, 175, 0, .86),
     "Pip, did you remember the water?": (1.045, -1, 0, 162),
     "That was for the camel.": (1.035, -1),
+    "I'm timing you with an hourglass.": (1.035, -1),
+    "You fill it on the way.": (1., 1),
     "Sandstorm ahead. How's visibility?": (1.07, 1, 120, 151),
     "I can see my nose.": (.99, -1),
     "I'm the bit that's sneezing.": (1.01, -1),
@@ -107,6 +109,8 @@ DIRECTION = {
     "I found it with my face.": (.985, -1),
     "Pip? I see two ears sticking out.": (1.045, 5, 140),
     "You don't drive.": (1.015, -1),
+    "The camel beat you to the bell.": (1.025, 2),
+    "You made it before sunset! Fancy a swim?": (1.065, 5, 150, 159),
     "Great. Where's the pool?": (1.012, -1, 115, 206),
     "Can I keep the sand?": (.99, -1, 0, 208),
     "How do you draw a fox?": (1.03, -1, 0, 161),

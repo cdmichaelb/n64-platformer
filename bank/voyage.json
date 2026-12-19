@@ -4,35 +4,35 @@
     "ridge": [
       {
         "offset": 0,
-        "frames": 80298,
-        "text": "Windmill Ridge. The baker needs this by noon.",
+        "frames": 71308,
+        "text": "Windmill Ridge. Race the wind to the bell.",
         "replies": [
           {
-            "offset": 80298,
-            "frames": 28048,
-            "text": "What's in the box?",
+            "offset": 71308,
+            "frames": 30193,
+            "text": "It got a head start!",
             "comebacks": [
               {
-                "offset": 108346,
-                "frames": 42200,
-                "text": "A floury little secret."
+                "offset": 101501,
+                "frames": 44899,
+                "text": "It's been here all winter."
               }
             ]
           }
         ]
       },
       {
-        "offset": 150546,
+        "offset": 146400,
         "frames": 41337,
         "text": "Follow the windmills, Pip.",
         "replies": [
           {
-            "offset": 191883,
+            "offset": 187737,
             "frames": 38437,
             "text": "They're going round in circles.",
             "comebacks": [
               {
-                "offset": 230320,
+                "offset": 226174,
                 "frames": 36356,
                 "text": "You keep going straight."
               }
@@ -43,17 +43,17 @@
     ],
     "ridgeImpact": [
       {
-        "offset": 266676,
+        "offset": 262530,
         "frames": 37623,
         "text": "Another bale of hay!",
         "replies": [
           {
-            "offset": 304299,
+            "offset": 300153,
             "frames": 30705,
             "text": "Is it feeding time?",
             "comebacks": [
               {
-                "offset": 335004,
+                "offset": 330858,
                 "frames": 41532,
                 "text": "You're standing in the trough."
               }
@@ -62,17 +62,17 @@
         ]
       },
       {
-        "offset": 376536,
+        "offset": 372390,
         "frames": 53444,
         "text": "That's a very energetic harvest.",
         "replies": [
           {
-            "offset": 429980,
+            "offset": 425834,
             "frames": 26739,
             "text": "I blame the wind.",
             "comebacks": [
               {
-                "offset": 456719,
+                "offset": 452573,
                 "frames": 35090,
                 "text": "I blame the farmer."
               }
@@ -83,17 +83,17 @@
     ],
     "ridgeLift": [
       {
-        "offset": 491809,
+        "offset": 487663,
         "frames": 53028,
         "text": "The flowers are in fine form.",
         "replies": [
           {
-            "offset": 544837,
+            "offset": 540691,
             "frames": 37038,
             "text": "That one tickled my feet.",
             "comebacks": [
               {
-                "offset": 581875,
+                "offset": 577729,
                 "frames": 27169,
                 "text": "They like you."
               }
@@ -102,17 +102,17 @@
         ]
       },
       {
-        "offset": 609044,
+        "offset": 604898,
         "frames": 38909,
         "text": "Did you thank that flower?",
         "replies": [
           {
-            "offset": 647953,
+            "offset": 643807,
             "frames": 33047,
             "text": "I gave it a little wave.",
             "comebacks": [
               {
-                "offset": 681000,
+                "offset": 676854,
                 "frames": 27973,
                 "text": "It waved back."
               }
@@ -123,17 +123,17 @@
     ],
     "ridgeChain": [
       {
-        "offset": 708973,
+        "offset": 704827,
         "frames": 47300,
         "text": "You're hopping from bloom to bloom!",
         "replies": [
           {
-            "offset": 756273,
+            "offset": 752127,
             "frames": 32325,
             "text": "Is this how bees feel?",
             "comebacks": [
               {
-                "offset": 788598,
+                "offset": 784452,
                 "frames": 31143,
                 "text": "A bit less dizzy."
               }
@@ -142,17 +142,17 @@
         ]
       },
       {
-        "offset": 819741,
+        "offset": 815595,
         "frames": 45230,
         "text": "The bees are trying to keep up.",
         "replies": [
           {
-            "offset": 864971,
+            "offset": 860825,
             "frames": 35930,
             "text": "Tell them to take a break.",
             "comebacks": [
               {
-                "offset": 900901,
+                "offset": 896755,
                 "frames": 41071,
                 "text": "They've got a queen to feed."
               }
@@ -163,17 +163,17 @@
     ],
     "ridgeLong": [
       {
-        "offset": 941972,
+        "offset": 937826,
         "frames": 53435,
         "text": "You're flying above the flower beds!",
         "replies": [
           {
-            "offset": 995407,
+            "offset": 991261,
             "frames": 36136,
             "text": "Can we plant these at home?",
             "comebacks": [
               {
-                "offset": 1031543,
+                "offset": 1027397,
                 "frames": 34330,
                 "text": "The roof's too low."
               }
@@ -182,17 +182,17 @@
         ]
       },
       {
-        "offset": 1065873,
+        "offset": 1061727,
         "frames": 44296,
         "text": "What a run through the garden!",
         "replies": [
           {
-            "offset": 1110169,
+            "offset": 1106023,
             "frames": 36316,
             "text": "I think I swallowed a bee.",
             "comebacks": [
               {
-                "offset": 1146485,
+                "offset": 1142339,
                 "frames": 47187,
                 "text": "That's a very small passenger."
               }
@@ -203,17 +203,17 @@
     ],
     "ridgeZone": [
       {
-        "offset": 1193672,
+        "offset": 1189526,
         "frames": 51874,
         "text": "Those planks came from an old mill.",
         "replies": [
           {
-            "offset": 1245546,
+            "offset": 1241400,
             "frames": 34477,
             "text": "They still smell of bread.",
             "comebacks": [
               {
-                "offset": 1280023,
+                "offset": 1275877,
                 "frames": 53024,
                 "text": "That's my lunch on the radio."
               }
@@ -222,17 +222,17 @@
         ]
       },
       {
-        "offset": 1333047,
+        "offset": 1328901,
         "frames": 44010,
         "text": "Listen to the wooden boards.",
         "replies": [
           {
-            "offset": 1377057,
+            "offset": 1372911,
             "frames": 29065,
             "text": "They're playing a tune!",
             "comebacks": [
               {
-                "offset": 1406122,
+                "offset": 1401976,
                 "frames": 40776,
                 "text": "I taught them the chorus."
               }
@@ -243,36 +243,36 @@
     ],
     "ridgeKite": [
       {
-        "offset": 1446898,
+        "offset": 1442752,
         "frames": 49504,
         "text": "That kite's caught a lovely breeze.",
         "replies": [
           {
-            "offset": 1496402,
-            "frames": 32498,
-            "text": "I could sail to work.",
+            "offset": 1492256,
+            "frames": 40703,
+            "text": "I could sail all the way home.",
             "comebacks": [
               {
-                "offset": 1528900,
-                "frames": 34052,
-                "text": "You're at work now."
+                "offset": 1532959,
+                "frames": 33501,
+                "text": "That's the other way."
               }
             ]
           }
         ]
       },
       {
-        "offset": 1562952,
+        "offset": 1566460,
         "frames": 50713,
         "text": "Keep that kite away from the sails.",
         "replies": [
           {
-            "offset": 1613665,
+            "offset": 1617173,
             "frames": 24182,
             "text": "Are they sharp?",
             "comebacks": [
               {
-                "offset": 1637847,
+                "offset": 1641355,
                 "frames": 25064,
                 "text": "They're quick."
               }
@@ -283,17 +283,17 @@
     ],
     "ridgeFall": [
       {
-        "offset": 1662911,
+        "offset": 1666419,
         "frames": 46082,
         "text": "Mind the stream at the bottom.",
         "replies": [
           {
-            "offset": 1708993,
+            "offset": 1712501,
             "frames": 27659,
             "text": "I'm already in it!",
             "comebacks": [
               {
-                "offset": 1736652,
+                "offset": 1740160,
                 "frames": 31987,
                 "text": "How are the ducks?"
               }
@@ -302,19 +302,19 @@
         ]
       },
       {
-        "offset": 1768639,
+        "offset": 1772147,
         "frames": 41247,
         "text": "That's the irrigation channel.",
         "replies": [
           {
-            "offset": 1809886,
+            "offset": 1813394,
             "frames": 34570,
             "text": "I'm watering the flowers.",
             "comebacks": [
               {
-                "offset": 1844456,
-                "frames": 43763,
-                "text": "You're doing a splendid job."
+                "offset": 1847964,
+                "frames": 47759,
+                "text": "The daisies are delighted."
               }
             ]
           }
@@ -323,36 +323,36 @@
     ],
     "ridgeWin": [
       {
-        "offset": 1888219,
-        "frames": 53537,
-        "text": "Just in time for the morning bake.",
+        "offset": 1895723,
+        "frames": 38047,
+        "text": "Pip, you beat the wind!",
         "replies": [
           {
-            "offset": 1941756,
-            "frames": 29523,
-            "text": "What did I bring him?",
+            "offset": 1933770,
+            "frames": 33039,
+            "text": "Then what's in my face?",
             "comebacks": [
               {
-                "offset": 1971279,
-                "frames": 51527,
-                "text": "One very small rolling pin."
+                "offset": 1966809,
+                "frames": 34333,
+                "text": "A very sore loser."
               }
             ]
           }
         ]
       },
       {
-        "offset": 2022806,
+        "offset": 2001142,
         "frames": 49707,
         "text": "The baker's got a treat for you.",
         "replies": [
           {
-            "offset": 2072513,
+            "offset": 2050849,
             "frames": 23086,
             "text": "Is it warm?",
             "comebacks": [
               {
-                "offset": 2095599,
+                "offset": 2073935,
                 "frames": 35602,
                 "text": "Straight from the oven."
               }
@@ -363,17 +363,17 @@
     ],
     "ridgePerfect": [
       {
-        "offset": 2131201,
+        "offset": 2109537,
         "frames": 60082,
         "text": "A clean sweep! The baker's delighted.",
         "replies": [
           {
-            "offset": 2191283,
+            "offset": 2169619,
             "frames": 29924,
             "text": "Can I have the crust?",
             "comebacks": [
               {
-                "offset": 2221207,
+                "offset": 2199543,
                 "frames": 47250,
                 "text": "He saved you the whole loaf."
               }
@@ -382,17 +382,17 @@
         ]
       },
       {
-        "offset": 2268457,
+        "offset": 2246793,
         "frames": 59262,
         "text": "Everything collected. Even the pollen.",
         "replies": [
           {
-            "offset": 2327719,
+            "offset": 2306055,
             "frames": 33911,
             "text": "I feel a sneeze coming.",
             "comebacks": [
               {
-                "offset": 2361630,
+                "offset": 2339966,
                 "frames": 41366,
                 "text": "Aim away from the flour."
               }
@@ -403,17 +403,17 @@
     ],
     "lantern": [
       {
-        "offset": 2402996,
-        "frames": 80911,
-        "text": "Lantern Market. Last delivery before the parade.",
+        "offset": 2381332,
+        "frames": 71454,
+        "text": "Lantern Market. The parade's about to start.",
         "replies": [
           {
-            "offset": 2483907,
+            "offset": 2452786,
             "frames": 30185,
             "text": "Can we stay for it?",
             "comebacks": [
               {
-                "offset": 2514092,
+                "offset": 2482971,
                 "frames": 29206,
                 "text": "We're leading it."
               }
@@ -422,17 +422,17 @@
         ]
       },
       {
-        "offset": 2543298,
+        "offset": 2512177,
         "frames": 54189,
         "text": "Follow the lights along the canal.",
         "replies": [
           {
-            "offset": 2597487,
+            "offset": 2566366,
             "frames": 27329,
             "text": "I smell noodles.",
             "comebacks": [
               {
-                "offset": 2624816,
+                "offset": 2593695,
                 "frames": 39661,
                 "text": "Follow the lights, Pip."
               }
@@ -443,17 +443,17 @@
     ],
     "lanternImpact": [
       {
-        "offset": 2664477,
+        "offset": 2633356,
         "frames": 55119,
         "text": "A teapot just fell out of the sky.",
         "replies": [
           {
-            "offset": 2719596,
+            "offset": 2688475,
             "frames": 25754,
             "text": "Milk and sugar?",
             "comebacks": [
               {
-                "offset": 2745350,
+                "offset": 2714229,
                 "frames": 33480,
                 "text": "A helmet, please."
               }
@@ -462,17 +462,17 @@
         ]
       },
       {
-        "offset": 2778830,
+        "offset": 2747709,
         "frames": 46480,
         "text": "That's the third pot this week.",
         "replies": [
           {
-            "offset": 2825310,
+            "offset": 2794189,
             "frames": 30413,
             "text": "Who's keeping count?",
             "comebacks": [
               {
-                "offset": 2855723,
+                "offset": 2824602,
                 "frames": 34625,
                 "text": "The man who makes them."
               }
@@ -483,17 +483,17 @@
     ],
     "lanternLift": [
       {
-        "offset": 2890348,
+        "offset": 2859227,
         "frames": 35320,
         "text": "A lantern caught you!",
         "replies": [
           {
-            "offset": 2925668,
+            "offset": 2894547,
             "frames": 30244,
             "text": "I thought they were paper.",
             "comebacks": [
               {
-                "offset": 2955912,
+                "offset": 2924791,
                 "frames": 37246,
                 "text": "Very strong paper."
               }
@@ -502,17 +502,17 @@
         ]
       },
       {
-        "offset": 2993158,
+        "offset": 2962037,
         "frames": 46015,
         "text": "That lantern carries a wish.",
         "replies": [
           {
-            "offset": 3039173,
+            "offset": 3008052,
             "frames": 38742,
             "text": "Somebody wished for a fox.",
             "comebacks": [
               {
-                "offset": 3077915,
+                "offset": 3046794,
                 "frames": 36492,
                 "text": "How very specific."
               }
@@ -523,17 +523,17 @@
     ],
     "lanternChain": [
       {
-        "offset": 3114407,
+        "offset": 3083286,
         "frames": 44053,
         "text": "Look at those lanterns go!",
         "replies": [
           {
-            "offset": 3158460,
+            "offset": 3127339,
             "frames": 33721,
             "text": "Are we in the parade yet?",
             "comebacks": [
               {
-                "offset": 3192181,
+                "offset": 3161060,
                 "frames": 39198,
                 "text": "You just passed the drums."
               }
@@ -542,17 +542,17 @@
         ]
       },
       {
-        "offset": 3231379,
+        "offset": 3200258,
         "frames": 47703,
         "text": "You're lighting up the whole canal.",
         "replies": [
           {
-            "offset": 3279082,
+            "offset": 3247961,
             "frames": 36847,
             "text": "Can they see me from the boats?",
             "comebacks": [
               {
-                "offset": 3315929,
+                "offset": 3284808,
                 "frames": 36058,
                 "text": "They're taking pictures."
               }
@@ -563,17 +563,17 @@
     ],
     "lanternLong": [
       {
-        "offset": 3351987,
+        "offset": 3320866,
         "frames": 46947,
         "text": "That's quite a string of lanterns!",
         "replies": [
           {
-            "offset": 3398934,
+            "offset": 3367813,
             "frames": 32171,
             "text": "Who lit the last one?",
             "comebacks": [
               {
-                "offset": 3431105,
+                "offset": 3399984,
                 "frames": 43888,
                 "text": "A rather tall gentleman."
               }
@@ -582,17 +582,17 @@
         ]
       },
       {
-        "offset": 3474993,
+        "offset": 3443872,
         "frames": 48641,
         "text": "The crowd's following your lights.",
         "replies": [
           {
-            "offset": 3523634,
+            "offset": 3492513,
             "frames": 34647,
             "text": "Do I get to make a speech?",
             "comebacks": [
               {
-                "offset": 3558281,
+                "offset": 3527160,
                 "frames": 49948,
                 "text": "The microphone's all yours."
               }
@@ -603,17 +603,17 @@
     ],
     "lanternZone": [
       {
-        "offset": 3608229,
+        "offset": 3577108,
         "frames": 48944,
         "text": "The cedar smells good tonight.",
         "replies": [
           {
-            "offset": 3657173,
+            "offset": 3626052,
             "frames": 31939,
             "text": "So do the dumplings.",
             "comebacks": [
               {
-                "offset": 3689112,
+                "offset": 3657991,
                 "frames": 39373,
                 "text": "Eyes on the rooftops."
               }
@@ -622,17 +622,17 @@
         ]
       },
       {
-        "offset": 3728485,
+        "offset": 3697364,
         "frames": 47006,
         "text": "The stalls are open late.",
         "replies": [
           {
-            "offset": 3775491,
+            "offset": 3744370,
             "frames": 37954,
             "text": "I left my wallet at home.",
             "comebacks": [
               {
-                "offset": 3813445,
+                "offset": 3782324,
                 "frames": 47669,
                 "text": "You've got a pocket full of coins."
               }
@@ -643,17 +643,17 @@
     ],
     "lanternKite": [
       {
-        "offset": 3861114,
+        "offset": 3829993,
         "frames": 56655,
         "text": "A festival kite, hand painted.",
         "replies": [
           {
-            "offset": 3917769,
+            "offset": 3886648,
             "frames": 24385,
             "text": "Is that a fish?",
             "comebacks": [
               {
-                "offset": 3942154,
+                "offset": 3911033,
                 "frames": 42092,
                 "text": "A very surprised carp."
               }
@@ -662,17 +662,17 @@
         ]
       },
       {
-        "offset": 3984246,
+        "offset": 3953125,
         "frames": 55246,
         "text": "A little souvenir from the market.",
         "replies": [
           {
-            "offset": 4039492,
+            "offset": 4008371,
             "frames": 33431,
             "text": "It matches my scarf!",
             "comebacks": [
               {
-                "offset": 4072923,
+                "offset": 4041802,
                 "frames": 32759,
                 "text": "That was deliberate."
               }
@@ -683,17 +683,17 @@
     ],
     "lanternFall": [
       {
-        "offset": 4105682,
+        "offset": 4074561,
         "frames": 39715,
         "text": "You've joined the boat race.",
         "replies": [
           {
-            "offset": 4145397,
+            "offset": 4114276,
             "frames": 30084,
             "text": "I haven't got a boat.",
             "comebacks": [
               {
-                "offset": 4175481,
+                "offset": 4144360,
                 "frames": 39794,
                 "text": "That'll cost you a place."
               }
@@ -702,17 +702,17 @@
         ]
       },
       {
-        "offset": 4215275,
+        "offset": 4184154,
         "frames": 38195,
         "text": "Pip, you're in the canal.",
         "replies": [
           {
-            "offset": 4253470,
+            "offset": 4222349,
             "frames": 31662,
             "text": "The fish look pleased.",
             "comebacks": [
               {
-                "offset": 4285132,
+                "offset": 4254011,
                 "frames": 40056,
                 "text": "They ordered dinner too."
               }
@@ -723,17 +723,17 @@
     ],
     "lanternWin": [
       {
-        "offset": 4325188,
-        "frames": 45142,
-        "text": "The last parcel of the night!",
+        "offset": 4294067,
+        "frames": 40061,
+        "text": "You rang the dinner bell!",
         "replies": [
           {
-            "offset": 4370330,
+            "offset": 4334128,
             "frames": 34249,
             "text": "Now can we get noodles?",
             "comebacks": [
               {
-                "offset": 4404579,
+                "offset": 4368377,
                 "frames": 33722,
                 "text": "I've booked a table."
               }
@@ -742,17 +742,17 @@
         ]
       },
       {
-        "offset": 4438301,
+        "offset": 4402099,
         "frames": 55661,
         "text": "The market's ringing the bell for you.",
         "replies": [
           {
-            "offset": 4493962,
+            "offset": 4457760,
             "frames": 24014,
             "text": "I can hear it!",
             "comebacks": [
               {
-                "offset": 4517976,
+                "offset": 4481774,
                 "frames": 41458,
                 "text": "So can the next island."
               }
@@ -763,17 +763,17 @@
     ],
     "lanternPerfect": [
       {
-        "offset": 4559434,
+        "offset": 4523232,
         "frames": 66709,
         "text": "Every coin and kite! Enjoy the festival.",
         "replies": [
           {
-            "offset": 4626143,
+            "offset": 4589941,
             "frames": 24481,
             "text": "Where did you park?",
             "comebacks": [
               {
-                "offset": 4650624,
+                "offset": 4614422,
                 "frames": 37327,
                 "text": "Under the red lantern."
               }
@@ -782,17 +782,17 @@
         ]
       },
       {
-        "offset": 4687951,
+        "offset": 4651749,
         "frames": 60096,
         "text": "Perfect! They've named a dish after you.",
         "replies": [
           {
-            "offset": 4748047,
+            "offset": 4711845,
             "frames": 30086,
             "text": "Something spicy?",
             "comebacks": [
               {
-                "offset": 4778133,
+                "offset": 4741931,
                 "frames": 36247,
                 "text": "A very quick noodle."
               }
@@ -803,17 +803,17 @@
     ],
     "reef": [
       {
-        "offset": 4814380,
+        "offset": 4778178,
         "frames": 48893,
         "text": "Welcome to Coral Cathedral.",
         "replies": [
           {
-            "offset": 4863273,
+            "offset": 4827071,
             "frames": 30802,
             "text": "Why are you whispering?",
             "comebacks": [
               {
-                "offset": 4894075,
+                "offset": 4857873,
                 "frames": 41351,
                 "text": "The clams are asleep."
               }
@@ -822,17 +822,17 @@
         ]
       },
       {
-        "offset": 4935426,
-        "frames": 55126,
-        "text": "Your parcel's sealed against the sea.",
+        "offset": 4899224,
+        "frames": 47300,
+        "text": "The kites are waterproof, Pip.",
         "replies": [
           {
-            "offset": 4990552,
+            "offset": 4946524,
             "frames": 30293,
             "text": "What about my socks?",
             "comebacks": [
               {
-                "offset": 5020845,
+                "offset": 4976817,
                 "frames": 44111,
                 "text": "I can promise you nothing."
               }
@@ -843,17 +843,17 @@
     ],
     "reefImpact": [
       {
-        "offset": 5064956,
+        "offset": 5020928,
         "frames": 42918,
         "text": "Those urchins look sharp.",
         "replies": [
           {
-            "offset": 5107874,
+            "offset": 5063846,
             "frames": 33810,
             "text": "One of them winked at me.",
             "comebacks": [
               {
-                "offset": 5141684,
+                "offset": 5097656,
                 "frames": 39171,
                 "text": "That's the dangerous one."
               }
@@ -862,17 +862,17 @@
         ]
       },
       {
-        "offset": 5180855,
+        "offset": 5136827,
         "frames": 50211,
         "text": "Watch the spines on that urchin.",
         "replies": [
           {
-            "offset": 5231066,
+            "offset": 5187038,
             "frames": 26137,
             "text": "Can I comb them?",
             "comebacks": [
               {
-                "offset": 5257203,
+                "offset": 5213175,
                 "frames": 37659,
                 "text": "Just keep your distance."
               }
@@ -883,17 +883,17 @@
     ],
     "reefLift": [
       {
-        "offset": 5294862,
+        "offset": 5250834,
         "frames": 51248,
         "text": "That jellyfish gave you a boost.",
         "replies": [
           {
-            "offset": 5346110,
+            "offset": 5302082,
             "frames": 35757,
             "text": "I've got tingling toes.",
             "comebacks": [
               {
-                "offset": 5381867,
+                "offset": 5337839,
                 "frames": 40899,
                 "text": "That's how they say hello."
               }
@@ -902,17 +902,17 @@
         ]
       },
       {
-        "offset": 5422766,
+        "offset": 5378738,
         "frames": 46119,
         "text": "Our first jellyfish taxi.",
         "replies": [
           {
-            "offset": 5468885,
+            "offset": 5424857,
             "frames": 24538,
             "text": "Where do I pay?",
             "comebacks": [
               {
-                "offset": 5493423,
+                "offset": 5449395,
                 "frames": 39649,
                 "text": "Leave a tip in the shell."
               }
@@ -923,17 +923,17 @@
     ],
     "reefChain": [
       {
-        "offset": 5533072,
+        "offset": 5489044,
         "frames": 64502,
         "text": "The jellyfish are swimming in formation.",
         "replies": [
           {
-            "offset": 5597574,
+            "offset": 5553546,
             "frames": 29141,
             "text": "They've been practising.",
             "comebacks": [
               {
-                "offset": 5626715,
+                "offset": 5582687,
                 "frames": 37266,
                 "text": "I saw the rehearsal."
               }
@@ -942,17 +942,17 @@
         ]
       },
       {
-        "offset": 5663981,
+        "offset": 5619953,
         "frames": 48334,
         "text": "You're getting the hang of the current.",
         "replies": [
           {
-            "offset": 5712315,
+            "offset": 5668287,
             "frames": 33344,
             "text": "I'm a natural swimmer.",
             "comebacks": [
               {
-                "offset": 5745659,
+                "offset": 5701631,
                 "frames": 36437,
                 "text": "The fins would help."
               }
@@ -963,17 +963,17 @@
     ],
     "reefLong": [
       {
-        "offset": 5782096,
+        "offset": 5738068,
         "frames": 51784,
         "text": "You've sailed right over the reef!",
         "replies": [
           {
-            "offset": 5833880,
+            "offset": 5789852,
             "frames": 31960,
             "text": "My ears just popped.",
             "comebacks": [
               {
-                "offset": 5865840,
+                "offset": 5821812,
                 "frames": 47487,
                 "text": "Give the other one a moment."
               }
@@ -982,17 +982,17 @@
         ]
       },
       {
-        "offset": 5913327,
+        "offset": 5869299,
         "frames": 51064,
         "text": "What a graceful school of jellyfish.",
         "replies": [
           {
-            "offset": 5964391,
+            "offset": 5920363,
             "frames": 32867,
             "text": "I think I'm one of them.",
             "comebacks": [
               {
-                "offset": 5997258,
+                "offset": 5953230,
                 "frames": 40162,
                 "text": "Your fur gives it away."
               }
@@ -1003,17 +1003,17 @@
     ],
     "reefZone": [
       {
-        "offset": 6037420,
+        "offset": 5993392,
         "frames": 67317,
         "text": "Those shells are older than the cathedral.",
         "replies": [
           {
-            "offset": 6104737,
+            "offset": 6060709,
             "frames": 28896,
             "text": "I can hear the sea!",
             "comebacks": [
               {
-                "offset": 6133633,
+                "offset": 6089605,
                 "frames": 33581,
                 "text": "You're standing in it."
               }
@@ -1022,17 +1022,17 @@
         ]
       },
       {
-        "offset": 6167214,
+        "offset": 6123186,
         "frames": 56685,
         "text": "The choir practises in these shells.",
         "replies": [
           {
-            "offset": 6223899,
+            "offset": 6179871,
             "frames": 28654,
             "text": "Who's singing bass?",
             "comebacks": [
               {
-                "offset": 6252553,
+                "offset": 6208525,
                 "frames": 37539,
                 "text": "A lobster called Len."
               }
@@ -1043,17 +1043,17 @@
     ],
     "reefKite": [
       {
-        "offset": 6290092,
+        "offset": 6246064,
         "frames": 40260,
         "text": "A kite below sea level!",
         "replies": [
           {
-            "offset": 6330352,
+            "offset": 6286324,
             "frames": 31707,
             "text": "Did somebody lose it?",
             "comebacks": [
               {
-                "offset": 6362059,
+                "offset": 6318031,
                 "frames": 45980,
                 "text": "A seagull on a windy day."
               }
@@ -1062,17 +1062,17 @@
         ]
       },
       {
-        "offset": 6408039,
+        "offset": 6364011,
         "frames": 49026,
         "text": "That kite is swimming upstream.",
         "replies": [
           {
-            "offset": 6457065,
+            "offset": 6413037,
             "frames": 34515,
             "text": "Does it think it's a salmon?",
             "comebacks": [
               {
-                "offset": 6491580,
+                "offset": 6447552,
                 "frames": 33245,
                 "text": "Only in spring."
               }
@@ -1083,17 +1083,17 @@
     ],
     "reefFall": [
       {
-        "offset": 6524825,
+        "offset": 6480797,
         "frames": 42143,
         "text": "That's the deep end, Pip.",
         "replies": [
           {
-            "offset": 6566968,
+            "offset": 6522940,
             "frames": 33448,
             "text": "How deep does it go?",
             "comebacks": [
               {
-                "offset": 6600416,
+                "offset": 6556388,
                 "frames": 36281,
                 "text": "We ran out of rope."
               }
@@ -1102,17 +1102,17 @@
         ]
       },
       {
-        "offset": 6636697,
+        "offset": 6592669,
         "frames": 32158,
         "text": "You found the trench.",
         "replies": [
           {
-            "offset": 6668855,
+            "offset": 6624827,
             "frames": 34433,
             "text": "I found a boot as well.",
             "comebacks": [
               {
-                "offset": 6703288,
+                "offset": 6659260,
                 "frames": 29315,
                 "text": "That'll be mine."
               }
@@ -1123,17 +1123,17 @@
     ],
     "reefWin": [
       {
-        "offset": 6732603,
-        "frames": 47548,
-        "text": "The choir has its sheet music.",
+        "offset": 6688575,
+        "frames": 47025,
+        "text": "The choir's warming up for you.",
         "replies": [
           {
-            "offset": 6780151,
+            "offset": 6735600,
             "frames": 27507,
             "text": "What are they singing?",
             "comebacks": [
               {
-                "offset": 6807658,
+                "offset": 6763107,
                 "frames": 39566,
                 "text": "Something in sea minor."
               }
@@ -1142,17 +1142,17 @@
         ]
       },
       {
-        "offset": 6847224,
+        "offset": 6802673,
         "frames": 52235,
         "text": "You've rung the bell under the sea.",
         "replies": [
           {
-            "offset": 6899459,
+            "offset": 6854908,
             "frames": 31824,
             "text": "Did the clams wake up?",
             "comebacks": [
               {
-                "offset": 6931283,
+                "offset": 6886732,
                 "frames": 55729,
                 "text": "They're giving you a standing ovation."
               }
@@ -1163,17 +1163,17 @@
     ],
     "reefPerfect": [
       {
-        "offset": 6987012,
+        "offset": 6942461,
         "frames": 53647,
         "text": "Every last coin, all three kites!",
         "replies": [
           {
-            "offset": 7040659,
+            "offset": 6996108,
             "frames": 36174,
             "text": "Am I a treasure hunter now?",
             "comebacks": [
               {
-                "offset": 7076833,
+                "offset": 7032282,
                 "frames": 42979,
                 "text": "You're a treasure, certainly."
               }
@@ -1182,19 +1182,19 @@
         ]
       },
       {
-        "offset": 7119812,
+        "offset": 7075261,
         "frames": 48245,
         "text": "A perfect crossing of the reef.",
         "replies": [
           {
-            "offset": 7168057,
+            "offset": 7123506,
             "frames": 35272,
             "text": "Can we go diving again?",
             "comebacks": [
               {
-                "offset": 7203329,
-                "frames": 39488,
-                "text": "After we dry the mail."
+                "offset": 7158778,
+                "frames": 48357,
+                "text": "When the tide gives your socks back."
               }
             ]
           }
@@ -1203,17 +1203,17 @@
     ],
     "clock": [
       {
-        "offset": 7242817,
-        "frames": 71928,
-        "text": "Clockwork Spire. The night shift starts now.",
+        "offset": 7207135,
+        "frames": 65418,
+        "text": "Clockwork Spire. Nearly midnight, Pip.",
         "replies": [
           {
-            "offset": 7314745,
+            "offset": 7272553,
             "frames": 30008,
             "text": "Time to get moving.",
             "comebacks": [
               {
-                "offset": 7344753,
+                "offset": 7302561,
                 "frames": 36145,
                 "text": "I was going to say that."
               }
@@ -1222,17 +1222,17 @@
         ]
       },
       {
-        "offset": 7380898,
+        "offset": 7338706,
         "frames": 54204,
         "text": "Mind the gears on the way up, Pip.",
         "replies": [
           {
-            "offset": 7435102,
+            "offset": 7392910,
             "frames": 36304,
             "text": "Is the clock running fast?",
             "comebacks": [
               {
-                "offset": 7471406,
+                "offset": 7429214,
                 "frames": 38808,
                 "text": "Only when you're late."
               }
@@ -1243,17 +1243,17 @@
     ],
     "clockImpact": [
       {
-        "offset": 7510214,
+        "offset": 7468022,
         "frames": 41549,
         "text": "A gear just came loose!",
         "replies": [
           {
-            "offset": 7551763,
+            "offset": 7509571,
             "frames": 28135,
             "text": "Is that important?",
             "comebacks": [
               {
-                "offset": 7579898,
+                "offset": 7537706,
                 "frames": 44398,
                 "text": "We'll find out at midnight."
               }
@@ -1262,17 +1262,17 @@
         ]
       },
       {
-        "offset": 7624296,
+        "offset": 7582104,
         "frames": 39485,
         "text": "Somebody dropped a cog.",
         "replies": [
           {
-            "offset": 7663781,
+            "offset": 7621589,
             "frames": 25853,
             "text": "Can we put it back?",
             "comebacks": [
               {
-                "offset": 7689634,
+                "offset": 7647442,
                 "frames": 32905,
                 "text": "Have you got a ladder?"
               }
@@ -1283,17 +1283,17 @@
     ],
     "clockLift": [
       {
-        "offset": 7722539,
+        "offset": 7680347,
         "frames": 40111,
         "text": "You found a winding key!",
         "replies": [
           {
-            "offset": 7762650,
+            "offset": 7720458,
             "frames": 28433,
             "text": "Where's the keyhole?",
             "comebacks": [
               {
-                "offset": 7791083,
+                "offset": 7748891,
                 "frames": 36867,
                 "text": "Behind the minute hand."
               }
@@ -1302,17 +1302,17 @@
         ]
       },
       {
-        "offset": 7827950,
+        "offset": 7785758,
         "frames": 45891,
         "text": "That little key has a kick.",
         "replies": [
           {
-            "offset": 7873841,
+            "offset": 7831649,
             "frames": 31570,
             "text": "It wound up my tail.",
             "comebacks": [
               {
-                "offset": 7905411,
+                "offset": 7863219,
                 "frames": 42514,
                 "text": "Try turning the other way."
               }
@@ -1323,17 +1323,17 @@
     ],
     "clockChain": [
       {
-        "offset": 7947925,
+        "offset": 7905733,
         "frames": 52163,
         "text": "Those keys are perfectly timed.",
         "replies": [
           {
-            "offset": 8000088,
+            "offset": 7957896,
             "frames": 36192,
             "text": "Did you wind them yourself?",
             "comebacks": [
               {
-                "offset": 8036280,
+                "offset": 7994088,
                 "frames": 37153,
                 "text": "My wrist still aches."
               }
@@ -1342,17 +1342,17 @@
         ]
       },
       {
-        "offset": 8073433,
+        "offset": 8031241,
         "frames": 47617,
         "text": "A whole set of winding keys.",
         "replies": [
           {
-            "offset": 8121050,
+            "offset": 8078858,
             "frames": 40272,
             "text": "Is there one for the front door?",
             "comebacks": [
               {
-                "offset": 8161322,
+                "offset": 8119130,
                 "frames": 39129,
                 "text": "Try the little brass one."
               }
@@ -1363,17 +1363,17 @@
     ],
     "clockLong": [
       {
-        "offset": 8200451,
+        "offset": 8158259,
         "frames": 42897,
         "text": "A beautiful chain of keys!",
         "replies": [
           {
-            "offset": 8243348,
+            "offset": 8201156,
             "frames": 30977,
             "text": "I could open anything.",
             "comebacks": [
               {
-                "offset": 8274325,
+                "offset": 8232133,
                 "frames": 41432,
                 "text": "Start with the biscuit tin."
               }
@@ -1382,17 +1382,17 @@
         ]
       },
       {
-        "offset": 8315757,
+        "offset": 8273565,
         "frames": 48826,
         "text": "You're keeping time with the bells.",
         "replies": [
           {
-            "offset": 8364583,
+            "offset": 8322391,
             "frames": 29486,
             "text": "Was I on the beat?",
             "comebacks": [
               {
-                "offset": 8394069,
+                "offset": 8351877,
                 "frames": 34364,
                 "text": "Right to the second."
               }
@@ -1403,17 +1403,17 @@
     ],
     "clockZone": [
       {
-        "offset": 8428433,
+        "offset": 8386241,
         "frames": 37763,
         "text": "Hear the copper ringing?",
         "replies": [
           {
-            "offset": 8466196,
+            "offset": 8424004,
             "frames": 36200,
             "text": "It sounds like a dinner bell.",
             "comebacks": [
               {
-                "offset": 8502396,
+                "offset": 8460204,
                 "frames": 38150,
                 "text": "Everything does to you."
               }
@@ -1422,17 +1422,17 @@
         ]
       },
       {
-        "offset": 8540546,
+        "offset": 8498354,
         "frames": 52085,
         "text": "The copper's polished every morning.",
         "replies": [
           {
-            "offset": 8592631,
+            "offset": 8550439,
             "frames": 38160,
             "text": "I can see my reflection.",
             "comebacks": [
               {
-                "offset": 8630791,
+                "offset": 8588599,
                 "frames": 42283,
                 "text": "Straighten your goggles."
               }
@@ -1443,17 +1443,17 @@
     ],
     "clockKite": [
       {
-        "offset": 8673074,
+        "offset": 8630882,
         "frames": 43505,
         "text": "A kite snagged on the clock!",
         "replies": [
           {
-            "offset": 8716579,
+            "offset": 8674387,
             "frames": 36426,
             "text": "I got it just in time.",
             "comebacks": [
               {
-                "offset": 8753005,
+                "offset": 8710813,
                 "frames": 49638,
                 "text": "That's my second best joke."
               }
@@ -1462,17 +1462,17 @@
         ]
       },
       {
-        "offset": 8802643,
-        "frames": 41121,
-        "text": "A kite for the clockmaker.",
+        "offset": 8760451,
+        "frames": 43338,
+        "text": "That's the clockmaker's kite.",
         "replies": [
           {
-            "offset": 8843764,
+            "offset": 8803789,
             "frames": 31308,
             "text": "Why does he need one?",
             "comebacks": [
               {
-                "offset": 8875072,
+                "offset": 8835097,
                 "frames": 45262,
                 "text": "He likes to see time fly."
               }
@@ -1483,17 +1483,17 @@
     ],
     "clockFall": [
       {
-        "offset": 8920334,
+        "offset": 8880359,
         "frames": 43294,
         "text": "Down the clock shaft you go.",
         "replies": [
           {
-            "offset": 8963628,
+            "offset": 8923653,
             "frames": 33748,
             "text": "Can we rewind that bit?",
             "comebacks": [
               {
-                "offset": 8997376,
+                "offset": 8957401,
                 "frames": 38034,
                 "text": "I'll turn the hands back."
               }
@@ -1502,17 +1502,17 @@
         ]
       },
       {
-        "offset": 9035410,
+        "offset": 8995435,
         "frames": 42031,
         "text": "You've slipped between the gears.",
         "replies": [
           {
-            "offset": 9077441,
+            "offset": 9037466,
             "frames": 28783,
             "text": "Did the clock stop?",
             "comebacks": [
               {
-                "offset": 9106224,
+                "offset": 9066249,
                 "frames": 30576,
                 "text": "Just my heart."
               }
@@ -1523,17 +1523,17 @@
     ],
     "clockWin": [
       {
-        "offset": 9136800,
-        "frames": 53419,
-        "text": "Delivery on the stroke of the bell.",
+        "offset": 9096825,
+        "frames": 52838,
+        "text": "Midnight at the top of the spire!",
         "replies": [
           {
-            "offset": 9190219,
+            "offset": 9149663,
             "frames": 21959,
             "text": "Am I late?",
             "comebacks": [
               {
-                "offset": 9212178,
+                "offset": 9171622,
                 "frames": 33950,
                 "text": "By half a whisker."
               }
@@ -1542,17 +1542,17 @@
         ]
       },
       {
-        "offset": 9246128,
-        "frames": 48428,
-        "text": "The clockmaker sends his thanks.",
+        "offset": 9205572,
+        "frames": 48953,
+        "text": "The clockmaker's taking notes.",
         "replies": [
           {
-            "offset": 9294556,
+            "offset": 9254525,
             "frames": 30956,
             "text": "What's he making next?",
             "comebacks": [
               {
-                "offset": 9325512,
+                "offset": 9285481,
                 "frames": 49403,
                 "text": "A watch for a very small mouse."
               }
@@ -1563,17 +1563,17 @@
     ],
     "clockPerfect": [
       {
-        "offset": 9374915,
+        "offset": 9334884,
         "frames": 49967,
         "text": "All collected. Like clockwork!",
         "replies": [
           {
-            "offset": 9424882,
+            "offset": 9384851,
             "frames": 38490,
             "text": "You saved that one for me.",
             "comebacks": [
               {
-                "offset": 9463372,
+                "offset": 9423341,
                 "frames": 41639,
                 "text": "For three whole hours."
               }
@@ -1582,19 +1582,19 @@
         ]
       },
       {
-        "offset": 9505011,
-        "frames": 54283,
-        "text": "Perfect timing and a full bag.",
+        "offset": 9464980,
+        "frames": 66376,
+        "text": "Every coin, every kite, right on time!",
         "replies": [
           {
-            "offset": 9559294,
-            "frames": 28481,
-            "text": "Do we get a minute off?",
+            "offset": 9531356,
+            "frames": 31895,
+            "text": "Can I catch my breath?",
             "comebacks": [
               {
-                "offset": 9587775,
-                "frames": 41836,
-                "text": "Take two. You've earned it."
+                "offset": 9563251,
+                "frames": 31710,
+                "text": "You've got a second."
               }
             ]
           }
@@ -1603,17 +1603,17 @@
     ],
     "dragon": [
       {
-        "offset": 9629611,
-        "frames": 63361,
-        "text": "Dragon Crown. A royal delivery.",
+        "offset": 9594961,
+        "frames": 60789,
+        "text": "Dragon Crown. The king's watching.",
         "replies": [
           {
-            "offset": 9692972,
+            "offset": 9655750,
             "frames": 22564,
             "text": "Should I bow?",
             "comebacks": [
               {
-                "offset": 9715536,
+                "offset": 9678314,
                 "frames": 39101,
                 "text": "Wait until you land."
               }
@@ -1622,17 +1622,17 @@
         ]
       },
       {
-        "offset": 9754637,
+        "offset": 9717415,
         "frames": 52682,
         "text": "The dragon's waiting for you, Pip.",
         "replies": [
           {
-            "offset": 9807319,
+            "offset": 9770097,
             "frames": 23359,
             "text": "Is he hungry?",
             "comebacks": [
               {
-                "offset": 9830678,
+                "offset": 9793456,
                 "frames": 37678,
                 "text": "I packed a sandwich."
               }
@@ -1643,17 +1643,17 @@
     ],
     "dragonImpact": [
       {
-        "offset": 9868356,
+        "offset": 9831134,
         "frames": 41835,
         "text": "That was a dragon egg!",
         "replies": [
           {
-            "offset": 9910191,
+            "offset": 9872969,
             "frames": 19353,
             "text": "Did it crack?",
             "comebacks": [
               {
-                "offset": 9929544,
+                "offset": 9892322,
                 "frames": 36879,
                 "text": "I heard a little sneeze."
               }
@@ -1662,17 +1662,17 @@
         ]
       },
       {
-        "offset": 9966423,
+        "offset": 9929201,
         "frames": 46408,
         "text": "Another egg out of the nest.",
         "replies": [
           {
-            "offset": 10012831,
+            "offset": 9975609,
             "frames": 28139,
             "text": "Will it hatch soon?",
             "comebacks": [
               {
-                "offset": 10040970,
+                "offset": 10003748,
                 "frames": 42838,
                 "text": "I can see a tiny horn."
               }
@@ -1683,17 +1683,17 @@
     ],
     "dragonLift": [
       {
-        "offset": 10083808,
+        "offset": 10046586,
         "frames": 49361,
         "text": "A sky crystal! Up you go.",
         "replies": [
           {
-            "offset": 10133169,
+            "offset": 10095947,
             "frames": 34136,
             "text": "I can see the islands!",
             "comebacks": [
               {
-                "offset": 10167305,
+                "offset": 10130083,
                 "frames": 45708,
                 "text": "Give the lighthouse a wave."
               }
@@ -1702,17 +1702,17 @@
         ]
       },
       {
-        "offset": 10213013,
+        "offset": 10175791,
         "frames": 60701,
         "text": "These crystals keep the castle afloat.",
         "replies": [
           {
-            "offset": 10273714,
+            "offset": 10236492,
             "frames": 31884,
             "text": "Are there enough to spare?",
             "comebacks": [
               {
-                "offset": 10305598,
+                "offset": 10268376,
                 "frames": 34287,
                 "text": "Try to leave a few."
               }
@@ -1723,17 +1723,17 @@
     ],
     "dragonChain": [
       {
-        "offset": 10339885,
+        "offset": 10302663,
         "frames": 48865,
         "text": "You're skipping across the crystals.",
         "replies": [
           {
-            "offset": 10388750,
+            "offset": 10351528,
             "frames": 34669,
             "text": "They sing when I touch them.",
             "comebacks": [
               {
-                "offset": 10423419,
+                "offset": 10386197,
                 "frames": 39895,
                 "text": "That's the royal fanfare."
               }
@@ -1742,17 +1742,17 @@
         ]
       },
       {
-        "offset": 10463314,
+        "offset": 10426092,
         "frames": 51375,
         "text": "A sparkling trail behind you.",
         "replies": [
           {
-            "offset": 10514689,
+            "offset": 10477467,
             "frames": 30521,
             "text": "Am I shedding glitter?",
             "comebacks": [
               {
-                "offset": 10545210,
+                "offset": 10507988,
                 "frames": 45896,
                 "text": "Just a little round the ears."
               }
@@ -1763,17 +1763,17 @@
     ],
     "dragonLong": [
       {
-        "offset": 10591106,
+        "offset": 10553884,
         "frames": 56839,
         "text": "You're flying as high as the dragon!",
         "replies": [
           {
-            "offset": 10647945,
+            "offset": 10610723,
             "frames": 28017,
             "text": "He's racing me!",
             "comebacks": [
               {
-                "offset": 10675962,
+                "offset": 10638740,
                 "frames": 35162,
                 "text": "He's letting you win."
               }
@@ -1782,17 +1782,17 @@
         ]
       },
       {
-        "offset": 10711124,
+        "offset": 10673902,
         "frames": 46747,
         "text": "Look at you above the clouds!",
         "replies": [
           {
-            "offset": 10757871,
+            "offset": 10720649,
             "frames": 33812,
             "text": "Do I get my wings now?",
             "comebacks": [
               {
-                "offset": 10791683,
+                "offset": 10754461,
                 "frames": 44208,
                 "text": "I think you've always had them."
               }
@@ -1803,17 +1803,17 @@
     ],
     "dragonZone": [
       {
-        "offset": 10835891,
+        "offset": 10798669,
         "frames": 53082,
         "text": "The jade came from a dragon's hoard.",
         "replies": [
           {
-            "offset": 10888973,
+            "offset": 10851751,
             "frames": 27329,
             "text": "Does he want it back?",
             "comebacks": [
               {
-                "offset": 10916302,
+                "offset": 10879080,
                 "frames": 36453,
                 "text": "He's got plenty more."
               }
@@ -1822,17 +1822,17 @@
         ]
       },
       {
-        "offset": 10952755,
+        "offset": 10915533,
         "frames": 61812,
         "text": "The green stone marks the royal path.",
         "replies": [
           {
-            "offset": 11014567,
+            "offset": 10977345,
             "frames": 32242,
             "text": "Where's the red carpet?",
             "comebacks": [
               {
-                "offset": 11046809,
+                "offset": 11009587,
                 "frames": 27013,
                 "text": "It blew away."
               }
@@ -1843,17 +1843,17 @@
     ],
     "dragonKite": [
       {
-        "offset": 11073822,
+        "offset": 11036600,
         "frames": 46624,
         "text": "A kite from the royal treasury.",
         "replies": [
           {
-            "offset": 11120446,
+            "offset": 11083224,
             "frames": 33448,
             "text": "Do I have to give it back?",
             "comebacks": [
               {
-                "offset": 11153894,
+                "offset": 11116672,
                 "frames": 42066,
                 "text": "It's got your name on it."
               }
@@ -1862,17 +1862,17 @@
         ]
       },
       {
-        "offset": 11195960,
+        "offset": 11158738,
         "frames": 41267,
         "text": "That's a kite fit for a king.",
         "replies": [
           {
-            "offset": 11237227,
+            "offset": 11200005,
             "frames": 32820,
             "text": "It needs a little crown.",
             "comebacks": [
               {
-                "offset": 11270047,
+                "offset": 11232825,
                 "frames": 42461,
                 "text": "I'll fetch the gold paper."
               }
@@ -1883,17 +1883,17 @@
     ],
     "dragonFall": [
       {
-        "offset": 11312508,
+        "offset": 11275286,
         "frames": 45861,
         "text": "Straight through the cloud cover.",
         "replies": [
           {
-            "offset": 11358369,
+            "offset": 11321147,
             "frames": 33056,
             "text": "It's colder than it looks!",
             "comebacks": [
               {
-                "offset": 11391425,
+                "offset": 11354203,
                 "frames": 42274,
                 "text": "I'll send down a blanket."
               }
@@ -1902,17 +1902,17 @@
         ]
       },
       {
-        "offset": 11433699,
+        "offset": 11396477,
         "frames": 41792,
         "text": "Pip, you're below the castle.",
         "replies": [
           {
-            "offset": 11475491,
+            "offset": 11438269,
             "frames": 37216,
             "text": "I thought clouds were solid.",
             "comebacks": [
               {
-                "offset": 11512707,
+                "offset": 11475485,
                 "frames": 36525,
                 "text": "Only in the pictures."
               }
@@ -1923,17 +1923,17 @@
     ],
     "dragonWin": [
       {
-        "offset": 11549232,
-        "frames": 52065,
-        "text": "The dragon accepts your parcel.",
+        "offset": 11512010,
+        "frames": 43719,
+        "text": "The dragon heard your bell!",
         "replies": [
           {
-            "offset": 11601297,
+            "offset": 11555729,
             "frames": 27335,
             "text": "Is that a smile?",
             "comebacks": [
               {
-                "offset": 11628632,
+                "offset": 11583064,
                 "frames": 40650,
                 "text": "That's a very big smile."
               }
@@ -1942,17 +1942,17 @@
         ]
       },
       {
-        "offset": 11669282,
+        "offset": 11623714,
         "frames": 40034,
         "text": "You've made it to the crown!",
         "replies": [
           {
-            "offset": 11709316,
+            "offset": 11663748,
             "frames": 28688,
             "text": "You stayed with me.",
             "comebacks": [
               {
-                "offset": 11738004,
+                "offset": 11692436,
                 "frames": 44605,
                 "text": "All the way from the bay."
               }
@@ -1963,17 +1963,17 @@
     ],
     "dragonPerfect": [
       {
-        "offset": 11782609,
+        "offset": 11737041,
         "frames": 65116,
         "text": "Every coin and kite. Take a bow, Pip.",
         "replies": [
           {
-            "offset": 11847725,
+            "offset": 11802157,
             "frames": 27770,
             "text": "We did it together.",
             "comebacks": [
               {
-                "offset": 11875495,
+                "offset": 11829927,
                 "frames": 43364,
                 "text": "Best team in the sky."
               }
@@ -1982,19 +1982,19 @@
         ]
       },
       {
-        "offset": 11918859,
-        "frames": 63503,
-        "text": "A perfect delivery for the dragon king!",
+        "offset": 11873291,
+        "frames": 52148,
+        "text": "A perfect run! Hear that rumble?",
         "replies": [
           {
-            "offset": 11982362,
-            "frames": 35923,
-            "text": "What's in the royal parcel?",
+            "offset": 11925439,
+            "frames": 24462,
+            "text": "Is that thunder?",
             "comebacks": [
               {
-                "offset": 12018285,
-                "frames": 46261,
-                "text": "Your very first pair of wings."
+                "offset": 11949901,
+                "frames": 37121,
+                "text": "The dragon's purring."
               }
             ]
           }
@@ -2003,17 +2003,17 @@
     ],
     "voyageFlag": [
       {
-        "offset": 12064546,
+        "offset": 11987022,
         "frames": 55024,
         "text": "Flag secured. How are the boots?",
         "replies": [
           {
-            "offset": 12119570,
+            "offset": 12042046,
             "frames": 26948,
             "text": "Still got both!",
             "comebacks": [
               {
-                "offset": 12146518,
+                "offset": 12068994,
                 "frames": 46062,
                 "text": "That's one up on yesterday."
               }
@@ -2022,17 +2022,17 @@
         ]
       },
       {
-        "offset": 12192580,
+        "offset": 12115056,
         "frames": 38900,
         "text": "I'll keep your place here.",
         "replies": [
           {
-            "offset": 12231480,
+            "offset": 12153956,
             "frames": 32689,
             "text": "Save me a seat too.",
             "comebacks": [
               {
-                "offset": 12264169,
+                "offset": 12186645,
                 "frames": 37334,
                 "text": "Window or aisle?"
               }
@@ -2043,17 +2043,17 @@
     ],
     "voyageBoost": [
       {
-        "offset": 12301503,
-        "frames": 50682,
-        "text": "Express lane coming through!",
+        "offset": 12223979,
+        "frames": 33355,
+        "text": "A blur of orange!",
         "replies": [
           {
-            "offset": 12352185,
+            "offset": 12257334,
             "frames": 33542,
             "text": "Where did my shadow go?",
             "comebacks": [
               {
-                "offset": 12385727,
+                "offset": 12290876,
                 "frames": 29182,
                 "text": "It's catching up."
               }
@@ -2062,17 +2062,17 @@
         ]
       },
       {
-        "offset": 12414909,
+        "offset": 12320058,
         "frames": 44070,
         "text": "Easy on those speed strips.",
         "replies": [
           {
-            "offset": 12458979,
+            "offset": 12364128,
             "frames": 35180,
             "text": "My scarf's gone straight!",
             "comebacks": [
               {
-                "offset": 12494159,
+                "offset": 12399308,
                 "frames": 33158,
                 "text": "It looks good on you."
               }
@@ -2083,17 +2083,17 @@
     ],
     "voyageSpring": [
       {
-        "offset": 12527317,
-        "frames": 45973,
-        "text": "Nice bounce! Mind the parcel.",
+        "offset": 12432466,
+        "frames": 54418,
+        "text": "Nice bounce! Hang on to your scarf.",
         "replies": [
           {
-            "offset": 12573290,
+            "offset": 12486884,
             "frames": 35325,
             "text": "I tied it down twice.",
             "comebacks": [
               {
-                "offset": 12608615,
+                "offset": 12522209,
                 "frames": 27327,
                 "text": "Good thinking."
               }
@@ -2102,17 +2102,17 @@
         ]
       },
       {
-        "offset": 12635942,
+        "offset": 12549536,
         "frames": 49325,
         "text": "That spring's got some life in it.",
         "replies": [
           {
-            "offset": 12685267,
+            "offset": 12598861,
             "frames": 39589,
             "text": "I nearly lost my goggles.",
             "comebacks": [
               {
-                "offset": 12724856,
+                "offset": 12638450,
                 "frames": 38480,
                 "text": "Tighten the little strap."
               }
@@ -2123,17 +2123,17 @@
     ],
     "voyageBack": [
       {
-        "offset": 12763336,
+        "offset": 12676930,
         "frames": 36064,
         "text": "Going back for something?",
         "replies": [
           {
-            "offset": 12799400,
+            "offset": 12712994,
             "frames": 32274,
             "text": "I missed a shiny bit.",
             "comebacks": [
               {
-                "offset": 12831674,
+                "offset": 12745268,
                 "frames": 32296,
                 "text": "Worth the detour."
               }
@@ -2142,17 +2142,17 @@
         ]
       },
       {
-        "offset": 12863970,
+        "offset": 12777564,
         "frames": 46570,
         "text": "Is the map upside down?",
         "replies": [
           {
-            "offset": 12910540,
+            "offset": 12824134,
             "frames": 29007,
             "text": "I know a shortcut.",
             "comebacks": [
               {
-                "offset": 12939547,
+                "offset": 12853141,
                 "frames": 34073,
                 "text": "That's what worries me."
               }
@@ -2163,17 +2163,17 @@
     ],
     "voyageIdle": [
       {
-        "offset": 12973620,
+        "offset": 12887214,
         "frames": 45983,
         "text": "Everything all right out there?",
         "replies": [
           {
-            "offset": 13019603,
+            "offset": 12933197,
             "frames": 31877,
             "text": "I'm taking a picture.",
             "comebacks": [
               {
-                "offset": 13051480,
+                "offset": 12965074,
                 "frames": 32629,
                 "text": "Get my good side."
               }
@@ -2182,17 +2182,17 @@
         ]
       },
       {
-        "offset": 13084109,
-        "frames": 38431,
-        "text": "Still with me, courier?",
+        "offset": 12997703,
+        "frames": 32321,
+        "text": "Still with me, Pip?",
         "replies": [
           {
-            "offset": 13122540,
+            "offset": 13030024,
             "frames": 33000,
             "text": "Just catching my breath.",
             "comebacks": [
               {
-                "offset": 13155540,
+                "offset": 13063024,
                 "frames": 41227,
                 "text": "I'll keep the line open."
               }
@@ -2203,17 +2203,17 @@
     ],
     "voyageAgain": [
       {
-        "offset": 13196767,
+        "offset": 13104251,
         "frames": 42169,
         "text": "Same flag, fresh start.",
         "replies": [
           {
-            "offset": 13238936,
+            "offset": 13146420,
             "frames": 36364,
             "text": "I know the tricky bit now.",
             "comebacks": [
               {
-                "offset": 13275300,
+                "offset": 13182784,
                 "frames": 34144,
                 "text": "Show me how it's done."
               }
@@ -2222,17 +2222,17 @@
         ]
       },
       {
-        "offset": 13309444,
+        "offset": 13216928,
         "frames": 36514,
         "text": "Take a moment, Pip.",
         "replies": [
           {
-            "offset": 13345958,
+            "offset": 13253442,
             "frames": 36416,
             "text": "I can see the way across.",
             "comebacks": [
               {
-                "offset": 13382374,
+                "offset": 13289858,
                 "frames": 30069,
                 "text": "I knew you would."
               }
@@ -2243,17 +2243,17 @@
     ],
     "picnic": [
       {
-        "offset": 13412443,
+        "offset": 13319927,
         "frames": 47195,
         "text": "Pip, I can just see your ears.",
         "replies": [
           {
-            "offset": 13459638,
+            "offset": 13367122,
             "frames": 35694,
             "text": "I'm on top of a mountain!",
             "comebacks": [
               {
-                "offset": 13495332,
+                "offset": 13402816,
                 "frames": 39966,
                 "text": "That's half a sandwich."
               }
@@ -2262,17 +2262,17 @@
         ]
       },
       {
-        "offset": 13535298,
+        "offset": 13442782,
         "frames": 50545,
         "text": "Welcome to the Little-Big Picnic.",
         "replies": [
           {
-            "offset": 13585843,
+            "offset": 13493327,
             "frames": 41548,
             "text": "Who made this giant sandwich?",
             "comebacks": [
               {
-                "offset": 13627391,
+                "offset": 13534875,
                 "frames": 41376,
                 "text": "You did. This morning."
               }
@@ -2283,17 +2283,17 @@
     ],
     "picnicImpact": [
       {
-        "offset": 13668767,
+        "offset": 13576251,
         "frames": 35573,
         "text": "That was an acorn!",
         "replies": [
           {
-            "offset": 13704340,
+            "offset": 13611824,
             "frames": 34889,
             "text": "How big is the squirrel?",
             "comebacks": [
               {
-                "offset": 13739229,
+                "offset": 13646713,
                 "frames": 41446,
                 "text": "I'd rather not find out."
               }
@@ -2302,17 +2302,17 @@
         ]
       },
       {
-        "offset": 13780675,
+        "offset": 13688159,
         "frames": 48191,
         "text": "The oak is dropping acorns.",
         "replies": [
           {
-            "offset": 13828866,
+            "offset": 13736350,
             "frames": 31716,
             "text": "Can you ask it to stop?",
             "comebacks": [
               {
-                "offset": 13860582,
+                "offset": 13768066,
                 "frames": 42070,
                 "text": "It won't take my calls."
               }
@@ -2323,17 +2323,17 @@
     ],
     "picnicLift": [
       {
-        "offset": 13902652,
+        "offset": 13810136,
         "frames": 42079,
         "text": "A ride on a bumblebee!",
         "replies": [
           {
-            "offset": 13944731,
+            "offset": 13852215,
             "frames": 32622,
             "text": "How much do I owe her?",
             "comebacks": [
               {
-                "offset": 13977353,
+                "offset": 13884837,
                 "frames": 42082,
                 "text": "Two grains of pollen."
               }
@@ -2342,17 +2342,17 @@
         ]
       },
       {
-        "offset": 14019435,
+        "offset": 13926919,
         "frames": 39439,
         "text": "That bee hardly felt you.",
         "replies": [
           {
-            "offset": 14058874,
+            "offset": 13966358,
             "frames": 25554,
             "text": "Did she say that?",
             "comebacks": [
               {
-                "offset": 14084428,
+                "offset": 13991912,
                 "frames": 37347,
                 "text": "She thought you were a crumb."
               }
@@ -2363,17 +2363,17 @@
     ],
     "picnicChain": [
       {
-        "offset": 14121775,
+        "offset": 14029259,
         "frames": 52208,
         "text": "You're changing bees in mid-air!",
         "replies": [
           {
-            "offset": 14173983,
+            "offset": 14081467,
             "frames": 39922,
             "text": "Does my ticket cover this?",
             "comebacks": [
               {
-                "offset": 14213905,
+                "offset": 14121389,
                 "frames": 39985,
                 "text": "All the way to the hive."
               }
@@ -2382,17 +2382,17 @@
         ]
       },
       {
-        "offset": 14253890,
+        "offset": 14161374,
         "frames": 45185,
         "text": "Listen to those little wings.",
         "replies": [
           {
-            "offset": 14299075,
+            "offset": 14206559,
             "frames": 32890,
             "text": "My teeth are rattling!",
             "comebacks": [
               {
-                "offset": 14331965,
+                "offset": 14239449,
                 "frames": 36468,
                 "text": "I'll turn you down a bit."
               }
@@ -2403,38 +2403,38 @@
     ],
     "picnicLong": [
       {
-        "offset": 14368433,
+        "offset": 14275917,
         "frames": 36275,
         "text": "You've joined the swarm!",
         "replies": [
           {
-            "offset": 14404708,
+            "offset": 14312192,
             "frames": 26693,
             "text": "Do I get stripes?",
             "comebacks": [
               {
-                "offset": 14431401,
-                "frames": 49035,
-                "text": "After six weeks on the job."
+                "offset": 14338885,
+                "frames": 49585,
+                "text": "Only if you sit in the jam."
               }
             ]
           }
         ]
       },
       {
-        "offset": 14480436,
-        "frames": 50010,
-        "text": "The queen bee wants to hire you.",
+        "offset": 14388470,
+        "frames": 60281,
+        "text": "The queen bee's asking for directions.",
         "replies": [
           {
-            "offset": 14530446,
+            "offset": 14448751,
             "frames": 28972,
             "text": "Do I have to dance?",
             "comebacks": [
               {
-                "offset": 14559418,
-                "frames": 42436,
-                "text": "Only to give directions."
+                "offset": 14477723,
+                "frames": 40684,
+                "text": "Just wiggle your tail."
               }
             ]
           }
@@ -2443,17 +2443,17 @@
     ],
     "picnicZone": [
       {
-        "offset": 14601854,
+        "offset": 14518407,
         "frames": 45879,
         "text": "How far can you see from there?",
         "replies": [
           {
-            "offset": 14647733,
+            "offset": 14564286,
             "frames": 43042,
             "text": "All the way to that red mountain.",
             "comebacks": [
               {
-                "offset": 14690775,
+                "offset": 14607328,
                 "frames": 30387,
                 "text": "That's a strawberry."
               }
@@ -2462,17 +2462,17 @@
         ]
       },
       {
-        "offset": 14721162,
+        "offset": 14637715,
         "frames": 37982,
         "text": "Any sign of the ants?",
         "replies": [
           {
-            "offset": 14759144,
+            "offset": 14675697,
             "frames": 43200,
             "text": "One just asked for directions.",
             "comebacks": [
               {
-                "offset": 14802344,
+                "offset": 14718897,
                 "frames": 35397,
                 "text": "Send him round the back."
               }
@@ -2483,36 +2483,36 @@
     ],
     "picnicKite": [
       {
-        "offset": 14837741,
-        "frames": 56484,
-        "text": "A kite the size of a postage stamp!",
+        "offset": 14754294,
+        "frames": 57834,
+        "text": "A kite the size of a sesame seed!",
         "replies": [
           {
-            "offset": 14894225,
+            "offset": 14812128,
             "frames": 32150,
             "text": "I can barely lift it!",
             "comebacks": [
               {
-                "offset": 14926375,
-                "frames": 36648,
-                "text": "Heavy mail today."
+                "offset": 14844278,
+                "frames": 45728,
+                "text": "The wind's still full size."
               }
             ]
           }
         ]
       },
       {
-        "offset": 14963023,
+        "offset": 14890006,
         "frames": 41482,
         "text": "Hold tight to that kite!",
         "replies": [
           {
-            "offset": 15004505,
+            "offset": 14931488,
             "frames": 31132,
             "text": "Is it windy up there?",
             "comebacks": [
               {
-                "offset": 15035637,
+                "offset": 14962620,
                 "frames": 39770,
                 "text": "Somebody just sneezed."
               }
@@ -2523,17 +2523,17 @@
     ],
     "picnicFall": [
       {
-        "offset": 15075407,
+        "offset": 15002390,
         "frames": 42719,
         "text": "I've lost you in the crumbs.",
         "replies": [
           {
-            "offset": 15118126,
+            "offset": 15045109,
             "frames": 32304,
             "text": "Send a search party!",
             "comebacks": [
               {
-                "offset": 15150430,
+                "offset": 15077413,
                 "frames": 43255,
                 "text": "Two ants are on the way."
               }
@@ -2542,17 +2542,17 @@
         ]
       },
       {
-        "offset": 15193685,
+        "offset": 15120668,
         "frames": 49034,
         "text": "Back up you come, little fellow.",
         "replies": [
           {
-            "offset": 15242719,
+            "offset": 15169702,
             "frames": 35715,
             "text": "You used to call me tall.",
             "comebacks": [
               {
-                "offset": 15278434,
+                "offset": 15205417,
                 "frames": 42510,
                 "text": "You used to be taller."
               }
@@ -2563,17 +2563,17 @@
     ],
     "picnicWin": [
       {
-        "offset": 15320944,
-        "frames": 49474,
-        "text": "Delivered! The picnic can begin.",
+        "offset": 15247927,
+        "frames": 55959,
+        "text": "You rang the bell! Time for a picnic.",
         "replies": [
           {
-            "offset": 15370418,
-            "frames": 31766,
-            "text": "What was in the parcel?",
+            "offset": 15303886,
+            "frames": 35154,
+            "text": "What's that white boulder?",
             "comebacks": [
               {
-                "offset": 15402184,
+                "offset": 15339040,
                 "frames": 42073,
                 "text": "A single grain of salt."
               }
@@ -2582,17 +2582,17 @@
         ]
       },
       {
-        "offset": 15444257,
+        "offset": 15381113,
         "frames": 38034,
         "text": "Lunch is served, Pip.",
         "replies": [
           {
-            "offset": 15482291,
+            "offset": 15419147,
             "frames": 36347,
             "text": "Can I catch a ride back?",
             "comebacks": [
               {
-                "offset": 15518638,
+                "offset": 15455494,
                 "frames": 49774,
                 "text": "I saved you a seat on a bee."
               }
@@ -2603,36 +2603,36 @@
     ],
     "picnicPerfect": [
       {
-        "offset": 15568412,
+        "offset": 15505268,
         "frames": 58971,
         "text": "Every coin and kite! Pick a souvenir.",
         "replies": [
           {
-            "offset": 15627383,
+            "offset": 15564239,
             "frames": 29687,
             "text": "Can I keep a crumb?",
             "comebacks": [
               {
-                "offset": 15657070,
-                "frames": 38793,
-                "text": "I'll send it by lorry."
+                "offset": 15593926,
+                "frames": 40508,
+                "text": "You'll need a bigger pocket."
               }
             ]
           }
         ]
       },
       {
-        "offset": 15695863,
-        "frames": 56631,
-        "text": "Perfect delivery! Now for dessert.",
+        "offset": 15634434,
+        "frames": 49435,
+        "text": "Perfect run! Now for dessert.",
         "replies": [
           {
-            "offset": 15752494,
+            "offset": 15683869,
             "frames": 38482,
             "text": "Just a little piece, please.",
             "comebacks": [
               {
-                "offset": 15790976,
+                "offset": 15722351,
                 "frames": 30230,
                 "text": "Stand back."
               }

@@ -2,7 +2,7 @@
 
 ## The promise
 
-Leap from a wharf, skim over the water and ring the great bell before the last ferry leaves. Pip is a young fox courier with a wind scarf. The scarf snaps into a sail for one air dash. A route that feels precarious on the first run should turn into a flowing sequence of short hops, dives and shortcuts on a repeat visit.
+Leap from a wharf, skim over the water and ring the great bell before the last ferry leaves. Pip is a young fox chasing sky kites with the help of a wind scarf. The scarf snaps into a sail for one air dash. A route that feels precarious on the first run should turn into a flowing sequence of short hops, dives and shortcuts on a repeat visit.
 
 This is a 2.5D platformer with a side-on path through a 3D world. Bright polygon silhouettes, bands of grass and rock, nimble arcade movement and a melodic percussion-led score recall early 3D consoles. The cast, scenery, sounds and music are original. The first deliverable targets a local browser on a desktop computer.
 
@@ -24,9 +24,9 @@ On a retry, collected gold coins between the last flag and the point of death re
 
 ## Stage 1 · Bellwind Bay
 
-1. **Post office lawn**. Let the player accelerate on safe ground. A line of wind rings traces the first gap. Keep the lighthouse visible as a landmark and let the music breathe.
+1. **Lighthouse lawn**. Let the player accelerate on safe ground. A line of wind rings traces the first gap. Keep the lighthouse visible as a landmark and let the music breathe.
 2. **Timber wharves**. Change the sound underfoot, introduce the second jump, and tempt a confident player up to a kite. Draw the player to the first checkpoint with a fluttering pennant.
-3. **Sea caves**. Trade the open sky for a grotto of faceted rock, blue crystal and warm lamps. Outdoor sounds lose treble around stone. Drips and footsteps reveal the room. A spring sends the courier toward daylight.
+3. **Sea caves**. Trade the open sky for a grotto of faceted rock, blue crystal and warm lamps. Outdoor sounds lose treble around stone. Drips and footsteps reveal the room. A spring sends Pip toward daylight.
 4. **Bell approach**. Stack the earlier moves over open water. Bring up the second musical part. Ring the bell, show time and collection, and allow instant replays. Collecting all three optional kites rewards exploration without blocking the finish.
 
 ## Stage 2 · Sporelight Hollow
@@ -45,7 +45,7 @@ The route has 162 rings, three optional kites, four spring mushrooms and five ai
 
 ## Stage 3 · Neon Overdrive
 
-Take the night post across the rooftops. The bell is 462.5 units from the start, 25% farther than the Hollow. Seven checkpoints break the route into eight legs. Four automatic speed strips carry Pip across long gaps without spending a manual dash. The course also has 200 wind rings, three high kites, four spring pads and six lift gates.
+Chase the kites across neon rooftops. The bell is 462.5 units from the start, 25% farther than the Hollow. Seven checkpoints break the route into eight legs. Four automatic speed strips carry Pip across long gaps without spending a manual dash. The course also has 200 wind rings, three high kites, four spring pads and six lift gates.
 
 | District | End | Route |
 | --- | ---: | --- |
@@ -81,7 +81,7 @@ Each flag stands on snow with room to regain speed on a retry. All five springs 
 
 ## Stage 5 · Cinderfall Caldera
 
-The delivery crosses a volcano at sunset, passes through an eclipse and ends in the first light of dawn. The bell is 722.65625 units from the start, exactly 25% farther than Frostbell Pass. All seven flags stand on dark basalt. The course holds 320 coins and three optional kites.
+The route crosses a volcano at sunset, passes through an eclipse and ends in the first light of dawn. The bell is 722.65625 units from the start, exactly 25% farther than Frostbell Pass. All seven flags stand on dark basalt. The course holds 320 coins and three optional kites.
 
 | Leg | Ends at | Route |
 | --- | ---: | --- |
@@ -134,7 +134,7 @@ The 1129.150390625-unit course follows a jungle river past carved guardians, wat
 
 ## Stage 8 · Confetti Cake
 
-Pip's birthday delivery crosses 1411.43798828125 units of sponge and chocolate above a strawberry milk river. The course has 14 checkpoints, 625 coins, three kites and 52 falling cupcakes. The rainbow strips carry Pip over gaps at deck height. Each balloon pops on contact and restores an air dash and a jump. The sky darkens as the party moves into the evening.
+Pip's birthday run crosses 1411.43798828125 units of sponge and chocolate above a strawberry milk river. The course has 14 checkpoints, 625 coins, three kites and 52 falling cupcakes. The rainbow strips carry Pip over gaps at deck height. Each balloon pops on contact and restores an air dash and a jump. The sky darkens as the party moves into the evening.
 
 | Reach | Route |
 | ---: | --- |
@@ -240,7 +240,7 @@ Pip is small enough to hitch a ride on a bumblebee. The camera pulls back to sho
 - After flag 2, jump at the top of the spring bounce to catch the first kite above the sandwich.
 - After flag 8, jump from the second bee for the middle kite.
 - After flag 15, double jump from the jar lid and dash at the peak to reach the last kite.
-- After flag 17, run over both melon strips and hold right through seven bees to the delivery bell.
+- After flag 17, run over both melon strips and hold right through seven bees to the finish bell.
 
 ## Points and records
 
@@ -270,18 +270,18 @@ Choose Normal, Hard or Very Hard on the world map, or cycle through them with H 
 
 Each step simulates 1/120 second, so jumps, skids, launchers and checkpoints line up with the same landmarks. The camera and character animations follow the faster simulation. The timer measures actual playing time. Captions, music and radio voices keep their regular pace.
 
-## Pip and the dispatcher
+## Pip and Gale
 
-A dry-witted postal dispatcher follows Pip's deliveries. Give the player a beat to hear each event before a reaction. Save the jokes for particular moments, like recognising a repeat swim or congratulating a two-spore connection. Leave room for the score, vary the lines across retries and stop teasing the player after a few falls. A clean sweep earns different praise from a full delivery with a damp parcel.
+Gale is Pip's dry-witted guide on the radio. The two trade jokes about the wind, the islands and the occasional unplanned swim. Give the player a beat to hear each event before a reaction. Save the jokes for particular moments, like recognising a repeat swim or congratulating a two-spore connection. Leave room for the score, vary the lines across retries and stop teasing the player after a few falls. A clean sweep earns different praise from collecting every coin and kite after a swim.
 
-The [script for Stages 11–16](../tools/voyage_dialogue.py) adds 132 three-line exchanges. Each features an opening call, Pip’s reply and a possible closing comment from Dispatch. The windmill delivery, lantern wishes, pearl choir, clockmaker, royal parcel and picnic give each course its own running jokes.
+The [script for Stages 11–16](../tools/voyage_dialogue.py) adds 132 three-line exchanges. Each features an opening call, Pip’s reply and a possible closing comment from Gale. The race against the wind, lantern wishes, pearl choir, clockmaker, purring dragon and picnic give each course its own running jokes.
 
-Pip answers with his own quick, sarcastic observations. Pair each retort with the exact line that provoked it. If Dispatch claims the tide knows Pip by name, Pip can reveal that it calls him Bob. Sometimes the dispatcher gets the last word. When Pip mentions Bob, the dispatcher can answer, “Only when you surface.” End the exchange there. Give Pip the next punchline and let an unexpected fall or the finish bell take precedence over pending dialogue. Keep their voices distinct and identify each speaker in the caption. Leave full stretches quiet so players can hear the route.
+Pip answers with his own quick, sarcastic observations. Pair each retort with the exact line that provoked it. If Gale claims the tide knows Pip by name, Pip can reveal that it calls him Bob. Sometimes Gale gets the last word. When Pip mentions Bob, Gale can answer, “Only when you surface.” End the exchange there. Give Pip the next punchline and let an unexpected fall or the finish bell take precedence over pending dialogue. Keep their voices distinct and identify each speaker in the caption. Leave full stretches quiet so players can hear the route.
 
 ## Priorities and validation
 
 - **First playable**. Fixed-step movement, variable jump, a second jump, brief ledge grace and input buffering, air dash, readable landing markers, short recoveries and checkpoints. Take the main route on keyboard and support analog controller and touch inputs.
-- **Presentation**. Hand-stage each vista and keep the route clear at speed. Give the courier expressive poses, anticipation and follow-through. Use a minimal HUD, adjustable mix, reduced motion and local records.
+- **Presentation**. Hand-stage each vista and keep the route clear at speed. Give Pip expressive poses, anticipation and follow-through. Use a minimal HUD, adjustable mix, reduced motion and local records.
 - **Sound pass**. Synthesize the entire bank and score offline. Compare dry foley variations, pitch gestures and the full track by ear. Record the live browser mix during real inputs. Test pause, retry, zone transitions, repeat runs, busy pickup lines and completion. Keep reproduction instructions and listening notes.
 - **Release check**. Package a single offline build. Verify it opens without network access, supports a complete run and retains preferences, best times and high scores. Check frame pacing, controls and mix on target hardware.
 

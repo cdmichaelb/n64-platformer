@@ -10,7 +10,7 @@ const pipBeats = {
   dash:.18, spring:.20, bloom:.21, chain:.19, reverse:.22, finishBay:.21,
   pond:.30, sea:.32, again:.34, recovery:.31, idle:.39, clean:.33, haul:.35,
 };
-// React to the actual setup. Let Dispatch consider an awkward question
+// React to the actual setup. Let Gale consider an awkward question
 // before delivering the punchline, while Pip jumps on a surprising reveal.
 const beats = new Map([
   ["You made the connection! I owe someone a fiver.", .15],
@@ -21,15 +21,15 @@ const beats = new Map([
   ["What happened to the first two?", .45],
   ["You bet against me?", .40],
   ["Wait. You drove here?", .39],
-  ["Then why's my mail in it?", .42],
-  ["Great. Where's my tip?", .19],
+  ["Then where did my feet go?", .42],
+  ["Go on. I'm all ears.", .19],
   ["It calls me Bob.", .37],
   ["Want me to trip?", .17],
   ["Has anyone told the volcano?", .39],
   ["Tell me there's a bus.", .44],
   ["You're literally watching me.", .32],
   ["Keep talking. It's working.", .36],
-  ["Remind me what we delivered.", .41],
+  ["What was that puddle?", .41],
   ["I'm wearing it.", .35],
   ["You sent me up here for a drink?", .42],
   ["I'm trying to stop.", .39],
@@ -199,7 +199,7 @@ export class Dispatch {
           if (type==='spring') this.offer(course+'Spring', now, .24);
           if (type==='kite') this.offer(course+'Kite', now, .32, 1);
         } else if (lava) {
-          // Only joke about a collapse if the courier actually escaped it.
+          // Only joke about a collapse if Pip actually escaped it.
           if (type==='crack') this.offer('cinderCrack', now, .14, 1);
           if (type==='crumble' && (player.vy>0 || !run.isBroken(player.floor)))
             this.offer('cinderBreak', now, .25);

@@ -1,13 +1,13 @@
-"""Radio calls and replies for the birthday delivery in Confetti Cake."""
+"""Radio calls and replies for Pip's birthday run through Confetti Cake."""
 
 LINES = {
     'cake': [
-        ("Confetti Cake. One birthday present for delivery.",
-         ("Who's it for?", "No peeking.")),
-        ("You're on the guest list, Pip. Bring the parcel.",
+        ("Confetti Cake. Three kites and a birthday wish.",
+         ("Who gets the wish?", "First one to ring the bell.")),
+        ("You're on the guest list, Pip.",
          ("Can I bring a friend?", "Only if he brings a fork.")),
-        ("Happy birthday to our favourite courier!",
-         ("It's my birthday?", "Check the tag on that box.")),
+        ("Happy birthday to our favourite high flyer!",
+         ("It's my birthday?", "I hope so. I've started singing.")),
     ],
     'cakeCocoa': [
         ("You're on the chocolate layer.",
@@ -17,33 +17,33 @@ LINES = {
     ],
     'cakeCupcake': [
         ("Another cupcake just landed.",
-         ("Who ordered those?", "You did. In bulk.")),
+         ("Is it raining cake?", "Just a light sprinkle.")),
         ("Fresh from the oven!",
          ("Can't they use a tray?", "Duck. That's coming next.")),
     ],
     'cakeBoost': [
         ("That's some sugar rush!",
-         ("I can see tomorrow!", "Am I working?")),
-        ("Express delivery on the rainbow.",
+         ("I can see tomorrow!", "Is there any cake left?")),
+        ("You're skating on a rainbow!",
          ("My feet aren't moving!", "Keep them that way.")),
     ],
     'cakeSpring': [
         ("That jelly has quite a bounce.",
-         ("My ears are still down there.", "I'll send them on.")),
+         ("My ears are still down there.", "They'll bounce up in a minute.")),
         ("The jelly's set nicely.",
          ("I think it's fighting back.", "Give it a wobble.")),
     ],
     'cakeLift': [
         ("You popped a party balloon.",
          ("I thought it was a pinata!", "That's how they get you.")),
-        ("A little lift from the party committee.",
-         ("Could they build a bridge?", "We've spent it all on ribbons.")),
+        ("That balloon gave you quite a lift.",
+         ("Couldn't we build a bridge?", "Out of what? Icing?")),
     ],
     'cakePair': [
         ("Two balloons! Have you made a wish?",
          ("I wished for a chair.", "It's at the top.")),
         ("Two pops in perfect time.",
-         ("Can I join the band?", "We've a vacancy on triangle.")),
+         ("Can I join the band?", "Can you play the triangle?")),
     ],
     'cakeTriple': [
         ("Three in a row. The crowd goes wild!",
@@ -67,7 +67,7 @@ LINES = {
         ("A sky kite! Did you save the ribbon?",
          ("It's tied to my tail.", "That's a lovely bow.")),
         ("Another present from the sky.",
-         ("Can I keep this one?", "I've got the receipt.")),
+         ("Can I keep this one?", "You'll have to ask the wind.")),
     ],
     'cakeFlag': [
         ("There's a candle on that flag.",
@@ -102,30 +102,31 @@ LINES = {
     'cakeWin': [
         ("Surprise! The whole cake is yours!",
          ("Even the chocolate bit?", "Especially the chocolate bit.")),
-        ("Happy birthday, Pip. Open your parcel.",
+        ("Happy birthday, Pip. I got you something.",
          ("It's a fork!", "You'll need it.")),
     ],
     'cakePerfect': [
         ("Every coin, every kite. Happy birthday, Pip!",
-         ("Can I open the box now?", "Of course. It's your present.")),
-        ("Perfect delivery! You get the first slice.",
+         ("Can we skip the singing?", "Too late. Take it away, lads.")),
+        ("A perfect run! You get the first slice.",
          ("I'll take the top floor.", "I hope you're hungry.")),
     ],
 }
 
 DIRECTION = {
-    "Confetti Cake. One birthday present for delivery.": (1.045, 4, 145),
-    "Happy birthday to our favourite courier!": (1.025, 2),
+    "Confetti Cake. Three kites and a birthday wish.": (1.045, 3, 145),
+    "Happy birthday to our favourite high flyer!": (1.025, 6),
     "It's my birthday?": (.96, 2, 0, 222),
     "We needed that corner.": (.97, 2),
-    "You did. In bulk.": (1.01, -1, 186),
+    "I hope so. I've started singing.": (1.025, 2, 170),
+    "Just a light sprinkle.": (1.01, 3),
     "I can see tomorrow!": (1.02, 4),
-    "Am I working?": (.98, 1, 0, 205),
+    "Is there any cake left?": (1.02, 4, 0, 205),
     "That was you clapping.": (.98, 3),
     "With both hands.": (.98, 2),
     "Let me land first!": (1.01, 3),
     "You brought a spoon?": (.99, 2, 0, 161),
-    "Happy birthday, Pip. Open your parcel.": (1.01, 2, 171),
+    "Happy birthday, Pip. I got you something.": (1.025, 2, 171),
     "It's a fork!": (.98, 3),
     "Every coin, every kite. Happy birthday, Pip!": (1.05, 4, 140),
     "I'll take the top floor.": (1.01, 4),

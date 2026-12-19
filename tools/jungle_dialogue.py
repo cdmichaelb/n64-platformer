@@ -2,22 +2,22 @@
 
 LINES = {
     'jungle': [
-        ("Canopy Falls. Keep the parcel dry.",
+        ("Canopy Falls. Keep your tail dry.",
          ("It's a waterfall.", "Go round the wet bit.")),
         ("Welcome to Canopy Falls. Mind the coconuts.",
          ("Do they mind me?", "They've got you on a list.")),
-        ("Pip, the temple's expecting a delivery.",
+        ("Pip, the frogs want to hear that bell.",
          ("How long have they been waiting?", "Three dynasties.")),
     ],
     'jungleTemple': [
         ("That carving is a thousand years old.",
          ("What's it say?", "Please use the other entrance.")),
-        ("See those ruins? That was our first post office.",
+        ("That temple used to be twice as tall.",
          ("What happened?", "We put a fountain upstairs.")),
     ],
     'jungleNut': [
         ("Fresh coconut, straight from the tree.",
-         ("Can I get it sliced?", "I'll put in a request.")),
+         ("Can I get it sliced?", "I'll ask the swordfish.")),
         ("The palms are dropping fruit again.",
          ("That's the third warning today.", "Try wearing a bowl.")),
     ],
@@ -48,12 +48,12 @@ LINES = {
     'jungleQuad': [
         ("Four in a row! That's a new temple record.",
          ("Who held the old one?", "A very surprised fish.")),
-        ("All four jets! How's the parcel?",
-         ("It's growing leaves.", "Then it's still alive.")),
+        ("All four jets! How's your tail?",
+         ("It's growing leaves.", "Best keep watering it.")),
     ],
     'jungleKite': [
         ("A sky kite! The parrots want it back.",
-         ("They can file a claim.", "They've eaten the forms.")),
+         ("Tell them it's mine now.", "They keep repeating that.")),
         ("That kite was stuck up there all winter.",
          ("Why didn't you get a ladder?", "We did. You're carrying it.")),
     ],
@@ -71,7 +71,7 @@ LINES = {
     ],
     'jungleAgain': [
         ("The fish are getting used to you.",
-         ("One just waved.", "That's our local agent.")),
+         ("One just waved.", "He's doing the backstroke.")),
         ("Back in the river?",
          ("I'm taking a shortcut.", "You're swimming upstream.")),
     ],
@@ -88,21 +88,23 @@ LINES = {
          ("A moment of silence.", "I'll call back.")),
     ],
     'jungleWin': [
-        ("Canopy Falls delivered. Any souvenirs?",
-         ("A frog in my pocket.", "Give him a uniform.")),
+        ("You rang the bell! Any souvenirs?",
+         ("A frog in my pocket.", "Bring him to the party.")),
         ("There's the bell! Time for a break.",
          ("Somewhere quiet?", "I know a lovely waterfall.")),
     ],
     'junglePerfect': [
         ("Every coin and all three kites! The temple is yours.",
          ("Does it come with a roof?", "It used to.")),
-        ("Perfect delivery! Even the statues are smiling.",
+        ("A clean sweep! Even the statues are smiling.",
          ("Were they watching?", "They had the best seats.")),
     ],
 }
 
 DIRECTION = {
-    "Canopy Falls. Keep the parcel dry.": (1.04, -1, 145),
+    "Canopy Falls. Keep your tail dry.": (1.04, -1, 145),
+    "I'll ask the swordfish.": (1.01, -1),
+    "Best keep watering it.": (1.02, 3),
     "Welcome to Canopy Falls. Mind the coconuts.": (1.04, -1, 150),
     "Do they mind me?": (.98, -1, 0, 213),
     "Three dynasties.": (.97, 1),

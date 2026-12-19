@@ -9,7 +9,7 @@ const {lerp,smoothstep}=T.MathUtils;
 
 // A single continuous path for Pip across all the camera cuts. Integrating
 // the acceleration gives the stride and the camera the same takeoff point.
-function courier(t,hero,shadow,dt,hand){
+function animatePip(t,hero,shadow,dt,hand){
   const run=max(0,t-10.5),air=max(0,t-14.5),grip=smoothstep(t,14.55,15.03);
   const speed=6*min(1,run/.55)+4*(1-exp(-air));
   const x=run<.55 ? 3*run*run/.55 : 6*(run-.275)+4*(air+exp(-air)-1);
@@ -95,7 +95,7 @@ export function createIntro(){
     [1.6,6.83,-.5],[3.35,6.7,-.34],[5.32,6.17,-.6]
   ].map(p=>new T.Vector3(...p)));
   function draw(renderer,t,dt){
-    courier(t,pip,shadow,dt,hand);
+    animatePip(t,pip,shadow,dt,hand);
     const pos=pip.root.position;
     const chase=smoothstep(t,11,15.3);
     const roll=-.4-.19*sin(2.33*t)+.17*sin(t*1.53);

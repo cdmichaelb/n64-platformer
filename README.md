@@ -2,7 +2,7 @@
 
 [**Play Kitewake in your browser**](https://cdmichaelb.github.io/n64-platformer/) · [Course guide](#courses) · [Game plan](docs/plan.md) · [Audio design](docs/audio.md)
 
-Deliver a parcel across 16 islands with Pip, a fox courier and occasional radio critic. Jump twice, dash through the air and collect coins and sky kites on the way to each bell.
+Chase sky kites across 16 islands with Pip the fox. Double jump over the waves, dash through the air and collect coins on the way to each bell.
 
 ![Pip crossing a crumbling shelf in Cinderfall Caldera](docs/cinder-crust.png)
 
@@ -30,11 +30,11 @@ Flags save your position for the current run. A red target and exclamation mark 
 
 When you respawn, coins you collected between the checkpoint and where you fell or got hit reappear as **translucent blue rings**. Follow them to line up your jumps. They disappear on contact without adding points or increasing your coin count. Coins you missed stay gold and still count.
 
-**Scoring** gives 100 points for a gold coin and 2,500 for a kite. The counter updates as you collect them. Ring the bell to add a time bonus worth about 10,000 points at normal running pace. A faster delivery earns more. The [results screen](docs/cinder-results.png) shows all three contributions. Each stage and difficulty tracks its highest score independently of its fastest time.
+**Scoring** gives 100 points for a gold coin and 2,500 for a kite. The counter updates as you collect them. Ring the bell to add a time bonus worth about 10,000 points at normal running pace. A faster run earns more. The [results screen](docs/cinder-results.png) shows all three contributions. Each stage and difficulty tracks its highest score independently of its fastest time.
 
-Pip trades remarks with Dispatch over the radio. The 16 stages include 470 dispatcher calls, 476 replies from Pip and 488 possible comebacks. The last six islands add 132 three-line exchanges. Each exchange stops after the dispatcher gets the last word, or sooner if the action interrupts them.
+Gale, Pip’s guide on the radio, calls out a close shave or a good catch. Pip gives as good as he gets. Across 16 stages, the pair have 470 opening remarks, 476 replies and 488 possible comebacks. The action can cut an exchange short.
 
-Press **Esc** and adjust **Voice** to change both voices together. Set it to zero for a quiet delivery. Uncheck **Voice captions** to hide the speaker names and subtitles while keeping speech.
+Press **Esc** and adjust **Voice** to change both voices together. Set it to zero to play without commentary. Uncheck **Voice captions** to hide the speaker names and subtitles while keeping speech.
 
 ## Courses
 

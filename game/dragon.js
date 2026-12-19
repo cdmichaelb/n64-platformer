@@ -9,7 +9,7 @@ const gold=0xffc238,sand=0xffde8d,ivory=0xfff4d4,roof=0x3058bd;
 const round=new T.IcosahedronGeometry(1,1),tip=new T.OctahedronGeometry();
 const scales=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
 
-// The courier's escort. Wing membranes fan out from the wrist, the tail
+// Pip's escort. Wing membranes fan out from the wrist, the tail
 // moves in a travelling wave, and the neck nods just after each downstroke.
 function guardian(parent){
   const root=new T.Group();

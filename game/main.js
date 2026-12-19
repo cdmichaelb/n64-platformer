@@ -35,7 +35,7 @@ delete prefs.hard;
 const difficultyIds=Object.keys(difficulties);
 const audio=new Sound(prefs.audio, (text,speaker)=>{
   $('dispatch').dataset.speaker=text ? speaker : '';
-  $('speaker').textContent=text ? (speaker==='pip' ? 'Pip' : 'Dispatch') : '';
+  $('speaker').textContent=text ? (speaker==='pip' ? 'Pip' : 'Gale') : '';
   $('subtitle').textContent=text;
 });
 let reduced=prefs.reduced??matchMedia('(prefers-reduced-motion: reduce)').matches;

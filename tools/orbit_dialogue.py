@@ -1,4 +1,4 @@
-"""Parcel service between the stars."""
+"""Radio banter for a flight between the stars."""
 
 LINES = {
     'orbit': [
@@ -7,7 +7,7 @@ LINES = {
         ("Welcome to orbit, Pip. How's the view?",
          ("I can see my street!", "You left the lights on.")),
         ("One small step for a fox.",
-         ("One very long walk.", "Keep the receipt for your boots.")),
+         ("One very long walk.", "And one giant blister.")),
     ],
     'orbitMoon': [
         ("You're leaving prints in the moon dust.",
@@ -23,7 +23,7 @@ LINES = {
     ],
     'orbitBoost': [
         ("Engines at full power!",
-         ("What happens if I sneeze?", "You'll be a day early.")),
+         ("What happens if I sneeze?", "Aim away from Earth.")),
         ("You've just overtaken a rocket.",
          ("Was it going my way?", "It is now.")),
     ],
@@ -42,7 +42,7 @@ LINES = {
     'orbitPair': [
         ("Two stars. That's a binary system.",
          ("They seem quite close.", "They share a flat.")),
-        ("Two stars on your route today.",
+        ("A pair of stars just took you for a spin.",
          ("Can I name them?", "Only if you ask them first.")),
     ],
     'orbitTriple': [
@@ -58,14 +58,14 @@ LINES = {
          ("Are we being followed?", "You owe them a wish.")),
     ],
     'orbitFive': [
-        ("Five stars for the courier!",
+        ("Five stars for that flight!",
          ("Who wrote that review?", "Your mum did.")),
         ("Five! You've gone off the chart.",
          ("Get a bigger chart.", "I'll tape two together.")),
     ],
     'orbitSix': [
         ("Six stars! A new station record!",
-         ("Can I have a medal?", "We'll put it in the post.")),
+         ("Can I have a medal?", "It's still in orbit.")),
         ("Six! You've got your own constellation!",
          ("What are we calling it?", "The Flying Fox.")),
     ],
@@ -85,7 +85,7 @@ LINES = {
         ("That's the wrong way to get home!",
          ("It looked quicker.", "There's a bit of a drop.")),
         ("Gravity's still working, then.",
-         ("I checked it for you.", "I'll mark that as a pass.")),
+         ("I checked it for you.", "Once was plenty.")),
     ],
     'orbitAgain': [
         ("There goes our favourite satellite.",
@@ -106,7 +106,7 @@ LINES = {
          ("Just enjoying the silence.", "I'll take the hint.")),
     ],
     'orbitWin': [
-        ("Delivery confirmed. Come on home, Pip.",
+        ("There's the bell. Come on home, Pip.",
          ("Can I take the scenic route?", "You already did.")),
         ("They heard that bell all the way back at the bay.",
          ("Did they hear me too?", "The whole island waved.")),
@@ -114,7 +114,7 @@ LINES = {
     'orbitPerfect': [
         ("Every coin. Every kite. You're a star, Pip.",
          ("You got me here.", "You did the flying.")),
-        ("A perfect delivery at the edge of space!",
+        ("A perfect flight at the edge of space!",
          ("Are you proud of me?", "Always have been.")),
     ],
 }
@@ -122,6 +122,8 @@ LINES = {
 DIRECTION = {
     "Starbound Station. Can you hear me?": (1.035, 2, 145),
     "I can see my street!": (1.02, 5),
+    "And one giant blister.": (.99, 3),
+    "Aim away from Earth.": (1.01, 2),
     "I do the evening class.": (1.01, 1),
     "Three, two, one. Sorry.": (1.06, 3, 120),
     "Was it going my way?": (1.04, 4, 0, 209),

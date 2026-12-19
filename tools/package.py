@@ -13,10 +13,11 @@ banks = {
     key: (json.loads((ROOT / f'bank/{key}.json').read_text()), (ROOT / f'bank/{key}.pcm').read_bytes())
     for key in ('dispatch', 'voyage')
 }
+bank_for_cue = {cue: bank for bank in banks.values() for cue in bank[0]['clips']}
 
 
-def reel(filename, selections, turns=1, bank='dispatch'):
-    meta, pcm = banks[bank]
+def reel(filename, selections, turns=1):
+    rate = banks['dispatch'][0]['rate']
     parts = []
 
     def audio(clip):
@@ -24,7 +25,7 @@ def reel(filename, selections, turns=1, bank='dispatch'):
         return pcm[start:start+clip['frames']*2]
 
     def gap(seconds):
-        return bytes(round(meta['rate']*seconds)*2)
+        return bytes(round(rate*seconds)*2)
 
     # Use the nominal mixer timings for the featured takes (no random jitter).
     beats = {('bay', 1): (.34, .31), ('mushroom', 1): (.25, .52),
@@ -40,6 +41,8 @@ def reel(filename, selections, turns=1, bank='dispatch'):
              ('orbitSaucer', 0): (.33, .31), ('orbitSix', 1): (.33, .31),
              ('orbitPerfect', 1): (.33, .31)}
     for cue, index in selections:
+        meta, pcm = bank_for_cue[cue]
+        assert meta['rate'] == rate
         first, second = beats.get((cue, index), (.34, .31))
         clip = meta['clips'][cue][index]
         part = audio(clip)
@@ -50,14 +53,15 @@ def reel(filename, selections, turns=1, bank='dispatch'):
             part += gap(second) + audio(reply['comebacks'][0])
         parts.append(part)
     with wave.open(str(out/filename), 'wb') as f:
-        f.setparams((1, 2, meta['rate'], 0, 'NONE', 'NONE'))
+        f.setparams((1, 2, rate, 0, 'NONE', 'NONE'))
         f.writeframes(gap(.72 if turns > 1 else .36).join(parts) + gap(.36))
 
 
 reel('voice-reel.wav', [('bay', 0), ('dash', 2), ('sea', 0), ('tide', 0),
                         ('branch', 0), ('mushroom', 2), ('chain', 0), ('clean', 0)])
 reel('pip-reel.wav', [('bay', 1), ('mushroom', 1), ('tide', 0), ('finishBay', 1)], turns=2)
-reel('banter.wav', [('bay', 1), ('mushroom', 1), ('chain', 1)], turns=3)
+reel('banter.wav', [('bay', 2), ('bloom', 1), ('cinderWin', 0), ('ridgeWin', 0),
+                    ('dragonPerfect', 1), ('picnicKite', 0)], turns=3)
 
 reel('neon-banter.wav', [('neon', 1), ('neonCrash', 0), ('neonPair', 0),
                          ('neonTriple', 1)], turns=3)
@@ -137,12 +141,12 @@ files = {
     'output/moves.wav': 'Audio/Movement and rewards.wav',
     'output/surfaces.wav': 'Audio/Grass, timber and stone.wav',
     'output/coast.wav': 'Audio/Coast and cave.wav',
-    'output/voice-reel.wav': 'Audio/Dispatch calls.wav',
-    'output/pip-reel.wav': 'Audio/Pip and Dispatch.wav',
+    'output/voice-reel.wav': 'Audio/Gale on the radio.wav',
+    'output/pip-reel.wav': 'Audio/Pip and Gale.wav',
     'output/banter.wav': 'Audio/The last word.wav',
 }
 for key, layer, stage, track, lines in islands:
-    reel(f'{key}-banter.wav', [(key+suffix, index) for suffix, index in lines], turns=3, bank='voyage')
+    reel(f'{key}-banter.wav', [(key+suffix, index) for suffix, index in lines], turns=3)
     files[f'bank/{key}.wav'] = f'Audio/{track}.wav'
     files[f'bank/{layer}.wav'] = f'Audio/{stage} - additional layer.wav'
     files[f'output/{key}-banter.wav'] = f'Audio/{stage} radio.wav'
@@ -290,7 +294,7 @@ flag 8 for the middle kite. After flag 17, keep running over both
 melon strips to catch a ride on seven bumblebees.
 
 Esc pauses and opens the mixer. M toggles sound. R restarts the stage.
-Listen for the occasional comeback when Pip talks back to the dispatcher.
+Gale follows the run by radio. Listen for a comeback when Pip talks back.
 Use Voice to adjust both speakers together. Zero turns off both.
 Uncheck Voice captions to hide their names and lines while keeping speech.
 On a standard controller use the left stick, A to jump, X to dash and
@@ -298,7 +302,7 @@ Start to pause. Landscape works best with touch controls.
 
 The Audio folder contains all 16 stage themes, the extra layers that build
 with speed, and reels of game sounds and dialogue. We generated both
-voices locally with Kokoro v1.0. Dispatch blends bm_george and bm_daniel.
+voices locally with Kokoro v1.0. Gale blends bm_george and bm_daniel.
 Pip blends am_fenrir and bm_fable.
 Everything needed to play is already inside the HTML file.
 """)

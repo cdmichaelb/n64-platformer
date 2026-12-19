@@ -1,4 +1,4 @@
-"""Frostbell Pass radio exchanges and delivery notes."""
+"""Frostbell Pass radio exchanges and performance notes."""
 
 LINES = {
     'frost': [
@@ -6,7 +6,7 @@ LINES = {
          ("I'm wearing it.", "I meant a second one.")),
         ("Morning, Pip. Fresh powder all the way up.",
          ("Great. Where'd the road go?", "About six feet down.")),
-        ("One hot chocolate for the summit, please.",
+        ("There's hot chocolate at the summit.",
          ("You sent me up here for a drink?", "With marshmallows.")),
     ],
     'frostIce': [
@@ -31,13 +31,13 @@ LINES = {
     ],
     'frostLift': [
         ("That snowflake just carried you.",
-         ("Can it take the parcel too?", "It failed the interview.")),
+         ("Can we keep it?", "Only in the freezer.")),
         ("A little lift from the mountain.",
          ("Tell the mountain I prefer stairs.", "It prefers avalanches.")),
     ],
     'frostPair': [
         ("Two flakes in a row. Quite a drift.",
-         ("Can I count that as two flights?", "Only on your expenses.")),
+         ("Can I count that as two flights?", "One, with a stopover.")),
         ("Beautiful double! The judges give it nine.",
          ("What cost me a point?", "The screaming.")),
     ],
@@ -63,7 +63,7 @@ LINES = {
     ],
     'frostFlag': [
         ("Next flag reached. How are the toes?",
-         ("We haven't spoken in miles.", "Send them a postcard.")),
+         ("We haven't spoken in miles.", "Try wiggling hello.")),
         ("I've put the kettle on at the checkpoint.",
          ("I ran right past it.", "More for me, then.")),
     ],
@@ -81,7 +81,7 @@ LINES = {
     ],
     'frostIdle': [
         ("Holding still to conserve heat?",
-         ("I'm waiting for spring.", "I'll move your deadline.")),
+         ("I'm waiting for spring.", "I'll wake you in April.")),
         ("Pip, you're starting to look like a snowman.",
          ("I could use a carrot.", "For the nose?")),
     ],
@@ -92,11 +92,11 @@ LINES = {
          ("So is the wind.", "Fair point. Carry on.")),
     ],
     'frostWin': [
-        ("Summit delivery complete. Hot drink?",
+        ("You made the summit! Hot drink?",
          ("Make it a bathtub.", "Two sugars?")),
-        ("That bell means you're off the clock.",
+        ("That bell means you can stop climbing.",
          ("Can I take the ski lift home?", "It closed for snow.")),
-        ("The parcel's here! Just put it by the fire.",
+        ("You beat the blizzard! The lodge is open.",
          ("I'm keeping the spot by the fire.", "Move over, then.")),
     ],
     'frostPerfect': [
@@ -115,7 +115,7 @@ DIRECTION = {
     "Morning, Pip. Fresh powder all the way up.": (1.07, 3, 130),
     "Great. Where'd the road go?": (1., -2, 140, 188),
     "About six feet down.": (1.01, 2),
-    "One hot chocolate for the summit, please.": (1.065, 2),
+    "There's hot chocolate at the summit.": (1.065, 2),
     "You sent me up here for a drink?": (1.015, -1, 0, 208),
     "With marshmallows.": (1., -1),
     "Mind the ice. Short, careful steps.": (1.05, 4, 157),
@@ -133,7 +133,8 @@ DIRECTION = {
     "Lovely height. The ski team sent a scout.": (1.075, -1, 150),
     "I don't even have skis.": (1., 3),
     "They noticed.": (1., 2),
-    "Can it take the parcel too?": (1.02, -1, 0, 201),
+    "Can we keep it?": (1.01, 3, 0, 201),
+    "Only in the freezer.": (1.015, -1),
     "It prefers avalanches.": (1.025, -1),
     "Two flakes in a row. Quite a drift.": (1.055, 1, 150, 0, .85),
     "Beautiful double! The judges give it nine.": (1.065, -1, 119),
@@ -163,12 +164,12 @@ DIRECTION = {
     "I'm waiting for spring.": (.99, -1),
     "I left a perfectly good mitten.": (1.03, 4),
     "Fair point. Carry on.": (1.035, 1, 150, 0, .88),
-    "Summit delivery complete. Hot drink?": (1.065, -1, 160, 160),
+    "You made the summit! Hot drink?": (1.065, -1, 160, 160),
     "Make it a bathtub.": (1., -1),
     "Two sugars?": (1., -1, 0, 159),
     "Can I take the ski lift home?": (1.04, -1, 0, 199),
     "It closed for snow.": (1., -1),
-    "The parcel's here! Just put it by the fire.": (1.09, -1, 120),
+    "You beat the blizzard! The lodge is open.": (1.085, 4, 120),
     "I still can't feel my toes.": (1., 2),
     "Every ring, every kite. What a haul!": (1.075, 3, 160),
     "Full collection, Pip! Your medal's on the way.": (1.065, 5, 135),

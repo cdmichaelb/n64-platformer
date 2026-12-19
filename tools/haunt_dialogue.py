@@ -1,17 +1,17 @@
-"""The night shift at Moonlit Manor."""
+"""A midnight dash across the rooftops of Moonlit Manor."""
 
 LINES = {
     'haunt': [
         ("Moonlit Manor. The front door sticks.",
          ("I'll take the roof.", "That's what the last fox said.")),
-        ("One parcel for the lady in the tower.",
+        ("Watch for the lady in the tower.",
          ("Does she live here?", "Well, she used to.")),
         ("The ghosts are expecting you, Pip.",
          ("Tell them I'm very brave.", "I'll turn your microphone off.")),
     ],
     'hauntTimber': [
         ("Did you hear that floorboard?",
-         ("It said my name!", "It does that with delivery staff.")),
+         ("It said my name!", "Try stepping on a different name.")),
         ("Try to tread lightly on the boards.",
          ("Is someone asleep?", "All forty of them.")),
     ],
@@ -19,7 +19,7 @@ LINES = {
         ("There goes another pumpkin.",
          ("Why was it grinning?", "It saw you coming.")),
         ("Mind the flying vegetables.",
-         ("Pumpkins are fruit.", "I'll amend the report.")),
+         ("Pumpkins are fruit.", "Duck anyway.")),
     ],
     'hauntSpring': [
         ("A spring from an old four poster bed.",
@@ -30,7 +30,7 @@ LINES = {
     'hauntLift': [
         ("That ghost gave you a hand.",
          ("It went right through me!", "He's a bit out of practice.")),
-        ("Say hello to our night porter.",
+        ("Say hello to the lord of the manor.",
          ("I can see through him.", "He says the same about you.")),
     ],
     'hauntPair': [
@@ -53,7 +53,7 @@ LINES = {
     ],
     'hauntFive': [
         ("All five! The family likes you.",
-         ("Can they adopt me?", "They're filling in the forms.")),
+         ("Can they adopt me?", "There's room in the portrait.")),
         ("Five lifts. Fearless flying, Pip!",
          ("You can let go now.", "That's your own tail.")),
     ],
@@ -94,7 +94,7 @@ LINES = {
          ("I'm trying to blend in.", "Your tail's still moving.")),
     ],
     'hauntWin': [
-        ("Delivered! Did she sign for it?",
+        ("Did the lady write down your time?",
          ("In invisible ink.", "Hold it up to the moon.")),
         ("You've woken the whole house!",
          ("Should I say sorry?", "They're asking for an encore.")),
@@ -113,6 +113,8 @@ DIRECTION = {
     "Well, she used to.": (.99, 3, 205),
     "Tell them I'm very brave.": (1.02, 4),
     "It said my name!": (.97, 4),
+    "Duck anyway.": (.96, 1),
+    "In invisible ink.": (1.01, 2),
     "I heard three boos.": (.98, 4),
     "That's your own tail.": (1.01, 3),
     "Follow the screaming!": (1.03, 3),
