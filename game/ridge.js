@@ -11,11 +11,19 @@ const sky=`
   }
   void main(){
     vec2 p=screen*vec2(aspect,1.);
-    float evening=smoothstep(.64,1.,progress);
     float h=smoothstep(.08,.51,p.y);
+    #ifdef SECOND_ACT
+    float dusk=smoothstep(.08,.94,progress);
+    vec3 c=mix(vec3(1.,.74,.345),vec3(.828,.34,.529),h);
+    c=mix(c,mix(vec3(.98,.424,.468),vec3(.145,.128,.47),h),dusk);
+    c+=vec3(1.,.87,.64)*starlight(p)*dusk*h;
+    float sun=length(p-vec2(-min(.31*aspect,.446)+.36+.19*progress,.204-.137*dusk));
+    #else
+    float evening=smoothstep(.64,1.,progress);
     vec3 c=mix(vec3(1.,.986,.779),vec3(.139,.668,.983),h);
     c=mix(c,mix(vec3(1.,.74,.345),vec3(.828,.34,.529),h),evening);
     float sun=length(p-vec2(-min(.31*aspect,.446)+.36*progress,.329-.125*evening));
+    #endif
     c+=vec3(.65,.43,.144)*exp(-34.*sun*sun)+.079*exp(-174.*abs(sun-.151));
     c=mix(c,vec3(1.,1.,.817),1.-smoothstep(.071,.074,sun));
     for(int i=0;i<2;i++){
@@ -27,7 +35,11 @@ const sky=`
       d=min(d,min(puff(q,-.167,.001,.107,.046),puff(q,.135,-.012,.082,.035)));
       d=min(d,puff(q,-.004,-.024,.154,.041));
       float edge=1.-smoothstep(.97,1.02,d);
+      #ifdef SECOND_ACT
+      vec3 cloud=mix(vec3(1.,.744,.458),vec3(.65,.343,.615),smoothstep(-.032,.029,y));
+      #else
       vec3 cloud=mix(vec3(.83,.933,.988),vec3(1.,.995,.937),smoothstep(-.032,.029,y));
+      #endif
       c=mix(c,cloud,edge*.92);
     }
     gl_FragColor=vec4(c,1.);
@@ -37,7 +49,11 @@ const water=`
   void main(){
     vec2 p=uvFloor+vec2(-.48*clock,0.);
     float a=sin(p.x*.43+sin(p.y*1.6))*.11+.04*cos(p.x+p.y);
+    #ifdef SECOND_ACT
+    vec3 c=mix(vec3(.195,.228,.582),vec3(.944,.438,.472),.38+a+.56*smoothstep(1.,34.,-p.y));
+    #else
     vec3 c=mix(vec3(.065,.518,.801),vec3(.18,.91,.886),.39+a+smoothstep(1.,34.,-p.y));
+    #endif
     float light=sparkle(p*vec2(.29,1.48),clock*1.7)+.48*sparkle(p*vec2(.17,.62),clock*1.23);
     gl_FragColor=vec4(mix(c,vec3(1.,1.,.926),min(1.,light)),1.);
   }`;
@@ -183,5 +199,7 @@ function landing(b,deck,{left:l,right:r,top:y,mat},i,stage){
 }
 
 export function createRidge(scene,stage){
-  return voyage(scene,stage,{sky,water,section,landing,fog:[0xdff9e6,31,139]});
+  const dusk=stage.act===2;
+  return voyage(scene,stage,{sky,water,section,landing,
+    tint:dusk?0xffc3c1:null,fog:dusk?[0xeb8b85,22,111]:[0xdff9e6,31,139]});
 }

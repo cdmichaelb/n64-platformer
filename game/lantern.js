@@ -24,11 +24,21 @@ const sky=`
   void main(){
     vec2 p=screen*vec2(aspect,1.);
     float v=smoothstep(.016,.461,p.y);
+    #ifdef SECOND_ACT
+    // Leave room for both bursts to either side of the moon.
+    vec3 sky=mix(vec3(.285,.234,.712),vec3(.021,.026,.178),v);
+    sky+=vec3(.58,.82,1.)*starlight(p);
+    vec2 moon=p-vec2((progress-.5)*min(.24*aspect,.29),.326+.056*sin(progress*3.14));
+    float r=length(moon);
+    sky+=vec3(.36,.26,.54)*exp(-11.*r);
+    sky=mix(sky,vec3(1.,.929,.71),1.-smoothstep(.078,.081,r));
+    #else
     vec3 sky=mix(vec3(.99,.366,.394),vec3(.049,.058,.274),v);
     sky=mix(sky,vec3(.279,.029,.424),.34*sin(progress*3.14));
     vec2 star=p*29.+vec2(pan*.024,0.);
     float sparkle=fract(sin(dot(floor(star),vec2(33.88,17.17)))*921.4);
     sky+=step(.87,sparkle)*(1.-smoothstep(.012,.057,length(fract(star)-.5)));
+    #endif
     for(int i=0;i<2;i++){
       float f=float(i),u=fract(.34*clock+.29+.49*f);
       vec2 q=p-vec2((f-.5)*min(.49*aspect,.757)+.083*sin(f*4.+.011*pan),.342-.069*u*u);
@@ -52,7 +62,12 @@ const water=`
     float shimmer=.5+.5*sin(.69*p.x+wave);
     float lamp=.5+.5*sin(p.x*.38+wave*.76);
     float falloff=.31+.66*smoothstep(1.,21.,-p.y);
+    #ifdef SECOND_ACT
+    vec3 ink=mix(vec3(.042,.066,.247),vec3(.146,.357,.613),shimmer*.7);
+    ink+=vec3(.43,.64,.88)*sparkle(p*vec2(.21,1.29),clock*.71);
+    #else
     vec3 ink=mix(vec3(.101,.084,.324),vec3(.161,.319,.551),shimmer*.7);
+    #endif
     vec3 reflection=mix(vec3(.94,.139,.32),vec3(1.,.64,.244),shimmer);
     float shine=sparkle(p*vec2(.31,1.82),clock);
     ink=mix(ink,reflection,falloff*(.51*pow(lamp,7.)+.57*shine));
@@ -203,5 +218,6 @@ function landing(b,deck,{left:l,right:r,top:y,mat},i,stage){
 }
 
 export function createLantern(scene,stage){
-  return voyage(scene,stage,{sky,water,section,landing,fog:[0x52285d,20,115]});
+  const fog=stage.act===2?[0x262779,19,99]:[0x52285d,20,115];
+  return voyage(scene,stage,{sky,water,section,landing,fog});
 }

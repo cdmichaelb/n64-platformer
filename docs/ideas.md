@@ -4,7 +4,7 @@ Imagine coming back to Bellwind Bay for the one kite you missed in the sea caves
 
 These 26 ideas explore what else we could do with Pip, Gale and the existing 16 islands. Their numbers are permanent references, independent of priority. For example, “Let’s prototype **K08** in Bellwind Bay” means Storm Chase. Keep the numbers when ideas move or change.
 
-The ideas are open for discussion. **K06** and **K12** are playable in the local game files. **K13** and **K18** build on work already in the game. Their entries distinguish those features from possible additions. See the [game plan](plan.md) and [play guide](../README.md#playing) for the wider game.
+The ideas are open for discussion. **K06**, **K12**, **K19**, **K20** and **K21** are playable in the local game files. **K13** and **K18** build on work already in the game. Their entries distinguish those features from possible additions. See the [game plan](plan.md) and [play guide](../README.md#playing) for the wider game.
 
 ## Find an idea
 
@@ -86,8 +86,8 @@ These four routes work with the existing movement on Normal. The dialogue and re
 | --- | --- | --- |
 | Bellwind Bay, flag 4 to the bell | “Ten coins. One kite. Think you can get the lot?” | Take all ten coins and the kite in one pass. Give the cue before flag 4 because the finish comes up fast. |
 | Frostbell Pass, flags 6–7 | “Let the ice do the work.” | Take all 32 coins without a manual dash. |
-| Lantern Market, flags 13–14 | “Two strips, two lanterns. You know what comes next.” | Ride both speed strips, bounce off both lanterns and catch the middle kite. |
-| Windmill Ridge, after flag 25 | “Six flowers. Trust me, keep those paws still.” | From the spring to the next landing, ride all six flowers without pressing jump. Moving right is fine. |
+| Lantern Market Act 1, after flag 13 | “Two strips, two lanterns. You know what comes next.” | Ride both speed strips, bounce off both lanterns and catch the last kite. |
+| Windmill Ridge Act 2, after flag 12 | “Six flowers. Trust me, keep those paws still.” | From the spring to the next landing, ride all six flowers without pressing jump. Moving right is fine. |
 
 For the first version, give each dare one attempt per run. A fall ends the attempt. That keeps blue guide rings from being mistaken for new coins. Save each first success as a patch and let players choose a missed dare from the map.
 
@@ -113,7 +113,7 @@ Use the date to select from a curated calendar that also works offline. If the f
 
 ### K11 Marathon mode
 
-After the final act, offer one continuous trip from Bellwind Bay to the picnic’s last bell. Choose a difficulty, start with five lives and carry one score across all 20 runs. A fall or hit spends a life and returns Pip to the flag. Catch all three kites in a course to recover one life, up to five.
+After the final act, offer one continuous trip from Bellwind Bay to the picnic’s last bell. Choose a difficulty, start with five lives and carry one score across all 24 runs. A fall or hit spends a life and returns Pip to the flag. Catch all three kites in a course to recover one life, up to five.
 
 At each bell, show the next island, remaining lives, cumulative time and score. Allow a local save and exit there. First try a shorter tour covering one map page. Tune the life count against real runs, particularly on the longer second page, before asking players to take on the whole trip.
 
@@ -133,7 +133,7 @@ Bank the run’s gold coins once at the bell, including on replays. Spending cha
 
 ### K13 Kite collection
 
-**In the local game files.** The gallery groups 60 named kite designs into sets of three in route order. Each act on the last four islands gets a separate row. Catching a kite saves it immediately across visits and difficulties. Players can equip a favorite to fly with Pip. Repeat catches still earn the usual 2,500 points apiece.
+**In the local game files.** The **Kites** tab in Pip’s wardrobe groups 72 named designs into sets of three in route order. Each act on the last eight islands gets a separate row. Catching a kite saves it immediately across visits and difficulties. Players can equip a favorite to fly with Pip. Repeat catches still earn the usual 2,500 points apiece.
 
 **Next idea.** Turn the gallery into Pip’s field notes. After a clear, let the player select an empty slot for a landmark clue. Whitecap’s could read, “Listen for the place where the gulls go quiet.” On a repeat visit, the change in sound at the cave entrance tells the player when to look up.
 
@@ -174,7 +174,7 @@ Start with the window, a peg for a scarf and one empty shelf. Bring the Bay fogh
 
 ### K18 Kite festival
 
-**In the local game files.** Collected kites fly above their home islands. Finding all 60 unlocks a map celebration with bunting, confetti and bursts of color.
+**In the local game files.** Collected kites fly above their home islands. Finding all 72 unlocks a map celebration with bunting, confetti and bursts of color.
 
 **Next idea.** Give players a few smaller celebrations along the way. Let the final parade feature the kite they chose to fly with Pip.
 
@@ -182,18 +182,26 @@ Start with the window, a peg for a scarf and one empty shelf. Bring the Bay fogh
 | --- | --- |
 | First kite | Pip plants a spool beside the island and lets the line out. |
 | First complete island | Its bell answers the map music with a short phrase unique to the island. |
-| All kites on a map page | Boats raise bunting along the cleared route. The three pages hold 18, 18 and 24 kites. |
-| All 60 | A flyover visits each page and ends with Pip’s chosen kite leading the parade. Unlock a patch and a replay button. |
+| All kites on a map page | Boats raise bunting along the cleared route. The three pages hold 18, 30 and 24 kites. |
+| All 72 | A flyover visits each page and ends with Pip’s chosen kite leading the parade. Unlock a patch and a replay button. |
 
-Let the usual storm reveal and Pip’s hop finish first. Keep the island names and buttons clear, and show the finished decorations immediately with reduced motion. Try the parade on a phone with all 24 kites on the last page before adding more detail.
+Let the usual storm reveal and Pip’s hop finish first. Keep the island names and buttons clear, and show the finished decorations immediately with reduced motion. Try the parade on a phone with all 30 kites on the second page before adding more detail.
 
 ### K19 Dynamic weather
+
+**In the local game files.** Each of the 24 courses keeps its original sky through the first clear. On replays, watch for weather that suits the island, from Bellwind’s sunshowers to drifting ash in Cinderfall. The forecast lasts through checkpoint returns. Choose **Original** under **Replay weather** in Settings or while paused to restore the first visit’s look.
+
+**Original proposal**
 
 Give replays a different atmosphere. A passing shower makes Neon Overdrive’s signs shimmer on the rooftops. Fog sits below the bridges at Moonlit Manor. At Frostbell Pass, light snow clears just as the northern lights appear.
 
 Keep the original lighting for the first visit and offer the original look on replay. Pick the weather once per run so it survives checkpoint returns. For the first test, leave traction, gusts and hazard timing alone. Check the red landing markers, gold coins and blue guide rings against the brightest reflections and heaviest snow.
 
 ### K20 Secret radio conversations
+
+**In the local game files.** Three stories begin with the brass foghorn, First Snow and Wish Cake. Each has a second conversation to find on a later visit. Open **Cottage radio** on the map for clues, six voiced exchanges with transcripts and a chance to call the ferry. The radio works independently of the proposed cottage in K17.
+
+**Original proposal**
 
 Pip and Gale already chat when Pip stands still. Give them a few stories that unfold over several discoveries. Find the Bay foghorn, linger by the lighthouse on a later visit and Gale finally admits who taught Pip the ferry signal.
 
@@ -206,6 +214,10 @@ Pip and Gale already chat when Pip stands still. Give them a few stories that un
 Let the ferry answer when Pip tries the horn at home. Archive the exchange on the cottage radio with captions. If a fall or the bell cuts it short, give it another chance later. Keep these discoveries optional so nobody has to stand still during a timed run to finish the album.
 
 ### K21 Idle animations
+
+**In the local game files.** Wait on the map or on safe ground to see Pip check his scarf, chase his tail and curl up. Look for a gull on Bellwind’s starting beach, a puff of breath at Frostbell Pass and frosting at Confetti Cake. Moving, jumping and dashing wake Pip immediately. Reduced motion keeps him still.
+
+**Original proposal**
 
 Let Pip’s ears track a passing gull. After a longer wait he checks a knot in his scarf, pounces on his own tail or curls up for a nap. Add a rare local reaction, like licking frosting off his paw at Confetti Cake or watching his breath turn to mist at Frostbell Pass.
 

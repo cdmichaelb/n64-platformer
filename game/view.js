@@ -32,6 +32,7 @@ import {createNeon} from './neon.js';
 import {createCircuit} from './circuit.js';
 import {createLifts,createWaterJets} from './lifts.js';
 import {createProjectile} from './projectile.js';
+import {createWeather} from './weather.js';
 
 export function view() {
   const canvas=document.querySelector('#bay');
@@ -85,7 +86,7 @@ export function view() {
       createIslands(scene);
       terrain=t=>cave(t,camera);
     }
-    const course={scene,backdrop,terrain,props,coins,lifts};
+    const course={scene,backdrop,terrain,props,coins,lifts,weather:createWeather(scene,stage)};
     scenes.set(stage,course);
     return course;
   }
@@ -118,7 +119,7 @@ export function view() {
   function snap(x,y) {fx.clear();trail.clear();cx=x+3;cy=y+2;elevation=y;lead=3;}
   function draw(dt,run,reduced,ghost) {
     const {player:p,stage}=run;
-    const {scene,backdrop,terrain,props,coins,lifts}=scenes.get(stage)??world(stage);
+    const {scene,backdrop,terrain,props,coins,lifts,weather}=scenes.get(stage)??world(stage);
     const forest=stage.id===2,city=stage.id===3,winter=stage.id===4,volcano=stage.id===5,desert=stage.id===6;
     if(actors.parent!==scene){
       scene.add(actors);
@@ -132,7 +133,7 @@ export function view() {
     hemi.intensity=volcano?1.83-.15*shade:winter?1.71-.2*shade:city?1.85-.14*shade:forest?1.8-.23*shade:1.85-.32*shade;
     hero.root.position.set(p.x,p.y,0);
     hero.root.visible=run.wait<=0;
-    hero.update(dt,{...p,time:t});
+    hero.update(dt,{...p,time:t,idleSeconds:run.idleSeconds,island:stage.id,reduced});
     ghostView(dt,ghost,reduced);
     if(hero.root.visible)trail.update(dt,p,reduced);
     else trail.clear();
@@ -175,6 +176,7 @@ export function view() {
     props(t,run,reduced);
     projectile(run,reduced);
     coins(t,run,reduced);
+    weather(run,camera,reduced);
     fx.update(dt);
     renderer.render(scene,camera);
   }

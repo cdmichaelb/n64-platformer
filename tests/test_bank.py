@@ -67,6 +67,31 @@ class BankTests(unittest.TestCase):
     def test_voyage(self):
         self.check_speech("voyage")
 
+    def check_voice_take(self, line, pcm, cursor, rate, max_seconds):
+        self.assertEqual(line["offset"], cursor)
+        end = cursor + line["frames"]
+        x = pcm[cursor:end].astype(float) / 32768
+        self.assertTrue(.45 < len(x)/rate < max_seconds)
+        self.assertLess(np.max(abs(x)), .91)
+        self.assertTrue(.07 < np.sqrt(np.mean(x*x)) < .16)
+        self.assertEqual(x[0], 0)
+        self.assertEqual(x[-1], 0)
+        return end
+
+    def test_secret_radio(self):
+        meta = json.loads((BANK / "secrets.json").read_text())
+        self.assertEqual(meta["rate"], 24000)
+        self.assertEqual(set(meta["clips"]), {"brass", "ferry", "snow", "pocket", "wish", "slice"})
+        pcm = np.fromfile(BANK / "secrets.pcm", "<i2")
+        cursor = 0
+        for story, turns in meta["clips"].items():
+            self.assertEqual([line["speaker"] for line in turns], ["Gale", "Pip", "Gale"], story)
+            for line in turns:
+                with self.subTest(story=story, line=line["text"]):
+                    self.assertTrue(line["text"].strip())
+                    cursor = self.check_voice_take(line, pcm, cursor, meta["rate"], 5)
+        self.assertEqual(cursor, len(pcm))
+
     def check_speech(self, name):
         meta = json.loads((BANK / (name+".json")).read_text())
         self.assertEqual(meta["rate"], 24000)
@@ -93,14 +118,7 @@ class BankTests(unittest.TestCase):
                     self.assertTrue(0 < len(text) <= (40 if pip else 58))
                     self.assertNotIn(text, texts)
                     texts.add(text)
-                    self.assertEqual(line["offset"], cursor)
-                    cursor += line["frames"]
-                    x = pcm[line["offset"]:cursor].astype(float) / 32768
-                    self.assertTrue(.45 < len(x)/meta["rate"] < (3.1 if pip else 4.2))
-                    self.assertLess(np.max(abs(x)), .91)
-                    self.assertTrue(.07 < np.sqrt(np.mean(x*x)) < .16)
-                    self.assertEqual(x[0], 0)
-                    self.assertEqual(x[-1], 0)
+                    cursor = self.check_voice_take(line, pcm, cursor, meta["rate"], 3.1 if pip else 4.2)
         self.assertEqual(cursor, len(pcm))
 
     def test_dialogue_delivery(self):

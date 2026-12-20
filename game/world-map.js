@@ -86,7 +86,7 @@ function marker(scene,material) {
   scene.add(new T.HemisphereLight(0xfff6e9,0xb6dafa,1.99),sun);
   const base=.57,feet=.47;
   const trailOffset=Math.sqrt(3)*(base+feet-.035);
-  function move(center,t,dt,age,hop){
+  function move(center,t,dt,age,hop,idleSeconds,island,reduced){
     const away=hop?.away??0,airborne=hop?.lift>0;
     const x=hop?hop.point.x:center.x,z=hop?2*hop.point.y:center.y;
     // Leave the island's front edge and line the top of the smaller disc
@@ -99,7 +99,8 @@ function marker(scene,material) {
     hero.root.position.y=feet+(hop?hop.lift:.52*sin(PI*Math.min(1,age*4)));
     wake.position.y=hero.root.position.y;
     wake.scale.x=wake.scale.y*(hop?T.MathUtils.lerp(1,sin(hop.heading),away):1);
-    hero.update(dt,{time:t,grounded:!airborne,facing:1,vx:airborne?6:0,vy:airborne?hop.vy:0});
+    hero.update(dt,{time:t,grounded:!airborne,facing:1,vx:airborne?6:0,vy:airborne?hop.vy:0,
+      idleSeconds,island,reduced});
     equipped.animate(t);
   }
   return {move,setEquipped:equipped.setEquipped,setOutfit};
@@ -153,8 +154,8 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
     return {group,animate,lock};
   });
   const kites=kiteFestival(stops,choices,horizon,span,festival);
-  function setCollection(collected){
-    kites.setCollection(collected);
+  function setCollection(collected,previewFestival){
+    kites.setCollection(collected,previewFestival);
     $('splash').toggleAttribute('data-festival',festival.value);
     $('splash').setAttribute('aria-label',festival.value?'World map · Kite festival':'World map');
     const ribbon=$('mapRibbon');
@@ -162,7 +163,7 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
     ribbon.setAttribute('font-size',festival.value?'25':'33');
   }
   let trail,current,age=1,unlocked=initialUnlocked,hopFrom=null,flight=null;
-  let viewPage=0,panStart=0,clearTime=0;
+  let viewPage=0,panStart=0,clearTime=0,idleSeconds=0;
   function framePage(page,force=false){
     if(!force && viewPage===page)return;
     viewPage=page;
@@ -209,6 +210,7 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
   resize();
 
   function select(stage,record,available,hop,finished){
+    idleSeconds=0;
     finalCleared=finished;
     if(current && current!==stage){
       hopFrom=hop?current.id-1:null;
@@ -251,6 +253,7 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
       framePage(flight?T.MathUtils.lerp(panStart,page,T.MathUtils.smoothstep(flight.progress,0,1)):page);
       if(!flight)hopFrom=null;
     }
+    idleSeconds=flight || pending || age<.25 ? 0 : idleSeconds+dt;
     for(const stop of stops)if(stop.group.visible)stop.animate?.(time.value);
     surroundings.animate(time.value);
     const revealed=storm(dt,reduced,unlocked,viewPage,finalCleared);
@@ -276,12 +279,12 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
       lastDevice=input;
     }
     // Settle the landing spring immediately if reduced motion was enabled mid-hop.
-    pip.move(centers[current.id-1],time.value,reduced?1:dt,age,flight);
+    pip.move(centers[current.id-1],time.value,reduced?1:dt,age,flight,idleSeconds,current.id,reduced);
     kites.animate(time.value);
     renderer.render(scene,camera);
   }
   return {choices,pages,select,update,draw,setCollection,setEquipped:pip.setEquipped,setOutfit:pip.setOutfit,finishHop(){
-    hopFrom=flight=null;age=1;clearTime=0;
+    hopFrom=flight=null;age=1;clearTime=idleSeconds=0;
     framePage(pageOf(current.id));
   }};
 }

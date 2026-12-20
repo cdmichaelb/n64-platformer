@@ -187,24 +187,29 @@ For unlocked stages, press 1 through 9 for the first nine stages or 0
 for Starbound Station. Hold Shift and press 1 through 6 for stages 11
 through 16. Direct links also require the island to be unlocked.
 
-Stages 13 through 16 start in Act 1. Ring the first bell to unlock
+Stages 9 through 16 start in Act 1. Ring the first bell to unlock
 Play Act 2 on the results screen. When you return to that island,
 choose either act. Act 2 is highlighted until you finish it. Tap an
 act or press up or down and confirm with Space, Enter or gamepad A.
 Press Esc or gamepad B to go back.
 Each act has its own time, score, coins, checkpoints and three kites.
-Previous clears of Stages 13 through 15 count for both acts. The original
+Previous clears of Stages 9 through 15 count for both acts. The original
 Picnic course and records carry over as Act 1.
 
-Open the kite button at the bottom right of the map with a click, a tap,
-K or gamepad X. Use the arrows or D-pad to browse. Select a collected
-kite with Enter, Space or gamepad A to fly it with Pip. Select it again
-to put it away. Close the collection with Esc or gamepad B.
+On the map or results screen, open Pip's wardrobe with the shirt button,
+W or gamepad View / Select. Switch tabs with Page Up / Page Down or the
+shoulder buttons. Try on gear, then choose Buy & equip to spend coins
+banked at the bell. Press Esc or gamepad B to close the wardrobe.
+
+Choose the Kites tab or jump there from the map or results with K or
+gamepad X. Use the arrows, left stick or D-pad to browse. Select a
+collected kite with Enter, Space or gamepad A to fly it with Pip.
+Select it again or choose Unequip to put it away.
 
 Your browser saves each design on contact across all three difficulties.
 After clearing a course, look for checkpoint clues in the collection.
 Repeat catches have checkmarks and still earn full points. Every kite
-flies above its home island. Catch all 60 to start the Kite Festival
+flies above its home island. Catch all 72 to start the Kite Festival
 on every map page. Reduced motion keeps the decorations still.
 
 Choose Normal, Hard (+20% speed) or Very Hard (+40% speed) at the top left
@@ -222,12 +227,25 @@ clear replaces the ghost. In Settings or while paused, press G or gamepad
 Y to switch between Race, Splits only and Off. Reduced motion hides the
 kite tail. If storage is full, new ghosts last for this session.
 
+Replay weather starts after you clear a course or act. Choose Dynamic or
+Original in Settings or while paused with T or gamepad X. Weather changes
+the scenery and stays with you through checkpoint returns.
+
+Leave Pip on the map or on safe ground and he checks his scarf, then
+curls up for a nap. Move, jump or dash to wake him instantly.
+
+Open Cottage radio on the map with R or a click of the left stick.
+Select an unknown call for a clue. Try jumping above the coins on the
+first wooden pier in Bellwind Bay. Play any interrupted calls here, or
+mark them as read with voices off. After the first call, visit the same
+island again and wait five seconds at the start to hear the rest.
+
 Open Debug at the bottom left of the map to use Unlock all or Reset all.
 Unlock all opens every island without awarding kites, scores or times. Select
-an island and reopen Debug to try Act 2 early on Stages 13–16. Reset all
-asks for confirmation, then clears kites, coins, equipment, unlocks, ghosts
-and records in all three modes. It keeps your difficulty, ghost display,
-sound and accessibility settings.
+an island and reopen Debug to try Act 2 early on Stages 9–16. Reset all
+asks for confirmation, then clears kites, coins, equipment, the foghorn,
+radio calls, unlocks, ghosts and records in all three modes. It keeps your
+difficulty, ghost display, replay weather, sound and accessibility settings.
 Your browser saves progress, including Unlock all, when local storage
 is available.
 
@@ -253,10 +271,14 @@ Stage 5    Cinderfall Caldera   320 coins, 3 kites,  7 checkpoints
 Stage 6    Sunscar Sands        400 coins, 3 kites,  9 checkpoints
 Stage 7    Canopy Falls         500 coins, 3 kites, 11 checkpoints
 Stage 8    Confetti Cake        625 coins, 3 kites, 14 checkpoints
-Stage 9    Moonlit Manor        780 coins, 3 kites, 18 checkpoints
-Stage 10   Starbound Station    975 coins, 3 kites, 23 checkpoints
-Stage 11   Windmill Ridge     1,100 coins, 3 kites, 25 checkpoints
-Stage 12   Lantern Market     1,175 coins, 3 kites, 27 checkpoints
+Stage 9    Moonlit Manor       Act 1   380 coins,  8 checkpoints
+                               Act 2   400 coins,  9 checkpoints
+Stage 10   Starbound Station   Act 1   506 coins, 11 checkpoints
+                               Act 2   469 coins, 11 checkpoints
+Stage 11   Windmill Ridge      Act 1   555 coins, 12 checkpoints
+                               Act 2   545 coins, 12 checkpoints
+Stage 12   Lantern Market      Act 1   590 coins, 13 checkpoints
+                               Act 2   585 coins, 13 checkpoints
 Stage 13   Coral Cathedral     Act 1   636 coins, 14 checkpoints
                                Act 2   614 coins, 14 checkpoints
 Stage 14   Clockwork Spire     Act 1   681 coins, 15 checkpoints
@@ -299,23 +321,25 @@ jellies bounce you upwards. Jump into the blue balloons to recharge
 your air dash and jump again. Hold right over the last rainbow strip to
 ride the five balloons through the confetti. Watch for falling cupcakes!
 
-In Moonlit Manor, dodge falling pumpkins and jump into friendly ghosts
-to climb the rooftops. Jump again after the fourth ghost to catch the
-last kite. Past the final flag, run onto the spring and hold right to
-ride five ghosts across the gap. Jump once more to reach the bell.
+In Moonlit Manor, dodge pumpkins and jump into ghosts to climb
+the rooftops. Jump at the top of the spring after flag 5 in Act 1.
+In Act 2, jump from the fourth ghost after flag 6 for the middle kite.
+Run onto the last spring and ride five ghosts toward the bell.
 
-In Starbound Station, stay on the cyan strips to boost over craters.
-Watch for falling saucers. Keep running across the two strips after
-flag 22 to ride six stars in a row. After the last flag, the final strip
-and a lone star carry you to the bell.
+In Starbound Station, use cyan strips to boost over craters.
+In Act 1, jump from the third star after flag 11 for the last kite.
+In Act 2, cross the two strips after flag 10 to ride six stars in a row.
+After the last flag, the final strip and a lone star carry you to the bell.
 
-In Windmill Ridge, watch for hay bales on the wooden bridges. Jump
-from the fourth flower for the last kite. Run onto the final spring
-and let six flowers carry you over the fields.
+In Windmill Ridge, watch for hay bales on the wooden bridges.
+In Act 1, double jump after the spring beyond flag 8 for the middle kite.
+In Act 2, catch the last kite above a lone flower after flag 11.
+Run onto the final spring and let six flowers carry you over the fields.
 
-In Lantern Market, stay on the arrows to race along the canal. Jump
-from the second lantern for the middle kite. Keep running through the
-last pair of strips into five lanterns and dodge falling teapots.
+In Lantern Market, stay on the arrows to race along the canal.
+In Act 1, double jump after two lanterns beyond flag 8 for the middle
+kite. In Act 2, take the arrows after flag 11 for the last kite.
+Keep running through the last pair of strips into five lanterns.
 
 In Coral Cathedral, avoid urchins and jump from one school of jellyfish
 to the next. Jump from the fourth jellyfish for the middle kite in Act 2.

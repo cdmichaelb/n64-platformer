@@ -153,12 +153,12 @@ function habitat(scene){
   }
   const wheel=b.mesh(scene,material);
   const crossings=[355,740,1110,1530,1880,2170];
-  return (camera,t)=>{
+  return (camera,t,pan)=>{
     const {x,y}=camera.position;
-    const i=crossings.findIndex(at=>Math.abs(at-x)<170);
+    const i=crossings.findIndex(at=>Math.abs(at-pan)<170);
     wheel.visible=i>=0;
     if(!wheel.visible)return;
-    wheel.position.set(x+.47*(crossings[i]-x),y-9+4*sin(i*3.7),-43);
+    wheel.position.set(x+.47*(crossings[i]-pan),y-9+4*sin(i*3.7),-43);
     wheel.rotation.set(.24,i%2?.88:-.6,t*.105,'YXZ');
   };
 }
@@ -181,15 +181,15 @@ function orrery(scene) {
   const probe=sat.mesh(scene,material);
   probe.scale.setScalar(.69);
   const wrap=(u,size)=>u-size*Math.floor(u/size+.5);
-  return (camera,t)=>{
+  return (camera,t,pan)=>{
     const {x,y}=camera.position;
     const height=2*115*Math.tan(camera.fov*PI/360);
     for(const [i,world] of worlds.entries()){
-      const h=wrap(.215-x*.0024+1.59*i,3.18);
+      const h=wrap(.215-pan*.0024+1.59*i,3.18);
       world.scale.setScalar(height*(i?.097:.154));
       world.position.set(x+height*h,y-16.6+height*(i?.226:.166),-97);
     }
-    probe.position.set(x+wrap(-21-.136*x+1.53*t,84),y+1.1+2.54*sin(.15*t),-38);
+    probe.position.set(x+wrap(-21-.136*pan+1.53*t,84),y+1.1+2.54*sin(.15*t),-38);
     probe.rotation.set(.18,.25*cos(.42*t),-.25+.14*sin(.35*t));
   };
 }
@@ -223,9 +223,9 @@ function colony(scene){
     }
     pieces.push(b.mesh(scene,material));
   }
-  return ({position:{x,y}})=>{
+  return ({position:{x,y}},pan)=>{
     pieces.forEach((mesh,i)=>{
-      const offset=i*56+14-.68*x;
+      const offset=i*56+14-.68*pan;
       mesh.position.set(x+offset-224*Math.round(offset/224),-14+.33*y,-31);
     });
   };
@@ -331,11 +331,15 @@ export function createOrbit(scene,stage){
   const night=new T.Color(0x2b286b),day=new T.Color(0xff8071);
   return (time,camera,reduced)=>{
     const x=camera.position.x,t=reduced?0:time;
-    const dawn=T.MathUtils.smoothstep(x,stage.finish*.77,stage.finish*.99);
-    sky(x,camera.aspect,t,dawn);
+    // Keep the six habitats and the planets in island coordinates, even
+    // though the second launch pad becomes the new local origin.
+    const pan=(stage.start??0)+x;
+    const progress=stage.act ? (stage.act-1+x/stage.finish)/2 : x/stage.finish;
+    const dawn=T.MathUtils.smoothstep(progress,.34,.99);
+    sky(pan,camera.aspect,t,dawn);
     scene.fog.color.lerpColors(night,day,dawn);
-    planets(camera,t);
-    wheel(camera,t);
-    base(camera);
+    planets(camera,t,pan);
+    wheel(camera,t,pan);
+    base(camera,pan);
   };
 }

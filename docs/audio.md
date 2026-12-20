@@ -16,12 +16,15 @@ The **Music** slider controls the title theme. **Replay Intro** switches to the 
 
 [Pip and Gale, six exchanges](../output/banter.wav) · [Previous takes](../output/banter-before.wav) · [Early Bay run](../output/bay-natural.mp4) · [Early Hollow run](../output/hollow-natural.mp4) · [Pip caption](../output/pip-caption.png) · [Gale’s comeback](../output/comeback-caption.png) · [Pause mixer](../output/pause.png)
 
-The 16 stages contain 470 calls from Gale in 219 groups, 476 replies from Pip and 488 possible comebacks from Gale. The [voice renderer](../tools/dispatch.py) writes two mono PCM banks at 24 kHz. Each index includes the text, sample offsets and lengths for its own bank.
+The 16 stages contain 470 calls from Gale in 219 groups, 476 replies from Pip and 488 possible comebacks from Gale. The six secret conversations add 18 lines. All three mono PCM banks use 24 kHz audio. Each index includes the text, sample offsets and lengths for its own bank.
 
 | Stages | Audio | Index | Clips |
 | --- | --- | --- | ---: |
 | 1–10 | [Dispatch](../bank/dispatch.pcm) | [dispatch.json](../bank/dispatch.json) | 1,038 |
 | 11–16 | [Voyage](../bank/voyage.pcm) | [voyage.json](../bank/voyage.json) | 396 |
+| 1, 4 and 8 | [Cottage radio](../bank/secrets.pcm) | [secrets.json](../bank/secrets.json) | 18 |
+
+The [secret conversations](../tools/secret_dialogue.py) use a fixed order for each story. The mixer finishes the current line, then leaves the channel to Gale, Pip and Gale in turn. A fall, hit or finish can interrupt the exchange. The [map radio](../game/cottage-radio.js) highlights each line in the transcript as it plays. The brass foghorn and the ferry’s lower answer use the Effects slider.
 
 A 72/28 blend of the bm_george and bm_daniel styles gave Gale a dry tone with clear consonants. I listened to the individual lines and revised the log and mushroom jokes for pacing. The second half of the echo joke gets quieter.
 
@@ -62,6 +65,8 @@ uv pip install --python .voice-tools/venv/Scripts/python.exe kokoro-onnx==0.6.1 
 .\.voice-tools\venv\Scripts\python.exe tools/dispatch.py
 # Render the bank for stages 11–16 after editing tools/voyage_dialogue.py
 .\.voice-tools\venv\Scripts\python.exe tools/dispatch.py --voyage
+# Render the secret conversations for Cottage radio
+.\.voice-tools\venv\Scripts\python.exe tools/secret_dialogue.py
 
 npm.cmd run build
 npm.cmd test
@@ -88,7 +93,7 @@ For stages 11–16, the [score generator](../tools/island_scores.py) and [instru
 
 ## Second acts
 
-Stages 13–16 enter Act 2 halfway through the island's 60-second theme. Both stems start together and loop through the full score. Each act builds the second layer over the stretch from 80% to 95% of its own course.
+Stages 9–16 enter Act 2 halfway through the island's 60-second theme. Both stems start together and loop through the full score. Each act builds the second layer over the stretch from 80% to 95% of its own course.
 
 ## Little-Big Picnic
 
@@ -130,13 +135,13 @@ Listen for heavy cloth turning in the breeze and the change from grass to wooden
 
 [Beyond the Rings](../bank/orbit.wav) opens with a rising synth brass fanfare. The drums ease off about 27 seconds in, leaving the melody to the bells. The [second layer](../bank/nova.wav) weaves short pulse-wave arpeggios between the brass phrases. The [score generator](../tools/orbit_score.py) renders 36 bars of 4/4 at 144 BPM, including a four-bar turnaround.
 
-A low reactor hum and passing shuttles surround Pip. The 23 checkpoint beacons and the finish each have a fixed signal. Listen for the change from fine lunar dust to metal underfoot and the clank of a falling saucer. The six stars after checkpoint 22 play F♯, A and D, then repeat the phrase an octave higher. The [radio reel](../output/orbit-banter.wav) samples four of the 39 new exchanges, including the naming of Pip’s constellation.
+A low reactor hum and passing shuttles surround Pip. Each act has 11 checkpoint beacons and a finish, each with its own signal. Listen for the change from fine lunar dust to metal underfoot and the clank of a falling saucer. The six stars after checkpoint 10 in Act 2 play F♯, A and D, then repeat the phrase an octave higher. The [radio reel](../output/orbit-banter.wav) samples four of the 39 new exchanges, including the naming of Pip’s constellation.
 
 ## Moonlit Manor
 
 [Midnight Mischief](../bank/haunt.wav) is a 40-bar waltz in E minor at 120 BPM. A theremin glides between notes above plucked strings and the tick of a clock. At 36 seconds the pipe organ takes over the tune. The [second layer](../bank/wisp.wav) adds quicker plucks and high bells as Pip speeds up. The [score generator](../tools/haunt_score.py) wraps the ringing bells across the start of the one-minute loop.
 
-Wind, rustling leaves and crickets follow Pip through the grounds. Listen for hollow footfalls on timber, sharp taps on slate and a pumpkin breaking apart on a direct hit. The last spring launches Pip into five friendly ghosts, each with a higher note. The [radio reel](../output/haunt-banter.wav) samples four of the 35 new exchanges, including a floorboard that knows Pip’s name.
+Wind, rustling leaves and crickets follow Pip through the grounds. Listen for hollow footfalls on timber, sharp taps on slate and a pumpkin breaking apart on a direct hit. The last spring in Act 2 launches Pip into five friendly ghosts, each with a higher note. The [radio reel](../output/haunt-banter.wav) samples four of the 35 new exchanges, including a floorboard that knows Pip’s name.
 
 ## Confetti Cake
 
@@ -220,7 +225,7 @@ I reviewed the entire revised [MP4](../output/hollow.mp4). The underground jumps
 
 Local Python generators synthesize the stage scores and effects using mathematical synthesis and physical modelling. The opening and title themes use Web Audio in the browser. Speech uses the offline voice model described above.
 
-[The effects generator](../tools/foley.py) writes interleaved 16-bit PCM at 44.1 kHz. Each entry in [the index](../bank/bay.json) stores an offset in 16-bit samples, frame count and channel count. The Bay accounts for **107 individual effects takes, eight ambience loops and two stereo impulse responses**. The shared bank holds 387 entries across all 16 courses. The runtime converts each take to an AudioBuffer once on demand. A shuffled bag per event keeps takes distinct across cycle boundaries.
+[The effects generator](../tools/foley.py) writes interleaved 16-bit PCM at 44.1 kHz. Each entry in [the index](../bank/bay.json) stores an offset in 16-bit samples, frame count and channel count. The Bay accounts for **107 individual effects takes, eight ambience loops and two stereo impulse responses**. The shared bank holds 387 entries across all 16 islands. The runtime converts each take to an AudioBuffer once on demand. A shuffled bag per event keeps takes distinct across cycle boundaries.
 
 - **Contact.** Each surface has nine running steps and six landings. The sole, heel and toe have separate decays. Short grains and a brushing band suggest grass, coupled modes suggest a bending board on joists, and short bright impacts give stone a hard edge. Ground speed drives the same phase for shoes and footfall triggers. Impact velocity scales landings. A ground jump includes a quieter contact on its takeoff material.
 - **Movement.** Enveloped band-limited noise moves between frequency bands for wind and fabric. Rising FM and a scarf snap mark the second jump. A spring combines a lossy fractional-delay string, metal partials and a changing elastic pitch. Water uses many short upward sweeps with staggered impacts and fine spray.

@@ -4,7 +4,7 @@ export const recordKeys=['best','hollowBest','neonBest','frostBest','cinderBest'
   'cakeBest','hauntBest','orbitBest','ridgeBest','lanternBest','reefBest','clockBest','dragonBest','picnicBest'];
 
 // The original Picnic is still played in full as Act 1. Keep its records
-// comparable. Times for the old, unsplit islands 13–15 stay in their own slots.
+// comparable. Times for the old, unsplit islands 9-15 stay in their own slots.
 const actKey=(id,act)=>act && !(id===16 && act===1) ? id+'-'+act : null;
 const positive=value=>Number.isFinite(value) && value>0;
 export function bestFor(records,{id,act}){
@@ -36,7 +36,7 @@ export function cleared(prefs,id,act){
   const won=({time,score})=>positive(time) || positive(score);
   // Legacy full crossings count for both halves, but their scores and
   // times belong to the original route.
-  const legacy=act && id>=13 && id<=15;
+  const legacy=act && id>=9 && id<=15;
   return [prefs,...recordGroups.map(key=>prefs[key])].some(records=>
     won(bestFor(records,{id,act})) || (legacy && won(bestFor(records,{id}))));
 }
@@ -50,7 +50,7 @@ export function canPlayActTwo(prefs,id){
 export function unlockedThrough(prefs){
   if(prefs.unlockAll===true)return recordKeys.length;
   let id=1;
-  while(id<recordKeys.length && (id<13 ? cleared(prefs,id) :
+  while(id<recordKeys.length && (id<9 ? cleared(prefs,id) :
     cleared(prefs,id,1) && cleared(prefs,id,2)))id++;
   return id;
 }
@@ -65,4 +65,5 @@ export function clearProgress(prefs){
   delete prefs.collectedKites;
   delete prefs.equippedKite;
   delete prefs.wardrobe;
+  delete prefs.radio;
 }

@@ -95,7 +95,7 @@ test('split differences use actual playing seconds, even after the ghost finishe
 test('each island, act and difficulty has its own trail and reset keeps unrelated data',()=>{
   const storage=memory(),ghosts=createGhostStore(()=>storage);
   storage.setItem('kitewake.1','existing progress');
-  for(const stage of [bay,...acts[0],...acts[3]]){
+  for(const stage of [bay,...acts.flat()]){
     for(const difficulty of Object.keys(difficulties)){
       const {run,race}=attempt(ghosts,{stage,difficulty});
       assert.equal(race.target,undefined);
@@ -106,7 +106,7 @@ test('each island, act and difficulty has its own trail and reset keeps unrelate
       assert.ok(Math.abs(replay.race.time-run.elapsed)<1e-8);
     }
   }
-  assert.equal(trails(storage).length,15);
+  assert.equal(trails(storage).length,51);
   ghosts.clear();
   assert.equal(trails(storage).length,0);
   assert.equal(storage.getItem('kitewake.1'),'existing progress');

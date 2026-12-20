@@ -479,15 +479,26 @@ export function createAlps(scene,stage) {
   const move=cableways(scene,material);
   glaciers(scene,material,rand,stage.tunnels);
   const flakes=snowfall(scene,uniforms,rand);
-  return (time,camera,reduced)=>{
+  return (time,camera,reduced,run)=>{
     const t=reduced?0:time,x=camera.position.x;
     uniforms.pan.value=x*.00075;
     uniforms.aspect.value=camera.aspect;
     uniforms.resolution.value=innerHeight;
-    uniforms.evening.value=T.MathUtils.smoothstep(x,203,314);
-    uniforms.night.value=T.MathUtils.smoothstep(x,355,438);
     uniforms.clock.value=t;
-    uniforms.weather.value=1-stage.caveAmount(x);
+    // The original daylight route reaches the aurora by distance. On
+    // replays the snow lets up at dusk, even if Pip waits on the first bank.
+    const weather=run?.weather;
+    let snow=1;
+    if(weather){
+      const night=reduced?1:T.MathUtils.smoothstep(run.clock/run.speed,2,8+4*weather.phase);
+      uniforms.evening.value=weather.warm?1:.64;
+      uniforms.night.value=night;
+      snow=.82*(1-night);
+    }else{
+      uniforms.evening.value=T.MathUtils.smoothstep(x,203,314);
+      uniforms.night.value=T.MathUtils.smoothstep(x,355,438);
+    }
+    uniforms.weather.value=(1-stage.caveAmount(x))*snow;
     flakes.visible=!reduced && uniforms.weather.value>0;
     move(t);
   };

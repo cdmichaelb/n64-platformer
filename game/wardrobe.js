@@ -18,7 +18,7 @@ export const slots=[
   {slot:'outfit',label:'Outfits',pieces:[
     {id:'original',name:'Pilot jacket'},
     {id:'sailor',name:'Sailor suit',price:120},
-    {id:'astronaut',name:'Astronaut suit',kite:29,island:'Starbound Station'},
+    {id:'astronaut',name:'Astronaut suit',kite:29,island:'Starbound Station in Act 1'},
   ]},
   {slot:'trail',label:'Trails',pieces:[
     {id:'original',name:'Classic dash'},

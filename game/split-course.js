@@ -1,38 +1,22 @@
+import {nightSplits} from './night-acts.js';
+import {voyageSplits} from './voyage-acts.js';
+
 // Positions use the original island coordinates, like the coin trails.
 // Each island already has two kites before its middle flag and one after.
-const extraKites={
-  13:[[1023,11.4],[1835,9.1],[2621,12.8]],
-  14:[[961,10.2],[1869,10.9],[2857,12.9]],
-  15:[[1163,10.5],[2029,9.6],[3053,11.6]],
-};
-
-const extraHints={
-  13:[
-    [1001,1017,'After the jellyfish, <b>double jump</b> for the kite'],
-    [1419,1430,'<b>Double jump</b> across the next gap'],
-    [1821,1832,'<b>Jump</b> for the kite between the two groups'],
-    [2603,2615,'<b>Double jump</b> from the high shell for the kite'],
-  ],
-  14:[
-    [942,955,'<b>Double jump</b> for the kite before the strips'],
-    [1849,1863,'<b>Double jump</b> from the narrow ledge for the kite'],
-  ],
-  15:[
-    [1607,1624,'Jump into the <b>blue crystal</b> above the gap'],
-    [2004,2024,'Ride the <b>three crystals</b> for the kite'],
-  ],
-};
+const splits={...nightSplits,...voyageSplits};
 
 export function splitCourse(stage){
-  const finish=stage.finish/2;
-  const added=extraKites[stage.id];
+  // The Manor and Station have shorter final legs. Their nearest flags
+  // make safe landings even though the two runs differ in length.
+  const {middle=stage.finish/2,extraKites:added,extraHints}=splits[stage.id];
   const kites=stage.items.filter(item=>item.kind==='kite')
     .concat(added.map(([x,y])=>({x,y,kind:'kite'}))).sort((a,b)=>a.x-b.x);
-  const hints=stage.hints.concat(extraHints[stage.id]).sort(([a],[b])=>a-b);
+  const hints=(stage.hints??[]).concat(extraHints).sort(([a],[b])=>a-b);
 
   return [1,2].map(act=>{
-    const start=act===1?0:finish;
-    const end=start+finish;
+    const start=act===1?0:middle;
+    const end=act===1?middle:stage.finish;
+    const finish=end-start;
     const inside=x=>x>start && x<end;
     const local=x=>x-start;
     const positions=xs=>xs.filter(inside).map(local);
@@ -60,8 +44,8 @@ export function splitCourse(stage){
       .map(([trigger,x])=>[local(trigger),local(x)]);
     const localHints=hints.filter(([a,b])=>inside(a) && inside(b))
       .map(([a,b,text])=>[local(a),local(b),text]);
-    return {...stage,act,finish,spans,floorAt,rings,items,strikes,hints:localHints,
+    return {...stage,act,start,finish,spans,floorAt,rings,items,strikes,hints:localHints,
       flags:positions(stage.flags),springs:positions(stage.springs),
-      boosts:positions(stage.boosts),spores:points(stage.spores)};
+      boosts:positions(stage.boosts??[]),spores:points(stage.spores)};
   });
 }

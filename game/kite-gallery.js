@@ -6,9 +6,11 @@ const $=id=>document.getElementById(id);
 const lock='<svg viewBox="0 0 24 26" aria-hidden="true"><path d="M6 12V8a6 6 0 0 1 12 0v4" stroke="currentColor" stroke-width="3.5" fill="none"/><rect x="2" y="10" width="20" height="15" rx="4" fill="currentColor"/></svg>';
 
 export function createGallery(courses,onEquip,sound){
-  const dialog=$('collection'),gallery=$('kiteGallery');
+  const gallery=$('kiteGallery');
+  // Walk the visible rows even where new designs interrupt the old save IDs.
+  const order=courses.flatMap(course=>courseKites(course).map(k=>k.id));
   const cards=[];
-  let active,collection;
+  let active,collection,visit;
 
   function select(id){
     cards[active-1]?.setAttribute('tabindex','-1');
@@ -24,8 +26,8 @@ export function createGallery(courses,onEquip,sound){
   function move(x,y){
     // Wide screens fit two courses on each row, phones fit one.
     const columns=cards[0].offsetTop===cards[3].offsetTop?6:3;
-    const next=active+x+columns*y;
-    if(cards[next-1]){
+    const next=order[order.indexOf(active)+x+columns*y];
+    if(next){
       focus(next);
       sound('click');
     }
@@ -79,46 +81,29 @@ export function createGallery(courses,onEquip,sound){
       if(owned)card.setAttribute('aria-pressed','false');
       card.onfocus=()=>select(id);
       card.onclick=()=>equip(id);
-      cards.push(card);
+      cards[id-1]=card;
       section.append(card);
     }
     gallery.append(section);
   }
-  function open(stage,data,unlocked,prefs){
-    collection=data;
+  function show(session){
+    // Keep the cursor when comparing kites and gear during the same visit.
+    if(visit===session)return focus(active);
+    visit=session;
+    const {stage,unlocked,prefs,fromResults}=session;
+    collection=session.collection;
     const total=collection.collected.size;
     $('collectionTotal').textContent=total+' / '+kiteCount;
-    $('collectionProgress').querySelector('span').style.width=100*total/kiteCount+'%';
+    $('collectionProgress').querySelector('div span').style.width=100*total/kiteCount+'%';
     $('collectionTip').textContent=total===kiteCount?'The Kite Festival is in full swing!':
-      'Catch all 60 to start the Kite Festival.';
+      'Catch all '+kiteCount+' to start the Kite Festival.';
     gallery.replaceChildren();
     cards.length=0;
     for(const course of courses)addCourse(course,unlocked,prefs);
     updateEquipped();
-    const here=islandKites(stage.id);
-    select(here.includes(data.equipped)?data.equipped:here.find(id=>data.collected.has(id))??here[0]);
-    dialog.showModal();
+    const here=fromResults?courseKites(stage).map(k=>k.id):islandKites(stage.id);
     gallery.scrollTop=0;
-    focus(active);
-    sound('open');
+    focus(here.includes(collection.equipped)?collection.equipped:here.find(id=>collection.collected.has(id))??here[0]);
   }
-  function close(){
-    dialog.close();
-    sound('click');
-  }
-  $('closeCollection').onclick=close;
-  dialog.oncancel=e=>{e.preventDefault();close();};
-  function keydown(e){
-    const k=e.code;
-    if(k==='Tab')return;
-    e.preventDefault();
-    if(k==='ArrowUp'||k==='ArrowDown')move(0,k==='ArrowUp'?-1:1);
-    else if(k==='ArrowLeft'||k==='ArrowRight')move(k==='ArrowLeft'?-1:1,0);
-    else if(k==='Home'||k==='End')focus(k==='Home'?1:kiteCount);
-    else if(!e.repeat){
-      if(k==='KeyK'||k==='Escape')close();
-      else if(k==='Enter'||k==='Space')document.activeElement.click();
-    }
-  }
-  return {open,close,move,keydown,confirm:()=>equip(active)};
+  return {show,move,focusIndex:index=>focus(order.at(index)),confirm:()=>equip(active)};
 }

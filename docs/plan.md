@@ -154,38 +154,20 @@ Pip's birthday run crosses 1411.43798828125 units of sponge and chocolate above 
 | 1316 | Run across two strips, then bounce into a balloon. |
 | 1411.43798828125 | Dash over the last split. Hold right over the strip to pop five balloons and ring the bell. |
 
-## Stage 9 · Moonlit Manor
+## Stages 9–16 · Two acts per island
 
-Cross 1764.2974853515625 units of slate and timber under a harvest moon. The 18 flags mark safe rooftops. Pip can collect 780 coins and three kites while avoiding 63 falling pumpkins. Blue ghosts lift Pip, restore a jump and recharge the dash. The route has 31 ghosts and 12 gold springs.
-
-| Stretch | Route |
-| --- | --- |
-| Start to flag 3 | Catch the first ghost, run onto the spring and climb the tower with double jumps. Jump again after two ghosts for the first kite. |
-| Flags 3 to 8 | Double jump and dash on the descent to clear a broken bridge. Use a spring to reach a high parapet. Dash over both courtyards. |
-| Flags 8 to 12 | Jump near the crest of the spring arc for the second kite. Follow the ghosts above the eaves. |
-| Flags 12 to 16 | Cross the battlements, then jump after the fourth ghost to reach the third kite. |
-| Flag 16 to the bell | Clear two long gaps, climb the gallery and run across the last spring to ride five ghosts. Jump from the last wooden ledge. |
-
-## Stage 10 · Starbound Station
-
-The 2205.371856689453-unit course crosses lunar rock and alloy platforms. Gather 975 coins and three kites. The 23 flags save progress between 77 saucer strikes. The route mixes 25 cyan speed strips, 11 springs and 40 pink star lifts. The sky turns red as the station approaches sunrise.
-
-| Stretch | Route |
-| --- | --- |
-| Start to flag 4 | Run over the cyan strip at deck height. Jump from the moon rock into the first star. Take a second jump above the spring after flag 3 for the first kite. |
-| Flags 4 to 9 | Stay grounded to boost into the stars. Run across all three strips after flag 8. |
-| Flags 9 to 14 | Dash across the two wide gaps, ride three stars and jump for the second kite. |
-| Flags 14 to 19 | Cross four stars from a double boost. Link two pairs of strips, then spring into a five-star ascent. |
-| Flag 19 to the bell | Jump from the fourth star for the last kite. After flag 22 keep running across both speed strips to ride six stars. One final boost and a lone star lead to the bell. |
-
-## Stages 11–16 · The six later islands
-
-Each leg spans 94 units. Flags divide the legs, with a bell at the end of the last one. Stages 13–16 have two acts each. Flags, coins and the three optional kites start fresh in each act. The main route follows the gold coin trail through every lift. An airborne lift restores the second jump and dash. A ground spring gives Pip height for a jump at the top of the bounce or a horizontal dash across a wide opening.
+Each act has its own bell, checkpoints, coins and three optional kites. Flags mark each 94-unit leg. The last legs of Moonlit Manor and Starbound Station are shorter. Follow the gold coins through the lifts to recharge Pip’s jump and dash. A gold spring gives Pip height for another jump or a dash at the top of the bounce.
 
 | Course | Distance | Flags | Coins | Springs | Lifts | Boosts | Falling objects |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Windmill Ridge | 2,444 | 25 | 1,100 | 20 | 59 | 8 | 87 |
-| Lantern Market | 2,632 | 27 | 1,175 | 10 | 39 | 41 | 92 |
+| Moonlit Manor · Act 1 | 846 | 8 | 380 | 6 | 10 | 0 | 31 |
+| Moonlit Manor · Act 2 | 918.3 | 9 | 400 | 6 | 21 | 0 | 31 |
+| Starbound Station · Act 1 | 1,128 | 11 | 506 | 6 | 15 | 10 | 40 |
+| Starbound Station · Act 2 | 1,077.37 | 11 | 469 | 5 | 25 | 15 | 36 |
+| Windmill Ridge · Act 1 | 1,222 | 12 | 555 | 10 | 24 | 5 | 45 |
+| Windmill Ridge · Act 2 | 1,222 | 12 | 545 | 10 | 35 | 3 | 42 |
+| Lantern Market · Act 1 | 1,316 | 13 | 590 | 6 | 17 | 20 | 47 |
+| Lantern Market · Act 2 | 1,316 | 13 | 585 | 4 | 22 | 21 | 44 |
 | Coral Cathedral · Act 1 | 1,410 | 14 | 636 | 11 | 29 | 2 | 55 |
 | Coral Cathedral · Act 2 | 1,410 | 14 | 614 | 9 | 46 | 4 | 48 |
 | Clockwork Spire · Act 1 | 1,504 | 15 | 681 | 11 | 10 | 6 | 55 |
@@ -195,21 +177,33 @@ Each leg spans 94 units. Flags divide the legs, with a bell at the end of the la
 | Little-Big Picnic · Act 1 | 1,692 | 17 | 750 | 9 | 40 | 11 | 68 |
 | Little-Big Picnic · Act 2 | 1,504 | 15 | 675 | 15 | 40 | 13 | 58 |
 
+## Stage 9 · Moonlit Manor
+
+Cross slate roofs and timber bridges under the harvest moon. The blue ghosts lift Pip above the battlements. Watch for pumpkin targets on the landings.
+
+- **Act 1** starts with a tower climb. After flag 2, ride two ghosts and jump from the second for the first kite. Jump at the top of the spring bounce after flags 5 and 8 for the other two.
+- **Act 2** puts the first kite over a broken bridge after flag 2. Double jump for it, then dash as you descend. Jump from the fourth ghost after flag 6 and from the spring after flag 8. After flag 9, hold right through five ghosts and jump from the last wooden ledge to the bell.
+
+## Stage 10 · Starbound Station
+
+Dodge diving saucers over lunar rock and alloy platforms. Run over the cyan arrows at deck height and catch the pink stars above the craters. The sky turns red as the station approaches sunrise.
+
+- **Act 1** sends Pip to the first kite with a jump at the top of the spring bounce after flag 3. After flag 7, ride three stars and double jump from the ledge. After flag 11, jump from the third star for the Saturn kite.
+- **Act 2** starts with a pair of speed strips. Jump at the top of the spring bounce after flag 3 and from the fourth star after flag 7. After flag 9, double jump for the last kite and dash on the descent. Two strips carry Pip into six stars after flag 10. One more boost and a lone star lead to the bell.
+
 ## Stage 11 · Windmill Ridge
 
 Follow the line of flowers above the fields as the windmill sails turn. Pip alternates between turf and plank bridges. The first flower carries him toward a spring and a long double jump down the other side of the ridge.
 
-- After flag 4, jump from the third flower to reach the first kite.
-- After flag 8, run onto the spring and dash at the top of the bounce. The next flower carries Pip back down. For the second kite after flag 12, jump at the top of the bounce instead.
-- After flag 21, ride four flowers and jump for the last kite. Past flag 25, take the spring into six flowers and make two short jumps to the bell.
+- **Act 1** takes Pip through three flowers after flag 4. Jump from the third for the first kite. After flag 8, dash at the top of the first spring bounce, then double jump from the ledge beyond the second spring. After flag 12, jump at the top of the bounce for the last kite.
+- **Act 2** sends Pip through four flowers after flag 3. Double jump from the next ledge. After flag 8, jump straight from the fourth flower. After flag 11, take the spring into a pair of flowers and jump from the high ledge into a single flower for the last kite. Beyond flag 12, ride six flowers and make two short jumps to the bell.
 
 ## Stage 12 · Lantern Market
 
 The canal route trades height for speed. Run over cyan arrows at tile level to cross a gap. Jumping too early bypasses the boost. Listen for paper rustling overhead as Pip moves from roof tiles to cedar boards.
 
-- After flag 4, run over the strip to a spring and jump again for the first kite. Keep right through the three strips in the next leg.
-- After flag 13, take the second strip into a pair of red lanterns. Jump from the second lantern for the middle kite.
-- After flag 21, use the third lantern to reach the last kite. Two strips launch Pip into a final parade of five lanterns after flag 27. Jump once more to reach the bell.
+- **Act 1** uses a speed strip to reach the spring after flag 4. Jump at the top for the first kite. After flag 8, ride two lanterns and double jump from the roof. After flag 13, run over both strips and jump from the second lantern for the last kite.
+- **Act 2** puts the first kite beyond the highest roof after flag 4. Double jump for it, then dash on the way down. Jump from the third lantern after flag 7. After flag 11, ride the strip into a single lantern for the last kite. Beyond flag 13, two strips launch Pip into five lanterns. Jump once more to reach the bell.
 
 ## Stage 13 · Coral Cathedral
 
@@ -249,9 +243,9 @@ Coins give 100 points each and kites give 2,500. When Pip rings the bell, add a 
 
 The world map connects 16 islands across three pages covering Stages 1–6, 7–12 and 13–16. Each page has its own zigzag route in landscape and portrait. The stage ranges under the logo select the first island of each unlocked page. Page Up and Page Down or the controller shoulder buttons move between pages. Moving one island at a time also crosses page boundaries.
 
-One storm blankets unexplored water. Numbered locks mark hidden islands. Clouds part around each new island and its approach. After the player clears Stage 6 or 12 and returns to the map, the remaining clouds sweep away. The camera holds on the clear page for a moment before the next island's music starts and Pip hops across the boundary. Clearing Little-Big Picnic Act 2 removes the last page's storm. The player can start the stage or choose another island during the crossing. A replay that unlocks nothing leaves Pip on the completed island. Lightning occasionally arcs between clouds or strikes the surface below. Reduced motion clears the clouds and moves Pip and the camera instantly, stops cloud drift and disables lightning.
+One storm blankets unexplored water. Numbered locks mark hidden islands. Clouds part around each new island and its approach. After the player clears Stage 6 or Stage 12 Act 2 and returns to the map, the remaining clouds sweep away. The camera holds on the clear page for a moment before the next island's music starts and Pip hops across the boundary. Clearing Little-Big Picnic Act 2 removes the last page's storm. The player can start the stage or choose another island during the crossing. A replay that unlocks nothing leaves Pip on the completed island. Lightning occasionally arcs between clouds or strikes the surface below. Reduced motion clears the clouds and moves Pip and the camera instantly, stops cloud drift and disables lightning.
 
-Only Bellwind Bay is open on a fresh save. From Stage 13 onward, entering an island starts Act 1 until the player clears it. The results screen offers a direct route into Act 2. On subsequent visits, an act menu shows completion marks and the selected difficulty's records. It highlights Act 2 until both acts are complete, then Act 1. Replay and restart keep the current act. Clearing both acts opens the next island. A legacy full clear of Stages 13–15 counts for both acts on that island. Legacy Picnic records apply to Act 1. All difficulties share unlocks.
+Only Bellwind Bay is open on a fresh save. From Stage 9 onward, entering an island starts Act 1 until the player clears it. The results screen offers a direct route into Act 2. On subsequent visits, an act menu shows completion marks and the selected difficulty's records. It highlights Act 2 until both acts are complete, then Act 1. Replay and restart keep the current act. Clearing both acts opens the next island. For Stages 9–15, a full clear from before the split counts for both acts on that island. The original times and scores stay separate from each act’s records. Legacy Picnic records apply to Act 1. All difficulties share unlocks.
 
 Continue directly from one bell to the next or replay any unlocked stage from the map. Use the arrow keys and Space, click or tap an island, or select a course with the controller and press A. The number keys 1–9 start those stages, 0 starts Starbound Station, and Shift+1 through Shift+6 start Stages 11–16. Shortcuts, stage links and stage-specific offline files follow the same unlock rules.
 
@@ -259,11 +253,11 @@ The **Debug** menu at the bottom left of the map offers **Unlock all** to open e
 
 ## Kite collection and festival
 
-Each of the 20 courses has three individually illustrated kites, numbered in route order. Each pickup goes straight into the browser save. Restarting or leaving a course preserves discoveries. All difficulties share one collection. Repeat catches count toward the current run's three kites and earn full points. A saved time or score alone cannot identify a design.
+Each of the 24 courses has three individually illustrated kites. The wardrobe lists them in route order. The original 60 designs keep their save IDs so existing collections and equipment carry over. Each pickup goes straight into the browser save. Restarting or leaving a course preserves discoveries. All difficulties share one collection. Repeat catches count toward the current run's three kites and earn full points. A saved time or score alone cannot identify a design.
 
-Open the collection from the world map. Cleared courses reveal checkpoint clues for missing designs. Equip any collected kite to fly from Pip's paw on the map and during play. It has no effect on movement, collisions or scoring.
+Open **Wardrobe** on the world map or results screen and select **Kites**. Press **K** or gamepad **X** on either screen to go straight to that tab. Cleared courses reveal checkpoint clues for missing designs. Equip any collected kite to fly from Pip's paw on the map and during play. It has no effect on movement, collisions or scoring.
 
-Each island flies its own catches, with room for both acts on the final four islands. At 60 distinct designs, the Kite Festival brings a sunset sea, pennants, confetti and fireworks to every map page. The festival follows the collection independently of stage records and the storm. Reduced motion keeps the display still.
+Each island flies its own catches, with room for both acts on the final eight islands. At 72 distinct designs, the Kite Festival brings a sunset sea, pennants, confetti and fireworks to every map page. The festival follows the collection independently of stage records and the storm. Reduced motion keeps the display still.
 
 ## Difficulty and speed
 

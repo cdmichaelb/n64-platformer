@@ -1,10 +1,10 @@
 // Verify persistent discoveries before the bell, through the actual pickup
-// event and menu handlers. The full 20-course traversal is in progression.js.
+// event and menu handlers. The full 24-course traversal is in progression.js.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
-import {openMap,resetAll,unlockAll} from './map-controls.js';
+import {checkAccess,openMap,resetAll,unlockAll} from './map-controls.js';
 
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 try{
@@ -41,6 +41,18 @@ try{
     };
   });
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')));
+  const flying=()=>page.evaluate(()=>{
+    const kites=[];
+    world.traverseVisible(o=>{
+      if(o.name.startsWith('Sky kite '))kites.push([o.name,...o.position.toArray(),o.rotation.z]);
+    });
+    return kites;
+  });
+  const toggleFestival=async name=>{
+    await page.click('#debugToggle');
+    await page.getByRole('button',{name,exact:true}).click();
+    assert.equal(await page.isVisible('#debugPanel'),false);
+  };
   const active=()=>page.evaluate(()=>document.activeElement.dataset.kite);
   const pad=key=>page.evaluate(async key=>{
     window.pad=[key];
@@ -61,25 +73,45 @@ try{
   };
   await page.goto(pathToFileURL('output/Kitewake.html').href,{timeout:90000});
   await openMap(page);
-  assert.equal(await page.textContent('#collectionCount'),'0 / 60');
+  assert.equal(await page.textContent('#collectionCount'),'0 / 72');
   await catchFirst();
   assert.deepEqual((await saved()).collectedKites,[1]);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>qa.run.kites===0);
   await page.waitForFunction(()=>qa.run.kites===1);
   await leave();
+  const beforeTest=await saved();
+  await toggleFestival('Test Kite Festival');
+  assert.equal(await page.textContent('#mapRibbon'),'KITE FESTIVAL');
+  assert.equal((await flying()).length,6);
+  await checkAccess(page,2);
+  assert.equal(await page.textContent('#collectionCount'),'1 / 72');
+  assert.equal(await page.getAttribute('#start','data-kites'),'1');
+  assert.deepEqual(await saved(),beforeTest);
+  await toggleFestival('End Festival Test');
+  assert.equal(await page.textContent('#mapRibbon'),'WORLD MAP');
+  assert.equal((await flying()).length,1);
+  assert.deepEqual(await saved(),beforeTest);
   assert.equal(await page.getAttribute('#start','data-kites'),'1');
   assert.equal(await page.getAttribute('#start2','data-kites'),'');
   await page.keyboard.press('k');
-  assert.equal(await page.textContent('#collectionTotal'),'1 / 60');
-  assert.equal(await page.locator('#kiteGallery section').count(),20);
-  assert.equal(await page.locator('#kiteGallery [aria-disabled=true]').count(),59);
+  assert.ok(await page.isVisible('#wardrobe #kiteGallery'));
+  assert.equal(await page.getAttribute('[data-slot="kite"]','aria-pressed'),'true');
+  assert.equal(await page.isVisible('#fittingRoom'),false);
+  assert.equal(await page.textContent('#collectionTotal'),'1 / 72');
+  assert.equal(await page.locator('#kiteGallery section').count(),24);
+  assert.equal(await page.locator('#kiteGallery [aria-disabled=true]').count(),71);
   assert.equal(await page.textContent('[data-kite="2"] small'),'After flag 2');
   assert.equal(await page.textContent('[data-kite="4"] small'),'Locked');
   assert.equal(await page.locator('#kiteGallery canvas').evaluateAll(items=>
-    new Set(items.map(c=>c.toDataURL())).size),60);
+    new Set(items.map(c=>c.toDataURL())).size),72);
   await page.keyboard.press('ArrowRight');
   assert.equal(await active(),'2');
+  await page.keyboard.press('PageDown');
+  assert.equal(await page.getAttribute('[data-slot="scarf"]','aria-pressed'),'true');
+  assert.equal(await page.isVisible('#kiteGallery'),false);
+  await page.keyboard.press('PageUp');
+  assert.equal(await active(),'2','Returning to the gallery keeps the selected card');
   await page.keyboard.press('Enter');
   await page.keyboard.press('h');
   await page.keyboard.press('2');
@@ -92,41 +124,39 @@ try{
   await page.keyboard.press('Escape');
   await page.reload({timeout:90000});
   await openMap(page);
-  assert.equal(await page.textContent('#collectionCount'),'1 / 60');
+  assert.equal(await page.textContent('#collectionCount'),'1 / 72');
   assert.ok(await page.evaluate(()=>world.getObjectByName('Equipped kite').parent.visible));
+  await toggleFestival('Test Kite Festival');
   await page.click('#hard');
   await catchFirst();
   assert.equal(await page.evaluate(()=>qa.run.equippedKite),1);
   assert.deepEqual((await saved()).collectedKites,[1]);
   await leave();
+  assert.equal(await page.textContent('#mapRibbon'),'WORLD MAP');
   await unlockAll(page);
-  assert.equal(await page.textContent('#collectionCount'),'1 / 60');
+  assert.equal(await page.textContent('#collectionCount'),'1 / 72');
 
   // One more catch should start the festival even if it's from the Bay.
   await page.evaluate(()=>{
     const prefs=JSON.parse(localStorage.getItem('kitewake.1'));
-    prefs.collectedKites=Array.from({length:59},(_,i)=>i+2);
+    prefs.collectedKites=Array.from({length:71},(_,i)=>i+2);
     prefs.equippedKite=60;
     localStorage.setItem('kitewake.1',JSON.stringify(prefs));
   });
   await page.reload({timeout:90000});
   await openMap(page);
   assert.equal(await page.textContent('#mapRibbon'),'WORLD MAP');
-  assert.equal(await page.textContent('#collectionCount'),'59 / 60');
+  assert.equal(await page.textContent('#collectionCount'),'71 / 72');
   await catchFirst();
   await leave();
   assert.equal(await page.textContent('#mapRibbon'),'KITE FESTIVAL');
-  assert.equal(await page.textContent('#collectionCount'),'60 / 60');
+  assert.equal(await page.textContent('#collectionCount'),'72 / 72');
+  await page.click('#debugToggle');
+  assert.ok(await page.isDisabled('#testKiteFestival'));
+  await page.click('#debugToggle');
   assert.equal((await saved()).best,30);
-  for(const [i,count] of [18,18,24].entries()){
+  for(const [i,count] of [18,30,24].entries()){
     await page.click('#mapPage'+(i+1));
-    const flying=()=>page.evaluate(()=>{
-      const kites=[];
-      world.traverseVisible(o=>{
-        if(o.name.startsWith('Sky kite '))kites.push([o.name,...o.position.toArray(),o.rotation.z]);
-      });
-      return kites;
-    });
     const kites=await flying();
     assert.equal(kites.length,count);
     await page.evaluate(()=>new Promise(requestAnimationFrame));
@@ -134,15 +164,35 @@ try{
   }
   await pad(2);
   assert.equal(await active(),'37');
+  // New IDs are interleaved with the original sails. Walk in screen order.
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await active(),'72');
+  await page.keyboard.press('Enter');
+  assert.equal((await saved()).equippedKite,72);
+  assert.equal(await page.getAttribute('[data-kite="72"]','aria-pressed'),'true');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await active(),'36');
+  await page.keyboard.press('End');
+  assert.equal(await active(),'60');
+  await page.keyboard.press('Home');
+  assert.equal(await active(),'1');
+  await page.focus('[data-kite="37"]');
   await pad(13);
   assert.equal(await active(),'43');
   await pad(0);
   assert.equal((await saved()).equippedKite,43);
+  await pad(5);
+  assert.ok(await page.isVisible('#fittingRoom'));
+  await pad(4);
+  assert.equal(await active(),'43');
+  assert.equal(await page.getAttribute('[data-kite="43"]','aria-pressed'),'true');
+  assert.equal(await page.getAttribute('body','data-stage'),'13','Bumpers must not turn map pages');
   await pad(1);
-  assert.equal(await page.isVisible('#collection'),false);
+  assert.equal(await page.isVisible('#wardrobe'),false);
   for(const [width,height] of [[320,568],[568,320],[390,844]]){
     await page.setViewportSize({width,height});
-    await page.tap('#openCollection');
+    await page.tap('#openWardrobe');
+    await page.tap('[data-slot="kite"]');
     await page.tap('[data-kite="60"]');
     assert.equal(await page.getAttribute('[data-kite="60"]','aria-pressed'),'true');
     assert.ok(await page.evaluate(()=>{
@@ -153,7 +203,7 @@ try{
     await page.tap('#putAway');
     assert.equal((await saved()).equippedKite,undefined);
     await page.tap('[data-kite="43"]');
-    await page.tap('#closeCollection');
+    await page.tap('#closeWardrobe');
   }
   await resetAll(page);
   const clean=await saved();
@@ -162,7 +212,12 @@ try{
   assert.equal(clean.difficulty,'hard');
   assert.equal(await page.textContent('#mapRibbon'),'WORLD MAP');
   assert.equal(await page.locator('#choice button[data-kites=""]').count(),16);
-  assert.equal(await page.textContent('#collectionCount'),'0 / 60');
+  assert.equal(await page.textContent('#collectionCount'),'0 / 72');
+  await page.keyboard.press('k');
+  assert.equal(await page.textContent('#collectionTotal'),'0 / 72');
+  assert.equal(await page.locator('#kiteGallery [aria-disabled=true]').count(),72);
+  await page.keyboard.press('k');
+  assert.equal(await page.isVisible('#wardrobe'),false);
   assert.deepEqual(errors,[]);
   console.log('Kite artwork, saves, equipment, map, festival and reset passed');
 }finally{await browser.close();}

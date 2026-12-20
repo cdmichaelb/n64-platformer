@@ -254,7 +254,40 @@ function signTexture(name,index) {
   return map;
 }
 
-function checkpoint(scene,x,y,index,materials) {
+// Reuse the lit sign texture on the rain-slick roof. Break the inverted
+// lettering into rippling bands and let the dark background disappear.
+function reflection(sign) {
+  const mirror=new T.Mesh(sign.geometry,new T.ShaderMaterial({
+    uniforms:{poster:{value:sign.material.map},tint:{value:sign.material.color},clock:{value:0}},
+    transparent:true,depthWrite:false,
+    vertexShader:`
+      varying vec2 panel;
+      void main(){
+        panel=vec2(uv.x,1.-uv.y);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 panel;
+      uniform sampler2D poster;
+      uniform vec3 tint;
+      uniform float clock;
+      void main(){
+        float ripple=panel.y*28.+clock*3.1;
+        vec2 p=panel+vec2(.019*sin(ripple),.033*cos(panel.x*41.+clock*2.8));
+        float ink=texture2D(poster,p).r;
+        float alpha=ink*(.32+.18*cos(ripple*1.8))*(1.-smoothstep(.76,1.,panel.y));
+        gl_FragColor=vec4(tint,alpha);
+        #include <colorspace_fragment>
+      }`
+  }));
+  mirror.rotation.x=-Math.PI/2;
+  mirror.position.set(0,.016,1.63);
+  mirror.scale.y=1.95;
+  sign.parent.add(mirror);
+  return mirror;
+}
+
+function checkpoint(scene,x,y,index,materials,sheltered) {
   const station=new T.Group();
   scene.add(station);
   station.position.set(x,y,-1.63);
@@ -280,7 +313,7 @@ function checkpoint(scene,x,y,index,materials) {
   check.quad(white,[-.11,-.38,0],[-.122,-.115,0],[.38,.4,0],[.5,.278,0]);
   const tick=check.build(station,materials.light);
   tick.position.y=4.7;
-  let activated;
+  let activated,mirror;
   return (t,run)=>{
     // Keep the starting district readable behind Pip on narrow screens.
     if(!index) {
@@ -293,6 +326,13 @@ function checkpoint(scene,x,y,index,materials) {
     const tint=!index?0xff94cc:saved?0x63ffd5:0xffc35b;
     sign.material.color.setHex(tint);
     strip.material.color.setHex(tint);
+    if(run.weather && !sheltered){
+      mirror??=reflection(sign);
+      mirror.visible=true;
+      mirror.position.x=sign.position.x;
+      mirror.scale.x=sign.scale.x;
+      mirror.material.uniforms.clock.value=t;
+    }else if(mirror)mirror.visible=false;
     sign.position.y=3.52+Math.sin(t*2.3)*.068;
     tick.visible=saved;
     activated=saved && t ? activated??t : undefined;
@@ -373,7 +413,7 @@ export function createCircuit(scene,stage) {
     ...stage.springs.map(x=>launcher(scene,x,top(x),materials)),
     ...stage.boosts.map(x=>accelerator(scene,x,top(x),materials)),
     ...stage.spores.map(spore=>lift(scene,spore,materials)),
-    ...[-3.6,...stage.flags].map((x,i)=>checkpoint(scene,x,top(x),i,materials)),
+    ...[-3.6,...stage.flags].map((x,i)=>checkpoint(scene,x,top(x),i,materials,stage.caveAmount(x))),
     finish(scene,stage.finish,top(stage.finish),materials),
   ];
   return (t,run,reduced)=>{

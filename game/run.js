@@ -2,6 +2,7 @@ import {bay, clamp01} from './stage.js';
 import {updateProjectile} from './hazards.js';
 import {nearby} from './nearby.js';
 import {difficulties} from './difficulty.js';
+import {canRest} from './idle.js';
 
 export const TICKS_PER_SECOND=120;
 const step=1/TICKS_PER_SECOND;
@@ -31,6 +32,7 @@ export class Run {
     this.taken = new Set();
     this.guideCoins = new Set();
     this.raceClock = 0;
+    this.idleSeconds=0;
     this.clock = this.rings = this.kites = this.checkpoint = this.falls = this.hits = this.wait = 0;
   }
   // Convert timed simulation steps back to real playing seconds.
@@ -67,6 +69,8 @@ export class Run {
     // starts the race, so holding the menu's confirm button doesn't count.
     if (this.raceClock>0 || input.axis || input.jump || input.dash) this.raceClock+=dt;
     this.move(dt,input);
+    this.idleSeconds=canRest(this,input)?this.idleSeconds+dt/this.speed:0;
+    this.radio?.tick(this);
     // Observe the completed step, including hits and the exact return tick.
     if(this.raceClock)this.onStep?.(this);
   }

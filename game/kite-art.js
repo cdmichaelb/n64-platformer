@@ -1,5 +1,5 @@
-// The catalogue follows the route, three kites per course. Keep the IDs
-// independent of names and artwork so retouching a sail never affects saves.
+// Append new sails here. Existing saves identify designs by their position
+// in this catalogue. The gallery gets its route order from collection.js.
 const ink='#192344', cream='#fff9db', gold='#ffcc21', red='#ff3945', blue='#1686eb';
 const mint='#56f3ce',leaf='#75db3c',orange='#ff8216',pink='#ff6cac',aqua='#43e6ff';
 const diamond='M0 -90 L101 -11 0 90 -101 -11Z';
@@ -85,6 +85,22 @@ export const kiteDesigns=[
   ['Oak Acorn',diamond,'#1a8871','#afdf42'],
   ['Firefly',hex,'#392370','#4279d5'],
   ['Pip',diamond,'#e4254d','#ffcc21'],
+  // Moonlit Manor
+  ['Crooked Spire',shield,'#6344ba','#ff925c'],
+  ['Candlelight',diamond,'#372678','#c54294'],
+  ['Silk Spinner',wing,'#5d398c','#47d2bd'],
+  // Starbound Station
+  ['Satellite',wing,'#192d80','#e85cc1'],
+  ['Moon Rock',hex,'#49208e','#4a8dff'],
+  ['Spacewalk',shield,'#0d669e','#22d7e2'],
+  // Windmill Ridge
+  ['Red Tulip',diamond,'#0aa293','#a4e82c'],
+  ['Ladybug',hex,'#6db825','#fff070'],
+  ['Tailwind',delta,'#258ddd','#6df1ec'],
+  // Lantern Market
+  ['Sakura',shield,'#583d9d','#099b97'],
+  ['Paper Fan',diamond,'#be2351','#ff9a38'],
+  ['Red Gate',hex,'#245787','#2ce2c2'],
 ].map(([name,shape,cloth,trim],i)=>({id:i+1,name,shape,cloth,trim}));
 
 const canvases=new Map();
@@ -596,6 +612,100 @@ function illustrate(ctx,{id,shape,cloth,trim}){
         paint('M22 -21 L29 -31 29 -16Z',ink,0);
       });
       oval(0,19,7,5,ink);
+      break;
+    case 61:
+      paint('M-31 35 L-37 -2 -19 -7 -22 -18 13 -22 17 4 34 -5 32 35Z',ink);
+      paint('M-32 -13 Q-11 -32 -17 -54 L23 -19Z','#b47bff');
+      oval(-3,-2,13,13,gold,4);
+      line('M-3 -10 V-2 L3 1',ink,4);
+      line('M-21 15 V24 M-3 19 V26 M21 12 V23',gold,7);
+      break;
+    case 62:
+      paint('M-18 -6 H18 V36 H-18Z',gold);
+      paint('M-19 -8 H19 V4 Q12 16 7 6 V16 Q1 26 -6 16 V6 Q-18 13 -19 3Z',cream,4);
+      paint('M-35 32 H35 Q29 49 0 49 Q-29 49 -35 32Z',orange);
+      paint('M0 -9 C-28 -14 0 -41 -2 -55 C11 -44 29 -18 0 -9Z',orange);
+      oval(0,-21,7,9,cream);
+      break;
+    case 63:
+      line('M0 -49 V-19',cream,4);
+      pair(()=>line('M16 -8 L37 -21 39 -31 M20 -3 L48 -11 56 0 M19 7 L44 10 45 22 M15 17 L31 28 27 39',ink,7));
+      oval(0,1,28,28,ink);
+      pair(()=>{
+        oval(11,0,9,11,cream);
+        oval(9,3,5,6,ink);
+      });
+      line('M-5 17 Q0 21 5 17',pink,4);
+      break;
+    case 64:
+      ctx.rotate(-.19);
+      line('M-42 0 H42 M0 -11 V-34',ink,8);
+      pair(()=>{
+        paint('M23 -17 H60 V17 H23Z',blue);
+        line('M26 0 H57 M41 -14 V14',aqua,4);
+      });
+      paint('M-15 -17 H15 V17 H-15Z',gold);
+      paint('M-22 17 Q0 49 22 17Z',cream);
+      oval(0,-34,7,7,red,4);
+      break;
+    case 65:
+      oval(-4,3,40,40,cream,6);
+      oval(-19,-9,12,11,'#a197df',4);
+      oval(10,16,10,9,'#a197df',4);
+      oval(-18,18,5,5,'#a197df');
+      ctx.translate(30,-28);
+      star(4,23,8,gold,4);
+      break;
+    case 66:
+      line('M-24 39 H24',ink,15);
+      line('M-24 39 H24',orange,6);
+      oval(0,-2,40,41,cream,5);
+      pair(()=>paint('M36 -11 H47 V13 H36Z',gold,4));
+      oval(0,2,30,24,ink);
+      line('M-19 1 Q-16 -10 -5 -11',aqua,6);
+      ctx.translate(13,6);
+      star(4,12,4,cream,0);
+      break;
+    case 67:
+      line('M0 -8 V46',ink,8);
+      pair(()=>paint('M0 41 Q-4 17 35 11 Q30 35 0 41Z',leaf));
+      paint('M-27 -35 L-13 -25 0 -47 13 -25 27 -35 C35 24 -35 24 -27 -35Z',red);
+      line('M-16 -14 Q-15 -7 -9 -6',cream,5);
+      break;
+    case 68:
+      ctx.rotate(.45);
+      pair(()=>line('M10 -26 L20 -43 M26 -8 L42 -18 M28 7 H45 M22 19 L36 33',ink,7));
+      oval(0,-22,21,19,ink);
+      oval(0,8,34,34,red,6);
+      line('M0 -25 V40');
+      pair(()=>{
+        oval(8,-32,4,4,cream);
+        oval(18,1,8,8,ink);
+        oval(13,23,6,6,ink);
+      });
+      break;
+    case 69:
+      ctx.translate(0,9);
+      for(const [c,w] of [[ink,16],[cream,7]])
+        line('M-30 -12 H-4 C14 -12 11 -36 -5 -33 M-50 9 H32 C60 9 53 -23 32 -14 M-21 30 H6 C23 30 20 54 3 51',c,w);
+      break;
+    case 70:
+      around(5,()=>paint('M0 2 Q-30 -22 -10 -46 L0 -38 10 -46 Q30 -22 0 2Z',pink,4));
+      around(5,()=>line('M0 -10 V-23',cream,5));
+      oval(0,0,13,13,gold,5);
+      break;
+    case 71:
+      paint('M0 40 L-52 -9 Q0 -70 52 -9Z',cream);
+      paint('M-30 11 Q0 -27 30 11 L0 40Z',red,4);
+      line('M-28 -18 L0 40 28 -18 M0 -29 V40',ink,4);
+      oval(0,38,8,8,gold,4);
+      break;
+    case 72:
+      pair(()=>paint('M22 -25 H34 L39 38 H24Z',red));
+      paint('M-46 -11 H46 V0 H-46Z',red,4);
+      paint('M-55 -38 Q0 -21 55 -38 L48 -23 Q0 -10 -48 -23Z',red,6);
+      paint('M0 -20 L10 -9 0 3 -10 -9Z',gold,4);
+      pair(()=>line('M27 30 H35',gold,5));
       break;
   }
 }

@@ -34,8 +34,9 @@ import picnicSong from '../bank/picnic.wav';
 import scurry from '../bank/scurry.wav';
 import speech from '../bank/dispatch.pcm';
 import voyage from '../bank/voyage.pcm';
+import secrets from '../bank/secrets.pcm';
 
-export {samples,speech,voyage};
+export {samples,speech,voyage,secrets};
 const music=[
   [song,lift],[hollowSong,bloom],[neonSong,turbo],[frostSong,flurry],
   [cinderSong,eruption],[desertSong,sirocco],[jungleSong,cascade],[cakeSong,sprinkles],

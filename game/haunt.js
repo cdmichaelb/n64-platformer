@@ -530,13 +530,15 @@ export function createHaunt(scene,stage){
   scene.fog=new T.Fog(0x955ab9,28,158);
   return (time,camera,reduced)=>{
     const x=camera.position.x,t=reduced?0:time;
-    const red=T.MathUtils.smoothstep(x,stage.finish*.31,stage.finish*.63);
+    // One moonrise over both crossings. Act 2 starts high above the roofs.
+    const progress=stage.act ? (stage.act-1+x/stage.finish)/2 : x/stage.finish;
+    const red=T.MathUtils.smoothstep(progress,.31,.63);
     scene.fog.color.lerpColors(dusk,harvest,red);
     uniforms.aspect.value=camera.aspect;
-    uniforms.pan.value=x;
+    uniforms.pan.value=(stage.start??0)+x;
     uniforms.clock.value=t;
     uniforms.harvest.value=red;
-    moon.set(Math.min(.384,camera.aspect*.2)*(2*x/stage.finish-1),.226+.043*sin(PI*x/stage.finish));
+    moon.set(Math.min(.384,camera.aspect*.2)*(2*progress-1),.226+.043*sin(PI*progress));
     land(camera);
     fly(t,camera,moon);
   };

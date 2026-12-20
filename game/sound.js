@@ -1,9 +1,10 @@
-import {samples,speech,voyage,decodeMusic} from './bank.js';
+import {samples,speech,voyage,secrets,decodeMusic} from './bank.js';
 import manifest from '../bank/bay.json';
 import {bay} from './stage.js';
 import {Dispatch} from './dispatch.js';
 import script from '../bank/dispatch.json';
 import voyageScript from '../bank/voyage.json';
+import secretScript from '../bank/secrets.json';
 
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 const level = {
@@ -50,11 +51,11 @@ const courseEffects={
   16:{...surface('sandwich','crust'),...surface('melon','moss'),...surface('lid','alloy'),
     spring:'boing',splash:'drift'},
 };
-// Distance at which the second stem begins to swell, and length of the swell.
+// Distance and length of the swell on single courses. Two-act islands
+// use the final stretch of each act, measured against its own bell.
 const finales=[
   [117,27],[274,52],[307,57],[405,85],[491,104],
-  [721,132],[903,170],[1128,212],[1411,265],[1764,331],
-  [1955,367],[2106,395],
+  [721,132],[903,170],[1128,212],
 ];
 const movingBeds=new Set(['magma','traffic','surf','breeze','crickets','confetti','fizz',
   'leaves','reactor','shuttle','sails','paper','bubbles','undertow','gears','steam','wings']);
@@ -149,11 +150,20 @@ export class Sound {
     return !c.muted && c.voice > 0 && c.master > 0;
   }
   comment(type, run) {
+    if(this.story){
+      if(!['win','hit','splash'].includes(type))return;
+      this.hush();
+    }
     if (this.ctx && this.canSpeak()) this.dispatch.event(type, run, this.ctx.currentTime);
   }
   hush() {
     const d = this.dispatch;
-    if (d.reply && !d.active) this.target(this.bed.gain,1,.05);
+    if ((d.reply || this.story) && !d.active) this.target(this.bed.gain,1,.05);
+    if(this.story){
+      const {onEnd}=this.story;
+      this.story=null;
+      onEnd(false);
+    }
     d.pending = d.reply = d.idleSince = d.turnFrom = null;
     if (!d.active) return;
     const {src,fade} = d.active;
@@ -165,15 +175,35 @@ export class Sound {
     this.caption('');
   }
   speak(cue, reply) {
-    const c = this.ctx, d = this.dispatch;
-    // Both dialogue banks start at offset zero, including reply groups.
+    // Each dialogue bank starts at offset zero, including reply groups.
     const later=this.stage.id>=11;
     const index=later?voyageScript:script, prefix=later?'voyage:':'voice:';
     const lines = reply ? reply.choices : index.clips[cue];
     const bag = prefix+cue+(reply?':'+reply.offset:'');
     const clip = lines[this.variant(bag, lines)];
+    const buffer=this.decode(prefix+clip.offset,later?voyage:speech,index.rate,clip.offset,clip.frames);
+    this.playLine(cue,clip,buffer,reply);
+  }
+  // Finish the current remark, then reserve the radio through the last
+  // punchline. An archive replay highlights its transcript instead of the HUD.
+  conversation(id,onEnd,highlight){
+    if(!this.canSpeak() || !this.ctx || this.story)return;
+    const d=this.dispatch;
+    d.pending=d.reply=null;
+    this.story={id,onEnd,highlight,index:0,due:this.ctx.currentTime+.18};
+  }
+  nextLine(t){
+    const story=this.story,d=this.dispatch;
+    if(d.active || t<story.due || t<d.lastEnd+.28)return;
+    const clip=secretScript.clips[story.id][story.index];
+    const buffer=this.decode('secret:'+clip.offset,secrets,secretScript.rate,clip.offset,clip.frames);
+    story.highlight?.(story.index);
+    this.playLine(story.id,clip,buffer,null,story);
+  }
+  playLine(cue,clip,buffer,reply,story){
+    const c = this.ctx, d = this.dispatch;
     const src = c.createBufferSource();
-    src.buffer = this.decode(prefix+clip.offset,later?voyage:speech,index.rate,clip.offset,clip.frames);
+    src.buffer = buffer;
     const fade = this.gain(this.voice);
     src.connect(fade);
     // Keep both voices above the spatial mix and ease down the other
@@ -182,17 +212,25 @@ export class Sound {
     const start = c.currentTime+.055;
     d.active = {src,fade,cue,text:clip.text};
     d.lastEnd = start+src.buffer.duration;
-    if (!reply) d.planReply(cue,clip);
-    else if (cue==='pip') d.planComeback(clip);
-    this.caption(this.config.captions ? clip.text : '', cue==='pip' ? 'pip' : 'dispatch');
+    if(!story){
+      if (!reply) d.planReply(cue,clip);
+      else if (cue==='pip') d.planComeback(clip);
+    }
+    const pip=story?clip.speaker==='Pip':cue==='pip';
+    this.caption(this.config.captions && !story?.highlight ? clip.text : '', pip ? 'pip' : 'dispatch');
     src.onended = () => {
       src.disconnect();
       fade.disconnect();
       if (d.active?.src !== src) return;
       d.active = null;
       this.caption('');
+      if(story){
+        if(++story.index<secretScript.clips[story.id].length)return;
+        this.story=null;
+        story.onEnd(true);
+      }
       // Avoid a sudden swell of music in the short gap between speakers.
-      this.target(this.bed.gain,1,d.reply ? .45 : .16);
+      this.target(this.bed.gain,1,d.reply || this.story ? .45 : .16);
     };
     src.start(start);
   }
@@ -512,7 +550,8 @@ export class Sound {
     if (t < (this.nextTick||0) && mode === this.mode) return;
     this.mode = mode;
     this.nextTick = t+.032;
-    if (mode!=='run' && mode!=='won') this.hush();
+    if(this.story && mode===(this.story.highlight?'map':'run'))this.nextLine(t);
+    else if (mode!=='run' && mode!=='won') this.hush();
     else if (this.canSpeak()) {
       const reply = this.dispatch.takeReply(run,t);
       const cue = reply?.cue ?? this.dispatch.next(run,t);

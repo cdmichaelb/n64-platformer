@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {foghorn} from './radio.js';
 
 
 const { abs, sin, cos, exp, PI } = Math;
@@ -307,10 +308,40 @@ function gateway(scene, stage) {
   };
 }
 
+function brassHorn(scene){
+  const horn=new THREE.Group();
+  scene.add(horn);
+  horn.name='Brass foghorn';
+  horn.rotation.set(.09,-.52,.28);
+  assemble(horn,({add,ball})=>{
+    const tube=(x,length,a,b,color)=>add(new THREE.CylinderGeometry(b,a,length,16),color,x,0,0,-PI/2);
+    ball(-.56,0,0,.23,red);
+    tube(-.29,.23,.14,.12,0xffde57);
+    tube(-.13,.14,.18,.18,sea);
+    tube(.09,.33,.11,.21,gold);
+    tube(.36,.24,.21,.43,0xffd846);
+    tube(.5,.09,.47,.47,0xfff289);
+    tube(.55,.021,.395,.395,0x964215);
+    tube(.57,.022,.26,.26,0x562339);
+    add(new THREE.TorusGeometry(.24,.055,6,14),gold,-.05,-.18,0);
+  },gloss);
+  const glint=assemble(horn,({beam})=>{
+    for(const angle of [0,PI/2])beam(0,0,0,.48,.08,.06,ivory,angle);
+  });
+  glint.position.set(.33,.54,0);
+  return (t,run,reduced)=>{
+    horn.visible=!!run.radio?.showHorn;
+    if(!horn.visible)return;
+    horn.position.set(foghorn.x,foghorn.y+(reduced?0:sin(t*2.8)*.09),0);
+    glint.scale.setScalar(reduced?.7:.61+.45*sin(t*4.8));
+  };
+}
+
 export function createProps(scene,stage) {
   const updates = [...stage.flags.map(x => checkpoint(scene,stage,x)),gateway(scene,stage)];
+  if(stage.id===1)updates.push(brassHorn(scene));
   if(stage.id>=9 || [1,6,7].includes(stage.id)) for(const x of stage.springs) updates.push(spring(scene,stage,x));
-  return (time, run) => {
-    for (const update of updates) update(time, run);
+  return (time, run, reduced) => {
+    for (const update of updates) update(time, run, reduced);
   };
 }

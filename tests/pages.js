@@ -78,19 +78,19 @@ try {
   await page.waitForFunction(()=>qa.mode==='map');
   await checkAccess(page,1);
   assert.equal(await page.evaluate(()=>qa.run.stage.id),1,'A fresh profile cannot skip ahead via ?stage=');
-  await page.click('#openCollection');
-  assert.equal(await page.textContent('#collectionTotal'),'0 / 60');
-  assert.equal(await page.locator('#kiteGallery canvas').count(),60);
-  await page.keyboard.press('Escape');
-  assert.equal(await page.isVisible('#collection'),false);
   await page.click('#openWardrobe');
   assert.equal(await page.textContent('#wardrobeCoins'),'0');
   assert.equal(await page.getAttribute('#wearPiece','aria-disabled'),'true');
+  await page.click('#wardrobeSlots [data-slot="kite"]');
+  assert.equal(await page.textContent('#collectionTotal'),'0 / 72');
+  assert.equal(await page.locator('#wardrobe #kiteGallery canvas').count(),72);
   await page.click('[data-slot="trail"]');
+  assert.equal(await page.isVisible('#kiteGallery'),false);
   await page.waitForSelector('[data-pose="dash"][aria-pressed=true]');
   await page.click('#closeWardrobe');
+  assert.equal(await page.isVisible('#wardrobe'),false);
   await unlockAll(page);
-  for(let id=1;id<=16;id++)for(const act of id<13?[0]:[1,2]){
+  for(let id=1;id<=16;id++)for(const act of id<9?[0]:[1,2]){
     if(act===2){
       // No Act 1 records in this profile. The normal island still opens Act 1.
       assert.equal(await page.getAttribute('body','data-stage'),String(id));

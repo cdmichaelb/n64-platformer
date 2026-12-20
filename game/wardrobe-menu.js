@@ -1,6 +1,7 @@
 import {slots,priceFor,wearPiece} from './wardrobe.js';
 import {pieceIcon} from './wardrobe-art.js';
 import {createPreview} from './wardrobe-preview.js';
+import {createGallery} from './kite-gallery.js';
 import {kiteDesigns} from './kite-art.js';
 
 const $=id=>document.getElementById(id);
@@ -8,18 +9,20 @@ const coin='<svg aria-hidden="true"><use href="#ring"/></svg>';
 const check='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const lock='<svg aria-hidden="true" viewBox="0 0 24 26"><path d="M6 12V8a6 6 0 1 1 12 0v4" stroke="currentColor" stroke-width="3.5" fill="none"/><rect x="2" y="10" width="20" height="15" rx="4" fill="currentColor"/></svg>';
 
-export function createWardrobe(onChange,sound){
+export function createWardrobe({courses,onChange,onEquip,sound}){
   const dialog=$('wardrobe'),tabs=$('wardrobeSlots'),rack=$('wardrobeItems'),action=$('wearPiece');
+  const gallery=createGallery(courses,onEquip,sound);
+  // The gallery shares the menu while keeping its own save keys and equipment rules.
+  const categories=[...slots,{slot:'kite',label:'Kites'}];
+  const kiteTab=slots.length;
   const poses=[...$('poses').children];
-  let category=0,index,wardrobe,collected,preview,reduced;
-  const current=()=>slots[category];
-  const wearing=()=>wardrobe.equipped[current().slot]??'original';
-  const focus=()=>rack.children[index].focus({preventScroll:true});
+  let category,lastClothing=0,index,session,preview;
+  const current=()=>categories[category];
+  const wearing=()=>session.wardrobe.equipped[current().slot]??'original';
 
   function refresh(){
+    const {wardrobe,collection:{collected}}=session;
     const {pieces}=current(),piece=pieces[index];
-    $('wardrobeCoins').textContent=wardrobe.coins.toLocaleString('en-US');
-    $('purse').setAttribute('aria-label',wardrobe.coins+' coins in wallet');
     for(const [i,item] of pieces.entries()){
       const button=rack.children[i],price=priceFor(wardrobe,collected,item);
       const status=button.querySelector('small');
@@ -46,13 +49,19 @@ export function createWardrobe(onChange,sound){
     index=i;
     const {slot,pieces}=current();
     const id=pieces[i].id;
-    preview.show({...wardrobe.equipped,[slot]:id==='original'?undefined:id},slot,reduced);
+    preview.show({...session.wardrobe.equipped,[slot]:id==='original'?undefined:id},slot,session.reduced);
     refresh();
   }
   function select(n){
     category=n;
     const {slot,pieces}=current();
     for(const button of tabs.children)button.setAttribute('aria-pressed',String(slot===button.dataset.slot));
+    $('fittingRoom').hidden=$('poseHelp').hidden=n===kiteTab;
+    $('kiteCollection').hidden=n!==kiteTab;
+    $('itemKey').textContent=n===kiteTab?'← ↑ ↓ →':'↑ ↓';
+    if(n===kiteTab)return gallery.show(session);
+    lastClothing=n;
+    preview??=createPreview($('outfitPreview'),poses);
     rack.replaceChildren();
     for(const [i,piece] of pieces.entries()){
       const button=document.createElement('button');
@@ -64,26 +73,37 @@ export function createWardrobe(onChange,sound){
     const active=pieces.findIndex(p=>p.id===wearing());
     // Show a new option first while the original is still equipped.
     tryOn(active>0?active:1);
+    rack.children[index].focus({preventScroll:true});
+  }
+  function switchCategory(delta){
+    select((category+delta+categories.length)%categories.length);
+    sound('click');
   }
   function move(dx,dy){
+    if(category===kiteTab)return gallery.move(dx,dy);
+    if(dx)return switchCategory(dx);
     const count=current().pieces.length;
-    if(dx)select((category+dx+slots.length)%slots.length);
-    else tryOn((index+dy+count)%count);
-    focus();
+    tryOn((index+dy+count)%count);
+    rack.children[index].focus({preventScroll:true});
     sound('click');
   }
   function confirm(){
+    if(category===kiteTab)return gallery.confirm();
+    const {wardrobe,collection:{collected}}=session;
     const {slot,pieces}=current(),item=pieces[index];
     const cost=priceFor(wardrobe,collected,item);
     if(!wearPiece(wardrobe,collected,slot,item.id))return;
     onChange();
+    updateCoins();
     refresh();
     sound(cost?'ring':'click');
   }
-  for(const [i,{slot,label}] of slots.entries()){
+  for(const [i,{slot,label}] of categories.entries()){
     const button=document.createElement('button');
     button.dataset.slot=slot;
     button.textContent=label;
+    button.setAttribute('aria-controls',i===kiteTab?'kiteCollection':'fittingRoom');
+    if(i===kiteTab)button.setAttribute('aria-keyshortcuts','K');
     button.onclick=()=>{select(i);sound('click');};
     tabs.append(button);
   }
@@ -91,14 +111,16 @@ export function createWardrobe(onChange,sound){
     preview.select(button.dataset.pose);
     sound('click');
   };
-  function open(data,kites,still){
-    wardrobe=data;
-    collected=kites;
-    reduced=still;
-    preview??=createPreview($('outfitPreview'),poses);
-    select(category);
+  function updateCoins(){
+    const {coins}=session.wardrobe;
+    $('wardrobeCoins').textContent=coins.toLocaleString('en-US');
+    $('purse').setAttribute('aria-label',coins+' coins in wallet');
+  }
+  function open(data,kites){
+    session=data;
+    updateCoins();
     dialog.showModal();
-    focus();
+    select(kites?kiteTab:lastClothing);
     sound('open');
   }
   function close(){
@@ -110,13 +132,15 @@ export function createWardrobe(onChange,sound){
     sound('click');
   }
   function draw(dt,device){
-    const pad=device==='pad';
+    const pad=device==='pad',kites=category===kiteTab;
     const key=pad?'A':'Enter';
-    if($('wearKey').textContent!==key){
+    const cycle=pad?'LB / RB':kites?'PgUp / PgDn':'← →';
+    if($('wearKey').textContent!==key || $('categoryKey').textContent!==cycle){
+      $('categoryKey').textContent=cycle;
       $('wearKey').textContent=key;
       $('closeKey').textContent=pad?'B':'Esc';
     }
-    preview.draw(dt);
+    if(!kites)preview.draw(dt);
   }
   action.onclick=confirm;
   $('closeWardrobe').onclick=close;
@@ -127,14 +151,18 @@ export function createWardrobe(onChange,sound){
     e.preventDefault();
     if(k==='ArrowUp'||k==='ArrowDown')move(0,k==='ArrowUp'?-1:1);
     else if(k==='ArrowLeft'||k==='ArrowRight')move(k==='ArrowLeft'?-1:1,0);
+    else if(category===kiteTab && (k==='Home'||k==='End'))gallery.focusIndex(k==='Home'?0:-1);
     else if(!e.repeat){
-      if(k==='KeyW'||k==='Escape')close();
-      else if(k==='KeyX')nextPose();
+      if(k==='KeyW'||k==='Escape'||(k==='KeyK' && category===kiteTab))close();
+      else if(k==='KeyK')tabs.children[kiteTab].click();
+      else if(k==='PageUp'||k==='PageDown')switchCategory(k==='PageUp'?-1:1);
+      else if(k==='KeyX' && category!==kiteTab)nextPose();
       else if(k==='Enter'||k==='Space'){
         if(rack.contains(document.activeElement))confirm();
         else document.activeElement.click();
       }
     }
   }
-  return {open,close,keydown,move,confirm,nextPose,draw};
+  return {open,close,keydown,move,confirm,switchCategory,draw,
+    gamepadX:()=>category===kiteTab?close():nextPose()};
 }

@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Run} from '../game/run.js';
 import {difficulties} from '../game/difficulty.js';
+import {haunt} from '../game/haunt-stage.js';
+import {orbit} from '../game/orbit-stage.js';
+import {ridge} from '../game/ridge-stage.js';
+import {lantern} from '../game/lantern-stage.js';
 import {reef} from '../game/reef-stage.js';
 import {clock} from '../game/clock-stage.js';
 import {dragon} from '../game/dragon-stage.js';
@@ -54,13 +58,16 @@ function play(stage,difficulty,options={}){
   }
 }
 
-for(const island of [reef,clock,dragon]){
-  const middle=island.finish/2;
+for(const island of [haunt,orbit,ridge,lantern,reef,clock,dragon]){
+  const midpoint=island.finish/2;
+  const middle=island.flags.reduce((a,b)=>Math.abs(a-midpoint)<Math.abs(b-midpoint)?a:b);
   const landing={...island.floorAt(middle)};
   const acts=courses.find(([stage])=>stage.id===island.id);
   test(island.name+' splits at the middle flag without changing the original course',()=>{
     const [first,second]=acts;
     assert.deepEqual(acts.map(a=>a.act),[1,2]);
+    assert.deepEqual(acts.map(a=>a.start),[0,middle]);
+    assert.deepEqual(acts.map(a=>a.finish),[middle,island.finish-middle]);
     assert.deepEqual(island.floorAt(middle),landing);
     assert.equal(first.floorAt(middle).top,landing.top);
     assert.equal(second.floorAt(0).top,landing.top);
@@ -71,17 +78,16 @@ for(const island of [reef,clock,dragon]){
     for(const stage of acts){
       assert.equal(stage.id,island.id);
       assert.equal(stage.name,island.name);
-      assert.equal(stage.finish,middle);
       assert.equal(stage.floorAt(-6),stage.spans[0]);
-      assert.equal(stage.floorAt(middle+6),stage.spans.at(-1));
-      for(const item of stage.items)assert.ok(item.x>=2 && item.x<=middle-2);
+      assert.equal(stage.floorAt(stage.finish+6),stage.spans.at(-1));
+      for(const item of stage.items)assert.ok(item.x>=2 && item.x<=stage.finish-2);
       for(const [trigger,x] of stage.strikes){
-        assert.ok(trigger>0 && trigger<x && x<middle);
+        assert.ok(trigger>0 && trigger<x && x<stage.finish);
         assert.ok(stage.floorAt(x));
       }
       let previous=0;
       for(const [a,b] of stage.hints){
-        assert.ok(previous<=a && a<b && b<middle);
+        assert.ok(previous<=a && a<b && b<stage.finish);
         previous=b;
       }
     }

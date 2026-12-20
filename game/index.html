@@ -109,6 +109,13 @@
    <path d="M13 31h18v5H13Z" fill="#087292"/><circle cx="22" cy="33.5" r="3.5" fill="#ffd433"/>
   </symbol>
   <symbol id="close" viewBox="0 0 32 32"><path d="M7 7l18 18M25 7 7 25" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+  <symbol id="receiver" viewBox="0 0 38 32" stroke-linecap="round">
+    <path d="M9 11 24 2M26 9h4" fill="none" stroke="#fff7d2" stroke-width="3"/>
+    <rect x="3" y="10" width="32" height="20" rx="4" fill="#ffca30" stroke="#fff7d2" stroke-width="2"/>
+    <circle cx="13" cy="20" r="7" fill="#112e4d"/>
+    <circle cx="13" cy="20" r="3.5" fill="#70f3ff"/>
+    <path d="M24 16h6m-6 4h6m-6 4h6" stroke="#112e4d" stroke-width="2.2"/>
+  </symbol>
   <symbol id="kite" viewBox="0 0 36 40"><path fill="#fff" stroke="white" stroke-width="3" stroke-linejoin="round" d="m3 13 15-11 15 11-15 23Z"/><path fill="#ff5439" d="m3 13 15-11 15 11-15 23Z"/><path fill="#ffcf26" d="M18 2v12l15-1ZM3 13l15 1v22Z"/></symbol>
  </defs>
 </svg>
@@ -141,6 +148,9 @@
  <div class="pill" id="watch"><span id="hardTag">Hard</span><time id="time">0:00.00</time></div>
 </div>
 <div id="tools">
+ <button id="openRadio" class="round" aria-label="Cottage radio" aria-haspopup="dialog" aria-controls="radio" aria-keyshortcuts="R" title="Cottage radio (R)">
+   <svg aria-hidden="true"><use href="#receiver"/></svg>
+ </button>
  <button id="backToTitle" title="Title screen" aria-label="Title screen" class="round">
    <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M2 14 14 3Q16 1 18 3L30 14Q32 17 28 17H26V27Q26 29 24 29H19V19H13V29H8Q6 29 6 27V17H4Q0 17 2 14"/></svg>
  </button>
@@ -185,13 +195,11 @@
  </h1>
  <nav id="mapPages" aria-label="Stage ranges"></nav>
  <div id="choice" role="group" aria-label="Islands"></div>
- <button id="openCollection" aria-haspopup="dialog" aria-controls="collection" aria-keyshortcuts="K" title="Kite collection (K)">
-   <svg aria-hidden="true" viewBox="0 0 42 52">
-     <path d="M17 33C15 42 5 37 5 48" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
-     <path d="M12 38 5 34 7 42 12 38 18 43 18 34Z" fill="#ffcb25"/>
-     <use href="#kite" x="3" width="36" height="40" transform="rotate(14 21 20)"/>
-   </svg>
-   <span>Kites</span><strong id="collectionCount"></strong><kbd id="collectionKey">K</kbd>
+ <button id="openWardrobe" aria-haspopup="dialog" aria-controls="wardrobe" aria-keyshortcuts="W K" title="Pip’s wardrobe (W) · Kites (K)">
+   <svg aria-hidden="true"><use href="#shirt"/></svg><span>Wardrobe</span>
+   <kbd id="wardrobeKey">W</kbd>
+   <strong><svg aria-hidden="true"><use href="#ring"/></svg><span id="wallet"></span></strong>
+   <strong><svg aria-hidden="true"><use href="#kite"/></svg><span id="collectionCount"></span></strong>
  </button>
  <div id="launch">
    <button class="round" id="previousStage" aria-label="Previous stage"><svg viewBox="0 0 32 32"><path d="M20 6 10 16l10 10" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
@@ -219,6 +227,9 @@
          </svg>Unlock all
        </button>
        <button id="debugAct2" hidden></button>
+       <button id="testKiteFestival">
+         <svg aria-hidden="true"><use href="#kite"/></svg><span>Test Kite Festival</span>
+       </button>
        <button id="resetAll">
          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
            <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>
@@ -227,7 +238,7 @@
      </div>
      <div id="resetPrompt" hidden>
        <h2>Reset progress?</h2>
-       <p id="resetInfo">This locks stages 2–16 and erases your kites, wallet, wardrobe, ghosts and records on every difficulty.</p>
+       <p id="resetInfo">This locks stages 2–16 and erases your kites, wallet, wardrobe, radio calls, ghosts and records on every difficulty.</p>
        <div>
          <button id="cancelReset">Cancel</button>
          <button id="confirmReset" aria-describedby="resetInfo">Reset all</button>
@@ -235,11 +246,6 @@
      </div>
    </section>
  </div>
- <button id="openWardrobe" aria-haspopup="dialog" aria-controls="wardrobe" aria-keyshortcuts="W" title="Pip’s wardrobe (W)">
-   <svg aria-hidden="true"><use href="#shirt"/></svg><span>Wardrobe</span>
-   <strong><svg aria-hidden="true"><use href="#ring"/></svg><span id="wallet"></span></strong>
-   <kbd id="wardrobeKey">W</kbd>
- </button>
  </div>
 </section>
 <div id="runNotices">
@@ -250,13 +256,7 @@
  <div id="hint"></div>
  <div id="dispatch" role="status" aria-atomic="true">
   <span class="caller">
-   <svg class="radio" aria-hidden="true" viewBox="0 0 38 32" stroke-linecap="round">
-    <path d="M9 11 24 2M26 9h4" fill="none" stroke="#fff7d2" stroke-width="3"/>
-    <rect x="3" y="10" width="32" height="20" rx="4" fill="#ffca30" stroke="#fff7d2" stroke-width="2"/>
-    <circle cx="13" cy="20" r="7" fill="#112e4d"/>
-    <circle cx="13" cy="20" r="3.5" fill="#70f3ff"/>
-    <path d="M24 16h6m-6 4h6m-6 4h6" stroke="#112e4d" stroke-width="2.2"/>
-   </svg>
+   <svg class="radio" aria-hidden="true"><use href="#receiver"/></svg>
    <svg class="fox" aria-hidden="true" viewBox="0 0 40 36">
     <path d="M5 18 3 2l12 7q5-2 10 0l12-7-2 16 4 5-11 9-8 2-8-2-11-9Z" fill="#ff842a" stroke="#fff2d3" stroke-width="2" stroke-linejoin="round"/>
     <path d="m6 7 6 4-5 3Zm28 0-6 4 5 3Z" fill="#852f1e"/>
@@ -280,12 +280,19 @@
   <label><input type="checkbox" id="captions"> Voice captions</label>
   <label><input type="checkbox" id="motion"> Reduced motion</label>
  </div>
- <div id="ghostModes" role="group" aria-label="Ghost racing" aria-keyshortcuts="G">
+ <div id="ghostModes" class="options" role="group" aria-label="Ghost racing" aria-keyshortcuts="G">
   <span>Ghost racing <kbd id="ghostKey">G</kbd></span>
   <div>
    <button id="ghostRace">Race</button>
    <button id="ghostSplits">Splits only</button>
    <button id="ghostOff">Off</button>
+  </div>
+ </div>
+ <div id="weatherModes" class="options" role="group" aria-label="Replay weather" aria-keyshortcuts="T">
+  <span>Replay weather <kbd id="weatherKey">T</kbd></span>
+  <div>
+   <button id="weatherDynamic">Dynamic</button>
+   <button id="weatherOriginal">Original</button>
   </div>
  </div>
  <p class="controls"><b>Move</b> A / D &nbsp; <b>Jump twice</b> Space &nbsp; <b>Dash</b> Shift</p>
@@ -303,7 +310,7 @@
  </div>
  <div id="scoreCard"><span>Score <strong id="totalScore"></strong></span><span id="highScore"></span></div>
  <p id="record"></p>
- <button id="resultWardrobe" aria-haspopup="dialog" aria-controls="wardrobe" aria-keyshortcuts="W" title="Pip’s wardrobe (W)">
+ <button id="resultWardrobe" aria-haspopup="dialog" aria-controls="wardrobe" aria-keyshortcuts="W K" title="Pip’s wardrobe (W) · Kites (K)">
    <svg aria-hidden="true"><use href="#shirt"/></svg>Wardrobe <kbd id="resultKey">W</kbd>
    <span><svg aria-hidden="true"><use href="#ring"/></svg><b id="deposit"></b> banked</span>
  </button>
@@ -350,26 +357,25 @@
   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M9 4 3 10l6 6M4 10h11q6 0 6 6v3"/></svg>Back
  </button>
 </dialog>
-<dialog id="collection" aria-labelledby="collectionTitle" aria-describedby="collectionTip">
+<dialog id="radio" aria-labelledby="radioTitle">
  <header>
-   <div>
-     <h2 id="collectionTitle">Kite collection</h2>
-     <p id="collectionTip"></p>
-     <p id="storageWarning" role="alert" hidden>Storage unavailable. Changes last only this session.</p>
-   </div>
-   <div id="collectionProgress">
-     <strong id="collectionTotal"></strong>
-     <div aria-hidden="true"><span></span></div>
-   </div>
-   <button id="closeCollection" aria-label="Close collection" title="Back to map (Esc)">
-     <svg aria-hidden="true"><use href="#close"/></svg>
-   </button>
+  <svg aria-hidden="true"><use href="#receiver"/></svg>
+  <h2 id="radioTitle">Cottage radio</h2>
+  <strong id="callCount"></strong>
+  <button id="closeRadio" aria-label="Close radio" title="Back to map (Esc)"><svg aria-hidden="true"><use href="#close"/></svg></button>
  </header>
- <div id="kiteGallery"></div>
+ <div id="tuner">
+  <div id="dial" aria-hidden="true"></div>
+  <div id="stations" role="group" aria-label="Islands"></div>
+ </div>
+ <div id="episodes" role="group" aria-label="Conversations"></div>
+ <section id="transcript" aria-live="polite"></section>
  <footer>
-   <span id="equippedLabel" role="status"></span>
-   <button id="putAway">Unequip</button>
+  <button id="playCall" class="action"></button>
+  <button id="callFerry">Call the ferry</button>
+  <span id="radioStatus" role="status"></span>
  </footer>
+ <p id="radioWarning" role="alert" hidden>Storage unavailable. Changes last only this session.</p>
 </dialog>
 <dialog id="wardrobe" aria-labelledby="wardrobeTitle">
  <header>
@@ -407,9 +413,21 @@
      <button class="action" id="wearPiece" aria-describedby="wardrobeTip"></button>
    </div>
  </div>
+ <section id="kiteCollection" aria-label="Kite collection" aria-describedby="collectionTip" hidden>
+   <div id="collectionProgress">
+     <svg aria-hidden="true"><use href="#kite"/></svg><strong id="collectionTotal"></strong>
+     <div aria-hidden="true"><span></span></div>
+     <span id="collectionTip"></span>
+   </div>
+   <div id="kiteGallery"></div>
+   <div id="kiteEquipment">
+     <span id="equippedLabel" role="status"></span>
+     <button id="putAway">Unequip</button>
+   </div>
+ </section>
  <footer id="wardrobeHelp">
-   <span><kbd>← →</kbd> Category</span><span><kbd>↑ ↓</kbd> Item</span>
-   <span><kbd>X</kbd> Pose</span><span><kbd id="wearKey">Enter</kbd> Confirm</span><span><kbd id="closeKey">Esc</kbd> Back</span>
+   <span><kbd id="categoryKey">← →</kbd> Category</span><span><kbd id="itemKey">↑ ↓</kbd> Item</span>
+   <span id="poseHelp"><kbd>X</kbd> Pose</span><span><kbd id="wearKey">Enter</kbd> Confirm</span><span><kbd id="closeKey">Esc</kbd> Back</span>
  </footer>
  <p id="wardrobeWarning" role="alert" hidden>Storage unavailable. Changes last only this session.</p>
 </dialog>

@@ -310,8 +310,8 @@ try {
   const phone=await browser.newPage({viewport:{width:915,height:412},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   phone.on('pageerror',e=>errors.push(String(e)));
   await phone.addInitScript(()=>{
-    // A previous Picnic clear opens the chooser once this island is accessible.
-    localStorage.setItem('kitewake.1',JSON.stringify({picnicBest:198}));
+    // A full Manor clear counts for both acts. The original Picnic is Act 1.
+    localStorage.setItem('kitewake.1',JSON.stringify({hauntBest:170,picnicBest:198}));
     window.__kitewakeTest={frame(run){window.run=run;}};
   });
   await phone.goto(url);
@@ -375,6 +375,14 @@ try {
     if(id===15)await phone.tap('#hard');
     if(id===16)await phone.tap('#veryHard');
     await phone.tap('#start'+id);
+    if(id===9){
+      await checkActPicker(phone,1);
+      for(const n of [1,2]){
+        assert.ok(await phone.isVisible('#act'+n+'[data-cleared]'));
+        assert.equal(await phone.textContent('#act'+n+' .bestTime'),'—');
+      }
+      await phone.tap('#act1');
+    }
     if(id===16){
       await checkActPicker(phone,2);
       // The Normal clear unlocks Act 2, but its time belongs to Normal.
@@ -390,7 +398,7 @@ try {
     }
     await phone.waitForFunction(n=>run.stage.id===n && document.body.dataset.mode==='run',id);
     if(id===5)assert.ok(await phone.isVisible('#liveScore'));
-    if(id>=13)assert.equal(await phone.evaluate(()=>run.stage.act),1);
+    if(id>=9)assert.equal(await phone.evaluate(()=>run.stage.act),1);
   }
   await phone.tap('#pauseBtn');
   await phone.tap('#select');

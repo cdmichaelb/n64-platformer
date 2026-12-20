@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
+import {islandKites} from '../game/collection.js';
 import {checkAccess,mapPageFor,resetAll,showStagePage,unlockAll} from './map-controls.js';
 import {drivers,countsFor} from './act-drivers.js';
 
@@ -19,10 +20,10 @@ const courses=[
   ['desert','Sunscar Sands',400,9,0,14],
   ['jungle','Canopy Falls',500,11,0,24],
   ['cake','Confetti Cake',625,14,14,26],
-  ['haunt','Moonlit Manor',780,18,0,31],
-  ['orbit','Starbound Station',975,23,25,40],
-  ['ridge','Windmill Ridge',1100,25,8,59],
-  ['lantern','Lantern Market',1175,27,41,39],
+  ['haunt','Moonlit Manor'],
+  ['orbit','Starbound Station'],
+  ['ridge','Windmill Ridge'],
+  ['lantern','Lantern Market'],
   ['reef','Coral Cathedral'],
   ['clock','Clockwork Spire'],
   ['dragon','Dragon Crown'],
@@ -45,7 +46,7 @@ try {
   page.on('console',message=>{if(message.type()==='error') errors.push(message.text());});
   await page.addInitScript({content:`
     ${drivers}
-    window.routes=[null,${routes.slice(0,12).map(driver).join(',')}];
+    window.routes=[null,${routes.slice(0,8).map(driver).join(',')}];
   `});
   await page.addInitScript(()=>{
     const raf=window.requestAnimationFrame.bind(window);
@@ -96,7 +97,7 @@ try {
     await page.waitForFunction(([id,mode])=>window.qa?.mode===mode && qa.run.stage.id===id,
       [id,mode],{timeout:mode==='won'?(id>=11?210000:120000):30000});
     assert.equal(await page.isVisible('#acts'),false);
-    if(mode==='map' && id>=13)assert.equal(await page.isVisible('#courseBest'),false);
+    if(mode==='map' && id>=9)assert.equal(await page.isVisible('#courseBest'),false);
     assert.equal(await page.getAttribute('body','data-stage'),String(id));
     assert.equal(await page.textContent('#stageName'),names[id]);
     if(mode==='map'){
@@ -127,19 +128,17 @@ try {
       };
     });
     assert.deepEqual(result.pair,[true,true]);
-    if(id>=11) {
-      const beds=[['breeze','sails'],['breeze','crickets','paper'],['bubbles','undertow'],
-        ['gears','steam'],['breeze','wings'],['breeze','crickets','bees']][id-11];
-      const flags=id>=13?countsFor(id,act).flags:courses[id-1][3];
-      const markers=Array(flags+1).fill(id===13?'pearl':id===14?'relay':'pennant');
+    if(id>=9) {
+      const beds=[['breeze','crickets','leaves'],['reactor','shuttle'],['breeze','sails'],
+        ['breeze','crickets','paper'],['bubbles','undertow'],['gears','steam'],
+        ['breeze','wings'],['breeze','crickets','bees']][id-9];
+      const {flags}=countsFor(id,act);
+      const markers=Array(flags+1).fill(id===13?'pearl':id===10 || id===14?'relay':'pennant');
       assert.deepEqual(result.beds.sort(),[...beds,...beds,...markers].sort());
       return;
     }
     assert.equal(result.beds.includes('surf'),id===1 || id===7);
-    assert.equal(result.beds.includes('crickets'),id===2 || id===7 || id===9);
-    assert.equal(result.beds.includes('leaves'),id===9);
-    assert.equal(result.beds.includes('reactor'),id===10);
-    assert.equal(result.beds.includes('shuttle'),id===10);
+    assert.equal(result.beds.includes('crickets'),id===2 || id===7);
     assert.equal(result.beds.includes('traffic'),id===3);
     assert.equal(result.beds.includes('fizz'),id===8);
     assert.equal(result.beds.includes('confetti'),id===8);
@@ -148,12 +147,13 @@ try {
     assert.equal(result.beds.includes('magma'),id===5);
     assert.equal(result.beds.includes('fumarole'),id===5);
     assert.equal(result.beds.includes('sandstorm'),id===6);
-    assert.equal(result.beds.includes('breeze'),id!==4 && id!==10);
-    assert.equal(result.beds.filter(b=>b==='pennant').length,[0,5,5,0,8,0,10,12,15,19,0][id]);
-    assert.equal(result.beds.filter(b=>b==='relay').length,id===3?8:id===10?24:0);
+    assert.equal(result.beds.includes('breeze'),id!==4);
+    assert.equal(result.beds.filter(b=>b==='pennant').length,[0,5,5,0,8,0,10,12,15][id]);
+    assert.equal(result.beds.filter(b=>b==='relay').length,id===3?8:0);
   };
   const expected={times:routes.map(()=>null),scores:{},acts:{},wallet:0};
-  const allKites=Array.from({length:60},(_,i)=>i+1);
+  const allKites=courses.flatMap((_,i)=>islandKites(i+1));
+  assert.equal(new Set(allKites).size,72);
   const checkPicker=async (id,mode='map')=>{
     await page.waitForSelector('dialog#acts[open]',{timeout:3000});
     assert.equal(await page.getAttribute('body','data-mode'),mode);
@@ -180,7 +180,7 @@ try {
   };
   const finish=async (id,replay=false,act=1)=>{
     await state(id,'run');
-    if(id>=13)assert.equal(await page.getAttribute('body','data-act'),String(act));
+    if(id>=9)assert.equal(await page.getAttribute('body','data-act'),String(act));
     if(!replay)await checkAccess(page,id);
     await checkAudio(id,act);
     const live=await page.evaluate(()=>({
@@ -190,7 +190,7 @@ try {
     assert.equal(live.value,points(100*live.rings+2500*live.kites));
     if(process.argv.includes('--fast'))await page.evaluate(()=>{window.fastRun=qa.run;});
     await state(id,'won');
-    const first=id>=13 && act===1;
+    const first=id>=9 && act===1;
     if(!replay && !first && id<courses.length){
       // The next score should be loading while the completed stage still plays.
       assert.deepEqual(await page.evaluate(()=>[qa.audio.stage.id,qa.audio.decoded.has(qa.run.stage.id+1)]),[id,true]);
@@ -202,7 +202,7 @@ try {
         boosts:count('boost'),lifts:count('bloom'),cracks:count('crack'),breaks:count('crumble')};
     });
     let [,,rings,flags,boosts,lifts]=courses[id-1];
-    if(id>=13){
+    if(id>=9){
       ({coins:rings,flags,boost:boosts,bloom:lifts}=countsFor(id,act));
       assert.equal(await page.textContent('#clearTitle'),'Act '+act+' clear!');
     }
@@ -210,10 +210,10 @@ try {
     expected.wallet+=rings;
     assert.equal(await page.textContent('#deposit'),'+'+points(rings));
     assert.equal(score.kites,3);
-    // Full traversal must award each of the 60 designs exactly once, even
+    // Full traversal must award each of the 72 designs exactly once, even
     // through reloads, page crossings, act switches and slower replays.
     const collection=await page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')).collectedKites);
-    const earned=id<=12?id:12+(id-13)*2+act;
+    const earned=id<=8?id:8+(id-9)*2+act;
     assert.deepEqual(collection,replay?allKites:allKites.slice(0,3*earned));
     assert.equal(score.falls,Number(replay));
     assert.equal(score.flags,flags);
@@ -234,7 +234,7 @@ try {
       assert.equal((await page.textContent('#next')).trim(),first?'Play Act 2':'Play Stage '+(id+1));
     assert.equal(await page.isVisible('#home'),true);
     assert.match(await page.textContent('#record'),replay?/Best \d+:/ : /New best!/);
-    const key=id>=13 && !(id===16 && act===1)?id+'-'+act:null;
+    const key=id>=9 && !(id===16 && act===1)?id+'-'+act:null;
     if(replay){
       const best=key?expected.acts[key]:{time:expected.times[id-1],score:expected.scores[id]};
       assert.ok(score.elapsed>best.time);
@@ -249,7 +249,7 @@ try {
       }
     }
     await checkRecords();
-    console.log(names[id],id>=13?'Act '+act:'',score);
+    console.log(names[id],id>=9?'Act '+act:'',score);
   };
 
   await page.goto(pathToFileURL('output/Kitewake.html').href,{timeout:90000});
@@ -329,6 +329,8 @@ try {
       assert.ok(frames.slice(0,clear+1).every(f=>f.camera===frames[0].camera && Math.abs(f.x-frames[0].x)<.1),
         'The camera and Pip should wait until the storm has lifted');
       assert.ok(frames.at(-1).camera>frames[0].camera && frames.at(-1).storm,'The next page should still have a storm');
+    } else if(id===12){
+      assert.ok(frames.at(-1).storm,'Lantern Market Act 1 must leave the second page storm in place');
     } else if(id===16){
       assert.equal(frames.at(-1).storm,!final,'Only the last bell of Picnic clears the last storm');
     }
@@ -347,7 +349,7 @@ try {
       await page.click('#playStage');
     } else await page.click('#next');
     await finish(id);
-    if(id<13)continue;
+    if(id<9)continue;
     if(id===13){
       // The results screen stays in place when a shortcut is cancelled.
       await page.keyboard.press('Shift+Digit3');
@@ -378,7 +380,7 @@ try {
       await page.keyboard.press('ArrowDown');
       assert.equal(await page.evaluate(()=>document.activeElement.id),'act2');
       await page.keyboard.press('Space');
-    } else if(id===16){
+    } else if(id===12 || id===16){
       await returnToMap(id);
       await page.click('#playStage');
       await checkPicker(id);
@@ -387,10 +389,10 @@ try {
     else await page.click('#next');
     await finish(id,false,2);
   }
-  assert.equal(expected.times.filter(Boolean).length+Object.keys(expected.acts).length,20);
+  assert.equal(expected.times.filter(Boolean).length+Object.keys(expected.acts).length,24);
   await returnToMap(16,true);
   assert.equal(await page.textContent('#mapRibbon'),'KITE FESTIVAL');
-  assert.equal(await page.textContent('#collectionCount'),'60 / 60');
+  assert.equal(await page.textContent('#collectionCount'),'72 / 72');
   assert.equal(await page.getAttribute('#start16','data-kites'),'55 56 57 58 59 60');
   await page.click('#playStage');
   await checkPicker(16);
@@ -426,7 +428,7 @@ try {
     await showStagePage(page,id);
     await page.hover(id===1?'#start':'#start'+id);
     await state(id,'map');
-    if(id>=13){
+    if(id>=9){
       await page.click('#playStage');
       await checkPicker(id);
       await page.keyboard.press('Escape');
@@ -435,12 +437,10 @@ try {
   }
   for(let id=9;id<=courses.length;id++){
     await page.keyboard.press((id>10?'Shift+':'')+'Digit'+id%10);
-    if(id>=13){
-      await checkPicker(id);
-      await page.keyboard.press('Enter');
-    }
+    await checkPicker(id);
+    await page.keyboard.press('Enter');
     await state(id,'run');
-    if(id>=13)assert.equal(await page.getAttribute('body','data-act'),'1');
+    assert.equal(await page.getAttribute('body','data-act'),'1');
     await checkAudio(id);
     await page.keyboard.press('Escape');
     await page.click('#select');

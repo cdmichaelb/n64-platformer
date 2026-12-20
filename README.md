@@ -16,41 +16,51 @@ The title has its own looping theme, *Sails at Sunrise*. Adjust it with the **Mu
 
 For offline play, extract **Kitewake-Stages-1-16.zip** and open **Kitewake.html** in a WebGL 2 browser. The single HTML file contains all 16 stages, artwork, fonts, effects, music and dialogue. It works from disk without an internet connection or any installed game tools. To build your own copy, see [Offline build and development](#offline-build-and-development).
 
-Start at **Stage 1, Bellwind Bay**. Follow the dotted trail as it zigzags across three pages of islands. The first two cover **Stages 1–6** and **7–12**. The last brings the four two-act islands together in **Stages 13–16**. Select a range under the logo to revisit an unlocked page, or move one island at a time.
+Start at **Stage 1, Bellwind Bay**. Follow the dotted trail as it zigzags across three pages of islands. The pages cover **Stages 1–6**, **7–12** and **13–16**. Select a range under the logo to revisit an unlocked page, or move one island at a time.
 
-Storm clouds cover unexplored water. Clear a stage and return to the map to see the clouds lift along the route. After Stages 6 and 12, the storm clears from the entire page before Pip hops to the next one. Finishing Little-Big Picnic Act 2 clears the last page. You can also continue straight to the next stage from the results screen.
+Storm clouds cover unexplored water. Clear a stage and return to the map to see the clouds lift along the route. After Stage 6 and Stage 12 Act 2, the storm clears from the entire page before Pip hops to the next one. Finishing Little-Big Picnic Act 2 clears the last page. You can also continue straight to the next stage from the results screen.
 
 Lightning occasionally arcs between clouds or strikes the surface below. Turn on **Reduced motion** to move Pip instantly, stop the clouds drifting and switch off lightning.
 
 Click or tap an unlocked island, or use the left and right arrows to move Pip along the route and press Space to play. Number shortcuts and direct links also respect stage locks.
 
-**Stages 13–16 have two acts each.** Your first visit starts Act 1. Ring the first bell to unlock **Play Act 2** on the results screen. When you return to that island, choose either act. The game highlights Act 2 until you finish it, then Act 1 for replays. Checkmarks show which acts you've cleared on any difficulty. Best times and high scores reflect the selected difficulty. Each act has its own checkpoints and three kites.
+**Stages 9–16 have two acts each.** Your first visit starts Act 1. Ring the first bell to unlock **Play Act 2** on the results screen. Clear both acts to open the next island. When you return to that island, choose either act. The game highlights Act 2 until you finish it, then Act 1 for replays. Checkmarks show which acts you've cleared on any difficulty. Best times and high scores reflect the selected difficulty. Each act has its own checkpoints and three kites.
 
-Older saves keep every unlocked island. A previous clear of Coral Cathedral, Clockwork Spire or Dragon Crown counts for both acts. Original full-stage records stay separate from the shorter runs. Little-Big Picnic's original course and records carry over as Act 1.
+Older saves keep every unlocked island. A full run completed before the split on any of Stages 9–15 counts for both acts on that island. Original full-stage records stay separate from the shorter runs. Little-Big Picnic's original course and records carry over as Act 1.
 
-**Kite collection** · Open the kite button at the bottom right of the map, press **K** or use **X** on a controller. Each course has three named designs in route order. Once you clear a course, the empty slots tell you which checkpoint to look near. Choose a collected kite to fly with Pip on the map and during runs. Choose it again or press **Unequip** to put it away.
+**Pip’s wardrobe** · On the map or results screen, choose the shirt button, press **W** or use **View / Select** on a controller. Switch between the five clothing categories and **Kites** with **Page Up / Page Down** or the shoulder buttons.
 
-Your browser saves each design as soon as you catch it, even if you restart or leave before the bell. All difficulties share the collection and equipped kite. A checkmark marks repeat pickups, which still earn 2,500 points on each run. Older saves start with an empty collection because earlier scores don't identify individual kites.
+**Kites** · Open the sixth wardrobe tab or jump straight there from the map or results with **K** or gamepad **X**. Each course has three named designs in route order. Once you clear a course, the empty slots tell you which checkpoint to look near. Choose a collected kite to fly with Pip on the map and during runs. Choose it again or press **Unequip** to put it away.
 
-**Kite Festival** · Each catch puts that kite in the sky above its home island. Collect all 60 to light up all three pages with fireworks, confetti and bunting over a sunset sea. Reduced motion keeps the decorations still.
+Your browser saves each design as soon as you catch it, even if you restart or leave before the bell. All difficulties share the collection and equipped kite. A checkmark marks repeat pickups, which still earn 2,500 points on each run. Existing collections keep every design, including your equipped kite. The 12 new kites are spread across Stages 9–12. Saves from before kite collecting start empty because scores alone cannot identify catches.
 
-**Pip’s wardrobe** · Ring the bell to bank the gold coins you collected on that run. Replays pay too. Open the shirt button on the map or results screen, press **W** or use **View / Select** on a controller. Try on any piece, then choose **Buy & equip** to spend coins. You can mix five pieces, switch back to the originals and re-equip anything you own for free. Choose **Run**, **Jump**, **Turn** or **Dash** to see the outfit in action. With reduced motion on, these buttons show still poses.
+**Kite Festival** · Each catch puts that kite in the sky above its home island. Collect all 72 to light up all three pages with fireworks, confetti and bunting over a sunset sea. Reduced motion keeps the decorations still.
+
+**Clothing and trails** · Ring the bell to bank the gold coins you collected on that run. Replays pay too. Try on any piece, then choose **Buy & equip** to spend coins. You can mix five pieces, switch back to the originals and re-equip anything you own for free. Choose **Run**, **Jump**, **Turn** or **Dash** to see the outfit in action. With reduced motion on, these buttons show still poses.
 
 | Category | Buy with coins | Unlock by catching a kite |
 | --- | --- | --- |
 | Scarves | Gull scarf · 25, Sunset scarf · 200 | |
 | Hats | Cupcake hat · 75 | Mushroom cap · Spot Cap in Sporelight Hollow |
 | Boots | Rain boots · 60, Wing boots · 300 | |
-| Outfits | Sailor suit · 120 | Astronaut suit · Saturn at Starbound Station |
+| Outfits | Sailor suit · 120 | Astronaut suit · Saturn at Starbound Station in Act 1 |
 | Dash trails | Bubble trail · 150 | Comet trail · Meteor Dash in Cinderfall Caldera |
 
-All difficulties share the wallet and wardrobe. Older saves start with zero coins and get credit for kites already caught. Leaving or restarting before the bell keeps kite discoveries and forfeits the run’s coins. Gear is cosmetic. Spending preserves scores and records. If the browser can't save changes, the wallet and wardrobe last for the current session.
+All difficulties share the wallet and wardrobe. Saves from before the wardrobe was added start with zero coins and get credit for kites already caught. Leaving or restarting before the bell keeps kite discoveries and forfeits the run’s coins. Gear is cosmetic. Spending preserves scores and records. If the browser can't save changes, the wallet and wardrobe last for the current session.
 
-**Debug** is in the bottom-left corner of the map. **Unlock all** opens all 16 stages without awarding kites, gear, coins, scores or times. To try a second act before clearing the first, select its island and reopen **Debug**. **Reset all** asks for confirmation, then returns you to Stage 1 and clears your kite collection, equipped kite, wallet, wardrobe, unlocks, ghosts and records on all three difficulties. Your difficulty, ghost display, audio and accessibility settings stay the same.
+**Debug** is in the bottom-left corner of the map. **Unlock all** opens all 16 stages without awarding kites, gear, coins, scores or times. To try a second act before clearing the first, select its island and reopen **Debug**.
+
+**Test Kite Festival** previews the celebration with every kite flying over each unlocked island. It leaves your save unchanged. Choose **End Festival Test**, start a stage or return to the title to end the preview.
+
+**Reset all** asks for confirmation, then returns you to Stage 1 and clears your kite collection, equipped kite, wallet, wardrobe, foghorn, radio calls, unlocks, ghosts and records on all three difficulties. Your difficulty, ghost display, replay weather, audio and accessibility settings stay the same.
 
 Choose **Normal**, **Hard +20%** or **Very Hard +40%** at the top left of the world map. Press **H** or the controller’s **Y** button to cycle through them. Normal is the default. The faster modes speed up the whole stage, including jumps and falling hazards. The timer measures actual playing time, and music and radio voices keep their original tempo. All three difficulties share island unlocks and keep separate best times and high scores.
 
 The timer stays at **0:00.00** until your first move, jump or dash in each stage or act. Take your time listening to Gale. Once started, the timer counts stops and respawns, pauses with the game and resets on restart.
+
+**Idle animations** · Wait on the map or on stable ground. Pip follows a gull on Bellwind’s beach, tugs his scarf after six seconds and curls up for a nap by eighteen. Watch what he does with his paw at Confetti Cake or his breath at Frostbell Pass. A move, jump or dash works immediately. Reduced motion gives Pip a still resting pose.
+
+**Replay weather** · The original lighting stays through your first clear of each course or act on any difficulty. With **Dynamic** on, replays bring passing showers and reflections to Neon Overdrive, fog below the bridges at Moonlit Manor, and snow that clears into northern lights at Frostbell Pass. Every island has its own weather. The forecast stays with you through falls and hits. It leaves traction, jump distances, hazards and records unchanged. Choose **Original** in Settings or while paused to turn it off. Switching back during a run restores the same forecast.
 
 **Ghost racing** · Ring the bell, then choose **Play again** to race a translucent Pip wearing the scarf from your fastest recorded clear. Your first move, jump or dash starts both runners. A kite tail traces the ghost’s jumps. Each flag and the bell show how far ahead or behind you are. The ghost passes through pickups and hazards. If the recorded run included a fall or hit, the ghost fades and returns at the exact time Pip respawned.
 
@@ -62,15 +72,19 @@ Flags save your position for the current run. A red target and exclamation mark 
 
 When you respawn, coins you collected between the checkpoint and where you fell or got hit reappear as **translucent blue rings**. Follow them to line up your jumps. They disappear on contact without adding points or increasing your coin count. Coins you missed stay gold and still count.
 
-**Scoring** gives 100 points for a gold coin and 2,500 for a kite. The counter updates as you collect them. Ring the bell to add a time bonus worth about 10,000 points at normal running pace. A faster run earns more. The [results screen](docs/cinder-results.png) shows all three contributions. Each stage and difficulty tracks its highest score independently of its fastest time.
+**Scoring** gives 100 points for a gold coin and 2,500 for a kite. The counter updates as you collect them. Ring the bell to add a time bonus worth about 10,000 points at normal running pace. A faster run earns more. The [results screen](docs/cinder-results.png) shows all three contributions. Each course or act tracks your highest score and fastest time separately for each difficulty.
 
 Gale, Pip’s guide on the radio, calls out a close shave or a good catch. Pip gives as good as he gets. Across 16 stages, the pair have 470 opening remarks, 476 replies and 488 possible comebacks. The action can cut an exchange short.
 
 Press **Esc** and adjust **Voice** to change both voices together. Set it to zero to play without commentary. Uncheck **Voice captions** to hide the speaker names and subtitles while keeping speech.
 
+**Secret radio conversations** · Open the yellow radio on the map, press **R** or click the left stick. Cottage radio holds three two-part stories. Select an unknown call to see its clue. Jump above the coins on Bellwind Bay’s first wooden pier for the brass foghorn. The other stories start when you catch First Snow at Frostbell Pass and Wish Cake at Confetti Cake. Older saves get credit for those kites.
+
+Finish the first call, then return to that island and wait five seconds at the start. In the Bay you can also stop across the first gap by the lighthouse. A fall or the bell can cut a call short. Wait on safe ground to try again or play it from the radio. You can always read the transcript there. With voices off, choose **Mark as read** to continue the story. Once the foghorn is yours, try **Call the ferry** on the Bay station. These discoveries are optional and separate from the 72-kite collection.
+
 ## Courses
 
-The 20 runs across 16 islands offer **12,043 gold coins** and **60 sky kites**. Distances run from spawn to bell, rounded to two decimal places. Times in seconds come from automated full-collection runs without falls or stops.
+The 24 runs across 16 islands offer **12,043 gold coins** and **72 sky kites**. Distances run from spawn to bell, rounded to two decimal places. Times in seconds come from automated full-collection runs without falls or stops.
 
 | Stage | Course | Distance | Flags | Coins | Falling hazard | Normal (s) | Hard (s) | Very Hard (s) |
 | ---: | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
@@ -82,10 +96,14 @@ The 20 runs across 16 islands offer **12,043 gold coins** and **60 sky kites**. 
 | 6 | [Sunscar Sands](https://cdmichaelb.github.io/n64-platformer/?stage=6) | 903.32 | 9 | 400 | Scarab | 105.08 | 87.56 | 75.05 |
 | 7 | [Canopy Falls](https://cdmichaelb.github.io/n64-platformer/?stage=7) | 1129.15 | 11 | 500 | Coconut | 131.28 | 109.40 | 93.77 |
 | 8 | [Confetti Cake](https://cdmichaelb.github.io/n64-platformer/?stage=8) | 1411.44 | 14 | 625 | Cupcake | 152.82 | 127.35 | 109.15 |
-| 9 | [Moonlit Manor](https://cdmichaelb.github.io/n64-platformer/?stage=9) | 1764.3 | 18 | 780 | Pumpkin | 204.28 | 170.24 | 145.92 |
-| 10 | [Starbound Station](https://cdmichaelb.github.io/n64-platformer/?stage=10) | 2205.37 | 23 | 975 | Saucer | 235.98 | 196.65 | 168.56 |
-| 11 | [Windmill Ridge](https://cdmichaelb.github.io/n64-platformer/?stage=11) | 2444 | 25 | 1100 | Hay bale | 277.77 | 231.48 | 198.41 |
-| 12 | [Lantern Market](https://cdmichaelb.github.io/n64-platformer/?stage=12) | 2632 | 27 | 1175 | Teapot | 273.44 | 227.87 | 195.32 |
+| 9 | [Moonlit Manor · Act 1](https://cdmichaelb.github.io/n64-platformer/?stage=9&act=1) | 846 | 8 | 380 | Pumpkin | 98.16 | 81.80 | 70.11 |
+| 9 | [Moonlit Manor · Act 2](https://cdmichaelb.github.io/n64-platformer/?stage=9&act=2) | 918.3 | 9 | 400 | Pumpkin | 106.19 | 88.49 | 75.85 |
+| 10 | [Starbound Station · Act 1](https://cdmichaelb.github.io/n64-platformer/?stage=10&act=1) | 1128 | 11 | 506 | Saucer | 123.10 | 102.58 | 87.93 |
+| 10 | [Starbound Station · Act 2](https://cdmichaelb.github.io/n64-platformer/?stage=10&act=2) | 1077.37 | 11 | 469 | Saucer | 112.94 | 94.12 | 80.67 |
+| 11 | [Windmill Ridge · Act 1](https://cdmichaelb.github.io/n64-platformer/?stage=11&act=1) | 1222 | 12 | 555 | Hay bale | 138.33 | 115.27 | 98.80 |
+| 11 | [Windmill Ridge · Act 2](https://cdmichaelb.github.io/n64-platformer/?stage=11&act=2) | 1222 | 12 | 545 | Hay bale | 139.51 | 116.26 | 99.65 |
+| 12 | [Lantern Market · Act 1](https://cdmichaelb.github.io/n64-platformer/?stage=12&act=1) | 1316 | 13 | 590 | Teapot | 137.48 | 114.56 | 98.20 |
+| 12 | [Lantern Market · Act 2](https://cdmichaelb.github.io/n64-platformer/?stage=12&act=2) | 1316 | 13 | 585 | Teapot | 136.03 | 113.36 | 97.17 |
 | 13 | [Coral Cathedral · Act 1](https://cdmichaelb.github.io/n64-platformer/?stage=13&act=1) | 1410 | 14 | 636 | Urchin | 162.30 | 135.25 | 115.93 |
 | 13 | [Coral Cathedral · Act 2](https://cdmichaelb.github.io/n64-platformer/?stage=13&act=2) | 1410 | 14 | 614 | Urchin | 160.91 | 134.09 | 114.93 |
 | 14 | [Clockwork Spire · Act 1](https://cdmichaelb.github.io/n64-platformer/?stage=14&act=1) | 1504 | 15 | 681 | Gear | 167.53 | 139.60 | 119.66 |
@@ -111,13 +129,13 @@ In Stage 7, follow the river through the ruins of Canopy Falls. Jump into the **
 
 In Stage 8, cross the frosted cake layers above a river of strawberry milk. Run straight over the **rainbow arrows** to zip across gaps. Gold jellies bounce you up to the higher layers. Blue balloons pop when you touch them, giving you another jump and dash. Hold right over the last rainbow strip to ride five balloons through the confetti. Watch for falling cupcakes on the way to the birthday bell. [Make a Wish](bank/cake.wav) plays as the candles light up the night.
 
-In Stage 9, leap from slate roofs to wooden bridges at Moonlit Manor. The **blue ghosts** with arrows will lift you. Hold right through two ghosts and jump again for the first kite. When the landing looks too far away, jump twice and dash as you descend. Dodge falling pumpkins and ride five ghosts to the tower bell as [Midnight Mischief](bank/haunt.wav) plays.
+In Stage 9, leap from slate roofs to wooden bridges at Moonlit Manor. Hold right through two **blue ghosts** after flag 2 in Act 1, then jump for the first kite. In Act 2, double jump for the kite after flag 2 and dash as you descend. Dodge falling pumpkins and ride five ghosts to the tower bell as [Midnight Mischief](bank/haunt.wav) plays.
 
-In Stage 10, cross lunar craters and docking bays to [Beyond the Rings](bank/orbit.wav). Run across the **cyan arrows** without jumping. Touch a **pink star** to bounce and regain your dash. Use the gold spring after the third flag and jump at the top of the bounce for the first kite. Watch for diving saucers. After flag 22, hold right through two boosts and six stars.
+In Stage 10, cross lunar craters and docking bays to [Beyond the Rings](bank/orbit.wav). Run across the **cyan arrows** without jumping. Touch a **pink star** to bounce and regain your dash. In Act 1, jump from the third star after flag 11 for the Saturn kite. In Act 2, hold right through two boosts and six stars after flag 10.
 
-In Stage 11, catch the breeze above the tulip fields in Windmill Ridge. Jump into the **flowers** to keep climbing. After flag 8, run over the gold spring and dash at the top of the bounce. Hold right from the last spring to cross six flowers as [Turn the Sails](bank/ridge.wav) plays.
+In Stage 11, catch the breeze above the tulip fields in Windmill Ridge. After flag 8 in Act 1, run onto the first spring and dash at the top of the bounce. In Act 2, hold right from the last spring to cross six **flowers** as [Turn the Sails](bank/ridge.wav) plays.
 
-In Stage 12, ride the **cyan arrows** past the canal stalls in Lantern Market. Stay on the tiles through consecutive strips, then jump off the second red paper lantern for the middle kite. The 41 boosts make this longer course a few seconds faster than the Ridge on the full-collection route. [Paper Lantern Parade](bank/lantern.wav) accompanies the race.
+In Stage 12, ride the **cyan arrows** past the canal stalls in Lantern Market. After flag 13 in Act 1, stay on the tiles through both strips, then jump from the second red paper lantern for the last kite. In Act 2, run over two strips after flag 13 to join the five lanterns in [Paper Lantern Parade](bank/lantern.wav).
 
 In Stage 13, climb the arches of Coral Cathedral on **jellyfish**. Run onto the gold springs to reach the higher groups. In Act 2, jump from the fourth jellyfish after flag 9 for the middle kite. [The Pearl Choir](bank/reef.wav) follows the climb through six jellyfish to the bell.
 
@@ -136,19 +154,23 @@ In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from s
 | Open the map with Start selected | Enter or Space | A or Start |
 | Choose an island and play | Left / right arrows, then Space or Enter | Left stick or D-pad, then A |
 | Change map page | Page Up / Page Down | Left / right shoulder buttons |
-| Open the kite collection from the map | K | X |
-| Browse and equip or unequip a kite | Arrow keys, then Enter or Space | Left stick or D-pad, then A |
-| Close the collection | Esc or K | B or X |
+| Open or close Cottage radio on the map | R, Esc to close | Click the left stick, B to close |
+| Choose a station, call or action | Arrows, then Enter or Space | Left stick or D-pad, then A |
 | Open the wardrobe from the map or results | W | View / Select |
-| Choose a category, then preview an item | Left / right, then up / down | Left stick or D-pad |
+| Open Kites from the map or results | K | X |
+| Switch wardrobe tabs | Page Up / Page Down | LB / RB |
+| Jump to Kites while trying on gear | K | Switch tabs with LB / RB |
+| Choose a clothing category, then preview an item | Left / right, then up / down | Left stick or D-pad |
 | Cycle preview poses | X | X |
 | Buy or equip the selected item | Enter or Space | A |
-| Close the wardrobe | Esc or W | B or View / Select |
+| Browse and equip or unequip a kite | Arrow keys, then Enter or Space | Left stick or D-pad, then A |
+| Close the wardrobe | Esc or W, also K on Kites | B or View / Select, also X on Kites |
 | Choose an act after clearing Act 1 | Up / down arrows, then Enter or Space | Left stick or D-pad up / down, then A |
 | Close the act menu | Esc | B |
 | Start an unlocked stage directly | 1–9, 0 for Stage 10, Shift+1 through Shift+6 for Stages 11–16 | Choose an island with the D-pad and press A |
 | Cycle difficulty on the map | H | Y |
 | Cycle ghost racing options in Settings or while paused | G | Y |
+| Switch replay weather in Settings or while paused | T | X |
 | Move | A / D or left / right arrows | Left stick or D-pad |
 | Jump | Space, W or up arrow | A |
 | Double jump | Press jump again in midair | A again |
@@ -222,7 +244,7 @@ node tests/loop.js --picnic
 python tools/package.py
 ```
 
-Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`. The capture test sends normal button inputs through the game loop. `--listen` adds time for the opening radio call. Choose a different file stem to retain earlier recordings. Use `--direct` for a clean run, `--twice` to miss the Bay’s cave jump twice or `--foley` to mute the score and voice. Stages 13–16 default to Act 1. For the second act, use e.g. `npm.cmd run capture:picnic -- --act2`.
+Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`. The capture test sends normal button inputs through the game loop. `--listen` adds time for the opening radio call. Choose a different file stem to retain earlier recordings. Use `--direct` for a clean run, `--twice` to miss the Bay’s cave jump twice or `--foley` to mute the score and voice. Stages 9–16 default to Act 1. For the second act, use e.g. `npm.cmd run capture:picnic -- --act2`.
 
 ## Source map
 
@@ -230,7 +252,7 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | --- | --- |
 | [game/stage.js](game/stage.js), [game/hollow-stage.js](game/hollow-stage.js), [game/neon-stage.js](game/neon-stage.js), [game/frost-stage.js](game/frost-stage.js), [game/cinder-stage.js](game/cinder-stage.js), [game/desert-stage.js](game/desert-stage.js), [game/jungle-stage.js](game/jungle-stage.js), [game/cake-stage.js](game/cake-stage.js), [game/haunt-stage.js](game/haunt-stage.js), [game/orbit-stage.js](game/orbit-stage.js), [game/run.js](game/run.js) | Scoring, routes, portals, collisions, pickups, 120 Hz physics |
 | [game/course-data.js](game/course-data.js), [game/ridge-stage.js](game/ridge-stage.js), [game/lantern-stage.js](game/lantern-stage.js), [game/reef-stage.js](game/reef-stage.js), [game/clock-stage.js](game/clock-stage.js), [game/dragon-stage.js](game/dragon-stage.js), [game/picnic-stage.js](game/picnic-stage.js) | Routes, lifts, gold coin arcs and gameplay tips for Stages 11–16 |
-| [game/acts.js](game/acts.js), [game/split-course.js](game/split-course.js), [game/picnic-two-stage.js](game/picnic-two-stage.js) | Act boundaries, extra kites and the second Little-Big Picnic course |
+| [game/acts.js](game/acts.js), [game/split-course.js](game/split-course.js), [game/night-acts.js](game/night-acts.js), [game/voyage-acts.js](game/voyage-acts.js), [game/picnic-two-stage.js](game/picnic-two-stage.js) | Act boundaries, extra kites and the second Little-Big Picnic course |
 | [game/nearby.js](game/nearby.js) | Finds nearby platforms and pickups for collision checks |
 | [game/main.js](game/main.js), [game/view.js](game/view.js) | Input, HUD, game states, follow camera and rendering |
 | [game/ghost.js](game/ghost.js), [game/ghost-view.js](game/ghost-view.js) | Local recordings, split times, translucent Pip and jump trails |
@@ -240,11 +262,14 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | [game/collection.js](game/collection.js), [game/kite-gallery.js](game/kite-gallery.js) | Kite identities, saved discoveries and equipment selection |
 | [game/wardrobe.js](game/wardrobe.js), [game/wardrobe-menu.js](game/wardrobe-menu.js), [game/wardrobe-art.js](game/wardrobe-art.js) | Wallet, wardrobe catalogue, purchases, controls and item illustrations |
 | [game/wardrobe-preview.js](game/wardrobe-preview.js), [game/hero-clothes.js](game/hero-clothes.js), [game/dash-trail.js](game/dash-trail.js) | Animated fitting room, wearable models and dash trails |
-| [game/kite-art.js](game/kite-art.js), [game/flight.js](game/flight.js), [game/kite-festival.js](game/kite-festival.js) | All 60 illustrated sails, Pip's tethered kite, island displays and the festival |
+| [game/kite-art.js](game/kite-art.js), [game/flight.js](game/flight.js), [game/kite-festival.js](game/kite-festival.js) | All 72 illustrated sails, Pip's tethered kite, island displays and the festival |
 | [game/map-storm.js](game/map-storm.js) | Moving cloud banks, lightning and the clearings around unlocked islands |
 | [game/world-map.js](game/world-map.js), [game/map-sea.js](game/map-sea.js), [game/map-wilds.js](game/map-wilds.js), [game/map-skyline.js](game/map-skyline.js) | World map layout, island models, ocean and route. Add each new course's miniature to `islands` in stage order. The map spaces the stops and generates the path and buttons from the course count. |
 | [game/hazards.js](game/hazards.js), [game/projectile.js](game/projectile.js) | Falling hazards, timing, collisions, warning markers and rendering |
 | [game/hero.js](game/hero.js), [game/props.js](game/props.js) | Character rig, poses and interactive scenery |
+| [game/idle.js](game/idle.js), [game/hero-idle.js](game/hero-idle.js) | Rest conditions, idle poses and local reactions |
+| [game/radio.js](game/radio.js), [game/cottage-radio.js](game/cottage-radio.js), [tools/secret_dialogue.py](tools/secret_dialogue.py) | Story discoveries, radio archive, ferry signal and secret voice bank |
+| [game/weather.js](game/weather.js) | Per-run forecasts, rain, fog, reflections and other island effects |
 | [game/islands.js](game/islands.js), [game/scenery.js](game/scenery.js), [game/grotto.js](game/grotto.js) | Terrain, water, sky, vistas, crystals and effects |
 | [game/fungi.js](game/fungi.js), [game/hollow.js](game/hollow.js), [game/lifts.js](game/lifts.js) | Living mycelium, mushroom platforms, underground forest and lift spores |
 | [game/neon.js](game/neon.js), [game/circuit.js](game/circuit.js) | City skyline, aerial traffic, trains, speed strips, launch pads and gates |

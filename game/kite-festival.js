@@ -15,9 +15,8 @@ const wide={
   5:[[-4.14,4.62],[1.67,6.48],[4.51,5.2]],
   7:[[-4.3,6.85],[-.91,8.12],[2.91,7.2]],
   8:[[-5.91,4.91],[-2.17,6.81],[4.27,6.15]],
-  9:[[-5.42,5.22],[-2.37,6.77],[3.76,5.91]],
-  10:[[-1.37,6.79],[1.48,8.05],[4.42,6.82]],
-  11:[[-4.49,4.91],[-1.4,6.84],[3.84,5.5]],
+  10:[[-5.42,3.92],[-3.27,4.67],[-.27,6.09],[1.88,7.68],[4.32,6.84],[5.81,4.65]],
+  12:[[-5.45,4.16],[-3.83,5.98],[-1.44,6.32],[1.17,7.62],[3.68,6.52],[5.44,4.67]],
   15:[[-6.4,4.52],[-4.16,5.64],[-1.84,5.5],[1.55,8.06],[4.09,7.01],[6.05,4.77]],
 };
 const tall={
@@ -26,7 +25,8 @@ const tall={
   5:[[-4.64,5.12],[.97,6.53],[4.14,5.27]],
   7:[[-5.03,5.22],[-2.92,7.18],[4.21,5.62]],
   8:[[-5.22,4.44],[2.84,6.77],[5.14,4.33]],
-  12:[[-4.58,5.37],[-1.72,6.56],[3.74,5.51]],
+  11:[[-5.6,4.25],[-3.94,5.98],[-1.54,6.44],[1.36,6.53],[3.73,6.32],[5.45,4.68]],
+  12:[[-5.6,4.05],[-3.8,5.77],[-1.47,6.21],[1.16,7.12],[3.6,6.43],[5.37,4.64]],
   13:[[-5.29,4.06],[-4.69,6.64],[-2.6,8.41],[-.44,6.33],[2.91,5.77],[5.13,4.18]],
 };
 
@@ -125,13 +125,13 @@ function islandFlight(group,button,number){
       return [dx,dy];
     });
   }
-  function setCollection(collected){
+  function setCollection(collected,previewFestival){
     const owned=ids.filter(id=>collected.has(id));
     button.dataset.kites=owned.join(' ');
     button.setAttribute('aria-description',owned.length+' of '+ids.length+' kites collected');
-    flight.visible=owned.length>0;
+    flight.visible=previewFestival || owned.length>0;
     for(const sail of sails){
-      const present=collected.has(sail.id);
+      const present=previewFestival || collected.has(sail.id);
       if(present && !sail.kite){
         sail.kite=kiteMesh(size);
         sail.kite.material=kiteMaterial(sail.id);
@@ -249,9 +249,9 @@ function celebration(horizon,span){
 export function kiteFestival(stops,choices,horizon,span,festival){
   const flights=stops.map(({group},i)=>islandFlight(group,choices[i],i+1));
   let party,chart,needsLayout;
-  function setCollection(collected){
-    for(const flight of flights)flight.setCollection(collected);
-    festival.value=collected.size===kiteCount;
+  function setCollection(collected,previewFestival=false){
+    for(const flight of flights)flight.setCollection(collected,previewFestival);
+    festival.value=previewFestival || collected.size===kiteCount;
     if(festival.value && !party){
       party=celebration(horizon,span);
       party.layout(chart.portrait);

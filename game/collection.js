@@ -1,9 +1,13 @@
-// Keep the save independent of coins, difficulty, and the order of pickup.
-// Islands 1–12 have one trio each, then two trios per island in act order.
-export const kiteCount=60;
+// Keep the original 60 save IDs, including equipped sails and gear rewards.
+// On islands 9–12 each new kite falls between or after the old ones.
+export const kiteCount=72;
 export function islandKites(id){
   const first=id<=12 ? 1+3*(id-1) : 37+6*(id-13);
-  return Array.from({length:id<=12?3:6},(_,i)=>first+i);
+  if(id>=9 && id<=12){
+    const added=61+3*(id-9);
+    return [first,added,first+1,added+1,first+2,added+2];
+  }
+  return Array.from({length:id<9?3:6},(_,i)=>first+i);
 }
 
 const identities=new WeakMap();

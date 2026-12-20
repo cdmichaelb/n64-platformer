@@ -12,11 +12,14 @@ import {bankCoins,discoveryFor,loadWardrobe,slots,wearPiece} from '../game/wardr
 import {bay} from '../game/stage.js';
 import {acts} from '../game/acts.js';
 
-test('60 named kites are assigned in route order with separate trios for both acts',()=>{
-  const ids=Array.from({length:60},(_,i)=>i+1);
+test('72 distinct kites have separate act trios and preserve all original save IDs',()=>{
+  const ids=Array.from({length:72},(_,i)=>i+1);
   assert.deepEqual(kiteDesigns.map(k=>k.id),ids);
-  assert.equal(new Set(kiteDesigns.map(k=>k.name)).size,60);
-  assert.deepEqual(recordKeys.flatMap((_,i)=>islandKites(i+1)),ids);
+  assert.equal(new Set(kiteDesigns.map(k=>k.name)).size,72);
+  const order=recordKeys.flatMap((_,i)=>islandKites(i+1));
+  assert.deepEqual(order.filter(id=>id<=60),ids.slice(0,60));
+  assert.deepEqual(order.filter(id=>id>60),ids.slice(60));
+  assert.deepEqual(islandKites(10),[28,64,29,65,30,66]);
   for(const stage of [bay,...acts.flat()]){
     const reversed={...stage,items:stage.items.slice().reverse()};
     const kites=reversed.items.filter(item=>item.kind==='kite').sort((a,b)=>a.x-b.x);
@@ -27,7 +30,7 @@ test('60 named kites are assigned in route order with separate trios for both ac
 
 test('collection ignores duplicates, invalid IDs, unearned equipment and legacy scores',()=>{
   const prefs={best:20,unlockAll:true,highScores:{1:27000},equippedKite:17};
-  for(const invalid of [undefined,null,'all',true,{1:true},[0,-1,61,5.7,null,'1',true]]){
+  for(const invalid of [undefined,null,'all',true,{1:true},[0,-1,73,5.7,null,'1',true]]){
     assert.deepEqual(loadCollection({...prefs,collectedKites:invalid}),{collected:new Set(),equipped:null});
   }
   prefs.collectedKites=[60,1,'17',60,1,0];
@@ -163,8 +166,8 @@ const finish=(prefs,id,act,mode='normal',elapsed=120,score=50000)=>
   recordWin(prefs,{stage:{id,act},difficulty:difficulties[mode],elapsed,score});
 
 test('both acts gate the next island and a saved first act can be finished on another difficulty',()=>{
-  let prefs=throughMarket();
-  for(let id=13;id<=16;id++){
+  let prefs=Object.fromEntries(recordKeys.slice(0,8).map(key=>[key,50]));
+  for(let id=9;id<=16;id++){
     assert.equal(unlockedThrough(prefs),id);
     assert.equal(canPlayActTwo(prefs,id),false);
     finish(prefs,id,1,'hard');
@@ -182,12 +185,14 @@ test('legacy full clears retain their own records and Picnic times remain compar
   const prefs={...throughMarket(),reefBest:350,hardBests:{highScores:{14:125000}},
     veryHardBests:{dragonBest:255},picnicBest:199,highScores:{16:81000}};
   assert.equal(unlockedThrough(prefs),16);
-  for(const id of [13,14,15]){
+  for(let id=9;id<=15;id++){
     assert.ok(cleared(prefs,id,1) && cleared(prefs,id,2));
     assert.equal(bestFor(prefs,{id,act:1}).time,undefined);
     assert.equal(bestFor(prefs.hardBests,{id,act:2}).score,undefined);
     finish(prefs,id,1);
   }
+  assert.equal(prefs.hauntBest,50);
+  assert.equal(prefs.lanternBest,50);
   assert.equal(prefs.reefBest,350);
   assert.equal(prefs.hardBests.highScores[14],125000);
   assert.equal(prefs.veryHardBests.dragonBest,255);

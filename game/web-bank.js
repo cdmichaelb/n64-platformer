@@ -1,6 +1,6 @@
 // WEB_AUDIO is the content-addressed manifest produced by tools/pages.js.
 const media=WEB_AUDIO;
-export let samples,speech,voyage;
+export let samples,speech,voyage,secrets;
 
 async function download(file,advance) {
   const response=await fetch(file.url);
@@ -35,10 +35,10 @@ async function unpack(bank,advance) {
 }
 
 export async function preload(progress) {
-  const {bay,dispatch,voyage:extra}=media;
-  progress.max=bay.size+dispatch.size+extra.size+bay.stereo.reduce((sum,r)=>sum+r.size,0);
+  const banks=[media.bay,media.dispatch,media.voyage,media.secrets];
+  progress.max=banks.flatMap(b=>[b,...b.stereo]).reduce((sum,r)=>sum+r.size,0);
   const advance=bytes=>{progress.value+=bytes;};
-  [samples,speech,voyage]=await Promise.all([bay,dispatch,extra].map(bank=>unpack(bank,advance)));
+  [samples,speech,voyage,secrets]=await Promise.all(banks.map(bank=>unpack(bank,advance)));
 }
 
 export function decodeMusic(context,id) {
