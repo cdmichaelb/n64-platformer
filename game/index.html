@@ -102,6 +102,13 @@
   <symbol id="play" viewBox="0 0 32 32"><path d="M7 5Q7 2 10 4L28 14Q31 16 28 18L10 28Q7 30 7 27Z" fill="currentColor"/></symbol>
   <symbol id="tune" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M5 10h22M5 22h22"/></g><g fill="currentColor"><circle cx="12" cy="10" r="5"/><circle cx="21" cy="22" r="5"/></g></symbol>
   <symbol id="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="12.5" stroke="#d97508" stroke-width="7" fill="none"/><circle cx="18" cy="17" r="12.5" stroke="#ffcd12" stroke-width="5" fill="none"/><path d="M6 17Q8 6 19 5" fill="none" stroke="#fff8b7" stroke-linecap="round" stroke-width="3"/></symbol>
+  <symbol id="shirt" viewBox="0 0 44 44">
+   <path d="M14 5 3 11l4 12 6-2-1 17h20l-1-17 6 2 4-12-11-6Z" fill="#06bec1" stroke="#fffeec" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M14 6q7 10 16 1l-8 17Z" fill="#fff5d5"/>
+   <path d="M13 3q8 4 18 0v6l-4 2 9 9-8 4-5-12q-6 1-10-3Z" fill="#ff3541" stroke="#67213a" stroke-width="1.5" stroke-linejoin="round"/>
+   <path d="M13 31h18v5H13Z" fill="#087292"/><circle cx="22" cy="33.5" r="3.5" fill="#ffd433"/>
+  </symbol>
+  <symbol id="close" viewBox="0 0 32 32"><path d="M7 7l18 18M25 7 7 25" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
   <symbol id="kite" viewBox="0 0 36 40"><path fill="#fff" stroke="white" stroke-width="3" stroke-linejoin="round" d="m3 13 15-11 15 11-15 23Z"/><path fill="#ff5439" d="m3 13 15-11 15 11-15 23Z"/><path fill="#ffcf26" d="M18 2v12l15-1ZM3 13l15 1v22Z"/></symbol>
  </defs>
 </svg>
@@ -193,6 +200,7 @@
    <div id="courseBest"></div>
    <div id="prompt"></div>
  </div>
+ <div id="mapExtras">
  <div id="debug">
    <button id="debugToggle" aria-expanded="false" aria-controls="debugPanel" aria-label="Debug" title="Debug">
      <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
@@ -219,7 +227,7 @@
      </div>
      <div id="resetPrompt" hidden>
        <h2>Reset progress?</h2>
-       <p id="resetInfo">This locks stages 2–16 and erases your kite collection and all records on every difficulty.</p>
+       <p id="resetInfo">This locks stages 2–16 and erases your kites, wallet, wardrobe, ghosts and records on every difficulty.</p>
        <div>
          <button id="cancelReset">Cancel</button>
          <button id="confirmReset" aria-describedby="resetInfo">Reset all</button>
@@ -227,8 +235,17 @@
      </div>
    </section>
  </div>
+ <button id="openWardrobe" aria-haspopup="dialog" aria-controls="wardrobe" aria-keyshortcuts="W" title="Pip’s wardrobe (W)">
+   <svg aria-hidden="true"><use href="#shirt"/></svg><span>Wardrobe</span>
+   <strong><svg aria-hidden="true"><use href="#ring"/></svg><span id="wallet"></span></strong>
+   <kbd id="wardrobeKey">W</kbd>
+ </button>
+ </div>
 </section>
-<div id="toast" role="status"></div>
+<div id="runNotices">
+ <div id="ghostSplit" role="status" aria-atomic="true" hidden><span id="splitAt"></span> <strong id="splitDelta"></strong></div>
+ <div id="toast" role="status"></div>
+</div>
 <div id="messages">
  <div id="hint"></div>
  <div id="dispatch" role="status" aria-atomic="true">
@@ -263,6 +280,14 @@
   <label><input type="checkbox" id="captions"> Voice captions</label>
   <label><input type="checkbox" id="motion"> Reduced motion</label>
  </div>
+ <div id="ghostModes" role="group" aria-label="Ghost racing" aria-keyshortcuts="G">
+  <span>Ghost racing <kbd id="ghostKey">G</kbd></span>
+  <div>
+   <button id="ghostRace">Race</button>
+   <button id="ghostSplits">Splits only</button>
+   <button id="ghostOff">Off</button>
+  </div>
+ </div>
  <p class="controls"><b>Move</b> A / D &nbsp; <b>Jump twice</b> Space &nbsp; <b>Dash</b> Shift</p>
  <button class="action" id="resume">Resume</button>
  <div class="menuLinks"><button class="link" id="restart">Restart stage</button>
@@ -278,6 +303,10 @@
  </div>
  <div id="scoreCard"><span>Score <strong id="totalScore"></strong></span><span id="highScore"></span></div>
  <p id="record"></p>
+ <button id="resultWardrobe" aria-haspopup="dialog" aria-controls="wardrobe" aria-keyshortcuts="W" title="Pip’s wardrobe (W)">
+   <svg aria-hidden="true"><use href="#shirt"/></svg>Wardrobe <kbd id="resultKey">W</kbd>
+   <span><svg aria-hidden="true"><use href="#ring"/></svg><b id="deposit"></b> banked</span>
+ </button>
  <button class="action" id="next"><svg><use href="#mushroom"/></svg>Play Stage 2</button>
  <button class="action" id="again">Play again</button>
  <button class="link" id="home">World map</button>
@@ -333,7 +362,7 @@
      <div aria-hidden="true"><span></span></div>
    </div>
    <button id="closeCollection" aria-label="Close collection" title="Back to map (Esc)">
-     <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M7 7l18 18M25 7 7 25" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+     <svg aria-hidden="true"><use href="#close"/></svg>
    </button>
  </header>
  <div id="kiteGallery"></div>
@@ -341,6 +370,48 @@
    <span id="equippedLabel" role="status"></span>
    <button id="putAway">Unequip</button>
  </footer>
+</dialog>
+<dialog id="wardrobe" aria-labelledby="wardrobeTitle">
+ <header>
+   <svg aria-hidden="true"><use href="#shirt"/></svg>
+   <h2 id="wardrobeTitle">Pip’s wardrobe</h2>
+   <div id="purse"><svg aria-hidden="true"><use href="#ring"/></svg><strong id="wardrobeCoins"></strong></div>
+   <button id="closeWardrobe" aria-label="Close wardrobe" title="Close (Esc)"><svg aria-hidden="true"><use href="#close"/></svg></button>
+ </header>
+ <div id="wardrobeSlots" role="group" aria-label="Category"></div>
+ <div id="fittingRoom">
+   <div id="showcase">
+     <div id="displayStage">
+       <svg aria-hidden="true" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice">
+         <circle cx="325" cy="78" r="51" fill="#fffdc5" opacity=".38"/><circle cx="325" cy="78" r="39" fill="#fffbd3"/>
+         <path fill="#fff" d="M-8 85Q8 64 29 73Q52 21 90 68Q116 58 128 84L62 88ZM252 126Q264 106 288 112Q306 87 334 106Q365 64 392 99L409 97V126Z"/>
+         <path fill="#e6ffff" d="M-8 85l136-1-84 9ZM252 126h157l-78 6Z"/>
+         <path d="M60 127q9-2 14 6 7-11 18-10M102 111q6 0 10 5 5-8 13-7" fill="none" stroke="#2083ac" stroke-width="3.5" stroke-linecap="round"/>
+         <path d="M0 213 35 154 80 213 158 234H0ZM266 230l48-36 26 18 36-55 33 44v34Z" fill="#7ccddd"/>
+         <path d="M0 198 24 189 57 217 91 212 141 235H0ZM298 234l33-27 22 3 34-22 22 25v24Z" fill="#46adbf"/>
+         <path fill="#19b9d4" d="M0 229h400v111H0Z"/><path fill="#069ac8" d="m0 261 400-17v96H0Z"/>
+         <path fill="#097fb5" d="m0 282 400 23v35H0Z"/>
+         <path fill="#c1fbff" d="m0 233 89 2-49 3ZM375 250l-74 3 41 2ZM22 274l79-4-26 5ZM315 306l76-3-31 6ZM0 325l104-2-68 6Z"/>
+         <path fill="#fffdd9" d="M37 248l3 11 10 3-10 2-3 11-3-11-10-2 10-3ZM368 271l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/>
+       </svg>
+       <canvas id="outfitPreview" aria-label="Pip trying on the selected piece"></canvas>
+     </div>
+     <div id="poses" role="group" aria-label="Try a pose">
+       <button data-pose="run">Run</button><button data-pose="jump">Jump</button>
+       <button data-pose="turn">Turn</button><button data-pose="dash">Dash</button>
+     </div>
+   </div>
+   <div id="rack">
+     <div id="wardrobeItems" role="group" aria-label="Preview a piece"></div>
+     <div id="wardrobeTip" role="status"></div>
+     <button class="action" id="wearPiece" aria-describedby="wardrobeTip"></button>
+   </div>
+ </div>
+ <footer id="wardrobeHelp">
+   <span><kbd>← →</kbd> Category</span><span><kbd>↑ ↓</kbd> Item</span>
+   <span><kbd>X</kbd> Pose</span><span><kbd id="wearKey">Enter</kbd> Confirm</span><span><kbd id="closeKey">Esc</kbd> Back</span>
+ </footer>
+ <p id="wardrobeWarning" role="alert" hidden>Storage unavailable. Changes last only this session.</p>
 </dialog>
 <script>/*GAME*/</script>
 </body>

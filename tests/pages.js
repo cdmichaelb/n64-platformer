@@ -83,6 +83,12 @@ try {
   assert.equal(await page.locator('#kiteGallery canvas').count(),60);
   await page.keyboard.press('Escape');
   assert.equal(await page.isVisible('#collection'),false);
+  await page.click('#openWardrobe');
+  assert.equal(await page.textContent('#wardrobeCoins'),'0');
+  assert.equal(await page.getAttribute('#wearPiece','aria-disabled'),'true');
+  await page.click('[data-slot="trail"]');
+  await page.waitForSelector('[data-pose="dash"][aria-pressed=true]');
+  await page.click('#closeWardrobe');
   await unlockAll(page);
   for(let id=1;id<=16;id++)for(const act of id<13?[0]:[1,2]){
     if(act===2){

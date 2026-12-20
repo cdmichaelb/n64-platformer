@@ -214,11 +214,20 @@ started, it counts stops and respawns and pauses with the game. Music and
 radio voices keep their usual pace. All three difficulties share island unlocks and
 keep separate best times and high scores for each stage.
 
+After a clear, choose Play again to race a ghost of your fastest recorded
+run for this course, act and difficulty. Both runners start with your first
+move, jump or dash. The ghost wears the scarf from that run. Check each
+flag and the bell to see how far ahead or behind you are. Only a faster
+clear replaces the ghost. In Settings or while paused, press G or gamepad
+Y to switch between Race, Splits only and Off. Reduced motion hides the
+kite tail. If storage is full, new ghosts last for this session.
+
 Open Debug at the bottom left of the map to use Unlock all or Reset all.
 Unlock all opens every island without awarding kites, scores or times. Select
 an island and reopen Debug to try Act 2 early on Stages 13–16. Reset all
-asks for confirmation, then clears kites, equipment, unlocks and records in
-all three modes. It keeps your difficulty, sound and accessibility settings.
+asks for confirmation, then clears kites, coins, equipment, unlocks, ghosts
+and records in all three modes. It keeps your difficulty, ghost display,
+sound and accessibility settings.
 Your browser saves progress, including Unlock all, when local storage
 is available.
 

@@ -1,4 +1,5 @@
 import {Run,COIN_POINTS,KITE_POINTS} from './run.js';
+import {createGhostStore} from './ghost.js';
 import {difficulties,savedDifficulty} from './difficulty.js';
 import {Sound} from './sound.js';
 import {view} from './view.js';
@@ -6,6 +7,8 @@ import {createWorldMap} from './world-map.js';
 import {kiteCount,kiteId,loadCollection} from './collection.js';
 import {kiteDesigns} from './kite-art.js';
 import {createGallery} from './kite-gallery.js';
+import {bankCoins,discoveryFor,loadWardrobe} from './wardrobe.js';
+import {createWardrobe} from './wardrobe-menu.js';
 import {pageSize,pageOf} from './map-layout.js';
 import {bestFor,recordWin,cleared,canPlayActTwo,unlockedThrough,clearProgress} from './progress.js';
 import {createIntro,introDuration} from './intro.js';
@@ -35,9 +38,12 @@ try {
   if(stored && typeof stored==='object' && !Array.isArray(stored))prefs=stored;
 } catch {}
 let collection=loadCollection(prefs);
+let wardrobe=loadWardrobe(prefs,collection.collected);
 prefs.difficulty=savedDifficulty(prefs);
 delete prefs.hard;
 const difficultyIds=Object.keys(difficulties);
+const ghosts=createGhostStore();
+const ghostModes={race:$('ghostRace'),splits:$('ghostSplits'),off:$('ghostOff')};
 const audio=new Sound(prefs.audio, (text,speaker)=>{
   $('dispatch').dataset.speaker=text ? speaker : '';
   $('speaker').textContent=text ? (speaker==='pip' ? 'Pip' : 'Gale') : '';
@@ -45,15 +51,17 @@ const audio=new Sound(prefs.audio, (text,speaker)=>{
 });
 let reduced=prefs.reduced??matchMedia('(prefers-reduced-motion: reduce)').matches;
 function save() {
+  if(wardrobe.coins || wardrobe.owned.length || Object.keys(wardrobe.equipped).length)prefs.wardrobe=wardrobe;
+  else delete prefs.wardrobe;
   if(collection.collected.size)prefs.collectedKites=[...collection.collected];
   else delete prefs.collectedKites;
   if(collection.equipped)prefs.equippedKite=collection.equipped;
   else delete prefs.equippedKite;
   try {
     localStorage.setItem('kitewake.1',JSON.stringify({...prefs,reduced,audio:audio.config}));
-    $('storageWarning').hidden=true;
+    $('storageWarning').hidden=$('wardrobeWarning').hidden=true;
   } catch {
-    $('storageWarning').hidden=false;
+    $('storageWarning').hidden=$('wardrobeWarning').hidden=false;
   }
 }
 const clock=t=>{
@@ -103,7 +111,23 @@ let linkedAct=stage.act && requested===stage.id ? Number(new URLSearchParams(loc
 const nextCourse=()=>stage.act===1 ? secondActs.get(stage.id) : stages[stage.id];
 const courseName=()=>stage.name+(stage.act?' · Act '+stage.act:'');
 let mode='title',settingsFrom,run,winTime=0,noticeTime=0,device='keyboard',newKites=0;
+let race,splitUntil=0;
 let titleScene,stopTitle,stopMusic,intro,lastIntroFrame,introTime;
+function updateWallet(){
+  $('wallet').textContent=points.format(wardrobe.coins);
+  $('openWardrobe').setAttribute('aria-label','Pip’s wardrobe, '+wardrobe.coins+' coins');
+}
+function applyOutfit(){
+  scene.setOutfit(wardrobe.equipped);
+  map.setOutfit(wardrobe.equipped);
+  titleScene?.setOutfit(wardrobe.equipped);
+  updateWallet();
+}
+applyOutfit();
+const fittingRoom=createWardrobe(()=>{
+  applyOutfit();
+  save();
+},type=>audio.play(type));
 const onTitle=()=>mode==='title' || (mode==='settings' && settingsFrom==='title');
 const mixMode=()=>onTitle()?'title':mode;
 const keys=new Set(), touch=new Set();
@@ -112,6 +136,37 @@ function say(msg,seconds=1.1) {
   $('toast').textContent=msg;
   noticeTime=seconds;
 }
+function showSplit(label,text,pace='',duration=2.2){
+  $('splitAt').textContent=label;
+  $('splitDelta').textContent=text;
+  $('ghostSplit').dataset.pace=pace;
+  $('ghostSplit').hidden=false;
+  splitUntil=run.elapsed+duration;
+}
+function compareTime(label,delta){
+  const pace=delta<0?'ahead':delta>0?'behind':'';
+  showSplit(label,pace?Math.abs(delta).toFixed(2)+' s '+pace:'Even',pace);
+}
+function ghostReady(){
+  $('ghostSplit').hidden=true;
+  if(race?.target && !run.raceClock && prefs.ghostMode!=='off')
+    showSplit(prefs.ghostMode==='race'?'Ghost':'Splits',clock(race.time),'',0);
+}
+function setGhostMode(value){
+  prefs.ghostMode=Object.hasOwn(ghostModes,value)?value:'race';
+  for(const [id,button] of Object.entries(ghostModes))button.setAttribute('aria-pressed',String(id===prefs.ghostMode));
+  ghostReady();
+}
+function cycleGhost(){
+  const modes=Object.keys(ghostModes);
+  ghostModes[modes[(modes.indexOf(prefs.ghostMode)+1)%modes.length]].click();
+}
+setGhostMode(prefs.ghostMode);
+for(const [id,button] of Object.entries(ghostModes))button.onclick=()=>{
+  setGhostMode(id);
+  audio.play('click');
+  save();
+};
 function emit(type,x,y,strength,item) {
   if (type==='jump' && run.player.grounded)
     audio.play('step-'+run.player.floor.mat,x,run.player.y,.64);
@@ -122,7 +177,11 @@ function emit(type,x,y,strength,item) {
     scene.burst(effect,x,y,run.player.facing);
   }
   if (type==='hit') say(stage.hazard[0].toUpperCase()+stage.hazard.slice(1)+' hit!');
-  if (type==='flag') say('Checkpoint  ·  '+(stage.flags.indexOf(x)+1)+' / '+stage.flags.length);
+  if (type==='flag'){
+    const index=stage.flags.indexOf(x),count=(index+1)+' / '+stage.flags.length;
+    if(race.target && prefs.ghostMode!=='off')compareTime('Flag '+count,race.split(run,index));
+    else say('Checkpoint  ·  '+count);
+  }
   if(type==='kite'){
     const id=kiteId(stage,item),name=kiteDesigns[id-1].name;
     if(collection.collected.has(id))say(name+'  ·  '+run.kites+' / 3',1.33);
@@ -131,13 +190,18 @@ function emit(type,x,y,strength,item) {
       newKites++;
       save();
       const total=collection.collected.size;
+      const reward=discoveryFor(id);
       if(total===kiteCount)say('60 / 60  ·  Kite Festival unlocked!',3);
+      else if(reward)say(name+'  ·  '+reward.name+' unlocked!',2.5);
       else say('New!  '+name+'  ·  '+total+' / '+kiteCount,2);
     }
   }
   if (type==='return') scene.snap(x,run.player.y);
   if (type==='win') {
     winTime=0;
+    bankCoins(wardrobe,run);
+    updateWallet();
+    $('deposit').textContent='+'+points.format(run.rings);
     const {record,high,time,score}=recordWin(prefs,run);
     const previous=unlocked;
     unlocked=unlockedThrough(prefs);
@@ -162,6 +226,8 @@ function emit(type,x,y,strength,item) {
   qa?.event?.(type,x,y);
 }
 function reset(hop=false) {
+  race=null;
+  $('ghostSplit').hidden=true;
   run=new Run(emit,stage,prefs.difficulty);
   run.collectedKites=collection.collected;
   run.equippedKite=collection.equipped;
@@ -211,6 +277,8 @@ function state(next) {
   jump=dash=false;
   $('menuTitle').textContent=next==='settings'?'Settings':'Stage '+stage.id+(stage.act?' · Act '+stage.act:'')+' paused'+(run.speed>1?' · '+run.difficulty.label:'');
   $('resume').textContent=next==='settings'?'Done':'Resume';
+  $('ghostKey').textContent=device==='pad'?'Y':device==='touch'?'':'G';
+  $('ghostKey').hidden=device==='touch';
   document.querySelector('.controls').innerHTML=device==='touch'
     ? 'Tap <b>Jump</b> again in the air for a double jump.'
     : device==='pad' ? '<b>Move</b> Stick &nbsp; <b>Jump twice</b> A &nbsp; <b>Dash</b> X'
@@ -249,7 +317,7 @@ function choosePage(page){
   if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
 }
 function preview(island,hop=false) {
-  if (mode!=='map' || picker.open || $('collection').open || stage.id===island.id || island.id>unlocked || !$('debugPanel').hidden) return;
+  if (mode!=='map' || picker.open || $('collection').open || $('wardrobe').open || stage.id===island.id || island.id>unlocked || !$('debugPanel').hidden) return;
   pendingIsland=null;
   if($('choice').contains(document.activeElement) && document.activeElement!==map.choices[island.id-1])
     document.activeElement.blur();
@@ -257,6 +325,11 @@ function preview(island,hop=false) {
   reset(hop);
 }
 const picker=$('acts');
+$('openWardrobe').onclick=$('resultWardrobe').onclick=()=>{
+  closeDebug();
+  audio.unlock();
+  fittingRoom.open(wardrobe,collection.collected,reduced);
+};
 $('openCollection').onclick=()=>{
   closeDebug();
   audio.unlock();
@@ -307,6 +380,8 @@ function begin(target=stage){
   if(target.id>unlocked || (target.act===2 && !canPlayActTwo(prefs,target.id)))return;
   stage=target;
   reset();
+  race=ghosts.start(run,prefs.difficulty,wardrobe.equipped.scarf);
+  ghostReady();
   audio.unlock();
   state('run');
   audio.play('start');
@@ -383,7 +458,10 @@ $('cancelReset').onclick=()=>{
 };
 $('confirmReset').onclick=()=>{
   clearProgress(prefs);
+  ghosts.clear();
   collection=loadCollection(prefs);
+  wardrobe=loadWardrobe(prefs,collection.collected);
+  applyOutfit();
   syncCollection();
   applyProgress();
 };
@@ -413,7 +491,7 @@ $('backToTitle').onclick=()=>{
 $('titleSettings').onclick=pause;
 $('replayIntro').onclick=startIntro;
 function startIntro(){
-  intro=createIntro();
+  intro=createIntro(wardrobe.equipped);
   introTime=0;
   lastIntroFrame=undefined;
   $('introLogo').style.opacity=0;
@@ -523,6 +601,11 @@ addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey) return;
   const k=e.code;
   if(k==='KeyM'){if(!e.repeat)toggle();return;}
+  if($('wardrobe').open){
+    device='keyboard';
+    fittingRoom.keydown(e);
+    return;
+  }
   if($('collection').open){
     device='keyboard';
     gallery.keydown(e);
@@ -558,6 +641,10 @@ addEventListener('keydown',e=>{
     return;
   }
   if(k==='Escape'||k==='KeyP') {if(!e.repeat)pause();return;}
+  if(k==='KeyG' && (mode==='settings'||mode==='paused')){
+    if(!e.repeat)cycleGhost();
+    return;
+  }
   if(mode==='title'){
     device='keyboard';
     if(k==='ArrowUp'||k==='ArrowDown'){
@@ -577,6 +664,11 @@ addEventListener('keydown',e=>{
   if(k==='KeyK' && mode==='map'){
     device='keyboard';
     if(!e.repeat)$('openCollection').click();
+    return;
+  }
+  if(k==='KeyW' && (mode==='map'||mode==='won')){
+    device='keyboard';
+    if(!e.repeat)$(mode==='map'?'openWardrobe':'resultWardrobe').click();
     return;
   }
   if(mode==='map' && (k==='PageUp'||k==='PageDown')){
@@ -645,21 +737,23 @@ addEventListener('pointerdown',e=>{
   if (e.pointerType==='touch') device='touch';
   if(soundBlocked() && !$('sound').contains(e.target))audio.unlock();
 });
-let padJump=false,padDash=false,padPause=false,padDifficulty=false,padBack=false,padKites=false,stick=0,vertical=0,shoulder=0;
+let padJump=false,padDash=false,padPause=false,padDifficulty=false,padBack=false,padKites=false,padWardrobe=false,stick=0,vertical=0,shoulder=0;
 function gamepad() {
   const pad=navigator.getGamepads?.()[0];
-  if (!pad) {stick=vertical=shoulder=0;padJump=padDash=padPause=padDifficulty=padBack=padKites=false;return;}
+  if (!pad) {stick=vertical=shoulder=0;padJump=padDash=padPause=padDifficulty=padBack=padKites=padWardrobe=false;return;}
   const down=i=>!!pad.buttons[i]?.pressed;
   const a=down(0),b=down(2)||down(5),menu=down(9);
   const back=down(1)&&!padBack;
   padBack=down(1);
-  const kites=down(2)&&!padKites;
+  const xPressed=down(2)&&!padKites;
   padKites=down(2);
+  const dress=down(8)&&!padWardrobe;
+  padWardrobe=down(8);
   const oldStick=stick,oldVertical=vertical,oldShoulder=shoulder;
   shoulder=Number(down(5))-Number(down(4));
   vertical=down(12)?-1:down(13)?1:Math.abs(pad.axes[1])>.5?Math.sign(pad.axes[1]):0;
   stick=down(14)?-1:down(15)?1:Math.abs(pad.axes[0])>.18?pad.axes[0]:0;
-  if(a||b||menu||stick||vertical||shoulder||down(3)) device='pad';
+  if(a||b||menu||stick||vertical||shoulder||down(3)||dress) device='pad';
   if(mode==='title'){
     if(vertical && oldVertical!==vertical)chooseTitle(vertical);
     if(menu&&!padPause)$('startGame').click();
@@ -684,16 +778,19 @@ function gamepad() {
     padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
     return;
   }
-  if(mode==='map' && ($('collection').open || kites)){
-    if(!$('collection').open)$('openCollection').click();
-    else if(kites || back || (menu&&!padPause))gallery.close();
-    else if(a&&!padJump)gallery.confirm();
-    else if(vertical && oldVertical!==vertical)gallery.move(0,vertical);
-    else if(Math.abs(stick)>.5 && oldStick*Math.sign(stick)<=.5)gallery.move(Math.sign(stick),0);
+  const panel=$('wardrobe').open?fittingRoom:$('collection').open?gallery:null;
+  if(panel || (mode==='map' && (dress || xPressed)) || (mode==='won' && dress)){
+    if(!panel)$(mode==='won'?'resultWardrobe':dress?'openWardrobe':'openCollection').click();
+    else if(back || (menu&&!padPause) || (panel===gallery?xPressed:dress))panel.close();
+    else if(xPressed)fittingRoom.nextPose();
+    else if(a&&!padJump)panel.confirm();
+    else if(vertical && oldVertical!==vertical)panel.move(0,vertical);
+    else if(Math.abs(stick)>.5 && oldStick*Math.sign(stick)<=.5)panel.move(Math.sign(stick),0);
     padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
     return;
   }
   if(mode==='map' && down(3) && !padDifficulty) cycleDifficulty();
+  if((mode==='paused'||mode==='settings') && down(3) && !padDifficulty)cycleGhost();
   if(mode==='map' && shoulder && shoulder!==oldShoulder)choosePage(pageOf(stage.id)+shoulder);
   padDifficulty=down(3);
   if(a&&!padJump) {
@@ -765,6 +862,12 @@ function frame(now) {
     $('kites').textContent=run.kites;
     $('scoreValue').textContent=points.format(run.score);
     $('time').textContent=clock(run.elapsed);
+    if(!$('ghostSplit').hidden && run.elapsed>splitUntil)$('ghostSplit').hidden=true;
+    if(run.player.won && !winTime && prefs.ghostMode!=='off'){
+      if(race.saved==='session')showSplit('Ghost','This session only');
+      else if(race.target)compareTime('Finish',race.split(run));
+      else if(race.saved)showSplit('Ghost saved',clock(run.elapsed));
+    }
     noticeTime-=dt;
     $('toast').classList.toggle('show',noticeTime>0);
     const x=run.player.x;
@@ -827,7 +930,11 @@ function frame(now) {
     if(hint!==lastHint){$('hint').innerHTML=lastHint=hint;$('hint').classList.toggle('show',!!hint);}
     if(run.player.won && (winTime+=dt)>1.48) state('won');
   }
-  if(mode==='map' && !picker.open && !$('collection').open){
+  if(mode==='map'||mode==='won'){
+    const shortcut=device==='pad'?'View':'W';
+    if($('wardrobeKey').textContent!==shortcut)$('wardrobeKey').textContent=$('resultKey').textContent=shortcut;
+  }
+  if(mode==='map' && !picker.open && !$('collection').open && !$('wardrobe').open){
     const key=device==='pad'?'X':'K';
     if($('collectionKey').textContent!==key)$('collectionKey').textContent=key;
     const revealed=map.update(dt,reduced,pendingIsland);
@@ -839,10 +946,12 @@ function frame(now) {
       stopTitle=playTitleMusic(audio);
       refreshSound();
     }
-    titleScene??=createTitle();
+    titleScene??=createTitle(wardrobe.equipped);
     titleScene.draw(scene.renderer,reduced?0:dt);
   } else if(mode==='map') map.draw(scene.renderer,dt,reduced,device);
-  else if(mode==='run'||mode==='won') scene.draw(mode==='run'?dt*run.speed:dt,run,reduced);
+  else if(mode==='run'||mode==='won')
+    scene.draw(mode==='run'?dt*run.speed:dt,run,reduced,prefs.ghostMode==='race'?race.pose(run):null);
+  if($('wardrobe').open)fittingRoom.draw(dt,device);
   qa?.frame?.(run,mode,audio,scene);
   requestAnimationFrame(frame);
 }

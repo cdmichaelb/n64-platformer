@@ -8,6 +8,7 @@ import {chainLayout,pageOf,pageSize} from '../game/map-layout.js';
 import {route,routeHop} from '../game/map-sea.js';
 import {kiteDesigns} from '../game/kite-art.js';
 import {islandKites,kiteId,loadCollection} from '../game/collection.js';
+import {bankCoins,discoveryFor,loadWardrobe,slots,wearPiece} from '../game/wardrobe.js';
 import {bay} from '../game/stage.js';
 import {acts} from '../game/acts.js';
 
@@ -35,6 +36,79 @@ test('collection ignores duplicates, invalid IDs, unearned equipment and legacy 
   assert.equal(loadCollection(JSON.parse(JSON.stringify(prefs))).equipped,60);
   clearProgress(prefs);
   assert.deepEqual(prefs,{});
+});
+
+test('wallet starts at zero and only valid, earned pieces survive a reload',()=>{
+  const prefs={best:20,unlockAll:true,highScores:{1:22000},collectedKites:[4],equippedKite:4};
+  const {collected}=loadCollection(prefs);
+  const empty={coins:0,owned:[],equipped:{}};
+  assert.deepEqual(loadWardrobe(prefs,collected),empty);
+  for(const coins of [NaN,Infinity,Number.MAX_SAFE_INTEGER+1,-1,12.25,'150',true,null]){
+    prefs.wardrobe={coins,owned:'gull',equipped:{scarf:'gull',hat:'cupcake'}};
+    assert.deepEqual(loadWardrobe(prefs,collected),empty);
+  }
+  prefs.wardrobe={coins:7,owned:['gull','gull','comet','mushroom','unknown',9],
+    equipped:{scarf:'gull',hat:'mushroom',boots:'gull',outfit:'astronaut',trail:'comet',other:'gull'}};
+  assert.deepEqual(loadWardrobe(prefs,collected),{
+    coins:7,owned:['gull'],equipped:{scarf:'gull',hat:'mushroom'},
+  });
+  clearProgress(prefs);
+  assert.deepEqual(prefs,{});
+});
+
+test('only the bell banks gold, once per run, including replays',()=>{
+  const wardrobe=loadWardrobe({},new Set());
+  const run={player:{won:false},rings:25,kites:2,score:7500};
+  bankCoins(wardrobe,run);
+  assert.equal(wardrobe.coins,0);
+  run.player.won=true;
+  bankCoins(wardrobe,run);
+  bankCoins(wardrobe,run);
+  assert.equal(wardrobe.coins,25);
+  bankCoins(wardrobe,{...run});
+  assert.equal(wardrobe.coins,50);
+  assert.equal(run.score,7500);
+});
+
+test('purchases are permanent, slot-specific, and free to take off and put back on',()=>{
+  const kites=new Set(),wardrobe=loadWardrobe({},kites);
+  const wear=(slot,id)=>wearPiece(wardrobe,kites,slot,id);
+  wardrobe.coins=25;
+  assert.equal(wear('hat','gull'),false);
+  assert.equal(wear('scarf','missing'),false);
+  assert.equal(wear('hat','cupcake'),false);
+  assert.equal(wear('scarf','gull'),true);
+  assert.equal(wardrobe.coins,0);
+  assert.equal(wear('scarf','gull'),false);
+  assert.equal(wear('scarf','original'),true);
+  assert.equal(wear('scarf','gull'),true);
+  wardrobe.coins=225;
+  assert.equal(wear('hat','cupcake'),true);
+  assert.equal(wear('trail','bubble'),true);
+  assert.deepEqual(wardrobe,{coins:0,owned:['gull','cupcake','bubble'],
+    equipped:{scarf:'gull',hat:'cupcake',trail:'bubble'}});
+  assert.deepEqual(loadWardrobe(JSON.parse(JSON.stringify({wardrobe})),kites),wardrobe);
+});
+
+test('island pieces need their own kite and can never be bought with coins',()=>{
+  const kites=new Set(),wardrobe=loadWardrobe({wardrobe:{coins:12043}},kites);
+  for(const [slot,id,kite,name] of [['hat','mushroom',4,'Spot Cap'],['outfit','astronaut',29,'Saturn'],
+    ['trail','comet',15,'Meteor Dash']]){
+    assert.equal(kiteDesigns[kite-1].name,name);
+    assert.equal(discoveryFor(kite).id,id);
+    assert.equal(wearPiece(wardrobe,kites,slot,id),false);
+    kites.add(kite);
+    assert.ok(wearPiece(wardrobe,kites,slot,id));
+    assert.equal(wardrobe.coins,12043);
+    assert.equal(loadWardrobe({wardrobe},kites).equipped[slot],id);
+  }
+  for(const {slot,pieces} of slots){
+    for(const {id} of pieces){
+      if(wardrobe.equipped[slot]!==id && !(id==='original' && !wardrobe.equipped[slot]))
+        assert.ok(wearPiece(wardrobe,kites,slot,id));
+    }
+  }
+  assert.equal(new Set(wardrobe.owned).size,7);
 });
 
 test('only Bellwind Bay is playable before the first win',()=>{

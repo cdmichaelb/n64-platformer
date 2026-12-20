@@ -34,11 +34,29 @@ Your browser saves each design as soon as you catch it, even if you restart or l
 
 **Kite Festival** · Each catch puts that kite in the sky above its home island. Collect all 60 to light up all three pages with fireworks, confetti and bunting over a sunset sea. Reduced motion keeps the decorations still.
 
-**Debug** is in the bottom-left corner of the map. **Unlock all** opens all 16 stages without awarding kites, scores or times. To try a second act before clearing the first, select its island and reopen **Debug**. **Reset all** asks for confirmation, then returns you to Stage 1 and clears your collection, equipped kite, unlocks and records on all three difficulties. Your difficulty, audio and accessibility settings stay the same.
+**Pip’s wardrobe** · Ring the bell to bank the gold coins you collected on that run. Replays pay too. Open the shirt button on the map or results screen, press **W** or use **View / Select** on a controller. Try on any piece, then choose **Buy & equip** to spend coins. You can mix five pieces, switch back to the originals and re-equip anything you own for free. Choose **Run**, **Jump**, **Turn** or **Dash** to see the outfit in action. With reduced motion on, these buttons show still poses.
+
+| Category | Buy with coins | Unlock by catching a kite |
+| --- | --- | --- |
+| Scarves | Gull scarf · 25, Sunset scarf · 200 | |
+| Hats | Cupcake hat · 75 | Mushroom cap · Spot Cap in Sporelight Hollow |
+| Boots | Rain boots · 60, Wing boots · 300 | |
+| Outfits | Sailor suit · 120 | Astronaut suit · Saturn at Starbound Station |
+| Dash trails | Bubble trail · 150 | Comet trail · Meteor Dash in Cinderfall Caldera |
+
+All difficulties share the wallet and wardrobe. Older saves start with zero coins and get credit for kites already caught. Leaving or restarting before the bell keeps kite discoveries and forfeits the run’s coins. Gear is cosmetic. Spending preserves scores and records. If the browser can't save changes, the wallet and wardrobe last for the current session.
+
+**Debug** is in the bottom-left corner of the map. **Unlock all** opens all 16 stages without awarding kites, gear, coins, scores or times. To try a second act before clearing the first, select its island and reopen **Debug**. **Reset all** asks for confirmation, then returns you to Stage 1 and clears your kite collection, equipped kite, wallet, wardrobe, unlocks, ghosts and records on all three difficulties. Your difficulty, ghost display, audio and accessibility settings stay the same.
 
 Choose **Normal**, **Hard +20%** or **Very Hard +40%** at the top left of the world map. Press **H** or the controller’s **Y** button to cycle through them. Normal is the default. The faster modes speed up the whole stage, including jumps and falling hazards. The timer measures actual playing time, and music and radio voices keep their original tempo. All three difficulties share island unlocks and keep separate best times and high scores.
 
 The timer stays at **0:00.00** until your first move, jump or dash in each stage or act. Take your time listening to Gale. Once started, the timer counts stops and respawns, pauses with the game and resets on restart.
+
+**Ghost racing** · Ring the bell, then choose **Play again** to race a translucent Pip wearing the scarf from your fastest recorded clear. Your first move, jump or dash starts both runners. A kite tail traces the ghost’s jumps. Each flag and the bell show how far ahead or behind you are. The ghost passes through pickups and hazards. If the recorded run included a fall or hit, the ghost fades and returns at the exact time Pip respawned.
+
+Open **Settings** or pause and choose **Race**, **Splits only** or **Off**. Splits only keeps the time comparisons without the second Pip. Off hides both. Reduced motion hides the kite tail. All three display modes keep your fastest recording for each course, act and difficulty. Only a faster clear replaces it.
+
+Ghosts stay in your browser. Older saves keep their records and get a ghost on the next clear. If a ghost won’t fit in local storage, you can still race it for the rest of the session.
 
 Flags save your position for the current run. A red target and exclamation mark warn where the next hazard will land. Run past the target or wait for the impact before crossing. A hit or a fall sends you back to the last flag and keeps your pickups.
 
@@ -121,10 +139,16 @@ In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from s
 | Open the kite collection from the map | K | X |
 | Browse and equip or unequip a kite | Arrow keys, then Enter or Space | Left stick or D-pad, then A |
 | Close the collection | Esc or K | B or X |
+| Open the wardrobe from the map or results | W | View / Select |
+| Choose a category, then preview an item | Left / right, then up / down | Left stick or D-pad |
+| Cycle preview poses | X | X |
+| Buy or equip the selected item | Enter or Space | A |
+| Close the wardrobe | Esc or W | B or View / Select |
 | Choose an act after clearing Act 1 | Up / down arrows, then Enter or Space | Left stick or D-pad up / down, then A |
 | Close the act menu | Esc | B |
 | Start an unlocked stage directly | 1–9, 0 for Stage 10, Shift+1 through Shift+6 for Stages 11–16 | Choose an island with the D-pad and press A |
 | Cycle difficulty on the map | H | Y |
+| Cycle ghost racing options in Settings or while paused | G | Y |
 | Move | A / D or left / right arrows | Left stick or D-pad |
 | Jump | Space, W or up arrow | A |
 | Double jump | Press jump again in midair | A again |
@@ -209,10 +233,13 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | [game/acts.js](game/acts.js), [game/split-course.js](game/split-course.js), [game/picnic-two-stage.js](game/picnic-two-stage.js) | Act boundaries, extra kites and the second Little-Big Picnic course |
 | [game/nearby.js](game/nearby.js) | Finds nearby platforms and pickups for collision checks |
 | [game/main.js](game/main.js), [game/view.js](game/view.js) | Input, HUD, game states, follow camera and rendering |
+| [game/ghost.js](game/ghost.js), [game/ghost-view.js](game/ghost-view.js) | Local recordings, split times, translucent Pip and jump trails |
 | [game/intro.js](game/intro.js), [game/intro-music.js](game/intro-music.js), [game/title-music.js](game/title-music.js) | Opening movie, its score and the title screen theme |
 | [game/difficulty.js](game/difficulty.js) | Speed and record storage for each difficulty, including support for older saves |
 | [game/progress.js](game/progress.js) | Stage unlocks from saved records and progress reset |
 | [game/collection.js](game/collection.js), [game/kite-gallery.js](game/kite-gallery.js) | Kite identities, saved discoveries and equipment selection |
+| [game/wardrobe.js](game/wardrobe.js), [game/wardrobe-menu.js](game/wardrobe-menu.js), [game/wardrobe-art.js](game/wardrobe-art.js) | Wallet, wardrobe catalogue, purchases, controls and item illustrations |
+| [game/wardrobe-preview.js](game/wardrobe-preview.js), [game/hero-clothes.js](game/hero-clothes.js), [game/dash-trail.js](game/dash-trail.js) | Animated fitting room, wearable models and dash trails |
 | [game/kite-art.js](game/kite-art.js), [game/flight.js](game/flight.js), [game/kite-festival.js](game/kite-festival.js) | All 60 illustrated sails, Pip's tethered kite, island displays and the festival |
 | [game/map-storm.js](game/map-storm.js) | Moving cloud banks, lightning and the clearings around unlocked islands |
 | [game/world-map.js](game/world-map.js), [game/map-sea.js](game/map-sea.js), [game/map-wilds.js](game/map-wilds.js), [game/map-skyline.js](game/map-skyline.js) | World map layout, island models, ocean and route. Add each new course's miniature to `islands` in stage order. The map spaces the stops and generates the path and buttons from the course count. |

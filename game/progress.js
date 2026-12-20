@@ -64,4 +64,5 @@ export function clearProgress(prefs){
   delete prefs.explored;
   delete prefs.collectedKites;
   delete prefs.equippedKite;
+  delete prefs.wardrobe;
 }

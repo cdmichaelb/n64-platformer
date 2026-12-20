@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {createHero} from './hero.js';
+import {createDashTrail} from './dash-trail.js';
 import {Batch,palm,lighthouse,cottage} from './scenery.js';
 import {ocean,route,routeHop,openWater} from './map-sea.js';
 import {mapStorm} from './map-storm.js';
@@ -67,6 +68,19 @@ function marker(scene,material) {
   hero.root.rotation.x=-.35;
   token.add(hero.root);
   const equipped=markerKite(token,hero);
+  const wake=new T.Group();
+  wake.rotation.x=-PI/6;
+  wake.scale.setScalar(1.27);
+  token.add(wake);
+  const trail=createDashTrail(wake);
+  let restingYaw=-.64;
+  function setOutfit(outfit){
+    hero.setOutfit(outfit);
+    // Show the long end of a new scarf while Pip is standing on the disc.
+    restingYaw=outfit.scarf?-.28:-.64;
+    trail.setTrail(outfit.trail);
+    trail.sample();
+  }
   const sun=new T.DirectionalLight(0xfff2d9,2.2);
   sun.position.set(-4,9,8);
   scene.add(new T.HemisphereLight(0xfff6e9,0xb6dafa,1.99),sun);
@@ -81,12 +95,14 @@ function marker(scene,material) {
     const offset=T.MathUtils.lerp(3.72,trailOffset,away);
     token.position.set(x,base+depth,z+offset+Math.sqrt(3)*depth);
     disc.scale.x=disc.scale.z=1-.48*away;
-    hero.root.rotation.y=hop?T.MathUtils.lerp(-.64,hop.heading-1,away):-.64;
+    hero.root.rotation.y=hop?T.MathUtils.lerp(restingYaw,hop.heading-1,away):restingYaw;
     hero.root.position.y=feet+(hop?hop.lift:.52*sin(PI*Math.min(1,age*4)));
+    wake.position.y=hero.root.position.y;
+    wake.scale.x=wake.scale.y*(hop?T.MathUtils.lerp(1,sin(hop.heading),away):1);
     hero.update(dt,{time:t,grounded:!airborne,facing:1,vx:airborne?6:0,vy:airborne?hop.vy:0});
     equipped.animate(t);
   }
-  return {move,setEquipped:equipped.setEquipped};
+  return {move,setEquipped:equipped.setEquipped,setOutfit};
 }
 
 function islandButton({id,name}) {
@@ -264,7 +280,7 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
     kites.animate(time.value);
     renderer.render(scene,camera);
   }
-  return {choices,pages,select,update,draw,setCollection,setEquipped:pip.setEquipped,finishHop(){
+  return {choices,pages,select,update,draw,setCollection,setEquipped:pip.setEquipped,setOutfit:pip.setOutfit,finishHop(){
     hopFrom=flight=null;age=1;clearTime=0;
     framePage(pageOf(current.id));
   }};

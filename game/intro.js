@@ -78,11 +78,12 @@ function shot(camera,t,{x,y}){
   }
 }
 
-export function createIntro(){
+export function createIntro(equipped){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.08,450);
   const paint=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   const animate=introSet(scene,paint),kite=introKite(scene,paint);
   const pip=createHero();
+  pip.setOutfit(equipped);
   const shadow=new T.Mesh(new T.CircleGeometry(.53,20),
     new T.MeshBasicMaterial({color:0x692538,transparent:true,opacity:.39}));
   shadow.rotation.x=-Math.PI/2;

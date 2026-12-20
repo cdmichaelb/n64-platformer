@@ -3,7 +3,8 @@ import {updateProjectile} from './hazards.js';
 import {nearby} from './nearby.js';
 import {difficulties} from './difficulty.js';
 
-const step=1/120;
+export const TICKS_PER_SECOND=120;
+const step=1/TICKS_PER_SECOND;
 const runSpeed=8.55;
 export const COIN_POINTS=100, KITE_POINTS=2500;
 
@@ -60,13 +61,18 @@ export class Run {
     return this.crumbling.get(span)>=this.stage.breakAfter;
   }
   tick(dt, input) {
-    const {floorAt, flags, finish, springs, spores}=this.stage;
-    const p=this.player;
-    if (p.won) return;
+    if (this.player.won) return;
     this.clock+=dt;
     // Keep the simulation running through the opening call. Only gameplay
     // starts the race, so holding the menu's confirm button doesn't count.
     if (this.raceClock>0 || input.axis || input.jump || input.dash) this.raceClock+=dt;
+    this.move(dt,input);
+    // Observe the completed step, including hits and the exact return tick.
+    if(this.raceClock)this.onStep?.(this);
+  }
+  move(dt,input) {
+    const {floorAt, flags, finish, springs, spores}=this.stage;
+    const p=this.player;
     const event=(type,strength=1,x=p.x,y=p.y+.45)=>this.emit(type,x,y,strength);
     if (this.wait>0) {
       this.wait -= dt;

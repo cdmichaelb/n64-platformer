@@ -101,6 +101,8 @@ try {
   await page.waitForFunction(()=>qa.run.speed===1);
   const data=await saved();
   assert.equal(data.difficulty,'normal');
+  assert.equal(data.wardrobe.coins,162,'Both faster Bay clears pay into the same wallet');
+  assert.equal(await page.textContent('#wallet'),'162');
   assert.equal(data.best,25);
   assert.equal(data.highScores,undefined);
   assert.deepEqual(data.hardBests,records.hardBests);

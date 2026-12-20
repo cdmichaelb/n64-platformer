@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {createHero} from './hero.js';
+import {createGhostView} from './ghost-view.js';
+import {createDashTrail} from './dash-trail.js';
 import {createFlight} from './flight.js';
 import {createScenery} from './scenery.js';
 import {createGrotto} from './grotto.js';
@@ -91,6 +93,12 @@ export function view() {
   const projectile=createProjectile(actors);
   const hero=createHero();
   actors.add(hero.root);
+  const ghostView=createGhostView(actors);
+  const trail=createDashTrail(actors);
+  function setOutfit(equipped){
+    hero.setOutfit(equipped);
+    trail.setTrail(equipped.trail);
+  }
   const flight=createFlight(actors,hero);
   const shadow=new T.Mesh(new T.CircleGeometry(.46,18),new T.MeshBasicMaterial({
     color:0x211a41,transparent:true,opacity:.35,depthWrite:false
@@ -107,8 +115,8 @@ export function view() {
   addEventListener('resize',resize); resize();
   let cx=3,cy=2,lead=3,t=0,elevation=0,skateTrail=0;
   const damp=(a,b,s)=>a+(b-a)*s;
-  function snap(x,y) {fx.clear();cx=x+3;cy=y+2;elevation=y;lead=3;}
-  function draw(dt,run,reduced) {
+  function snap(x,y) {fx.clear();trail.clear();cx=x+3;cy=y+2;elevation=y;lead=3;}
+  function draw(dt,run,reduced,ghost) {
     const {player:p,stage}=run;
     const {scene,backdrop,terrain,props,coins,lifts}=scenes.get(stage)??world(stage);
     const forest=stage.id===2,city=stage.id===3,winter=stage.id===4,volcano=stage.id===5,desert=stage.id===6;
@@ -125,6 +133,9 @@ export function view() {
     hero.root.position.set(p.x,p.y,0);
     hero.root.visible=run.wait<=0;
     hero.update(dt,{...p,time:t});
+    ghostView(dt,ghost,reduced);
+    if(hero.root.visible)trail.update(dt,p,reduced);
+    else trail.clear();
     flight(dt,t,run,reduced);
     if (!reduced && p.grounded && p.floor.mat==='ice' && run.wait<=0) {
       // A light trail follows the boot. Hard braking throws up more chips.
@@ -167,5 +178,5 @@ export function view() {
     fx.update(dt);
     renderer.render(scene,camera);
   }
-  return {draw, snap, burst:fx.burst,renderer};
+  return {draw, snap, burst:fx.burst,renderer,setOutfit};
 }

@@ -152,7 +152,7 @@ try {
     assert.equal(result.beds.filter(b=>b==='pennant').length,[0,5,5,0,8,0,10,12,15,19,0][id]);
     assert.equal(result.beds.filter(b=>b==='relay').length,id===3?8:id===10?24:0);
   };
-  const expected={times:routes.map(()=>null),scores:{},acts:{}};
+  const expected={times:routes.map(()=>null),scores:{},acts:{},wallet:0};
   const allKites=Array.from({length:60},(_,i)=>i+1);
   const checkPicker=async (id,mode='map')=>{
     await page.waitForSelector('dialog#acts[open]',{timeout:3000});
@@ -174,7 +174,7 @@ try {
     const records=await page.evaluate(keys=>{
       const prefs=JSON.parse(localStorage.getItem('kitewake.1')||'{}');
       const times=keys.map(key=>prefs[key]??null);
-      return {times,scores:prefs.highScores??{},acts:prefs.acts??{}};
+      return {times,scores:prefs.highScores??{},acts:prefs.acts??{},wallet:prefs.wardrobe?.coins??0};
     },recordKeys);
     assert.deepEqual(records,expected);
   };
@@ -207,6 +207,8 @@ try {
       assert.equal(await page.textContent('#clearTitle'),'Act '+act+' clear!');
     }
     assert.equal(score.rings,rings);
+    expected.wallet+=rings;
+    assert.equal(await page.textContent('#deposit'),'+'+points(rings));
     assert.equal(score.kites,3);
     // Full traversal must award each of the 60 designs exactly once, even
     // through reloads, page crossings, act switches and slower replays.

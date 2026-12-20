@@ -38,7 +38,7 @@ function headland(b){
   }
 }
 
-export function createTitle(){
+export function createTitle(equipped){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.05,450);
   const paint=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   const model=build=>{
@@ -48,6 +48,7 @@ export function createTitle(){
   };
   const sky=introSky(scene),kite=introKite(scene,paint);
   const pip=createHero(),hand=new T.Vector3(),center=new T.Vector3();
+  pip.setOutfit(equipped);
   scene.fog=new T.FogExp2(0xbaf3ff,.014);
   const sun=new T.DirectionalLight(0xffefce,2.21);
   sun.position.set(-3,6,4);
@@ -108,5 +109,5 @@ export function createTitle(){
     sky(22+t,camera);
     renderer.render(scene,camera);
   }
-  return {draw};
+  return {draw,setOutfit:pip.setOutfit};
 }

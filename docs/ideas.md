@@ -4,7 +4,7 @@ Imagine coming back to Bellwind Bay for the one kite you missed in the sea caves
 
 These 26 ideas explore what else we could do with Pip, Gale and the existing 16 islands. Their numbers are permanent references, independent of priority. For example, “Let’s prototype **K08** in Bellwind Bay” means Storm Chase. Keep the numbers when ideas move or change.
 
-The ideas are open for discussion. **K13** and **K18** build on work already in the local game files. Their entries distinguish those features from possible additions. See the [game plan](plan.md) and [play guide](../README.md#playing) for the wider game.
+The ideas are open for discussion. **K06** and **K12** are playable in the local game files. **K13** and **K18** build on work already in the game. Their entries distinguish those features from possible additions. See the [game plan](plan.md) and [play guide](../README.md#playing) for the wider game.
 
 ## Find an idea
 
@@ -68,6 +68,10 @@ Try the last kite in Bellwind Bay. Can a player learn to fling Pip past the fina
 
 ### K06 Ghost racing
 
+**In the local game files.** Clear any course or act, then choose **Play again** to race your ghost. In Settings or while paused, choose **Race**, **Splits only** or **Off**. See the [play guide](../README.md#playing) for controls and how recordings work with older saves.
+
+**Original proposal**
+
 Race a translucent Pip wearing the scarf from your fastest clear. A thin kite tail traces his last jump. At each flag, a small “0.42 s ahead” or “0.18 s behind” tells you whether that risky shortcut paid off. Offer a quieter split-times-only option.
 
 Save a compact trail of positions, poses and flag times locally for each course, act and difficulty. Start both runners on the first gameplay input. If the old run included a fall, fade the ghost out and bring it back at the flag when that run actually resumed. Keep the ghost away from pickups and hazards, and replace it only when the player beats its time.
@@ -116,6 +120,10 @@ At each bell, show the next island, remaining lives, cumulative time and score. 
 ## Things to collect
 
 ### K12 Pip’s wardrobe
+
+**In the local game files.** Open the shirt button on the map or results screen to preview and equip ten new pieces. Seven cost coins. The Spot Cap, Saturn and Meteor Dash kites unlock the Mushroom cap, Astronaut suit and Comet trail respectively. See the [play guide](../README.md#playing) for prices and controls.
+
+**Original proposal**
 
 Let Pip spend the gold coins he brings to the bell on scarves, hats, boots, outfits and dash trails. Preview each item while he runs, jumps and turns around. The player should be able to tell what they bought even when Pip is tiny on the world map.
 

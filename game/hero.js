@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createClothes } from './hero-clothes.js';
 
 const { PI, sin, cos, abs, min, max } = Math;
 const clamp = (x, a = 0, b = 1) => max(a, min(x, b));
@@ -14,8 +15,8 @@ function footTravel(stride) {
   return Math.sign(stride) * (stance + reach);
 }
 
-// Model space faces +Z. Each joint owns one mesh, including all of its small
-// details. Hard-edged facets and baked colour bands keep the silhouette clear.
+// Model space faces +Z. Bake the small details into the same mesh as their
+// parent piece. Hard-edged facets and colour bands keep the silhouette clear.
 function joint(parent, x = 0, y = 0, z = 0) {
   const g = new THREE.Group();
   if (parent) parent.add(g);
@@ -94,8 +95,7 @@ function trailingMesh(mesh, length) {
 
 const fur = 0xf67521, gold = 0xffb62e, rust = 0xb33b1a;
 const cream = 0xffedc8, white = 0xffffff, ink = 0x211829;
-const red = 0xff2537, crimson = 0xbd102d, teal = 0x008e9c;
-const navy = 0x133354, dark = 0x15213c, leather = 0x7d3725;
+const dark = 0x15213c, leather = 0x7d3725;
 
 export function createHero() {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -174,57 +174,12 @@ export function createHero() {
     return ear;
   });
 
-  part(torso, (loft, oval) => {
-    oval(navy, [0, .022, 0], [.217, .14, .158], [], 12);
-    loft([leather, gold, teal, teal], [
-      [.049, .217, .159], [.118, .218, .171], [.137, .215, .17],
-      [.285, .19, .158], [.376, .158, .141]
-    ]);
-    oval(cream, [0, .285, .148], [.113, .131, .044]);
-    // Pip's satchel and cross-body strap.
-    oval(leather, [0, .183, -.174], [.204, .155, .102]);
-    oval(0xd87934, [0, .219, -.212], [.207, .105, .091]);
-    oval(leather, [0, .225, .181], [.031, .204, .021], [0, 0, -.85]);
-    oval(gold, [0, .219, .204], [.044, .043, .023]);
-    loft([crimson, red, red], [
-      [.322, .166, .153], [.362, .254, .218],
-      [.433, .234, .214], [.458, .202, .184]
-    ]);
-    oval(crimson, [0, .39, -.205], [.13, .094, .109]);
-  });
-  const arms = [], legs = [], boots = [];
-  for (const s of side) {
-    const arm = joint(torso, s * .182, .286);
-    part(arm, (loft, oval) => {
-      loft([dark, gold, fur, navy, teal, teal], [
-        [-.238, .074, .073, .063], [-.184, .093, .087, .034],
-        [-.158, .087, .081, .02], [-.106, .066, .069],
-        [-.09, .095, .092], [.009, .097, .095], [.073, .051, .061]
-      ]);
-      oval(navy, [0, -.246, .085], [.102, .108, .114]);
-      oval(dark, [0, -.264, .115], [.103, .08, .095]);
-      oval(cream, [-s * .067, -.226, .142], [.052, .062, .059]);
-    });
-    const leg = joint(hips, s * .117, .019);
-    part(leg, (loft) => {
-      loft([fur, navy, navy], [
-        [-1, .067, .067], [-.47, .087, .08], [-.43, .1, .099], [0, .096, .103]
-      ]);
-    });
-    const boot = joint(hips, s * .122);
-    part(boot, (loft, oval) => {
-      loft([dark, cream, red, crimson, dark, navy], [
-        [-.112, .102, .167, .064], [-.078, .133, .207, .066],
-        [-.039, .133, .208, .066], [.031, .128, .191, .059],
-        [.068, .104, .116], [.109, .122, .115], [.133, .099, .093]
-      ]);
-      oval(cream, [0, .018, .187], [.107, .044, .037], [.5, 0, 0]);
-      oval(gold, [s * .113, .07, .021], [.024, .038, .045]);
-    });
-    arms.push(arm);
-    legs.push(leg);
-    boots.push(boot);
-  }
+  const arms = side.map(s => joint(torso, s * .182, .286));
+  const legs = side.map(s => joint(hips, s * .117, .019));
+  const boots = side.map(s => joint(hips, s * .122));
+  const dress = createClothes(part, trailingMesh, {head, torso, arms, legs, boots});
+  let clothes = dress();
+  const setOutfit = equipped => { clothes = dress(equipped); };
   const tail = part(hips, (loft) => {
     loft([rust, fur, fur, fur, fur, cream, cream, cream], [
       [0, .069, .065], [.144, .103, .09], [.263, .148, .134], [.433, .174, .18],
@@ -234,18 +189,11 @@ export function createHero() {
   });
   tail.position.set(0, .016, -.095);
   const wag = trailingMesh(tail, 1.053);
-  const scarf = part(torso, (loft) => {
-    const bands = Array.from({ length: 20 }, (_, i) =>
-      [i * .064, .028, .078 - i * .001, 0, sin(i * .4) * .05]);
-    loft(bands.slice(1).map((_, i) => i === 15 ? gold : i === 17 ? cream : red),
-      bands, undefined, [-PI / 2], 6);
-  });
-  scarf.position.set(0, .394, -.227);
-  const flutter = trailingMesh(scarf, 1.216);
 
   let phase = touchdown, wind = 0, speed = 0, sprint = 0, spring = 0, flying = false;
   let glide = 0, flip = 1, doubleJump = false, first = true;
   const update = (dt, {time: t, vx, vy, grounded, facing, dash, jump, won, stride: gait, floor}) => {
+    const {scarf, flutter, earTilt} = clothes;
     const ease = (value, target, rate) => target + (value - target) * Math.exp(-rate * dt);
     if (!first && grounded && flying) spring = 1;
     flying = !grounded;
@@ -272,6 +220,8 @@ export function createHero() {
     torso.rotation.x = .265 * run + glide * (vx*facing < 0 ? .26 : .15) + .78 * sprint + hop * (.12 - lift * .096);
     torso.rotation.y = -.183 * run * sin(phase);
     scarf.rotation.x = -.94 * torso.rotation.x;
+    // Even without a trail, a dash pulls every scarf long and taut.
+    scarf.scale.z = 1 + .42 * sprint;
     torso.scale.y = 1 + breath * .013 - .071 * spring;
     if (jump === 2 && !doubleJump) flip = 0;
     doubleJump = jump === 2;
@@ -283,13 +233,13 @@ export function createHero() {
     const blink = t % 3.67;
     eyes.scale.y = clamp(abs(blink - 2.95) * 15, .07, 1);
     wag(t * 5.7 + wind * .28, .22 - run * .151 - lift * .18 - sprint * .142, .094, .19 - .117 * speed);
-    flutter(t * 8.1 + wind * .79, .16 - lift * .15 - sprint * .126, .103, .12);
+    flutter(t * 8.1 + wind * .79, .16 - lift * .15 - sprint * .09, .103 - .074 * sprint, .12 - .09 * sprint);
 
     for (let i = 0; i < 2; i++) {
       const s = side[i], lead = s * facing;
       const stride = cos(phase) * s, swing = sin(phase) * s;
       const ear = ears[i];
-      ear.rotation.z = -s * (.347 + .05 * sin(t * 5 + s) + spring * .24);
+      ear.rotation.z = -s * (earTilt + .05 * sin(t * 5 + s) + spring * .24);
       ear.rotation.x = -.12 - .253 * run - .4 * sprint + .06 * sin(phase * 2 + s);
       ear.rotation.y = s * .31;
       const arm = arms[i];
@@ -315,5 +265,5 @@ export function createHero() {
     }
   };
   update(0, { time: 0, vx: 0, vy: 0, grounded: true, facing: 1, dash: 0, jump: 0, won: false });
-  return { root, update, head, arms };
+  return { root, update, head, arms, setOutfit };
 }
