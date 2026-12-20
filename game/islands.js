@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {spans} from './stage.js';
 import {nearby} from './nearby.js';
+import {kiteId} from './collection.js';
+import {kiteMesh,kiteMaterial} from './flight.js';
 
 const {sin,cos,PI} = Math;
 let seed = 1721;
@@ -210,7 +212,7 @@ export function createIslands(scene) {
   }
 }
 
-function rewards(outline) {
+function goldRing(outline) {
   const b=new Batch();
   const rim=new T.TorusGeometry(.297,.079,7,16);
   b.add(rim,0xffac00,0,0,0,1,1,1);
@@ -220,19 +222,20 @@ function rewards(outline) {
   // A dark silhouette keeps the gold edge visible against bright magma and sunlit sand.
   if (outline) ring.add(new T.Mesh(new T.TorusGeometry(.297,.116,8,16),
     new T.MeshBasicMaterial({color:0x472135,side:T.BackSide})));
-  const d=new Batch();
-  const mid=[0,.09,.23], top=[0,.69,0], bot=[0,-.62,0], l=[-.49,.14,0], r=[.49,.14,0];
-  d.tri(0xff5126,top,mid,l); d.tri(0xffd638,top,r,mid);
-  d.tri(0xffcb14,bot,mid,l); d.tri(0xff2544,bot,r,mid);
-  d.add(gem,0xfff5dd,0,.11,.239,.099,.12,.069);
-  for(const a of [l,r]){
-    for(const end of [bot,top]) d.rod(0xfffbd7,a,end,.026);
-    d.rod(0xffefa6,a,mid,.017);
-  }
-  d.rod(0xffdc45,bot,[.12,-.93,0],.021);
-  d.add(gem,0xff442d,.094,-.86,0,.17,.091,.065,0,0,-.43);
-  const kite=d.build();
-  return {ring,kite};
+  return ring;
+}
+
+// Previously collected designs keep their full value on subsequent runs.
+function collectedCheck(kite){
+  const b=new Batch(),disc=new T.CircleGeometry(1,20);
+  b.add(disc,0xffffff,0,0,0,.133,.133,1);
+  b.add(disc,0x007f76,0,0,.002,.113,.113,1);
+  b.add(box,0xffffff,-.043,-.014,.006,.088,.034,.004,0,0,-.78);
+  b.add(box,0xffffff,.026,0,.006,.139,.034,.004,0,0,.82);
+  const check=b.build(kite,new T.MeshBasicMaterial({vertexColors:true}));
+  check.castShadow=false;
+  check.position.set(.24,-.18,.01);
+  return check;
 }
 
 // A single translucent surface keeps the route visible through each ring.
@@ -256,15 +259,16 @@ function guideTrail(scene,capacity) {
 }
 
 export function createPickups(scene,items,outline=false) {
-  const models=rewards(outline);
+  const ring=goldRing(outline);
   const trail=guideTrail(scene,items.length);
   const sparkle=new T.MeshBasicMaterial({color:0xffffdd});
   // Reuse just enough meshes for the visible stretch of a long course.
   const visibleAt=nearby(items,22);
   const pools={ring:[],kite:[]};
   function model(kind){
-    const obj=models[kind].clone();
+    const obj=kind==='kite'?kiteMesh(1.8):ring.clone();
     obj.castShadow=false;
+    const check=kind==='kite'?collectedCheck(obj):null;
     const shine=new T.Group();
     for(const scale of [[.118,.025,.02],[.028,.171,.02]]) {
       const m=new T.Mesh(gem,sparkle);
@@ -272,9 +276,9 @@ export function createPickups(scene,items,outline=false) {
       shine.add(m);
     }
     scene.add(obj,shine);
-    return {obj,shine};
+    return {obj,shine,check};
   }
-  return (time,run)=>{
+  return (time,run,reduced)=>{
     trail.count=0;
     const used={ring:0,kite:0};
     for(const item of visibleAt(run.player.x)) {
@@ -282,9 +286,9 @@ export function createPickups(scene,items,outline=false) {
       if(Math.abs(run.player.x-x)>=22)continue;
       const guide=run.guideCoins.has(item);
       if(run.taken.has(item) && !guide)continue;
-      const {obj,shine}=pools[kind][used[kind]++]??=model(kind);
+      const {obj,shine,check}=pools[kind][used[kind]++]??=model(kind);
       obj.visible=shine.visible=!guide;
-      const t=time*2.62+x*.55;
+      const t=kind==='kite' && reduced?0:time*2.62+x*.55;
       obj.position.set(x,y+.086*sin(t),0);
       if (guide) {
         // Keep guides facing the player so the jump arc never turns edge-on.
@@ -293,9 +297,16 @@ export function createPickups(scene,items,outline=false) {
         trail.setMatrixAt(trail.count++,obj.matrix);
         continue;
       }
-      obj.rotation.y=kind==='kite'?.62*sin(t):t;
-      obj.rotation.z=kind==='kite'?.15*sin(t*.75):.12;
-      shine.position.set(x+.205,obj.position.y+.224,.28);
+      if(kind==='kite'){
+        const id=kiteId(run.stage,item);
+        obj.material=kiteMaterial(id);
+        check.visible=run.collectedKites?.has(id)??false;
+        obj.rotation.set(-.13,.42*sin(t),.15*sin(t*.75));
+        shine.position.set(x+.32,obj.position.y+.39,.28);
+      } else {
+        obj.rotation.set(0,t,.12);
+        shine.position.set(x+.205,obj.position.y+.224,.28);
+      }
       shine.scale.setScalar(Math.pow(Math.max(0,sin(t*1.36)),6));
     }
     for(const kind of ['ring','kite']){

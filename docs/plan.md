@@ -247,15 +247,23 @@ Coins give 100 points each and kites give 2,500. When Pip rings the bell, add a 
 
 ## World map and progression
 
-The world map connects 16 islands with a dotted route. Pip marks the selected island. The path winds up from the bottom in three rows on wide screens, four on squarer displays and six on narrow screens. Each island's nameplate stays hidden until the stage unlocks.
+The world map connects 16 islands across three pages covering Stages 1–6, 7–12 and 13–16. Each page has its own zigzag route in landscape and portrait. The stage ranges under the logo select the first island of each unlocked page. Page Up and Page Down or the controller shoulder buttons move between pages. Moving one island at a time also crosses page boundaries.
 
-Dark storm clouds initially cover the entire map except Stage 1, Bellwind Bay. When a win opens a new island, the clouds part on the player's return to the map. As soon as they clear, the new stage music starts and Pip hops along the dotted path to the island. The player can start the stage or choose another island during the crossing. A replay that unlocks nothing leaves Pip on the completed island. Lightning occasionally arcs between clouds or strikes the surface below. Reduced motion clears the clouds and moves Pip instantly, stops cloud drift and disables lightning.
+One storm blankets unexplored water. Numbered locks mark hidden islands. Clouds part around each new island and its approach. After the player clears Stage 6 or 12 and returns to the map, the remaining clouds sweep away. The camera holds on the clear page for a moment before the next island's music starts and Pip hops across the boundary. Clearing Little-Big Picnic Act 2 removes the last page's storm. The player can start the stage or choose another island during the crossing. A replay that unlocks nothing leaves Pip on the completed island. Lightning occasionally arcs between clouds or strikes the surface below. Reduced motion clears the clouds and moves Pip and the camera instantly, stops cloud drift and disables lightning.
 
 Only Bellwind Bay is open on a fresh save. From Stage 13 onward, entering an island starts Act 1 until the player clears it. The results screen offers a direct route into Act 2. On subsequent visits, an act menu shows completion marks and the selected difficulty's records. It highlights Act 2 until both acts are complete, then Act 1. Replay and restart keep the current act. Clearing both acts opens the next island. A legacy full clear of Stages 13–15 counts for both acts on that island. Legacy Picnic records apply to Act 1. All difficulties share unlocks.
 
 Continue directly from one bell to the next or replay any unlocked stage from the map. Use the arrow keys and Space, click or tap an island, or select a course with the controller and press A. The number keys 1–9 start those stages, 0 starts Starbound Station, and Shift+1 through Shift+6 start Stages 11–16. Shortcuts, stage links and stage-specific offline files follow the same unlock rules.
 
-The **Debug** menu at the bottom left of the map offers **Unlock all** to open every stage without creating records. **Reset all** requires confirmation and clears unlocks and records for all three difficulties. It leaves difficulty, mix levels, mute, voice captions and reduced motion intact. Map progress and the debug unlock persist in the browser when local storage is available.
+The **Debug** menu at the bottom left of the map offers **Unlock all** to open every stage without awarding kites or creating records. **Reset all** requires confirmation and clears the collection, equipment, unlocks and records for all three difficulties. It leaves difficulty, mix levels, mute, voice captions and reduced motion intact. Map progress and the debug unlock persist in the browser when local storage is available.
+
+## Kite collection and festival
+
+Each of the 20 courses has three individually illustrated kites, numbered in route order. Each pickup goes straight into the browser save. Restarting or leaving a course preserves discoveries. All difficulties share one collection. Repeat catches count toward the current run's three kites and earn full points. A saved time or score alone cannot identify a design.
+
+Open the collection from the world map. Cleared courses reveal checkpoint clues for missing designs. Equip any collected kite to fly from Pip's paw on the map and during play. It has no effect on movement, collisions or scoring.
+
+Each island flies its own catches, with room for both acts on the final four islands. At 60 distinct designs, the Kite Festival brings a sunset sea, pennants, confetti and fireworks to every map page. The festival follows the collection independently of stage records and the storm. Reduced motion keeps the display still.
 
 ## Difficulty and speed
 

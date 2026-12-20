@@ -3,6 +3,8 @@ import {createHero} from './hero.js';
 import {Batch,palm,lighthouse,cottage} from './scenery.js';
 import {ocean,route,routeHop,openWater} from './map-sea.js';
 import {mapStorm} from './map-storm.js';
+import {kiteFestival,markerKite} from './kite-festival.js';
+import {chainLayout,pageOf,pageSize} from './map-layout.js';
 import {sporelight,frostbell} from './map-wilds.js';
 import {sunscar} from './map-desert.js';
 import {canopyFalls} from './map-jungle.js';
@@ -48,7 +50,7 @@ function bellwind(b,group,material) {
   }
 }
 
-// One model per course in stage order. Fill the rows from the bottom up.
+// The acts on each island share its model.
 const islands=[bellwind,sporelight,neonCity,frostbell,caldera,sunscar,canopyFalls,confettiCake,
   moonlitManor,starboundStation,windmillRidge,lanternMarket,coralCathedral,clockworkSpire,dragonCrown,littleBigPicnic];
 
@@ -64,12 +66,13 @@ function marker(scene,material) {
   hero.root.scale.setScalar(1.27);
   hero.root.rotation.x=-.35;
   token.add(hero.root);
+  const equipped=markerKite(token,hero);
   const sun=new T.DirectionalLight(0xfff2d9,2.2);
   sun.position.set(-4,9,8);
   scene.add(new T.HemisphereLight(0xfff6e9,0xb6dafa,1.99),sun);
   const base=.57,feet=.47;
   const trailOffset=Math.sqrt(3)*(base+feet-.035);
-  return (center,t,dt,age,hop)=>{
+  function move(center,t,dt,age,hop){
     const away=hop?.away??0,airborne=hop?.lift>0;
     const x=hop?hop.point.x:center.x,z=hop?2*hop.point.y:center.y;
     // Leave the island's front edge and line the top of the smaller disc
@@ -81,7 +84,9 @@ function marker(scene,material) {
     hero.root.rotation.y=hop?T.MathUtils.lerp(-.64,hop.heading-1,away):-.64;
     hero.root.position.y=feet+(hop?hop.lift:.52*sin(PI*Math.min(1,age*4)));
     hero.update(dt,{time:t,grounded:!airborne,facing:1,vx:airborne?6:0,vy:airborne?hop.vy:0});
-  };
+    equipped.animate(t);
+  }
+  return {move,setEquipped:equipped.setEquipped};
 }
 
 function islandButton({id,name}) {
@@ -92,80 +97,124 @@ function islandButton({id,name}) {
   return button;
 }
 
-export function createWorldMap(stages,initialUnlocked) {
+const padlock='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10V7a6 6 0 0 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="9" width="18" height="14" rx="4" fill="currentColor"/><path d="M12 14v4" stroke="#123454" stroke-width="3" stroke-linecap="round"/></svg>';
+function pageButton(first,last){
+  const button=document.createElement('button');
+  button.id='mapPage'+(pageOf(first)+1);
+  button.innerHTML=padlock+first+'–'+last;
+  button.setAttribute('aria-label','Stages '+first+' through '+last);
+  $('mapPages').append(button);
+  return button;
+}
+
+export function createWorldMap(stages,initialUnlocked,finalCleared) {
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,500);
   camera.position.set(0,100,100*Math.sqrt(3));
   camera.lookAt(0,0,0);
   const material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
-  const centers=stages.map(()=>new T.Vector2());
-  const {span,time}=ocean(scene,centers);
-  const storm=mapStorm(scene,centers,span,time,initialUnlocked);
-  const surroundings=openWater(scene,material);
+  // The route is continuous in world space. The sea and clouds use positions
+  // relative to the camera so they stay aligned during a page crossing.
+  const centers=stages.map(()=>new T.Vector2()),local=centers.map(p=>p.clone());
+  const {span,time,festival}=ocean(scene,local);
+  const storm=mapStorm(scene,local,span,time,initialUnlocked,finalCleared);
+  const horizon=new T.Group();
+  scene.add(horizon);
+  const surroundings=openWater(horizon,material);
   const pip=marker(scene,material);
+  const pages=Array.from({length:Math.ceil(stages.length/pageSize)},(_,i)=>
+    pageButton(i*pageSize+1,Math.min(stages.length,(i+1)*pageSize)));
   const choices=stages.map(islandButton);
   const stops=stages.map(({id})=>{
     const group=new T.Group(),b=new Batch();
     const animate=islands[id-1](b,group,material);
     b.mesh(group,material);
     scene.add(group);
-    return {group,animate};
+    const lock=document.createElement('span');
+    lock.className='islandLock';
+    lock.setAttribute('aria-hidden','true');
+    lock.innerHTML=padlock+id;
+    $('choice').append(lock);
+    return {group,animate,lock};
   });
-  let trail;
+  const kites=kiteFestival(stops,choices,horizon,span,festival);
+  function setCollection(collected){
+    kites.setCollection(collected);
+    $('splash').toggleAttribute('data-festival',festival.value);
+    $('splash').setAttribute('aria-label',festival.value?'World map · Kite festival':'World map');
+    const ribbon=$('mapRibbon');
+    ribbon.textContent=festival.value?'KITE FESTIVAL':'WORLD MAP';
+    ribbon.setAttribute('font-size',festival.value?'25':'33');
+  }
+  let trail,current,age=1,unlocked=initialUnlocked,hopFrom=null,flight=null;
+  let viewPage=0,panStart=0,clearTime=0;
+  function framePage(page,force=false){
+    if(!force && viewPage===page)return;
+    viewPage=page;
+    const offset=page*span.x;
+    camera.position.x=horizon.position.x=offset;
+    stops.forEach(({group,lock},i)=>{
+      local[i].copy(centers[i]);
+      local[i].x-=offset;
+      group.visible=i<unlocked && Math.abs(local[i].x)<span.x*.5+6;
+      const translate=(pageOf(i+1)-page)*innerWidth+'px';
+      choices[i].style.translate=lock.style.translate=translate;
+    });
+  }
   function resize(){
     const w=innerWidth,h=innerHeight,tall=w<h;
-    // Spread the short rows across the same two headlands. This keeps turns
-    // vertical and avoids putting a single island in a row by itself.
-    const count=stops.length,rows=w/h<.78?6:w/h<1.39?4:3;
-    const columns=Math.ceil(count/rows);
-    const top=h*(tall?.19:.16),bottom=h*(tall?.856:.816);
-    const stride=(bottom-top)/rows;
-    const unit=Math.min(w/(columns*12.8),stride/9.98);
+    const {unit,anchors}=chainLayout(w,h);
     span.set(w/unit,h/unit);
-    const width=Math.min(span.x*(tall?.96:.94),columns*17.2);
-    const coast=width*(columns-1)/columns;
     camera.left=-span.x/2;
     camera.right=-camera.left;
     camera.top=span.y/2;
     camera.bottom=-camera.top;
     camera.updateProjectionMatrix();
     $('choice').style.setProperty('--unit',unit+'px');
-    $('choice').classList.toggle('compact',unit<11.2);
+    $('choice').classList.toggle('compact',unit<8);
     // Looking down 30 degrees, a unit of depth projects to half a unit of
     // screen height. HTML controls and scenery share the same anchor.
-    stops.forEach(({group},i)=>{
-      const row=Math.ceil((i+1)*rows/count)-1;
-      const start=Math.floor(row*count/rows),end=Math.floor((row+1)*count/rows);
-      const column=row%2?end-1-i:i-start;
-      const x=(column/(end-start-1)-.5)*coast;
-      const wave=.38*Math.sin(column*2.7+row*2.1);
-      const y=(bottom-(row+.392)*stride-h/2)/unit+wave;
-      centers[i].set(x,2*y);
-      group.position.set(x,0,2*y);
-      choices[i].style.left=w/2+unit*x+'px';
-      choices[i].style.top=h/2+unit*y+'px';
+    stops.forEach(({group,lock},i)=>{
+      const {x,y}=anchors[i];
+      const center=centers[i].set((x-w/2)/unit+pageOf(i+1)*span.x,2*(y-h/2)/unit);
+      group.position.set(center.x,0,center.y);
+      choices[i].style.left=lock.style.left=x+'px';
+      choices[i].style.top=lock.style.top=y+'px';
     });
     if(trail){
       scene.remove(trail.mesh);
       trail.mesh.geometry.dispose();
     }
     trail=route(scene,material,centers,tall,span);
-    surroundings.layout(span,tall,count);
+    surroundings.layout(span,tall);
+    kites.layout(tall,anchors,unit);
+    framePage(viewPage,true);
   }
   addEventListener('resize',resize);
   resize();
 
-  let current,age=1,unlocked=initialUnlocked,hopFrom;
-  function select(stage,record,available,hop){
+  function select(stage,record,available,hop,finished){
+    finalCleared=finished;
     if(current && current!==stage){
       hopFrom=hop?current.id-1:null;
+      panStart=viewPage;
       age=0;
+      flight=hop?routeHop(trail.legs,hopFrom,stage.id-1,0):null;
     }
     current=stage;
-    if(available!==unlocked) lastDevice=null;
+    const page=pageOf(stage.id);
+    const changed=available!==unlocked;
+    if(changed)lastDevice=null;
     unlocked=available;
+    if(hopFrom===null)framePage(page,changed);
+    pages.forEach((button,i)=>{
+      button.disabled=i*pageSize>=unlocked;
+      button.setAttribute('aria-pressed',String(i===page));
+    });
     choices.forEach((button,i)=>{
       const {id,name}=stages[i];
+      button.hidden=pageOf(id)!==page;
       button.disabled=id>unlocked;
+      stops[i].lock.hidden=button.hidden || !button.disabled;
       button.toggleAttribute('data-fog',button.disabled);
       button.setAttribute('aria-pressed',String(stage===stages[i]));
       button.setAttribute('aria-label',button.disabled?'Stage '+id+' locked':'Play Stage '+id+' · '+name);
@@ -175,12 +224,28 @@ export function createWorldMap(stages,initialUnlocked) {
     $('playStage').setAttribute('aria-label','Play '+stage.name);
     $('courseBest').textContent=record;
   }
-  function update(dt,reduced){
+  function update(dt,reduced,pending){
     if(!reduced)time.value+=dt;
     age=reduced?1:age+dt;
-    for(const stop of stops)stop.animate?.(time.value);
+    // Move the camera before updating the storm so the clearings stay
+    // attached to their islands, including during the page crossing.
+    if(hopFrom!==null){
+      flight=reduced?null:routeHop(trail.legs,hopFrom,current.id-1,age);
+      const page=pageOf(current.id);
+      framePage(flight?T.MathUtils.lerp(panStart,page,T.MathUtils.smoothstep(flight.progress,0,1)):page);
+      if(!flight)hopFrom=null;
+    }
+    for(const stop of stops)if(stop.group.visible)stop.animate?.(time.value);
     surroundings.animate(time.value);
-    return storm(dt,reduced,unlocked);
+    const revealed=storm(dt,reduced,unlocked,viewPage,finalCleared);
+    // Let the player see the entire cleared page before the camera
+    // and Pip leave together. Same-page unlocks have no extra delay.
+    if(!reduced && pending && pageOf(pending.id)>pageOf(current.id)){
+      clearTime=revealed?clearTime+dt:0;
+      return clearTime>=.36;
+    }
+    clearTime=0;
+    return revealed;
   }
   const coarse=matchMedia('(pointer:coarse)');
   let lastDevice;
@@ -194,11 +259,13 @@ export function createWorldMap(stages,initialUnlocked) {
         `<span><kbd>←</kbd><kbd>→</kbd> Stage</span><span><kbd>${pad?'Y':'H'}</kbd> Difficulty</span><span><kbd>${pad?'A':'Space'}</kbd> Play</span>`;
       lastDevice=input;
     }
-    const hop=hopFrom!=null && !reduced?routeHop(trail.legs,hopFrom,current.id-1,age):null;
-    if(!hop)hopFrom=null;
     // Settle the landing spring immediately if reduced motion was enabled mid-hop.
-    pip(centers[current.id-1],time.value,reduced?1:dt,age,hop);
+    pip.move(centers[current.id-1],time.value,reduced?1:dt,age,flight);
+    kites.animate(time.value);
     renderer.render(scene,camera);
   }
-  return {choices,select,update,draw,finishHop(){hopFrom=null;age=1;}};
+  return {choices,pages,select,update,draw,setCollection,setEquipped:pip.setEquipped,finishHop(){
+    hopFrom=flight=null;age=1;clearTime=0;
+    framePage(pageOf(current.id));
+  }};
 }

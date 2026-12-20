@@ -229,7 +229,7 @@ export class Run {
       this.taken.add(item);
       if (item.kind==='kite') this.kites++;
       else this.rings++;
-      event(item.kind,1,item.x,item.y);
+      this.emit(item.kind,item.x,item.y,1,item);
     }
     for (const x of flags) {
       if (p.x>=x && x>this.checkpoint) {

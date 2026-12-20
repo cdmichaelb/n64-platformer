@@ -170,10 +170,15 @@ Reduced motion on. Choose Enable sound if the game starts quietly.
 In Settings, the Music slider adjusts the title theme, Sails at Sunrise.
 Choose Done to return. On the map, choose Title screen to come back here.
 
-Start at Stage 1, Bellwind Bay. Dark storm clouds cover the rest of the
-map. Clear each stage to unlock the next island and reveal its nameplate.
+Start at Stage 1, Bellwind Bay. Follow the zigzag route through Stages
+1–6, 7–12 and 13–16. Each page has its own layout.
+Pick an unlocked stage range under the logo or use Page Up and Page Down
+or the controller shoulder buttons. Following the dotted path from island
+to island also changes pages. Storm clouds cover unexplored water.
+Clear each stage to unlock the next island and reveal its nameplate.
 When the clouds lift, the new island's music starts and Pip hops along
-the dotted path to it.
+the dotted path to it. After Stages 6 and 12 the entire page clears
+before Pip moves on. Finish Picnic Act 2 to clear the final page.
 Lightning occasionally arcs between clouds or strikes the surface below.
 Reduced motion moves Pip instantly, stops cloud drift and turns off lightning.
 
@@ -191,6 +196,17 @@ Each act has its own time, score, coins, checkpoints and three kites.
 Previous clears of Stages 13 through 15 count for both acts. The original
 Picnic course and records carry over as Act 1.
 
+Open the kite button at the bottom right of the map with a click, a tap,
+K or gamepad X. Use the arrows or D-pad to browse. Select a collected
+kite with Enter, Space or gamepad A to fly it with Pip. Select it again
+to put it away. Close the collection with Esc or gamepad B.
+
+Your browser saves each design on contact across all three difficulties.
+After clearing a course, look for checkpoint clues in the collection.
+Repeat catches have checkmarks and still earn full points. Every kite
+flies above its home island. Catch all 60 to start the Kite Festival
+on every map page. Reduced motion keeps the decorations still.
+
 Choose Normal, Hard (+20% speed) or Very Hard (+40% speed) at the top left
 of the world map. Press H on the keyboard or Y on the controller to cycle
 through them. The timer starts when you first move, jump or dash. Once
@@ -199,9 +215,9 @@ radio voices keep their usual pace. All three difficulties share island unlocks 
 keep separate best times and high scores for each stage.
 
 Open Debug at the bottom left of the map to use Unlock all or Reset all.
-Unlock all opens every island without awarding scores or times. Select
+Unlock all opens every island without awarding kites, scores or times. Select
 an island and reopen Debug to try Act 2 early on Stages 13–16. Reset all
-asks for confirmation, then clears map progress, unlocks and records in
+asks for confirmation, then clears kites, equipment, unlocks and records in
 all three modes. It keeps your difficulty, sound and accessibility settings.
 Your browser saves progress, including Unlock all, when local storage
 is available.

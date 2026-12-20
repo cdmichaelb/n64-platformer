@@ -1,12 +1,13 @@
 import {chromium} from 'playwright-core';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
-import {checkAccess,resetAll,unlockAll} from './map-controls.js';
+import {checkAccess,resetAll,showStagePage,unlockAll} from './map-controls.js';
 
 async function checkTitle(page) {
   await page.waitForFunction(()=>document.body.dataset.mode==='title');
   assert.equal(await page.isVisible('#skipIntro'),false);
   assert.equal(await page.isVisible('#choice'),false);
+  assert.equal(await page.isVisible('#mapPages'),false);
   assert.equal(await page.isVisible('#debugToggle'),false);
   for(const id of ['startGame','replayIntro','titleSettings']){
     await page.locator('#'+id).click({trial:true,timeout:4000});
@@ -16,21 +17,43 @@ async function checkTitle(page) {
 // Check actual hit targets after layout and rotation, including any overlaid UI.
 async function checkMap(page,selected) {
   await page.evaluate(()=>new Promise(requestAnimationFrame));
-  const markers=await page.locator('#choice button').evaluateAll(buttons=>buttons.map(b=>{
+  assert.equal(await page.getAttribute('body','data-mode'),'map');
+  const id=selected==='start'?1:Number(selected.slice(5));
+  assert.equal(await page.getAttribute('body','data-stage'),String(id));
+  const current=Math.ceil(id/6);
+  assert.equal(await page.getAttribute('#mapPage'+current,'aria-pressed'),'true');
+  const offPage=await page.locator('#choice button[hidden]').evaluateAll(buttons=>
+    buttons.filter(b=>b.getClientRects().length).map(b=>b.id));
+  assert.deepEqual(offPage,[],'Off-page islands must have no hit area');
+  const markers=await page.locator('#choice button:not([hidden])').evaluateAll(buttons=>buttons.map(b=>{
     const {left,top,width,height}=b.getBoundingClientRect();
     const x=left+width/2,y=top+height/2;
     const label=b.querySelector('.islandLabel').getBoundingClientRect();
-    const reachable=b.disabled || (b.contains(document.elementFromPoint(x,y)) &&
+    const reachable=b.disabled || (label.left>=0 && label.top>=0 && label.right<=innerWidth && label.bottom<=innerHeight &&
+      b.contains(document.elementFromPoint(x,y)) &&
       [.1,.5,.9].every(u=>b.contains(document.elementFromPoint(label.x+u*label.width,label.y+label.height/2))));
-    return {id:b.id,x,y,pressed:b.getAttribute('aria-pressed')==='true',reachable};
+    return {id:b.id,x,y,reachable};
   }));
-  assert.equal(markers.length,16);
-  assert.deepEqual(markers.filter(m=>m.pressed).map(m=>m.id),[selected]);
-  for(const m of markers)assert.ok(m.reachable,'Blocked world map target: '+m.id);
+  const first=6*(current-1)+1;
+  const expected=Array.from({length:current===3?4:6},(_,i)=>first+i);
+  assert.deepEqual(markers.map(m=>m.id),expected.map(n=>n===1?'start':'start'+n));
+  assert.equal(await page.locator('#choice [aria-pressed=true]').getAttribute('id'),selected);
+  for(const m of markers)assert.ok(m.reachable,'Blocked or clipped world map target: '+m.id);
   for(const axis of ['x','y']) {
     const positions=markers.map(m=>m[axis]);
     assert.ok(Math.max(...positions)-Math.min(...positions)>24,'Map needs distinct '+axis+' positions');
   }
+  // The chain bends back on one axis even when a phone rotates.
+  assert.ok(['x','y'].some(axis=>{
+    const steps=markers.slice(1).map((m,i)=>m[axis]-markers[i][axis]);
+    return Math.min(...steps)<-1 && Math.max(...steps)>1;
+  }),'Map needs a zigzag route');
+  const blocked=await page.locator('#mapPages > button').evaluateAll(buttons=>buttons.filter(b=>{
+    const {left,top,width,height,right,bottom}=b.getBoundingClientRect();
+    return !width || !height || left<0 || top<0 || right>innerWidth || bottom>innerHeight ||
+      (!b.disabled && !b.contains(document.elementFromPoint(left+width/2,top+height/2)));
+  }).map(b=>b.id));
+  assert.deepEqual(blocked,[],'Blocked or clipped page controls');
   assert.ok(await page.isVisible('#stageName'));
 }
 
@@ -152,7 +175,9 @@ try {
   // ordinary number keys and shifted number keys, even for the last island.
   const locked=await page.locator('#start2').evaluate(b=>b.getBoundingClientRect().toJSON());
   await page.mouse.click(locked.x+locked.width/2,locked.y+locked.height/2);
-  for(const key of ['ArrowRight','ArrowLeft','2','0','Shift+Digit1','Shift+Digit6']){
+  const lockedPage=await page.locator('#mapPage2').boundingBox();
+  await page.mouse.click(lockedPage.x+lockedPage.width/2,lockedPage.y+lockedPage.height/2);
+  for(const key of ['PageDown','ArrowRight','ArrowLeft','2','0','Shift+Digit1','Shift+Digit6']){
     await page.keyboard.press(key);
     assert.equal(await page.getAttribute('body','data-mode'),'map');
     assert.equal(await page.getAttribute('body','data-stage'),'1');
@@ -161,6 +186,18 @@ try {
   assert.ok(debug.x<1366/4 && debug.y>768*.75,'Debug should be at the bottom left');
   await unlockAll(page);
   await checkMap(page,'start');
+  await page.keyboard.press('PageDown');
+  await checkMap(page,'start7');
+  await page.keyboard.press('ArrowLeft');
+  await checkMap(page,'start6');
+  await page.keyboard.press('ArrowRight');
+  await checkMap(page,'start7');
+  await page.keyboard.press('PageUp');
+  await checkMap(page,'start');
+  await page.click('#mapPage3');
+  await checkMap(page,'start13');
+  await page.click('#mapPage1');
+  await checkMap(page,'start');
   await page.click('#previousStage');
   await checkMap(page,'start16');
   await page.click('#followingStage');
@@ -168,6 +205,7 @@ try {
   await page.keyboard.press('Space');
   await page.waitForFunction(()=>game.sound.musicReady===true,null,{timeout:6000});
   assert.equal(await page.isVisible('#choice'),false);
+  assert.equal(await page.isVisible('#mapPages'),false);
   assert.equal(await page.isVisible('#debugToggle'),false);
   await checkIdleTimer(page);
   await shot('start');
@@ -243,6 +281,7 @@ try {
   await checkTitle(page);
   await page.click('#startGame');
   await page.waitForFunction(()=>game.mode==='map');
+  await showStagePage(page,16);
   await page.focus('#start16');
   await page.click('#debugToggle');
   await page.click('#resetAll');
@@ -320,31 +359,19 @@ try {
   await checkMap(phone,'start');
   await phone.tap('#start4');
   await phone.waitForFunction(()=>run.stage.id===4 && document.body.dataset.mode==='run');
-  await phone.tap('#pauseBtn');
-  await phone.tap('#select');
-  await checkMap(phone,'start4');
-  await phone.tap('#start5');
-  await phone.waitForFunction(()=>run.stage.id===5 && document.body.dataset.mode==='run');
-  assert.ok(await phone.isVisible('#liveScore'));
-  await phone.tap('#pauseBtn');
-  await phone.tap('#select');
-  await checkMap(phone,'start5');
-  await phone.tap('#start6');
-  await phone.waitForFunction(()=>run.stage.id===6 && document.body.dataset.mode==='run');
-  await phone.tap('#pauseBtn');
-  await phone.tap('#select');
-  await checkMap(phone,'start6');
-  await phone.tap('#start7');
-  await phone.waitForFunction(()=>run.stage.id===7 && document.body.dataset.mode==='run');
-  await phone.tap('#pauseBtn');
-  await phone.tap('#select');
-  await checkMap(phone,'start7');
-  await phone.tap('#start8');
-  await phone.waitForFunction(()=>run.stage.id===8 && document.body.dataset.mode==='run');
-  for(let id=9;id<=16;id++){
+  for(let id=5;id<=16;id++){
     await phone.tap('#pauseBtn');
     await phone.tap('#select');
     await checkMap(phone,'start'+(id-1));
+    if(id%6===1){
+      await phone.tap('#mapPage'+Math.ceil(id/6));
+      await checkMap(phone,'start'+id);
+      await phone.setViewportSize({width:568,height:320});
+      await checkMap(phone,'start'+id);
+      await phone.setViewportSize({width:320,height:568});
+      await checkMap(phone,'start'+id);
+      await phone.setViewportSize({width:390,height:844});
+    }
     if(id===15)await phone.tap('#hard');
     if(id===16)await phone.tap('#veryHard');
     await phone.tap('#start'+id);
@@ -362,6 +389,7 @@ try {
       await checkPicnic(phone,1);
     }
     await phone.waitForFunction(n=>run.stage.id===n && document.body.dataset.mode==='run',id);
+    if(id===5)assert.ok(await phone.isVisible('#liveScore'));
     if(id>=13)assert.equal(await phone.evaluate(()=>run.stage.act),1);
   }
   await phone.tap('#pauseBtn');
@@ -438,14 +466,27 @@ try {
   assert.equal(await pad.evaluate(()=>run.stage.id),1);
   await pad.evaluate(()=>{window.buttons=[];});
   await unlockAll(pad);
-  for (let id=2;id<=16;id++) {
+  async function movePad(button,id) {
     await pad.evaluate(()=>{window.axis=0;window.buttons=[];});
     await pad.waitForFunction(()=>window.current==='map');
     await pad.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
-    await pad.evaluate(()=>{window.buttons=[15];});
+    await pad.evaluate(n=>{window.buttons=[n];},button);
     await pad.waitForFunction(n=>window.run.stage.id===n,id);
     await pad.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     assert.equal(await pad.evaluate(()=>run.stage.id),id);
+  }
+  await movePad(5,7);
+  await checkMap(pad,'start7');
+  await movePad(4,1);
+  await checkMap(pad,'start');
+  for(let id=2;id<=16;id++){
+    await movePad(15,id);
+    if(id%6===1)await checkMap(pad,'start'+id);
+    if(id===7){
+      await movePad(14,6);
+      await checkMap(pad,'start6');
+      await movePad(15,7);
+    }
   }
   // Opening the dialog with A must not also start the focused act.
   await pad.evaluate(()=>{window.buttons=[0];window.axis=0;});

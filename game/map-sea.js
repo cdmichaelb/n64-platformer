@@ -7,8 +7,9 @@ const {sin,cos,PI}=Math;
 // broken reflections move independently of the broad bands of shallow water.
 export function ocean(scene,centers) {
   const span=new T.Vector2(),time={value:0};
+  const festival={value:false};
   const sea=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-    uniforms:{span:{value:span},time,centers:{value:centers}},
+    uniforms:{span:{value:span},time,festival,centers:{value:centers}},
     depthWrite:false,
     vertexShader:`
       varying vec2 uvSea;
@@ -18,6 +19,7 @@ export function ocean(scene,centers) {
       }`,
     fragmentShader:`
       uniform float time;
+      uniform bool festival;
       uniform vec2 span,centers[${centers.length}];
       varying vec2 uvSea;
       float hash(vec2 p){
@@ -40,6 +42,14 @@ export function ocean(scene,centers) {
         vec3 c=mix(vec3(.025,.32,.65),vec3(.012,.68,.87),smoothstep(-.06,.47,level));
         c=mix(c,vec3(.18,.83,.9),smoothstep(.44,.89,level));
         c=mix(c,vec3(.8,.977,.967),smoothstep(.85,1.14,level));
+        if(festival){
+          // A violet dusk reflected in the open sea. Keep the luminous
+          // shallows and dotted paths legible against the darker water.
+          float glow=level+.042*sin(.21*p.x+.3*time);
+          c=mix(vec3(.1,.11,.37),vec3(.16,.26,.68),smoothstep(.0,.61,glow));
+          c=mix(c,vec3(.55,.24,.7),smoothstep(.48,.86,glow));
+          c=mix(c,vec3(1.,.58,.49),smoothstep(.76,1.09,glow));
+        }
         c+=.019*(tile-.5);
         float coast=1000.;
         for(int i=0;i<${centers.length};i++){
@@ -66,31 +76,29 @@ export function ocean(scene,centers) {
   sea.frustumCulled=false;
   sea.renderOrder=-10;
   scene.add(sea);
-  return {span,time};
+  return {span,time,festival};
 }
 
 // Sample in projected space so the dots stay round and equally spaced on bends.
 export function route(scene,material,centers,tall,span) {
   const b=new Batch(),legs=[];
   const points=centers.map(({x,y})=>new T.Vector2(x,y*.5));
-  const last=points.at(-1);
-  const onward=new T.Vector2(Math.sign(last.x||1)*span.x*.475,last.y-6.2);
-  points.push(onward);
-  // Connect adjacent islands with short scallops and turn up the coast
-  // outside the end of each row, clear of the labels and the next island.
+  // Keep the dotted path continuous across page boundaries. Bend it
+  // sideways on steeper legs to clear the nameplates below each island.
   for(let i=1;i<points.length;i++){
-    const a=points[i-1],d=points[i],end=i===points.length-1;
-    const reach=.42*(d.x-a.x),side=Math.sign(a.x);
-    const turn=side*Math.min(8,1.28*(span.x/2-Math.abs(a.x)));
-    const bump=(i%2?1:-1)*(tall?1.23:1.62);
-    const [bx,by,cx,cy]=end?[turn,0,0,3.86]:
-      a.x===d.x?[turn,-1.16,turn,1.16]:[reach,bump,-reach,bump];
+    const a=points[i-1],d=points[i];
+    const dx=d.x-a.x,dy=d.y-a.y,reach=.42*dx;
+    const turn=Math.sign(a.x)*Math.min(8,1.28*(span.x/2-Math.abs(a.x)));
+    const bump=(i%2?1:-1)*(tall?1.23:1.66);
+    const [bx,by,cx,cy]=a.x===d.x?[turn,-1.16,turn,1.16]:
+      Math.abs(dy)>Math.abs(dx)*1.2?[Math.sign(dx)*6.4,.16*dy,-Math.sign(dx)*6.4,-.16*dy]:
+      [reach,bump,-reach,bump];
     const curve=new T.CubicBezierCurve(a,new T.Vector2(a.x+bx,a.y+by),new T.Vector2(d.x+cx,d.y+cy),d);
     const steps=Math.ceil(curve.getLength()/.61);
-    if(!end)legs.push({curve,steps});
+    legs.push({curve,steps});
     for(let j=1;j<steps;j++) {
       const u=j/steps,{x,y}=curve.getPointAt(u);
-      const size=.16*(end?1-u*u*u:1);
+      const size=.16;
       for(const [offset,h,r,color] of [[.067,.021,size*1.28,0x187ca0],[0,.035,size,0xfff7c9]]){
         b.lathe(x,h,(y+offset)*2,10,[[0,r,color],[.001,r,color]],{stretch:2});
       }
@@ -116,7 +124,7 @@ export function routeHop(legs,from,to,age) {
   const point=curve.getPointAt(u),tangent=curve.getTangentAt(u);
   const height=1.42;
   return {
-    point,heading:Math.atan2(tangent.x,2*tangent.y),
+    point,heading:Math.atan2(tangent.x,2*tangent.y),progress:beat/total,
     away:T.MathUtils.smoothstep(Math.min(u,1-u),0,.24),
     lift:4*height*p*(1-p),
     vy:4*height*(1-2*p)/(.86*period),
@@ -158,7 +166,7 @@ export function openWater(scene,material) {
     return sail.mesh(scene,material);
   });
   const ports=[new T.Vector2(),new T.Vector2()];
-  function layout({x:w,y:h},tall,count) {
+  function layout({x:w,y:h},tall) {
     const locations=tall ? [
       [-.53,-.364,.63],[.49,-.359,.69],[-.57,-.15,.54],[.56,.015,.69],
       [-.57,.139,.73],[-.5,.513,1.08],[.56,.5,1.02]

@@ -3,6 +3,10 @@ import {difficulties,savedDifficulty} from './difficulty.js';
 import {Sound} from './sound.js';
 import {view} from './view.js';
 import {createWorldMap} from './world-map.js';
+import {kiteCount,kiteId,loadCollection} from './collection.js';
+import {kiteDesigns} from './kite-art.js';
+import {createGallery} from './kite-gallery.js';
+import {pageSize,pageOf} from './map-layout.js';
 import {bestFor,recordWin,cleared,canPlayActTwo,unlockedThrough,clearProgress} from './progress.js';
 import {createIntro,introDuration} from './intro.js';
 import {playIntroMusic} from './intro-music.js';
@@ -26,7 +30,11 @@ const $=id=>document.getElementById(id);
 const qa=window.__kitewakeTest;
 const scene=view();
 let prefs={};
-try {prefs=JSON.parse(localStorage.getItem('kitewake.1'))||{};} catch {}
+try {
+  const stored=JSON.parse(localStorage.getItem('kitewake.1'));
+  if(stored && typeof stored==='object' && !Array.isArray(stored))prefs=stored;
+} catch {}
+let collection=loadCollection(prefs);
 prefs.difficulty=savedDifficulty(prefs);
 delete prefs.hard;
 const difficultyIds=Object.keys(difficulties);
@@ -37,7 +45,16 @@ const audio=new Sound(prefs.audio, (text,speaker)=>{
 });
 let reduced=prefs.reduced??matchMedia('(prefers-reduced-motion: reduce)').matches;
 function save() {
-  try {localStorage.setItem('kitewake.1',JSON.stringify({...prefs,reduced,audio:audio.config}));} catch {}
+  if(collection.collected.size)prefs.collectedKites=[...collection.collected];
+  else delete prefs.collectedKites;
+  if(collection.equipped)prefs.equippedKite=collection.equipped;
+  else delete prefs.equippedKite;
+  try {
+    localStorage.setItem('kitewake.1',JSON.stringify({...prefs,reduced,audio:audio.config}));
+    $('storageWarning').hidden=true;
+  } catch {
+    $('storageWarning').hidden=false;
+  }
 }
 const clock=t=>{
   const ticks=Math.round(t*100);
@@ -60,14 +77,32 @@ const particleEffects=new Map([
 ]);
 const points=new Intl.NumberFormat('en-US');
 let unlocked=unlockedThrough(prefs),pendingIsland;
-const map=createWorldMap(stages,unlocked);
+// The last island has no subsequent unlock to signal its completion.
+const finalCleared=()=>unlocked===stages.length &&
+  (prefs.unlockAll===true || (cleared(prefs,stages.length,1) && cleared(prefs,stages.length,2)));
+const map=createWorldMap(stages,unlocked,finalCleared());
+const courses=stages.flatMap(s=>s.act?[s,secondActs.get(s.id)]:[s]);
+const gallery=createGallery(courses,id=>{
+  collection.equipped=id;
+  run.equippedKite=id;
+  map.setEquipped(id);
+  save();
+},type=>audio.play(type));
+function syncCollection(){
+  const total=collection.collected.size;
+  map.setCollection(collection.collected);
+  map.setEquipped(collection.equipped);
+  $('collectionCount').textContent=total+' / '+kiteCount;
+  $('openCollection').setAttribute('aria-label','Kite collection, '+total+' of '+kiteCount+' collected');
+}
+syncCollection();
 // A stage link selects an island on the same route as the map controls.
 const requested=Number(document.body.dataset.stage);
 let stage=stages[Math.min(requested,unlocked)-1]??bay;
 let linkedAct=stage.act && requested===stage.id ? Number(new URLSearchParams(location.search).get('act')) : 0;
 const nextCourse=()=>stage.act===1 ? secondActs.get(stage.id) : stages[stage.id];
 const courseName=()=>stage.name+(stage.act?' · Act '+stage.act:'');
-let mode='title',settingsFrom,run,winTime=0,noticeTime=0,device='keyboard';
+let mode='title',settingsFrom,run,winTime=0,noticeTime=0,device='keyboard',newKites=0;
 let titleScene,stopTitle,stopMusic,intro,lastIntroFrame,introTime;
 const onTitle=()=>mode==='title' || (mode==='settings' && settingsFrom==='title');
 const mixMode=()=>onTitle()?'title':mode;
@@ -77,7 +112,7 @@ function say(msg,seconds=1.1) {
   $('toast').textContent=msg;
   noticeTime=seconds;
 }
-function emit(type,x,y,strength) {
+function emit(type,x,y,strength,item) {
   if (type==='jump' && run.player.grounded)
     audio.play('step-'+run.player.floor.mat,x,run.player.y,.64);
   audio.play(type,x,y,strength,run.spentSpores.size);
@@ -88,7 +123,18 @@ function emit(type,x,y,strength) {
   }
   if (type==='hit') say(stage.hazard[0].toUpperCase()+stage.hazard.slice(1)+' hit!');
   if (type==='flag') say('Checkpoint  ·  '+(stage.flags.indexOf(x)+1)+' / '+stage.flags.length);
-  if (type==='kite') say('Sky kite  ·  '+run.kites+' / 3',1.33);
+  if(type==='kite'){
+    const id=kiteId(stage,item),name=kiteDesigns[id-1].name;
+    if(collection.collected.has(id))say(name+'  ·  '+run.kites+' / 3',1.33);
+    else {
+      collection.collected.add(id);
+      newKites++;
+      save();
+      const total=collection.collected.size;
+      if(total===kiteCount)say('60 / 60  ·  Kite Festival unlocked!',3);
+      else say('New!  '+name+'  ·  '+total+' / '+kiteCount,2);
+    }
+  }
   if (type==='return') scene.snap(x,run.player.y);
   if (type==='win') {
     winTime=0;
@@ -109,11 +155,16 @@ function emit(type,x,y,strength) {
     $('totalScore').textContent=points.format(run.score);
     $('highScore').textContent=high?'New high score!':'High score  '+points.format(score);
     $('record').textContent=clock(run.elapsed)+(record?'  ·  New best!':'  ·  Best '+clock(time));
+    const reward=collection.collected.size===kiteCount?'Kite Festival':
+      newKites?newKites+' new kite'+(newKites>1?'s':''):'';
+    $('home').textContent='World map'+(reward?' · '+reward:'');
   }
   qa?.event?.(type,x,y);
 }
 function reset(hop=false) {
   run=new Run(emit,stage,prefs.difficulty);
+  run.collectedKites=collection.collected;
+  run.equippedKite=collection.equipped;
   $('time').textContent=clock(run.elapsed);
   const {label,records}=run.difficulty;
   document.body.dataset.difficulty=prefs.difficulty;
@@ -129,7 +180,7 @@ function reset(hop=false) {
   $('clearTitle').textContent=(stage.act?'Act '+stage.act:'Stage')+' clear!';
   $('stageResult').textContent='STAGE '+stage.id+'  ·  '+stage.name.toUpperCase()+(run.speed>1?'  ·  '+label.toUpperCase():'');
   const best=bestFor(records?prefs[records]:prefs,stage).score;
-  map.select(stages[stage.id-1],!stage.act && best?'Best score  '+points.format(best):'',unlocked,hop);
+  map.select(stages[stage.id-1],!stage.act && best?'Best score  '+points.format(best):'',unlocked,hop,finalCleared());
   const next=nextCourse();
   $('next').hidden=!next;
   if(next){
@@ -137,11 +188,12 @@ function reset(hop=false) {
     const target=next.act===2?'Act 2':'Stage '+next.id;
     $('next').innerHTML=`<svg><use href="#${icon}"/></svg>Play ${target}`;
   }
-  noticeTime=winTime=0;
+  newKites=noticeTime=winTime=0;
   scene.snap(0,run.player.y);
 }
 function state(next) {
   closeDebug();
+  if(next==='map')syncCollection();
   if(next==='run' || next==='title'){
     pendingIsland=null;
     map.finishHop();
@@ -190,8 +242,14 @@ for(const id of difficultyIds){
 function choose(direction) {
   preview(stages[stage.id-1+direction]??stage);
 }
+function choosePage(page){
+  const first=stages[page*pageSize];
+  if(!first || first.id>unlocked)return;
+  preview(first);
+  if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
+}
 function preview(island,hop=false) {
-  if (mode!=='map' || picker.open || stage.id===island.id || island.id>unlocked || !$('debugPanel').hidden) return;
+  if (mode!=='map' || picker.open || $('collection').open || stage.id===island.id || island.id>unlocked || !$('debugPanel').hidden) return;
   pendingIsland=null;
   if($('choice').contains(document.activeElement) && document.activeElement!==map.choices[island.id-1])
     document.activeElement.blur();
@@ -199,6 +257,11 @@ function preview(island,hop=false) {
   reset(hop);
 }
 const picker=$('acts');
+$('openCollection').onclick=()=>{
+  closeDebug();
+  audio.unlock();
+  gallery.open(stage,collection,unlocked,prefs);
+};
 function focusAct(n){
   const button=$('act'+n);
   if(document.activeElement===button)return;
@@ -320,6 +383,8 @@ $('cancelReset').onclick=()=>{
 };
 $('confirmReset').onclick=()=>{
   clearProgress(prefs);
+  collection=loadCollection(prefs);
+  syncCollection();
   applyProgress();
 };
 addEventListener('pointerdown',e=>{
@@ -421,6 +486,9 @@ for (const [key,name] of Object.entries({master:'Master',score:'Music',effects:'
 }
 $('settings').onclick=$('resume').onclick=$('pauseBtn').onclick=pause;
 $('sound').onclick=toggle;
+for(const [page,button] of map.pages.entries()){
+  button.onclick=()=>choosePage(page);
+}
 for(const [i,button] of map.choices.entries()) {
   const target=stages[i];
   button.onclick=()=>playIsland(target);
@@ -455,6 +523,11 @@ addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey) return;
   const k=e.code;
   if(k==='KeyM'){if(!e.repeat)toggle();return;}
+  if($('collection').open){
+    device='keyboard';
+    gallery.keydown(e);
+    return;
+  }
   if(picker.open){
     device='keyboard';
     if(k==='ArrowUp'||k==='ArrowDown'){
@@ -499,6 +572,17 @@ addEventListener('keydown',e=>{
   if(k==='KeyH' && mode==='map') {
     device='keyboard';
     if(!e.repeat)cycleDifficulty();
+    return;
+  }
+  if(k==='KeyK' && mode==='map'){
+    device='keyboard';
+    if(!e.repeat)$('openCollection').click();
+    return;
+  }
+  if(mode==='map' && (k==='PageUp'||k==='PageDown')){
+    e.preventDefault();
+    device='keyboard';
+    if(!e.repeat)choosePage(pageOf(stage.id)+(k==='PageDown'?1:-1));
     return;
   }
   if((mode==='map'||mode==='won') && /^Digit[0-9]$/.test(k)){
@@ -561,18 +645,21 @@ addEventListener('pointerdown',e=>{
   if (e.pointerType==='touch') device='touch';
   if(soundBlocked() && !$('sound').contains(e.target))audio.unlock();
 });
-let padJump=false,padDash=false,padPause=false,padDifficulty=false,padBack=false,stick=0,vertical=0;
+let padJump=false,padDash=false,padPause=false,padDifficulty=false,padBack=false,padKites=false,stick=0,vertical=0,shoulder=0;
 function gamepad() {
   const pad=navigator.getGamepads?.()[0];
-  if (!pad) {stick=vertical=0;padJump=padDash=padPause=padDifficulty=padBack=false;return;}
+  if (!pad) {stick=vertical=shoulder=0;padJump=padDash=padPause=padDifficulty=padBack=padKites=false;return;}
   const down=i=>!!pad.buttons[i]?.pressed;
   const a=down(0),b=down(2)||down(5),menu=down(9);
   const back=down(1)&&!padBack;
   padBack=down(1);
-  const oldStick=stick,oldVertical=vertical;
+  const kites=down(2)&&!padKites;
+  padKites=down(2);
+  const oldStick=stick,oldVertical=vertical,oldShoulder=shoulder;
+  shoulder=Number(down(5))-Number(down(4));
   vertical=down(12)?-1:down(13)?1:Math.abs(pad.axes[1])>.5?Math.sign(pad.axes[1]):0;
   stick=down(14)?-1:down(15)?1:Math.abs(pad.axes[0])>.18?pad.axes[0]:0;
-  if(a||b||menu||stick||vertical||down(3)) device='pad';
+  if(a||b||menu||stick||vertical||shoulder||down(3)) device='pad';
   if(mode==='title'){
     if(vertical && oldVertical!==vertical)chooseTitle(vertical);
     if(menu&&!padPause)$('startGame').click();
@@ -597,7 +684,17 @@ function gamepad() {
     padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
     return;
   }
+  if(mode==='map' && ($('collection').open || kites)){
+    if(!$('collection').open)$('openCollection').click();
+    else if(kites || back || (menu&&!padPause))gallery.close();
+    else if(a&&!padJump)gallery.confirm();
+    else if(vertical && oldVertical!==vertical)gallery.move(0,vertical);
+    else if(Math.abs(stick)>.5 && oldStick*Math.sign(stick)<=.5)gallery.move(Math.sign(stick),0);
+    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
+    return;
+  }
   if(mode==='map' && down(3) && !padDifficulty) cycleDifficulty();
+  if(mode==='map' && shoulder && shoulder!==oldShoulder)choosePage(pageOf(stage.id)+shoulder);
   padDifficulty=down(3);
   if(a&&!padJump) {
     if(mode==='map'||mode==='won') confirmStage();
@@ -730,9 +827,11 @@ function frame(now) {
     if(hint!==lastHint){$('hint').innerHTML=lastHint=hint;$('hint').classList.toggle('show',!!hint);}
     if(run.player.won && (winTime+=dt)>1.48) state('won');
   }
-  if(mode==='map' && !picker.open){
-    const revealed=map.update(dt,reduced);
-    if(revealed && pendingIsland)preview(pendingIsland,true);
+  if(mode==='map' && !picker.open && !$('collection').open){
+    const key=device==='pad'?'X':'K';
+    if($('collectionKey').textContent!==key)$('collectionKey').textContent=key;
+    const revealed=map.update(dt,reduced,pendingIsland);
+    if(revealed && pendingIsland)preview(pendingIsland,!reduced);
   }
   audio.update(run,mixMode());
   if(onTitle()){

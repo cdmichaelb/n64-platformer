@@ -62,4 +62,6 @@ export function clearProgress(prefs){
   for(const key of recordGroups)delete prefs[key];
   delete prefs.unlockAll;
   delete prefs.explored;
+  delete prefs.collectedKites;
+  delete prefs.equippedKite;
 }

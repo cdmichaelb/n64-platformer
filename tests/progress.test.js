@@ -4,7 +4,38 @@ import {MeshBasicMaterial,Scene,Vector2} from 'three';
 import {difficulties,savedDifficulty} from '../game/difficulty.js';
 import {bestFor,recordWin,cleared,canPlayActTwo,clearProgress,recordKeys,unlockedThrough} from '../game/progress.js';
 import {mapStorm} from '../game/map-storm.js';
+import {chainLayout,pageOf,pageSize} from '../game/map-layout.js';
 import {route,routeHop} from '../game/map-sea.js';
+import {kiteDesigns} from '../game/kite-art.js';
+import {islandKites,kiteId,loadCollection} from '../game/collection.js';
+import {bay} from '../game/stage.js';
+import {acts} from '../game/acts.js';
+
+test('60 named kites are assigned in route order with separate trios for both acts',()=>{
+  const ids=Array.from({length:60},(_,i)=>i+1);
+  assert.deepEqual(kiteDesigns.map(k=>k.id),ids);
+  assert.equal(new Set(kiteDesigns.map(k=>k.name)).size,60);
+  assert.deepEqual(recordKeys.flatMap((_,i)=>islandKites(i+1)),ids);
+  for(const stage of [bay,...acts.flat()]){
+    const reversed={...stage,items:stage.items.slice().reverse()};
+    const kites=reversed.items.filter(item=>item.kind==='kite').sort((a,b)=>a.x-b.x);
+    const offset=stage.act===2?3:0;
+    assert.deepEqual(kites.map(item=>kiteId(reversed,item)),islandKites(stage.id).slice(offset,offset+3));
+  }
+});
+
+test('collection ignores duplicates, invalid IDs, unearned equipment and legacy scores',()=>{
+  const prefs={best:20,unlockAll:true,highScores:{1:27000},equippedKite:17};
+  for(const invalid of [undefined,null,'all',true,{1:true},[0,-1,61,5.7,null,'1',true]]){
+    assert.deepEqual(loadCollection({...prefs,collectedKites:invalid}),{collected:new Set(),equipped:null});
+  }
+  prefs.collectedKites=[60,1,'17',60,1,0];
+  assert.deepEqual(loadCollection(prefs),{collected:new Set([1,60]),equipped:null});
+  prefs.equippedKite=60;
+  assert.equal(loadCollection(JSON.parse(JSON.stringify(prefs))).equipped,60);
+  clearProgress(prefs);
+  assert.deepEqual(prefs,{});
+});
 
 test('only Bellwind Bay is playable before the first win',()=>{
   assert.equal(unlockedThrough({}),1);
@@ -110,6 +141,24 @@ test('act records are independent by time, score, island and speed, and reset wi
   assert.deepEqual(prefs,{});
 });
 
+test('the three zigzag routes keep every island accessible in both orientations',()=>{
+  assert.equal(pageSize,6);
+  assert.deepEqual(recordKeys.map((_,i)=>pageOf(i+1)),[0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2]);
+  for(const [w,h] of [[320,568],[390,844],[768,1024],[568,320],[1024,768],[900,900],[1366,768],[2560,1080]]){
+    const {unit,anchors}=chainLayout(w,h);
+    assert.equal(anchors.length,16);
+    assert.notDeepEqual(anchors.slice(0,6),anchors.slice(6,12));
+    for(const [i,{x,y}] of anchors.entries()){
+      assert.ok(x>5.25*unit && x<w-5.25*unit);
+      assert.ok(y>5.36*unit && y+3.15*unit<h*.865);
+      for(let j=pageOf(i+1)*pageSize;j<i;j++){
+        const dx=Math.abs(x-anchors[j].x),dy=Math.abs(y-anchors[j].y);
+        assert.ok(dx>=10.5*unit || dy>=8.5*unit,'Clear hit targets for '+(j+1)+' and '+(i+1)+' at '+w+'×'+h);
+      }
+    }
+  }
+});
+
 test('saved islands start clear and new unlocks animate until the last cloud lifts',t=>{
   // The lightning canvas stays idle during this short sequence.
   globalThis.document={createElement:()=>({getContext:()=>({})})};
@@ -117,9 +166,11 @@ test('saved islands start clear and new unlocks animate until the last cloud lif
   const scene=new Scene(),centers=Array.from({length:4},()=>new Vector2());
   const draw=mapStorm(scene,centers,new Vector2(),{value:0},2);
   const [storm]=scene.children;
-  const clear=storm.material.uniforms.clear.value;
+  const {clear:{value:clear},unfinished}=storm.material.uniforms;
   assert.deepEqual([...clear],[1,1,0,0]);
+  assert.equal(unfinished.value,1,'Only the first island has a wider clearing on load');
   assert.equal(draw(.1,false,3),false);
+  assert.equal(unfinished.value,2,'The second clearing expands while the third island opens');
   assert.ok(clear[2]>0 && clear[2]<1);
   assert.equal(clear[3],0);
   assert.equal(draw(.8,false,3),true);
@@ -127,17 +178,52 @@ test('saved islands start clear and new unlocks animate until the last cloud lif
   assert.equal(draw(.1,false,4),false);
   assert.ok(storm.visible && clear[3]>0 && clear[3]<1);
   assert.equal(draw(.8,false,4),true);
+  assert.equal(storm.visible,true,'Unlocking the final island leaves the surrounding storm');
+  assert.equal(draw(.3,false,4,0,true),false);
+  assert.ok(storm.visible && storm.material.uniforms.sweep.value>0);
+  assert.equal(draw(.8,false,4,0,true),true);
   assert.equal(storm.visible,false);
   draw(0,true,1);
   assert.deepEqual([...clear],[1,0,0,0]);
+  assert.equal(unfinished.value,0,'Reset leaves only the original starting clearing');
   assert.equal(draw(0,true,3),true);
   assert.deepEqual([...clear],[1,1,1,0]);
+  assert.equal(unfinished.value,2);
+});
+
+test('completed pages stay clear while later pages retain their own storms',t=>{
+  globalThis.document={createElement:()=>({getContext:()=>({})})};
+  t.after(()=>{delete globalThis.document;});
+  const scene=new Scene(),centers=recordKeys.map(()=>new Vector2());
+  const draw=mapStorm(scene,centers,new Vector2(60,34),{value:0},7,false);
+  const storm=scene.getObjectByName('Storm');
+  const {unfinished}=storm.material.uniforms;
+  draw(0,false,7,0);
+  assert.equal(storm.visible,false);
+  draw(0,false,7,1);
+  assert.equal(storm.visible,true);
+  assert.equal(unfinished.value,6);
+  draw(.5,false,13,1);
+  assert.ok(storm.visible && storm.material.uniforms.sweep.value>0);
+  assert.equal(unfinished.value,11,'The outgoing page keeps its clearings during the sweep');
+  assert.equal(draw(0,true,13,1),true);
+  assert.equal(storm.visible,false);
+  draw(0,true,13,2);
+  assert.equal(unfinished.value,12,'The new page starts with no completed islands');
+  draw(0,true,16,2);
+  assert.equal(storm.visible,true);
+  draw(0,true,16,2,true);
+  assert.equal(storm.visible,false);
+  draw(0,true,1,0);
+  assert.equal(storm.visible,true);
+  draw(.1,false,8,1);
+  assert.equal(unfinished.value,7,'Continuing straight through Stage 7 clears its water on return');
 });
 
 test('Pip takes three hops along the dotted curves, including turns and leftward crossings',()=>{
   const centers=[[-9,10],[9,10],[9,-10],[-9,-10]].map(p=>new Vector2(...p));
   const {legs}=route(new Scene(),new MeshBasicMaterial(),centers,false,new Vector2(36,22));
-  assert.equal(legs.length,3); // The fading trail beyond the last island is decorative.
+  assert.equal(legs.length,3);
   for(const [i,{curve,steps}] of legs.entries()){
     const at=t=>routeHop(legs,i,i+1,t);
     assert.ok(at(0).point.equals(curve.v0));

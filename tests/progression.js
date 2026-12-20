@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
-import {checkAccess,resetAll,unlockAll} from './map-controls.js';
+import {checkAccess,mapPageFor,resetAll,showStagePage,unlockAll} from './map-controls.js';
 import {drivers,countsFor} from './act-drivers.js';
 
 const driver=name=>`(()=>{${readFileSync('tests/'+name+'.js','utf8')
@@ -99,6 +99,10 @@ try {
     if(mode==='map' && id>=13)assert.equal(await page.isVisible('#courseBest'),false);
     assert.equal(await page.getAttribute('body','data-stage'),String(id));
     assert.equal(await page.textContent('#stageName'),names[id]);
+    if(mode==='map'){
+      assert.equal(await page.getAttribute('#mapPage'+mapPageFor(id),'aria-pressed'),'true');
+      assert.ok(await page.isVisible(id===1?'#start':'#start'+id));
+    }
     for(let i=1;i<names.length;i++){
       const selector=i===1?'#start':'#start'+i;
       assert.equal(await page.getAttribute(selector,'aria-pressed'),String(id===i));
@@ -149,6 +153,7 @@ try {
     assert.equal(result.beds.filter(b=>b==='relay').length,id===3?8:id===10?24:0);
   };
   const expected={times:routes.map(()=>null),scores:{},acts:{}};
+  const allKites=Array.from({length:60},(_,i)=>i+1);
   const checkPicker=async (id,mode='map')=>{
     await page.waitForSelector('dialog#acts[open]',{timeout:3000});
     assert.equal(await page.getAttribute('body','data-mode'),mode);
@@ -203,6 +208,11 @@ try {
     }
     assert.equal(score.rings,rings);
     assert.equal(score.kites,3);
+    // Full traversal must award each of the 60 designs exactly once, even
+    // through reloads, page crossings, act switches and slower replays.
+    const collection=await page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')).collectedKites);
+    const earned=id<=12?id:12+(id-13)*2+act;
+    assert.deepEqual(collection,replay?allKites:allKites.slice(0,3*earned));
     assert.equal(score.falls,Number(replay));
     assert.equal(score.flags,flags);
     assert.equal(score.boosts,boosts);
@@ -278,31 +288,50 @@ try {
   await page.setViewportSize(small);
   await page.keyboard.press('3');
   assert.equal(await page.getAttribute('body','data-mode'),'won');
-  // Observe the rendered marker independently of the selected button and music.
-  const opening=await page.evaluate(async()=>{
-    const {renderer,audio}=qa,render=renderer.render;
-    const goal=parseFloat(document.getElementById('start2').style.left);
-    const crossing=window.crossing=[];
-    renderer.render=function(scene,camera){
-      render.call(this,scene,camera);
-      const pip=scene.getObjectByName('Pip');
-      const x=(1+pip.position.clone().project(camera).x)*innerWidth/2;
-      const arrived=Math.abs(x-goal)<.1;
-      crossing.push({x,music:audio.stage.id,arrived});
-      if(arrived)renderer.render=render;
-    };
-    document.getElementById('home').click();
-    await new Promise(requestAnimationFrame);
-    return [qa.mode,qa.run.stage.id,qa.audio.stage.id];
-  });
-  assert.deepEqual(opening,['map',1,1]);
-  await state(2,'map');
-  await page.waitForFunction(()=>crossing.at(-1)?.arrived);
-  const frames=await page.evaluate(()=>crossing);
-  assert.equal(frames.find(f=>f.music===2).x,frames[0].x);
-  assert.ok(frames.some(f=>f.music===2 && f.x>frames[0].x+1 && f.x<frames.at(-1).x-1));
-  await checkAudio(2);
-  await checkAccess(page,2);
+  // Watch Pip land on the selected island even if the map has to turn a page.
+  const returnToMap=async (id,final=false)=>{
+    const opening=await page.evaluate(async ([id,final])=>{
+      const {renderer,audio}=qa,render=renderer.render;
+      const target=document.getElementById('start'+id);
+      const crossing=window.crossing=[];
+      renderer.render=function(scene,camera){
+        render.call(this,scene,camera);
+        const pip=scene.getObjectByName('Pip');
+        const storm=scene.getObjectByName('Storm').visible;
+        const x=(1+pip.position.clone().project(camera).x)*innerWidth/2;
+        const {left,width}=target.getBoundingClientRect();
+        const onIsland=width>0 && Math.abs(x-left-width/2)<.1 && Math.abs(x-parseFloat(target.style.left))<.1;
+        const arrived=audio.stage.id===id && onIsland && (!final || !storm);
+        crossing.push({x,music:audio.stage.id,storm,camera:camera.position.x,arrived});
+        if(arrived)renderer.render=render;
+      };
+      document.getElementById('home').click();
+      await new Promise(requestAnimationFrame);
+      return [qa.mode,qa.run.stage.id,qa.audio.stage.id];
+    },[id,final]);
+    await page.waitForFunction(()=>crossing.at(-1)?.arrived);
+    await state(id,'map');
+    await checkAudio(id);
+    await checkAccess(page,id);
+    const frames=await page.evaluate(()=>crossing);
+    if(id===2){
+      assert.deepEqual(opening,['map',1,1]);
+      assert.ok(frames.at(-1).storm,'Unlocking Stage 2 should leave the storm over the remaining islands');
+      assert.equal(frames.find(f=>f.music===2).x,frames[0].x);
+      const [left,right]=[frames[0].x,frames.at(-1).x].sort((a,b)=>a-b);
+      assert.ok(frames.some(f=>f.music===2 && f.x>left+1 && f.x<right-1));
+    } else if(id===7 || id===13){
+      assert.deepEqual(opening,['map',id-1,id-1]);
+      const clear=frames.findIndex(f=>!f.storm);
+      assert.ok(clear>0,'The original page must visibly clear');
+      assert.ok(frames.slice(0,clear+1).every(f=>f.camera===frames[0].camera && Math.abs(f.x-frames[0].x)<.1),
+        'The camera and Pip should wait until the storm has lifted');
+      assert.ok(frames.at(-1).camera>frames[0].camera && frames.at(-1).storm,'The next page should still have a storm');
+    } else if(id===16){
+      assert.equal(frames.at(-1).storm,!final,'Only the last bell of Picnic clears the last storm');
+    }
+  };
+  await returnToMap(2);
   assert.equal(await page.locator('#choice button[data-fog]').count(),14);
   assert.equal(await page.getAttribute('#start2','data-fog'),null);
   await page.keyboard.press('ArrowRight');
@@ -310,7 +339,11 @@ try {
   await page.click('#playStage');
   await finish(2);
   for(let id=3;id<names.length;id++){
-    await page.click('#next');
+    if(id===7 || id===13){
+      // Cross both page boundaries without choosing a range manually.
+      await returnToMap(id);
+      await page.click('#playStage');
+    } else await page.click('#next');
     await finish(id);
     if(id<13)continue;
     if(id===13){
@@ -333,6 +366,7 @@ try {
       await state(id,'map');
       await page.reload({timeout:90000});
       await page.click('#startGame');
+      await showStagePage(page,id);
       await page.hover('#start13');
       await state(id,'map');
       await page.click('#start13');
@@ -342,13 +376,20 @@ try {
       await page.keyboard.press('ArrowDown');
       assert.equal(await page.evaluate(()=>document.activeElement.id),'act2');
       await page.keyboard.press('Space');
+    } else if(id===16){
+      await returnToMap(id);
+      await page.click('#playStage');
+      await checkPicker(id);
+      await page.click('#act2');
     } else if(id===14)await page.keyboard.press('Enter');
     else await page.click('#next');
     await finish(id,false,2);
   }
   assert.equal(expected.times.filter(Boolean).length+Object.keys(expected.acts).length,20);
-  await page.click('#home');
-  await state(courses.length,'map');
+  await returnToMap(16,true);
+  assert.equal(await page.textContent('#mapRibbon'),'KITE FESTIVAL');
+  assert.equal(await page.textContent('#collectionCount'),'60 / 60');
+  assert.equal(await page.getAttribute('#start16','data-kites'),'55 56 57 58 59 60');
   await page.click('#playStage');
   await checkPicker(16);
   await page.click('#act2');
@@ -363,6 +404,7 @@ try {
   }
   await page.click('#select');
   await state(16,'map');
+  await showStagePage(page,1);
   await page.click('#start');
   await finish(1,true);
   await page.click('#home');
@@ -375,7 +417,11 @@ try {
   await checkRecords();
   await checkAccess(page,16);
   assert.equal(await page.locator('#choice button[data-fog]').count(),0);
+  assert.equal(await page.textContent('#mapRibbon'),'KITE FESTIVAL');
+  assert.deepEqual(await page.locator('#choice button').evaluateAll(buttons=>
+    buttons.flatMap(b=>b.dataset.kites.split(' ').map(Number))),allKites);
   for(let id=1;id<names.length;id++){
+    await showStagePage(page,id);
     await page.hover(id===1?'#start':'#start'+id);
     await state(id,'map');
     if(id>=13){

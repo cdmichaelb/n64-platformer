@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {createHero} from './hero.js';
+import {createFlight} from './flight.js';
 import {createScenery} from './scenery.js';
 import {createGrotto} from './grotto.js';
 import {createIslands,createPickups,particles} from './islands.js';
@@ -90,6 +91,7 @@ export function view() {
   const projectile=createProjectile(actors);
   const hero=createHero();
   actors.add(hero.root);
+  const flight=createFlight(actors,hero);
   const shadow=new T.Mesh(new T.CircleGeometry(.46,18),new T.MeshBasicMaterial({
     color:0x211a41,transparent:true,opacity:.35,depthWrite:false
   }));
@@ -123,6 +125,7 @@ export function view() {
     hero.root.position.set(p.x,p.y,0);
     hero.root.visible=run.wait<=0;
     hero.update(dt,{...p,time:t});
+    flight(dt,t,run,reduced);
     if (!reduced && p.grounded && p.floor.mat==='ice' && run.wait<=0) {
       // A light trail follows the boot. Hard braking throws up more chips.
       const braking=p.facing*p.vx<0;
@@ -160,7 +163,7 @@ export function view() {
     lifts?.(t,run,reduced,camera);
     props(t,run,reduced);
     projectile(run,reduced);
-    coins(t,run);
+    coins(t,run,reduced);
     fx.update(dt);
     renderer.render(scene,camera);
   }

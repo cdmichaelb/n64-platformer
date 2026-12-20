@@ -1,6 +1,6 @@
 # Kitewake
 
-[**Play Kitewake in your browser**](https://cdmichaelb.github.io/n64-platformer/) · [Course guide](#courses) · [Game plan](docs/plan.md) · [Audio design](docs/audio.md)
+[**Play Kitewake in your browser**](https://cdmichaelb.github.io/n64-platformer/) · [Course guide](#courses) · [Game plan](docs/plan.md) · [Future ideas](docs/ideas.md) · [Audio design](docs/audio.md)
 
 Chase sky kites across 16 islands with Pip the fox. Double jump over the waves, dash through the air and collect coins on the way to each bell.
 
@@ -16,7 +16,9 @@ The title has its own looping theme, *Sails at Sunrise*. Adjust it with the **Mu
 
 For offline play, extract **Kitewake-Stages-1-16.zip** and open **Kitewake.html** in a WebGL 2 browser. The single HTML file contains all 16 stages, artwork, fonts, effects, music and dialogue. It works from disk without an internet connection or any installed game tools. To build your own copy, see [Offline build and development](#offline-build-and-development).
 
-Start at **Stage 1, Bellwind Bay**. Dark storm clouds cover the rest of the **world map**. Ring the bell at the end of each stage to unlock the next island. When you return to the map and the clouds lift, the new island's music starts and Pip hops along the dotted path to it. You can also continue straight to the next stage from the results screen.
+Start at **Stage 1, Bellwind Bay**. Follow the dotted trail as it zigzags across three pages of islands. The first two cover **Stages 1–6** and **7–12**. The last brings the four two-act islands together in **Stages 13–16**. Select a range under the logo to revisit an unlocked page, or move one island at a time.
+
+Storm clouds cover unexplored water. Clear a stage and return to the map to see the clouds lift along the route. After Stages 6 and 12, the storm clears from the entire page before Pip hops to the next one. Finishing Little-Big Picnic Act 2 clears the last page. You can also continue straight to the next stage from the results screen.
 
 Lightning occasionally arcs between clouds or strikes the surface below. Turn on **Reduced motion** to move Pip instantly, stop the clouds drifting and switch off lightning.
 
@@ -26,7 +28,13 @@ Click or tap an unlocked island, or use the left and right arrows to move Pip al
 
 Older saves keep every unlocked island. A previous clear of Coral Cathedral, Clockwork Spire or Dragon Crown counts for both acts. Original full-stage records stay separate from the shorter runs. Little-Big Picnic's original course and records carry over as Act 1.
 
-**Debug** is in the bottom-left corner of the map. **Unlock all** opens all 16 stages without awarding scores or times. To try a second act before clearing the first, select its island and reopen **Debug**. **Reset all** asks for confirmation, then returns you to Stage 1 and clears unlocks and records on all three difficulties. Your difficulty, audio and accessibility settings stay the same.
+**Kite collection** · Open the kite button at the bottom right of the map, press **K** or use **X** on a controller. Each course has three named designs in route order. Once you clear a course, the empty slots tell you which checkpoint to look near. Choose a collected kite to fly with Pip on the map and during runs. Choose it again or press **Unequip** to put it away.
+
+Your browser saves each design as soon as you catch it, even if you restart or leave before the bell. All difficulties share the collection and equipped kite. A checkmark marks repeat pickups, which still earn 2,500 points on each run. Older saves start with an empty collection because earlier scores don't identify individual kites.
+
+**Kite Festival** · Each catch puts that kite in the sky above its home island. Collect all 60 to light up all three pages with fireworks, confetti and bunting over a sunset sea. Reduced motion keeps the decorations still.
+
+**Debug** is in the bottom-left corner of the map. **Unlock all** opens all 16 stages without awarding kites, scores or times. To try a second act before clearing the first, select its island and reopen **Debug**. **Reset all** asks for confirmation, then returns you to Stage 1 and clears your collection, equipped kite, unlocks and records on all three difficulties. Your difficulty, audio and accessibility settings stay the same.
 
 Choose **Normal**, **Hard +20%** or **Very Hard +40%** at the top left of the world map. Press **H** or the controller’s **Y** button to cycle through them. Normal is the default. The faster modes speed up the whole stage, including jumps and falling hazards. The timer measures actual playing time, and music and radio voices keep their original tempo. All three difficulties share island unlocks and keep separate best times and high scores.
 
@@ -109,6 +117,10 @@ In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from s
 | Choose a title screen option | Up / down arrows, then Enter or Space | Left stick or D-pad up / down, then A |
 | Open the map with Start selected | Enter or Space | A or Start |
 | Choose an island and play | Left / right arrows, then Space or Enter | Left stick or D-pad, then A |
+| Change map page | Page Up / Page Down | Left / right shoulder buttons |
+| Open the kite collection from the map | K | X |
+| Browse and equip or unequip a kite | Arrow keys, then Enter or Space | Left stick or D-pad, then A |
+| Close the collection | Esc or K | B or X |
 | Choose an act after clearing Act 1 | Up / down arrows, then Enter or Space | Left stick or D-pad up / down, then A |
 | Close the act menu | Esc | B |
 | Start an unlocked stage directly | 1–9, 0 for Stage 10, Shift+1 through Shift+6 for Stages 11–16 | Choose an island with the D-pad and press A |
@@ -200,6 +212,8 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | [game/intro.js](game/intro.js), [game/intro-music.js](game/intro-music.js), [game/title-music.js](game/title-music.js) | Opening movie, its score and the title screen theme |
 | [game/difficulty.js](game/difficulty.js) | Speed and record storage for each difficulty, including support for older saves |
 | [game/progress.js](game/progress.js) | Stage unlocks from saved records and progress reset |
+| [game/collection.js](game/collection.js), [game/kite-gallery.js](game/kite-gallery.js) | Kite identities, saved discoveries and equipment selection |
+| [game/kite-art.js](game/kite-art.js), [game/flight.js](game/flight.js), [game/kite-festival.js](game/kite-festival.js) | All 60 illustrated sails, Pip's tethered kite, island displays and the festival |
 | [game/map-storm.js](game/map-storm.js) | Moving cloud banks, lightning and the clearings around unlocked islands |
 | [game/world-map.js](game/world-map.js), [game/map-sea.js](game/map-sea.js), [game/map-wilds.js](game/map-wilds.js), [game/map-skyline.js](game/map-skyline.js) | World map layout, island models, ocean and route. Add each new course's miniature to `islands` in stage order. The map spaces the stops and generates the path and buttons from the course count. |
 | [game/hazards.js](game/hazards.js), [game/projectile.js](game/projectile.js) | Falling hazards, timing, collisions, warning markers and rendering |

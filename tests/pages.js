@@ -2,7 +2,7 @@
 // Usage: node tests/pages.js https://cdmichaelb.github.io/n64-platformer/
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
-import {checkAccess,unlockAll} from './map-controls.js';
+import {checkAccess,showStagePage,unlockAll} from './map-controls.js';
 
 const local=process.argv[2]==='--local';
 const url=local?'https://example.invalid/n64-platformer/':process.argv[2];
@@ -78,6 +78,11 @@ try {
   await page.waitForFunction(()=>qa.mode==='map');
   await checkAccess(page,1);
   assert.equal(await page.evaluate(()=>qa.run.stage.id),1,'A fresh profile cannot skip ahead via ?stage=');
+  await page.click('#openCollection');
+  assert.equal(await page.textContent('#collectionTotal'),'0 / 60');
+  assert.equal(await page.locator('#kiteGallery canvas').count(),60);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#collection'),false);
   await unlockAll(page);
   for(let id=1;id<=16;id++)for(const act of id<13?[0]:[1,2]){
     if(act===2){
@@ -85,7 +90,10 @@ try {
       assert.equal(await page.getAttribute('body','data-stage'),String(id));
       await page.click('#debugToggle');
       await page.click('#debugPanel #debugAct2');
-    }else await page.click(id===1?'#start':'#start'+id);
+    }else {
+      await showStagePage(page,id);
+      await page.click(id===1?'#start':'#start'+id);
+    }
     await page.waitForFunction(([id,act])=>{
       const {run,mode,sound,meter,calls}=qa;
       if(mode!=='run' || !calls || run.stage.id!==id || sound.stage!==run.stage || (run.stage.act??0)!==act ||

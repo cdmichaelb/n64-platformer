@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {pageOf,pageSize} from './map-layout.js';
 
 // Seamless rounded cloud tops in red, independent noise for wind in green.
 // Build the relief just once. The shader moves banks at different depths.
@@ -89,14 +90,17 @@ function lightning(){
   return {texture,strike};
 }
 
-export function mapStorm(scene,centers,span,time,initialUnlocked){
+export function mapStorm(scene,centers,span,time,initialUnlocked,finalCleared){
   const count=centers.length,clear=new Float32Array(count);
+  const complete=(open,finished)=>open===count && finished?pageOf(count)+1:pageOf(open);
+  let swept=complete(initialUnlocked,finalCleared);
+  const sweep={value:0},unfinished={value:initialUnlocked-1};
   // Start saved islands clear. New unlocks animate only while the map is visible.
   clear.fill(1,0,initialUnlocked);
   const bolt=lightning(),flash=new T.Vector4();
   const storm=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     transparent:true,depthTest:false,depthWrite:false,
-    uniforms:{span:{value:span},centers:{value:centers},time,clear:{value:clear},
+    uniforms:{span:{value:span},centers:{value:centers},time,clear:{value:clear},sweep,unfinished,
       relief:{value:cloudRelief()},bolt:{value:bolt.texture},flash:{value:flash}},
     vertexShader:`
       uniform vec2 span;
@@ -107,7 +111,9 @@ export function mapStorm(scene,centers,span,time,initialUnlocked){
       }`,
     fragmentShader:`
       uniform vec2 centers[${count}];
-      uniform float clear[${count}],time;
+      uniform float clear[${count}],time,sweep;
+      uniform int unfinished;
+      uniform vec2 span;
       uniform vec4 flash;
       uniform sampler2D relief,bolt;
       varying vec2 p;
@@ -117,6 +123,11 @@ export function mapStorm(scene,centers,span,time,initialUnlocked){
       }
       float pillows(vec2 v){
         return texture2D(relief,v).r;
+      }
+      // Bias the midpoint toward the winning island to leave a soft
+      // cloud bank around the original clearing of its unfinished neighbor.
+      float cloudEdge(float won,float remaining){
+        return .78*(sqrt(won)-sqrt(remaining))+1.4;
       }
       float rain(vec2 v){
         // Parallel paths sheared by the wind, with unequal lengths and gaps.
@@ -131,21 +142,35 @@ export function mapStorm(scene,centers,span,time,initialUnlocked){
           *(1.-smoothstep(0.,.1+.13*fract(n*53.),d.y));
       }
       void main(){
-        // Each point belongs to its closest island. Moving the boundary
-        // also reveals the sea lanes between previously separate clearings.
-        float sea=1.e6,sky=1.e6;
+        // The storm blankets open water. Cut out the islands and the
+        // channels between them only as they become accessible.
+        float sea=1.e6,sky=1.e6,channel=1.e6;
+        int first=unfinished/${pageSize}*${pageSize};
+        float won=1.e6,latest=1.e6,remaining=1.e6;
+        vec2 previous=vec2(0.);
         for(int i=0;i<${count};i++){
-          vec2 delta=p-centers[i]*vec2(1.,-.5)-vec2(0.,1.3);
-          delta.y*=1.42;
-          float d=dot(delta,delta);
+          vec2 v=p-centers[i]*vec2(1.,-.5);
+          vec2 delta=(v-vec2(0.,1.3))*vec2(1.,1.42);
           float cover=1.-clear[i];
+          float d=dot(delta,delta);
           sea=min(sea,d+380.*cover*cover);
           sky=min(sky,d+380.*clear[i]*clear[i]);
+          // Only islands on this page compete for the surrounding water.
+          if(i>=first && i<first+${pageSize}){
+            if(i>=unfinished)remaining=min(remaining,d);
+            else if(i==unfinished-1)latest=d;
+            else won=min(won,d);
+          }
+          if(i>0){
+            vec2 leg=previous-v;
+            vec2 line=v+leg*clamp(-dot(v,leg)/max(.001,dot(leg,leg)),0.,1.);
+            channel=min(channel,dot(line,line)+100.*cover*cover);
+          }
+          previous=v;
         }
         sea=sqrt(sea);
         sky=sqrt(sky);
-        float edge=.5*(sea-sky)+.52*clamp(sea-7.4,0.,5.)*(1.-smoothstep(10.,16.,sky));
-        if(edge< -4. || sea<5.45)discard;
+        if(sea<5.45)discard;
 
         vec2 wind=vec2(.47,-.06)*time;
         vec2 q=(p-wind)*vec2(1.,1.46);
@@ -157,8 +182,22 @@ export function mapStorm(scene,centers,span,time,initialUnlocked){
         float bank=.64*low+.22*high+.14*eddy;
         float rim=max(0.,low-pillows(uv+vec2(-.008,.013)));
         float fringe=max(0.,high-pillows(uv*2.42-wind*.018+vec2(-.01,.017)));
-        float shore=edge+5.2*(bank-.49)+1.55*(air-.5);
+        float turbulence=5.2*(bank-.49)+1.55*(air-.5);
+        float shore=min(sea-9.4,sqrt(channel)-5.4)+turbulence;
+        // Spread the new clearing out from the winning island as its
+        // neighbor unlocks. Keep all previously cleared water visible.
+        float edge=cloudEdge(min(won,latest),remaining);
+        float progress=clear[unfinished];
+        if(progress<1.){
+          float oldEdge=cloudEdge(won,min(remaining,latest));
+          float radius=mix(7.,length(span),progress*progress);
+          edge=min(oldEdge,max(edge,sqrt(latest)-radius));
+        }
+        shore=min(shore,edge+turbulence);
         shore=max(6.94-sky,min(sea-7.56,shore));
+        // Sweep the remaining banks out to sea after the page's last win.
+        float front=(sweep-.5)*(span.x+12.);
+        shore=min(shore,p.x-front+turbulence);
         float fog=smoothstep(-1.86,.91,shore);
         float light=clamp(.65*bank+.57*air+.13*eddy-.26,0.,1.);
         vec3 color=mix(vec3(.043,.063,.17),vec3(.22,.31,.54),light);
@@ -181,23 +220,32 @@ export function mapStorm(scene,centers,span,time,initialUnlocked){
         gl_FragColor=vec4(color,fog);
       }`,
   }));
+  storm.name='Storm';
   storm.frustumCulled=false;
   storm.renderOrder=10;
   scene.add(storm);
 
   let next=1.8,age=1,ground=false;
-  return (dt,reduced,unlocked)=>{
+  return (dt,reduced,unlocked,viewPage=0,finished=false)=>{
     const step=reduced?1:dt*1.16;
     for(let i=0;i<count;i++)
-      clear[i]=i<unlocked?Math.min(1,clear[i]+step):Math.max(0,clear[i]-step);
-    storm.visible=clear[count-1]<1;
-    const revealed=clear[unlocked-1]===1;
+      clear[i]=i<unlocked-1?1:i<unlocked?Math.min(1,clear[i]+step):Math.max(0,clear[i]-step);
+    const targetPages=complete(unlocked,finished);
+    swept=reduced?targetPages:Math.min(targetPages,Math.max(swept,targetPages-1)+dt*.95);
+    // Keep the outgoing clearings during a sweep. Continuing directly
+    // to the next stage can also put the camera on the new page already.
+    unfinished.value=Math.min(unlocked,(Math.ceil(viewPage)+1)*pageSize)-1;
+    sweep.value=T.MathUtils.smoothstep(swept-viewPage,0,1);
+    storm.visible=sweep.value<1;
+    const revealed=clear[unlocked-1]===1 && swept===targetPages;
     flash.z=0;
-    if(reduced || unlocked===count){age=1;return revealed;}
+    if(reduced || !storm.visible || unlocked===count){age=1;return revealed;}
     age+=dt;
     next-=dt;
     if(next<=0){
-      const target=centers[unlocked+Math.floor(Math.random()*(count-unlocked))];
+      const visible=centers.slice(unlocked).filter(p=>Math.abs(p.x)<span.x*.5);
+      if(!visible.length){next=1.8;return revealed;}
+      const target=visible[Math.floor(Math.random()*visible.length)];
       ground=!ground;
       bolt.strike(ground);
       const limit=Math.max(0,span.x*.5-(ground?6:11));
