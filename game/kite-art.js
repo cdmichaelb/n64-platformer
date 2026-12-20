@@ -1,3 +1,5 @@
+import {butterflyId} from './collection.js';
+
 // Append new sails here. Existing saves identify designs by their position
 // in this catalogue. The gallery gets its route order from collection.js.
 const ink='#192344', cream='#fff9db', gold='#ffcc21', red='#ff3945', blue='#1686eb';
@@ -103,12 +105,19 @@ export const kiteDesigns=[
   ['Red Gate',hex,'#245787','#2ce2c2'],
 ].map(([name,shape,cloth,trim],i)=>({id:i+1,name,shape,cloth,trim}));
 
+// Unlike the 72 numbered designs this one is the festival prize.
+const butterfly={
+  id:butterflyId,name:'Prismatic Butterfly',cloth:'#582aa1',trim:'#35fbd2',
+  shape:'M0 -32 C39 -71 87 -100 113 -78 Q119 -27 79 4 Q98 56 49 75 L27 52 0 89 -27 52 -49 75 Q-98 56 -79 4 Q-119 -27 -113 -78 C-87 -100 -39 -71 0 -32Z',
+};
+export const kiteDesign=id=>id===butterflyId?butterfly:kiteDesigns[id-1];
+
 const canvases=new Map();
 export function kiteCanvas(id){
   if(!canvases.has(id)){
     const canvas=document.createElement('canvas');
     canvas.width=canvas.height=256;
-    illustrate(canvas.getContext('2d'),kiteDesigns[id-1]);
+    illustrate(canvas.getContext('2d'),kiteDesign(id));
     canvases.set(id,canvas);
   }
   return canvases.get(id);
@@ -207,6 +216,22 @@ function illustrate(ctx,{id,shape,cloth,trim}){
   // Painted emblems. Keep their broadest features clear at map scale.
   ctx.translate(0,-5);
   switch(id){
+    case butterflyId:
+      pair(()=>{
+        paint('M4 -21 Q79 -86 105 -67 Q104 -22 73 0 L8 9Z',pink,5);
+        paint('M7 -18 L99 -60 76 -17Z',orange,3);
+        paint('M7 -18 L76 -17 70 0 6 10Z',gold,3);
+        paint('M7 10 L73 0 Q89 40 50 67 L7 42Z',blue,5);
+        paint('M7 10 L73 0 57 27 8 44Z',mint,3);
+        paint('M7 17 L57 27 50 67 7 42Z','#905aff',3);
+        paint('M73 -51 L77 -39 89 -35 77 -31 73 -19 69 -31 57 -35 69 -39Z',cream,3);
+        oval(45,43,8,8,aqua,4);
+        line('M3 -12 Q3 -39 25 -51',ink,6);
+        oval(25,-51,5,5,gold,3);
+      });
+      paint('M0 -27 L16 3 0 61 -16 3Z',gold);
+      star(4,23,9,cream,4);
+      break;
     case 1:
       star(8,55,22,cream);
       star(8,37,12,gold,0);

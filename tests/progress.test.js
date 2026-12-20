@@ -6,9 +6,10 @@ import {bestFor,recordWin,cleared,canPlayActTwo,clearProgress,recordKeys,unlocke
 import {mapStorm} from '../game/map-storm.js';
 import {chainLayout,pageOf,pageSize} from '../game/map-layout.js';
 import {route,routeHop} from '../game/map-sea.js';
-import {kiteDesigns} from '../game/kite-art.js';
-import {islandKites,kiteId,loadCollection} from '../game/collection.js';
-import {bankCoins,discoveryFor,loadWardrobe,slots,wearPiece} from '../game/wardrobe.js';
+import {kiteDesign,kiteDesigns} from '../game/kite-art.js';
+import {butterflyId,islandKites,kiteId,loadCollection} from '../game/collection.js';
+import {bankCoins,discoveryFor,loadWardrobe,patchRewards,slots,wearPiece} from '../game/wardrobe.js';
+import {patchList} from '../game/patches.js';
 import {bay} from '../game/stage.js';
 import {acts} from '../game/acts.js';
 
@@ -57,6 +58,39 @@ test('wallet starts at zero and only valid, earned pieces survive a reload',()=>
   });
   clearProgress(prefs);
   assert.deepEqual(prefs,{});
+});
+
+test('the festival kite requires every distinct design and never counts as a pickup',()=>{
+  const collectedKites=kiteDesigns.map(k=>k.id);
+  const prefs={collectedKites:[...collectedKites,butterflyId],equippedKite:butterflyId};
+  assert.equal(kiteDesign(butterflyId).name,'Prismatic Butterfly');
+  assert.deepEqual(loadCollection(prefs),{collected:new Set(collectedKites),equipped:butterflyId});
+  prefs.collectedKites[30]=1;
+  assert.equal(loadCollection(prefs).equipped,null);
+});
+
+test('milestone pieces depend only on earned patches and do not spend coins',()=>{
+  const full=new Set(kiteDesigns.map(k=>k.id));
+  assert.deepEqual(patchRewards.map(p=>p.patches),[5,10,20,30,40,patchList.length,patchList.length]);
+  for(const {slot,id,patches} of patchRewards){
+    const prefs={wardrobe:{coins:5000,owned:[id],equipped:{[slot]:id},patchCount:999}};
+    const wardrobe=loadWardrobe(prefs,full,patches-1);
+    assert.deepEqual(wardrobe.equipped,{});
+    assert.equal(wearPiece(wardrobe,full,slot,id),false);
+    wardrobe.patchCount=patches;
+    assert.equal(wearPiece(wardrobe,full,slot,id),true);
+    const saved=JSON.parse(JSON.stringify({wardrobe}));
+    assert.equal(saved.wardrobe.patchCount,undefined);
+    assert.deepEqual(saved.wardrobe.owned,[]);
+    assert.equal(saved.wardrobe.coins,5000);
+    assert.equal(loadWardrobe(saved,full,patches).equipped[slot],id);
+    assert.deepEqual(loadWardrobe(saved,full).equipped,{});
+    if(id==='legend'){
+      assert.equal(wardrobe.equipped.hat,'crown');
+      assert.ok(wearPiece(wardrobe,full,'hat','aviator'));
+      assert.deepEqual(wardrobe.equipped,{outfit:'legend',hat:'aviator'});
+    }
+  }
 });
 
 test('only the bell banks gold, once per run, including replays',()=>{

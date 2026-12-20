@@ -201,6 +201,12 @@ W or gamepad View / Select. Switch tabs with Page Up / Page Down or the
 shoulder buttons. Try on gear, then choose Buy & equip to spend coins
 banked at the bell. Press Esc or gamepad B to close the wardrobe.
 
+Open the Patch book on the map or results with B or a click of the
+right stick. Use Page Up / Page Down or the shoulder buttons to switch
+categories. Move with the arrows or D-pad and press Enter or gamepad A
+to pin or unpin a patch. Pip's backpack holds three of the 49 patches.
+The first five earn a patchwork scarf. Look in the wardrobe to wear it.
+
 Choose the Kites tab or jump there from the map or results with K or
 gamepad X. Use the arrows, left stick or D-pad to browse. Select a
 collected kite with Enter, Space or gamepad A to fly it with Pip.
@@ -210,7 +216,8 @@ Your browser saves each design on contact across all three difficulties.
 After clearing a course, look for checkpoint clues in the collection.
 Repeat catches have checkmarks and still earn full points. Every kite
 flies above its home island. Catch all 72 to start the Kite Festival
-on every map page. Reduced motion keeps the decorations still.
+on every map page and unlock the Prismatic Butterfly in the Kites tab.
+Reduced motion keeps the decorations still.
 
 Choose Normal, Hard (+20% speed) or Very Hard (+40% speed) at the top left
 of the world map. Press H on the keyboard or Y on the controller to cycle
@@ -243,7 +250,7 @@ island again and wait five seconds at the start to hear the rest.
 Open Debug at the bottom left of the map to use Unlock all or Reset all.
 Unlock all opens every island without awarding kites, scores or times. Select
 an island and reopen Debug to try Act 2 early on Stages 9–16. Reset all
-asks for confirmation, then clears kites, coins, equipment, the foghorn,
+asks for confirmation, then clears patches, kites, coins, gear, the foghorn,
 radio calls, unlocks, ghosts and records in all three modes. It keeps your
 difficulty, ghost display, replay weather, sound and accessibility settings.
 Your browser saves progress, including Unlock all, when local storage

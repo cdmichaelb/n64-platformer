@@ -1,0 +1,67 @@
+// IDs survive reordering. A clue hides both the name and the design until the catch.
+export const patchGroups={
+  Adventure:[
+    ['flight','A Fox Takes Flight','bronze','Catch your first kite.'],
+    ['hopper','Island Hopper','bronze','Clear the first six islands to open the second map.'],
+    ['world','Around the World','gold','Ring all 24 bells on any mix of difficulties.'],
+    ['sky','A Sky Full of Color','rainbow','Find all 72 kites and light up the Kite Festival.'],
+    ['circle','Full Circle','gold','Fly Wind Star, the first kite, to the last bell in Little-Big Picnic Act 2.'],
+    ['radio','Over and Out','silver','Listen to or read all six calls on the cottage radio.'],
+    ['weather','Weather Reporter','silver','Visit every island on a replay with Dynamic weather on.'],
+  ],
+  Skill:[
+    ['dry-socks','Dry Socks','bronze','Finish Bellwind Bay without a fall or hit.'],
+    ['frequent-flyer','Frequent Flyer','silver','Stay airborne for five seconds in one flight. Try a chain of lifts.'],
+    ['net','Nothing but Net','silver','Ring the bell with three kites and no falls or hits.'],
+    ['no-paws','Look Ma, No Paws','silver','Coast through three coins on Frostbell ice with the controls released.'],
+    ['lava','The Floor Is Lava','silver','Escape five orange ledges in Cinderfall without falling between them.'],
+    ['blue','Déjà Blue','bronze','Follow ten blue guide rings in one recovery after a respawn.'],
+    ['needle','Threading the Needle','silver','Catch a kite in the middle of an air dash.'],
+    ['untouchable','Untouchable','gold','Finish five runs in a row without a fall or hit.'],
+  ],
+  Racing:[
+    ['copy','Stop Copying Me','bronze','Start a race against a recorded ghost.'],
+    ['yesterday','Yesterday’s News','bronze','Beat one of your best times.'],
+    ['photo','Photo Finish','gold','Beat your ghost by less than 0.10 seconds.'],
+    ['odds','Never Tell Me the Odds','gold','Fall off the course and still beat your ghost.'],
+    ['comeback','Comeback Kid','silver','Trail your ghost at the last flag, then beat it to the bell.'],
+    ['haunted','Ghost of a Chance','gold','Ride the last five ghosts in Moonlit Manor Act 2 and beat your own ghost.'],
+    ['double','Double Trouble','silver','Improve both your best time and high score in one replay.'],
+    ['blink','Blink and You’ll Miss It','gold','Finish Bellwind Bay in under 16 seconds on Very Hard.'],
+  ],
+  Islands:[
+    ['mushroom','Mushroom Kingdom Come','bronze','Bounce on ten purple spores in Sporelight Hollow. Each visit counts.'],
+    ['afterburner','Afterburner','silver','Ride three different boost strips without stopping in Neon Overdrive.'],
+    ['snowball','Snowball’s Chance','bronze','Finish Cinderfall Caldera with First Snow flying behind you.'],
+    ['flowers','Trust the Flowers','silver','Let the last spring carry you over six flowers in Windmill Ridge Act 2 without pressing jump.'],
+    ['wish','Make a Wish','bronze','Wear the cupcake hat and fly Wish Cake to the Confetti Cake bell.'],
+    ['ground-control','Ground Control to Major Pip','silver','Finish either Starbound Station act in the astronaut suit with Saturn flying.'],
+    ['second','A Second to Spare','gold','Ring either Clockwork Spire bell with 2:59 on the clock.'],
+    ['bees','The Eight-Bee Express','silver','Ride the final boost, spring and eight bees in Little-Big Picnic Act 2 without pressing jump or dash.'],
+    ['dragon','Dragon Tamer','gold','Clear each Dragon Crown act on Very Hard without a hit from an egg.'],
+  ],
+  Secrets:[
+    ['quality','Quality Control','bronze','Let Pip taste the frosting at Confetti Cake.','Stand still on a cake. What’s that on your paw?'],
+    ['nap','Five More Minutes','bronze','Let Pip fall asleep before starting the clock.','The clock will wait. So will the gulls.'],
+    ['meant','I Meant to Do That','bronze','Catch a kite and fall before your paws touch ground.','The kite is safe. The landing is another matter.'],
+    ['occupational','Occupational Hazard','silver','Get hit by a cupcake while wearing the cupcake hat.','At the birthday party, dress like something falling from the sky.'],
+    ['kidding','You’ve Got to Bee Kidding Me','gold','Fall after seven or more bees in a row.','Seven little wings to carry you. One messy landing.'],
+    ['late','Fashionably Late','bronze','Finish more than a minute behind your ghost.','Give your ghost a whole minute to wonder where you went.'],
+    ['wrong-way','Wrong Way, Pip','bronze','Keep moving left for five seconds.','Those first few flags look different on the way back.'],
+    ['hello','Hello? Anybody There?','bronze','Call the ferry five times on the cottage radio.','How many times will the ferry answer that little horn?'],
+    ['retry','Just One More Try','bronze','Restart the same course ten times before the bell.','Sometimes the journey begins again. And again.'],
+    ['gale','Gale Was Right','bronze','Take a hit from a falling hazard after its warning.','That red target really does mean something.'],
+  ],
+  Prestige:[
+    ['golden-paws','Golden Paws','silver','Ring a bell with every gold coin on that course.'],
+    ['perfect','Perfect Flight','gold','Finish with every coin, all three kites and no falls or hits.'],
+    ['fashion','Fashion Icon','gold','Own all ten pieces sold for coins or unlocked by kites.'],
+    ['storm','Storm Chaser','gold','Ring all 24 bells on Hard.'],
+    ['faster','Faster Than the Wind','rainbow','Ring all 24 bells on Very Hard.'],
+    ['flawless','The Untouchable Fox','rainbow','Clear each of the 24 courses without falling or taking a hit.'],
+    ['legend','Legend of Kitewake','rainbow','Earn every other patch.'],
+  ],
+};
+export const patchList=Object.entries(patchGroups).flatMap(([group,entries])=>
+  entries.map(([id,name,tier,goal,clue])=>({group,id,name,tier,goal,clue})));
+export const patchById=new Map(patchList.map(p=>[p.id,p]));

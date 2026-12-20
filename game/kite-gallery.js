@@ -1,5 +1,5 @@
-import {courseKites,islandKites,kiteCount} from './collection.js';
-import {kiteCanvas,kiteDesigns} from './kite-art.js';
+import {butterflyId,courseKites,islandKites,kiteCount,ownsKite} from './collection.js';
+import {kiteCanvas,kiteDesign} from './kite-art.js';
 import {cleared} from './progress.js';
 
 const $=id=>document.getElementById(id);
@@ -13,7 +13,7 @@ export function createGallery(courses,onEquip,sound){
   let active,collection,visit;
 
   function select(id){
-    cards[active-1]?.setAttribute('tabindex','-1');
+    if(active!==butterflyId)cards[active-1]?.setAttribute('tabindex','-1');
     active=id;
     cards[id-1].tabIndex=0;
   }
@@ -21,12 +21,14 @@ export function createGallery(courses,onEquip,sound){
     const card=cards[id-1];
     if(!card)return;
     card.focus({preventScroll:true});
-    card.parentElement.scrollIntoView({block:'nearest'});
+    if(id!==butterflyId)card.parentElement.scrollIntoView({block:'nearest'});
   }
   function move(x,y){
     // Wide screens fit two courses on each row, phones fit one.
     const columns=cards[0].offsetTop===cards[3].offsetTop?6:3;
-    const next=order[order.indexOf(active)+x+columns*y];
+    const index=order.indexOf(active)+x+columns*y;
+    const next=active===butterflyId?(x+y>0?order[0]:null):
+      index<0 && cards[butterflyId-1]?butterflyId:order[index];
     if(next){
       focus(next);
       sound('click');
@@ -42,12 +44,12 @@ export function createGallery(courses,onEquip,sound){
     const id=collection.equipped;
     markEquipped(id);
     $('putAway').hidden=!id;
-    $('equippedLabel').textContent=id?'Flying with Pip · '+kiteDesigns[id-1].name:
+    $('equippedLabel').textContent=id?'Flying with Pip · '+kiteDesign(id).name:
       collection.collected.size?'Equip a kite to fly with Pip.':'Catch a kite on a run to equip it here.';
   }
   function equip(id){
     const previous=collection.equipped;
-    if(!collection.collected.has(id))return;
+    if(!ownsKite(collection.collected,id))return;
     onEquip(id===previous?null:id);
     markEquipped(previous);
     updateEquipped();
@@ -58,6 +60,17 @@ export function createGallery(courses,onEquip,sound){
     equip(id);
     focus(id);
   };
+  function festivalReward(){
+    const card=document.createElement('button');
+    card.dataset.kite=butterflyId;
+    card.innerHTML=kiteDesign(butterflyId).name+'<small>Equip</small>';
+    card.prepend(kiteCanvas(butterflyId));
+    card.setAttribute('aria-pressed','false');
+    card.onfocus=()=>select(butterflyId);
+    card.onclick=()=>equip(butterflyId);
+    cards[butterflyId-1]=card;
+    $('collectionTip').replaceChildren(card);
+  }
   function addCourse(stage,unlocked,prefs){
     const section=document.createElement('section');
     const kites=courseKites(stage);
@@ -74,7 +87,7 @@ export function createGallery(courses,onEquip,sound){
       card.tabIndex=-1;
       card.dataset.kite=id;
       card.innerHTML='<span class="kitePicture"><b>#'+number+'</b></span>'+
-        '<span class="kiteName">'+kiteDesigns[id-1].name+'</span>'+
+        '<span class="kiteName">'+kiteDesign(id).name+'</span>'+
         '<small>'+(owned?'Equip':lock+(showClues?hint:'Locked'))+'</small>';
       card.firstChild.append(kiteCanvas(id));
       card.setAttribute('aria-disabled',String(!owned));
@@ -95,15 +108,16 @@ export function createGallery(courses,onEquip,sound){
     const total=collection.collected.size;
     $('collectionTotal').textContent=total+' / '+kiteCount;
     $('collectionProgress').querySelector('div span').style.width=100*total/kiteCount+'%';
-    $('collectionTip').textContent=total===kiteCount?'The Kite Festival is in full swing!':
-      'Catch all '+kiteCount+' to start the Kite Festival.';
     gallery.replaceChildren();
     cards.length=0;
+    if(total===kiteCount)festivalReward();
+    else $('collectionTip').textContent='Catch all '+kiteCount+' to start the Kite Festival.';
     for(const course of courses)addCourse(course,unlocked,prefs);
     updateEquipped();
     const here=fromResults?courseKites(stage).map(k=>k.id):islandKites(stage.id);
     gallery.scrollTop=0;
-    focus(here.includes(collection.equipped)?collection.equipped:here.find(id=>collection.collected.has(id))??here[0]);
+    focus(collection.equipped===butterflyId || here.includes(collection.equipped)?
+      collection.equipped:here.find(id=>collection.collected.has(id))??here[0]);
   }
   return {show,move,focusIndex:index=>focus(order.at(index)),confirm:()=>equip(active)};
 }

@@ -70,6 +70,7 @@ export class Run {
     if (this.raceClock>0 || input.axis || input.jump || input.dash) this.raceClock+=dt;
     this.move(dt,input);
     this.idleSeconds=canRest(this,input)?this.idleSeconds+dt/this.speed:0;
+    this.onPatchStep?.(dt,input);
     this.radio?.tick(this);
     // Observe the completed step, including hits and the exact return tick.
     if(this.raceClock)this.onStep?.(this);
@@ -233,7 +234,7 @@ export class Run {
     for (const item of this.pickupsAt(p.x)) {
       if (Math.abs(p.x-item.x)>.79 || Math.abs(p.y+.85-item.y)>1.09) continue;
       if (this.taken.has(item)) {
-        this.guideCoins.delete(item);
+        if(this.guideCoins.delete(item))this.onGuideCoin?.();
         continue;
       }
       this.taken.add(item);

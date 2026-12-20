@@ -100,6 +100,7 @@ try{
   assert.equal(await page.isVisible('#fittingRoom'),false);
   assert.equal(await page.textContent('#collectionTotal'),'1 / 72');
   assert.equal(await page.locator('#kiteGallery section').count(),24);
+  assert.equal(await page.locator('[data-kite="73"]').count(),0);
   assert.equal(await page.locator('#kiteGallery [aria-disabled=true]').count(),71);
   assert.equal(await page.textContent('[data-kite="2"] small'),'After flag 2');
   assert.equal(await page.textContent('[data-kite="4"] small'),'Locked');
@@ -157,6 +158,8 @@ try{
   assert.equal((await saved()).best,30);
   for(const [i,count] of [18,30,24].entries()){
     await page.click('#mapPage'+(i+1));
+    // Initial transforms are assigned when the newly visible page draws.
+    await page.evaluate(()=>new Promise(requestAnimationFrame));
     const kites=await flying();
     assert.equal(kites.length,count);
     await page.evaluate(()=>new Promise(requestAnimationFrame));
@@ -175,6 +178,16 @@ try{
   await page.keyboard.press('End');
   assert.equal(await active(),'60');
   await page.keyboard.press('Home');
+  assert.equal(await active(),'1');
+  // The unnumbered festival prize sits above the 24 courses. Navigate
+  // to it with the controller without disturbing the numbered order.
+  await pad(12);
+  assert.equal(await active(),'73');
+  await pad(0);
+  assert.equal((await saved()).equippedKite,73);
+  assert.equal(await page.textContent('#equippedLabel'),'Flying with Pip · Prismatic Butterfly');
+  assert.equal(await page.textContent('#collectionTotal'),'72 / 72');
+  await pad(13);
   assert.equal(await active(),'1');
   await page.focus('[data-kite="37"]');
   await pad(13);

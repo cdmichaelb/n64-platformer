@@ -78,6 +78,12 @@ try {
   await page.waitForFunction(()=>qa.mode==='map');
   await checkAccess(page,1);
   assert.equal(await page.evaluate(()=>qa.run.stage.id),1,'A fresh profile cannot skip ahead via ?stage=');
+  await page.click('#openPatches');
+  assert.equal(await page.textContent('#patchTotal'),'0 / 49');
+  await page.click('[data-group=Prestige]');
+  await page.click('[data-id=flawless]');
+  assert.equal(await page.textContent('#patchNext'),'Next · Bellwind Bay');
+  await page.click('#closePatches');
   await page.click('#openWardrobe');
   assert.equal(await page.textContent('#wardrobeCoins'),'0');
   assert.equal(await page.getAttribute('#wearPiece','aria-disabled'),'true');

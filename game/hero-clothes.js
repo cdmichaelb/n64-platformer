@@ -6,6 +6,45 @@ const fur = 0xf67521, gold = 0xffb62e, cream = 0xffedc8, white = 0xffffff;
 const red = 0xff2537, crimson = 0xbd102d, teal = 0x008e9c;
 const navy = 0x133354, dark = 0x15213c, leather = 0x7d3725;
 const royal = 0x175cec, aqua = 0x00e5dc, orange = 0xff6818, steel = 0x869ac2;
+const brass = 0xd16708, gilt = 0xffda34, shine = 0xfff39b, plum = 0x64104e;
+
+function aviator(loft, oval) {
+  // Fit mirrored sunset lenses and little raised wings to the original hinges.
+  for (const s of side) {
+    const angle = [PI / 2 - .409, s * .506, 0, 'YXZ'];
+    loft([brass, gilt, shine, dark, plum, 0xe63560, orange, gilt], [
+      [-.029,.198,.152], [.023,.2,.156], [.05,.188,.147], [.063,.172,.133],
+      [.064,.155,.121], [.087,.149,.116], [.101,.137,.103], [.117,.103,.079], [.122,.044,.035]
+    ], [s * .182,.218,.265], angle, 16);
+    oval(white, [s * .235 - .035,.313,.344], [.059,.016,.015], [-.41,s * .5,.7,'YXZ']);
+    for (let i = 0; i < 3; i++) {
+      oval(i === 1 ? gilt : cream, [s * .403,.225 - i * .048,.082 + i * .027],
+        [.026,.04,.175 - .022 * i], [.68 - i * .23,-s * .43,0,'YXZ']);
+    }
+    oval(gold, [s * .373,.16,.195], [.057,.059,.049]);
+  }
+}
+
+function crown(loft, oval) {
+  loft([plum, brass, gilt, shine, brass, gilt, shine], [
+    [.29,.131,.131], [.336,.191,.191], [.351,.221,.221], [.377,.225,.225],
+    [.398,.207,.207], [.476,.221,.221], [.495,.233,.233], [.503,.224,.224]
+  ], undefined, [], 16);
+  for (let i = 0; i < 8; i++) {
+    const a = i * PI / 4, h = i % 2 ? .119 : .185;
+    loft([gold, gilt], [[0,.093,.031],[h * .36,.068,.027,.018],[h,.016,.012,.045]],
+      [.201 * sin(a),.48,.201 * cos(a)], [0,a,0], 6);
+    oval(shine, [.246 * sin(a),.48 + h,.246 * cos(a)], [.035,.035,.035]);
+    oval(i % 2 ? aqua : red, [.218 * sin(a),.442,.218 * cos(a)], [.036,.05,.024], [0,a,0], 4);
+  }
+}
+
+function glint(loft) {
+  const beam = [[-.085,0,0],[0,.016,.016],[.085,0,0]];
+  loft(white, beam);
+  loft(white, beam, undefined, [0,0,PI / 2]);
+  loft(white, beam, undefined, [PI / 2]);
+}
 
 function cupcake(loft, oval) {
   // Pleated paper liner, three tiers of frosting and a cherry.
@@ -80,6 +119,24 @@ function sailor(loft, oval) {
   oval(red, [0, .251, .193], [.044, .044, .039]);
 }
 
+function uniform(loft, oval, legend) {
+  const cloth = legend ? gilt : navy, piping = legend ? shine : gold;
+  oval(legend ? plum : navy, [0,.022,0], [.217,.14,.158], [], 12);
+  loft([piping,cloth,piping,cloth,cloth], [
+    [.014,.242,.187],[.045,.239,.19],[.095,.227,.182],
+    [.12,.225,.179],[.285,.219,.177],[.372,.161,.141]
+  ], undefined, [], 12);
+  for (const s of side) {
+    // Double-breasted coat with folded lapels and fringed epaulettes.
+    oval(legend ? plum : white, [s * .07,.298,.154], [.04,.139,.033], [0,0,-s * .7]);
+    for (const y of [.155,.225]) oval(legend ? brass : gilt, [s * .081,y,.17], [.026,.026,.026]);
+    loft([brass,gold,shine], [[-.052,.087,.087],[-.015,.116,.121],[.022,.119,.124],[.051,.065,.071]],
+      [s * .206,.324,0], [0,0,-s * .31]);
+  }
+  oval(piping, [0,.222,.191], [.056,.071,.034], [], 4);
+  oval(legend ? red : aqua, [0,.222,.209], [.037,.052,.026], [], 4);
+}
+
 function astronaut(loft, oval) {
   oval(white, [0, .021, 0], [.229, .143, .174], [], 12);
   loft([navy, orange, white, white], [
@@ -109,8 +166,9 @@ function headset(loft) {
 }
 
 function shoe(loft, oval, s, id) {
-  const rain = id === 'rain', wing = id === 'wing';
+  const rain = id === 'rain', wing = id === 'wing', golden = id === 'golden';
   const colors = rain ? [navy, orange, 0xffdf09, 0xffc315, 0xffdb0f, teal]
+    : golden ? [brass,shine,gold,gilt,brass,gilt]
     : wing ? [royal, white, aqua, teal, gold, aqua] : [dark, cream, red, crimson, dark, navy];
   loft(colors, [
     [-.112, .102, .167, .064], [-.078, .133, .207, .066],
@@ -124,19 +182,32 @@ function shoe(loft, oval, s, id) {
         [.024, .033, .157 - .021 * i], [.52 - .194 * i, -s * .41, 0, 'YXZ']);
     }
     oval(gold, [s * .133, .07, .021], [.034, .051, .05]);
+  } else if (golden) {
+    oval(shine, [s * .121,.055,.016], [.03,.075,.084], [], 4);
+    oval(red, [s * .137,.055,.016], [.027,.045,.055], [], 4);
   } else {
     oval(rain ? teal : gold, [s * .113, .07, .021], [.024, .038, .045]);
   }
 }
 
 function streamer(loft, id) {
-  const gull = id === 'gull', sunset = id === 'sunset';
+  const gull = id === 'gull', sunset = id === 'sunset', patch = id === 'patchwork';
   const bands = Array.from({ length: 20 }, (_, i) =>
-    [i * .064, .028, (gull || sunset ? .105 : .078) - i * .001, 0, sin(i * .4) * .05]);
+    [i * .064, .028, (gull || sunset || patch ? .105 : .078) - i * .001, 0, sin(i * .4) * .05]);
   const dyes = [0x6721bf, 0xa22ad0, 0xe831ae, 0xff406b, 0xff6736, 0xffac24, gold];
+  const scraps = [teal,red,gilt,royal,aqua,crimson,gilt];
   const colors = bands.slice(1).map((_, i) => sunset ? dyes[Math.floor(i / 3)]
+    : patch ? scraps[Math.floor(i / 3)]
     : i === 15 ? gold : i === 17 ? cream : gull ? 0x0585ff : red);
   loft(colors, bands, undefined, [-PI / 2], 6);
+  if (patch) {
+    for (const s of side) for (let i = 3; i < bands.length; i += 3) {
+      for (const seam of [-.054,0,.054]) {
+        loft(cream, [[-.016,.006,.012],[.016,.006,.012]],
+          [bands[i][4] + s * .025,seam,-bands[i][0]], [-PI / 2], 4);
+      }
+    }
+  }
   if (gull) {
     // Match the band's sections so both rows of raised white stitching
     // ride the exact same wave as the silk, right through a dash.
@@ -179,17 +250,34 @@ export function createClothes(part, trailingMesh, {head, torso, arms, legs, boot
   const wearHat = slot((add, id) => {
     if (id === 'cupcake') add(head, cupcake);
     if (id === 'mushroom') add(head, mushroom);
+    if (id === 'aviator') add(head, aviator);
+    if (id === 'crown') {
+      add(head, crown);
+      const sparkles = side.map(s => {
+        const spark = add(head, glint);
+        spark.position.set(s * .184,s < 0 ? .611 : .504,.188);
+        return spark;
+      });
+      return {earTilt:.78,twinkle:t=>sparkles.forEach((spark,i)=>{
+        spark.scale.setScalar(.25 + .84 * (.5 + .5 * sin(t * 5.5 + i * PI)) ** 2);
+        spark.rotation.z=t * .72;
+      })};
+    }
     // Pip's ears splay to either side of the liner or under the brim.
-    return id === 'mushroom' ? 1.32 : id === 'cupcake' ? .78 : .347;
+    return {earTilt:id === 'mushroom' ? 1.32 : id === 'cupcake' ? .78 : .347};
   });
   const wearBoots = slot((add, id) => {
     boots.forEach((boot, i) => add(boot, (loft, oval) => shoe(loft, oval, side[i], id)));
   });
   const wearSuit = slot((add, id) => {
     const space = id === 'astronaut', sea = id === 'sailor';
-    add(torso, space ? astronaut : sea ? sailor : flightJacket);
+    const legend = id === 'legend', captain = id === 'captain';
+    if (captain || legend) add(torso, (loft,oval) => uniform(loft,oval,legend));
+    else add(torso, space ? astronaut : sea ? sailor : flightJacket);
     if (space) add(head, headset);
     const sleeve = space ? [navy, orange, white, steel, white, white]
+      : legend ? [plum,shine,gold,brass,gilt,shine]
+      : captain ? [gilt,navy,gold,navy,navy,gilt]
       : sea ? [royal, white, fur, royal, white, royal] : [dark, gold, fur, navy, teal, teal];
     side.forEach((s, i) => {
       add(arms[i], (loft, oval) => {
@@ -198,19 +286,20 @@ export function createClothes(part, trailingMesh, {head, torso, arms, legs, boot
           [-.158, .087, .081, .02], [-.106, .066, .069],
           [-.09, .095, .092], [.009, .097, .095], [.073, .051, .061]
         ]);
-        oval(space ? white : navy, [0, -.246, .085], [.102, .108, .114]);
-        oval(space ? steel : dark, [0, -.264, .115], [.103, .08, .095]);
+        oval(space || captain ? white : legend ? gilt : navy, [0, -.246, .085], [.102, .108, .114]);
+        oval(space || captain ? steel : legend ? gold : dark, [0, -.264, .115], [.103, .08, .095]);
         oval(cream, [-s * .067, -.226, .142], [.052, .062, .059]);
       });
       add(legs[i], loft => {
-        loft(space ? [white, steel, white] : [fur, navy, navy], [
+        loft(space ? [white, steel, white] : legend ? [gold,shine,plum] : [fur, navy, navy], [
           [-1, .067, .067], [-.47, .087, .08], [-.43, .1, .099], [0, .096, .103]
         ]);
       });
     });
   });
   const wearScarf = slot((add, id) => {
-    const [knot, silk] = id === 'gull' ? [royal, 0x0585ff] : id === 'sunset' ? [0x501096, 0x9723d8] : [crimson, red];
+    const [knot, silk] = id === 'gull' ? [royal, 0x0585ff] : id === 'sunset' ? [0x501096, 0x9723d8]
+      : id === 'patchwork' ? [gilt,teal] : [crimson, red];
     add(torso, (loft, oval) => {
       loft([knot, silk, silk], [
         [.322, .166, .153], [.362, .254, .218],
@@ -225,6 +314,6 @@ export function createClothes(part, trailingMesh, {head, torso, arms, legs, boot
   return (equipped = {}) => {
     wearSuit(equipped.outfit);
     wearBoots(equipped.boots);
-    return {...wearScarf(equipped.scarf), earTilt: wearHat(equipped.hat)};
+    return {...wearScarf(equipped.scarf), ...wearHat(equipped.hat)};
   };
 }

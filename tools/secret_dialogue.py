@@ -41,22 +41,40 @@ STORIES = {
 }
 
 
+REACTIONS = {
+    'meant': (
+        ("Well, at least you got the kite.", Reading(1.04, 4, 120)),
+        ("That was the important part.", Reading(1.01, 4)),
+    ),
+    'occupational': (
+        ("I think it recognized you.", Reading(1.01, 4)),
+        ("I'm taking this hat off.", Reading(1.03, 4)),
+    ),
+    'nap': (
+        ("Pip? We've got an entire archipelago to explore.", Reading(1.04, -3, 195)),
+        ("Wake me up when we get there.", Reading(.95, 2)),
+    ),
+}
+
+
 def main():
     (TOOLS / 'takes').mkdir(exist_ok=True)
     BANK.mkdir(exist_ok=True)
     studio = Studio(TOOLS)
     # Give Pip a little space between the two questions.
     READINGS["Two forks? How did you know?"] = "Two forks?! How did you know?"
-    clips, samples = {}, bytearray()
-    for story, turns in STORIES.items():
-        clips[story] = []
-        for speaker, (text, reading) in zip(SPEAKERS, turns, strict=True):
-            DIRECTION[text] = reading
-            take = render(studio, text, speaker == 'Pip')
-            clips[story].append(dict(speaker=speaker, text=text, offset=len(samples)//2, frames=len(take)))
-            samples.extend(take.tobytes())
+    meta, samples = dict(rate=RATE), bytearray()
+    for key, stories, speakers in [('clips', STORIES, SPEAKERS), ('reactions', REACTIONS, SPEAKERS[:2])]:
+        clips = meta[key] = {}
+        for story, turns in stories.items():
+            clips[story] = []
+            for speaker, (text, reading) in zip(speakers, turns, strict=True):
+                DIRECTION[text] = reading
+                take = render(studio, text, speaker == 'Pip')
+                clips[story].append(dict(speaker=speaker, text=text, offset=len(samples)//2, frames=len(take)))
+                samples.extend(take.tobytes())
     (BANK / 'secrets.pcm').write_bytes(samples)
-    (BANK / 'secrets.json').write_text(json.dumps(dict(rate=RATE, clips=clips), indent=2)+'\n',
+    (BANK / 'secrets.json').write_text(json.dumps(meta, indent=2)+'\n',
                                        encoding='utf-8', newline='\n')
 
 

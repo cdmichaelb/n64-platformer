@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createClothes } from './hero-clothes.js';
 import { idlePose } from './idle.js';
 import { createIdleProps } from './hero-idle.js';
+import { createBackpack } from './backpack.js';
 
 const { PI, sin, cos, abs, min, max } = Math;
 const clamp = (x, a = 0, b = 1) => max(a, min(x, b));
@@ -189,7 +190,13 @@ export function createHero() {
   const boots = side.map(s => joint(hips, s * .122));
   const dress = createClothes(part, trailingMesh, {head, torso, arms, legs, boots});
   let clothes = dress();
-  const setOutfit = equipped => { clothes = dress(equipped); };
+  let backpack, packed = false;
+  const setOutfit = equipped => {
+    clothes = dress(equipped);
+    packed = !!equipped?.pinned?.length;
+    if (packed) backpack ??= createBackpack(part, torso);
+    backpack?.(equipped?.pinned ?? []);
+  };
   const tail = part(hips, (loft) => {
     loft([rust, fur, fur, fur, fur, cream, cream, cream], [
       [0, .069, .065], [.144, .103, .09], [.263, .148, .134], [.433, .174, .18],
@@ -204,10 +211,11 @@ export function createHero() {
   let phase = touchdown, wind = 0, speed = 0, sprint = 0, spring = 0, flying = false;
   let glide = 0, flip = 1, doubleJump = false, first = true;
   const update = (dt, {time: t, vx, vy, grounded, facing, dash, jump, won, stride: gait, floor,
-                       idleSeconds = 0, island, reduced}) => {
+                       idleSeconds = 0, island, reduced, showPack}) => {
     const {scarf, flutter, earTilt} = clothes;
     const quiet = reduced && idleSeconds > 0;
     if (quiet) t = 0;
+    clothes.twinkle?.(reduced ? 0 : t);
     const idle = !quiet && idleSeconds > 2.7 ? idlePose(idleSeconds, island) : standing;
     const {look, pan, check, tug, taste, lick, mist, chase, pounce, nap} = idle;
     const ease = (value, target, rate) => target + (value - target) * Math.exp(-rate * dt);
@@ -238,6 +246,7 @@ export function createHero() {
     torso.rotation.x += .13 * check - .08 * tug + .23 * chase + .54 * pounce + 1.13 * nap;
     torso.rotation.y = -.183 * run * sin(phase) - facing * (.23 * pan - .32 * check + .55 * chase + .63 * nap);
     scarf.rotation.x = -.94 * torso.rotation.x + .28 * tug - .27 * nap;
+    scarf.rotation.y = packed && showPack ? .86 : 0;
     scarf.position.z = -.227 - .07 * tug;
     // Even without a trail, a dash pulls every scarf long and taut.
     scarf.scale.z = 1 + .42 * sprint;
@@ -256,7 +265,9 @@ export function createHero() {
     const blink = t % 3.67;
     eyes.scale.y = clamp(abs(blink - 2.95) * 15, .07, 1 - .93 * max(nap,lick,tug));
     const coil = chase + nap;
-    wag(t * 5.7 + wind * .28, .22 - run * .151 - lift * .18 - sprint * .142
+    // Leave a little space between the tail and the decorated pocket.
+    tail.position.y = .016 - (packed ? .062 : 0);
+    wag(t * 5.7 + wind * .28, (packed ? .073 : .22) - run * .151 - lift * .18 - sprint * .142
       + .19 * chase - .31 * pounce - .17 * nap, .094 * (1 - nap), (.19 - .117 * speed) * (1 - coil),
       facing * (4.4 * coil + .32 * chase * sin(11 * idleSeconds)));
     const loose = 1 - nap * .85;

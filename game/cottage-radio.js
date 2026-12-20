@@ -33,7 +33,7 @@ function ferry(audio,answer,end){
   };
 }
 
-export function createRadio(stages,audio,markHeard){
+export function createRadio(stages,audio,markHeard,onHorn){
   const dialog=$('radio'),tabs=$('stations'),episodes=$('episodes'),body=$('transcript');
   const play=$('playCall'),horn=$('callFerry'),status=$('radioStatus');
   let log,station,index=0,stopHorn;
@@ -128,6 +128,7 @@ export function createRadio(stages,audio,markHeard){
     stop();
     audio.unlock();
     status.textContent='Two short blasts…';
+    onHorn();
     stopHorn=ferry(audio,()=>{status.textContent='The ferry answers!';},()=>{
       stopHorn=null;
       controls();

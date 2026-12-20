@@ -90,6 +90,11 @@ class BankTests(unittest.TestCase):
                 with self.subTest(story=story, line=line["text"]):
                     self.assertTrue(line["text"].strip())
                     cursor = self.check_voice_take(line, pcm, cursor, meta["rate"], 5)
+        self.assertEqual(set(meta["reactions"]), {"meant", "occupational", "nap"})
+        for patch, turns in meta["reactions"].items():
+            self.assertEqual([line["speaker"] for line in turns], ["Gale", "Pip"], patch)
+            for line in turns:
+                cursor = self.check_voice_take(line, pcm, cursor, meta["rate"], 5)
         self.assertEqual(cursor, len(pcm))
 
     def check_speech(self, name):

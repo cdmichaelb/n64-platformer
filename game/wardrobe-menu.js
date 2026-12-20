@@ -1,4 +1,4 @@
-import {slots,priceFor,wearPiece} from './wardrobe.js';
+import {wardrobeSlots,priceFor,wearPiece} from './wardrobe.js';
 import {pieceIcon} from './wardrobe-art.js';
 import {createPreview} from './wardrobe-preview.js';
 import {createGallery} from './kite-gallery.js';
@@ -13,8 +13,8 @@ export function createWardrobe({courses,onChange,onEquip,sound}){
   const dialog=$('wardrobe'),tabs=$('wardrobeSlots'),rack=$('wardrobeItems'),action=$('wearPiece');
   const gallery=createGallery(courses,onEquip,sound);
   // The gallery shares the menu while keeping its own save keys and equipment rules.
-  const categories=[...slots,{slot:'kite',label:'Kites'}];
-  const kiteTab=slots.length;
+  const categories=[...wardrobeSlots,{slot:'kite',label:'Kites'}];
+  const kiteTab=wardrobeSlots.length;
   const poses=[...$('poses').children];
   let category,lastClothing=0,index,session,preview;
   const current=()=>categories[category];
@@ -28,7 +28,7 @@ export function createWardrobe({courses,onChange,onEquip,sound}){
       const status=button.querySelector('small');
       button.tabIndex=i===index?0:-1;
       button.setAttribute('aria-pressed',String(i===index));
-      status.innerHTML=item.id===wearing()?check+'Equipped':price===null?lock+'Locked':
+      status.innerHTML=item.id===wearing()?check+'Equipped':price===null?lock+(item.patches?item.patches+' patches':'Locked'):
         price?coin+price:item.id==='original'?'Free':'Owned';
     }
     const price=priceFor(wardrobe,collected,piece);
@@ -39,9 +39,12 @@ export function createWardrobe({courses,onChange,onEquip,sound}){
     const balance=Math.abs(wardrobe.coins-price);
     const unit=balance===1?'coin':'coins';
     const hint=active?'Ring the bell to bank your coins.':
+      locked && piece.patches?'Collect '+piece.patches+' patches to unlock. You have '+wardrobe.patchCount+'.':
       locked?'Catch the '+kiteDesigns[piece.kite-1].name+' kite at '+piece.island+'.':
       short?'Bank '+balance+' more '+unit+' at the bell.':
       price?'You’ll have '+balance.toLocaleString('en-US')+' '+unit+' left.':
+      piece.id==='legend'?'Includes a crown. Change it under Hats.':
+      piece.patches?'Earned with '+piece.patches+' patches.':
       piece.kite?'Unlocked by the '+kiteDesigns[piece.kite-1].name+' kite.':'Free to equip.';
     $('wardrobeTip').textContent=hint;
   }
@@ -49,7 +52,9 @@ export function createWardrobe({courses,onChange,onEquip,sound}){
     index=i;
     const {slot,pieces}=current();
     const id=pieces[i].id;
-    preview.show({...session.wardrobe.equipped,[slot]:id==='original'?undefined:id},slot,session.reduced);
+    const equipped={...session.wardrobe.equipped,[slot]:id==='original'?undefined:id,pinned:session.pinned};
+    if(id==='legend' && wearing()!==id)equipped.hat='crown';
+    preview.show(equipped,slot,session.reduced);
     refresh();
   }
   function select(n){

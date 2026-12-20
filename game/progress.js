@@ -32,13 +32,16 @@ export function recordWin(prefs,run){
 }
 
 const recordGroups=Object.values(difficulties).map(mode=>mode.records).filter(Boolean);
-export function cleared(prefs,id,act){
+export function clearedIn(records,id,act){
   const won=({time,score})=>positive(time) || positive(score);
   // Legacy full crossings count for both halves, but their scores and
   // times belong to the original route.
   const legacy=act && id>=9 && id<=15;
-  return [prefs,...recordGroups.map(key=>prefs[key])].some(records=>
-    won(bestFor(records,{id,act})) || (legacy && won(bestFor(records,{id}))));
+  return won(bestFor(records,{id,act})) || (legacy && won(bestFor(records,{id})));
+}
+
+export function cleared(prefs,id,act){
+  return [prefs,...recordGroups.map(key=>prefs[key])].some(records=>clearedIn(records,id,act));
 }
 
 export function canPlayActTwo(prefs,id){
@@ -66,4 +69,5 @@ export function clearProgress(prefs){
   delete prefs.equippedKite;
   delete prefs.wardrobe;
   delete prefs.radio;
+  delete prefs.patches;
 }

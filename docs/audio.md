@@ -16,15 +16,17 @@ The **Music** slider controls the title theme. **Replay Intro** switches to the 
 
 [Pip and Gale, six exchanges](../output/banter.wav) · [Previous takes](../output/banter-before.wav) · [Early Bay run](../output/bay-natural.mp4) · [Early Hollow run](../output/hollow-natural.mp4) · [Pip caption](../output/pip-caption.png) · [Gale’s comeback](../output/comeback-caption.png) · [Pause mixer](../output/pause.png)
 
-The 16 stages contain 470 calls from Gale in 219 groups, 476 replies from Pip and 488 possible comebacks from Gale. The six secret conversations add 18 lines. All three mono PCM banks use 24 kHz audio. Each index includes the text, sample offsets and lengths for its own bank.
+The 16 stages contain 470 calls from Gale in 219 groups, 476 replies from Pip and 488 possible comebacks from Gale. The six secret conversations add 18 lines and the three patch reactions add six more. All three mono PCM banks use 24 kHz audio. Each index includes the text, sample offsets and lengths for its own bank.
 
 | Stages | Audio | Index | Clips |
 | --- | --- | --- | ---: |
 | 1–10 | [Dispatch](../bank/dispatch.pcm) | [dispatch.json](../bank/dispatch.json) | 1,038 |
 | 11–16 | [Voyage](../bank/voyage.pcm) | [voyage.json](../bank/voyage.json) | 396 |
-| 1, 4 and 8 | [Cottage radio](../bank/secrets.pcm) | [secrets.json](../bank/secrets.json) | 18 |
+| 1, 4 and 8 plus patch reactions across the islands | [Cottage radio and patches](../bank/secrets.pcm) | [secrets.json](../bank/secrets.json) | 24 |
 
 The [secret conversations](../tools/secret_dialogue.py) use a fixed order for each story. The mixer finishes the current line, then leaves the channel to Gale, Pip and Gale in turn. A fall, hit or finish can interrupt the exchange. The [map radio](../game/cottage-radio.js) highlights each line in the transcript as it plays. The brass foghorn and the ferry’s lower answer use the Effects slider.
+
+Three first-time patch discoveries play a short exchange between Gale and Pip. A newly discovered cottage call takes priority. Players can read the two lines again by selecting the earned patch in the book, including when Voice is off.
 
 A 72/28 blend of the bm_george and bm_daniel styles gave Gale a dry tone with clear consonants. I listened to the individual lines and revised the log and mushroom jokes for pacing. The second half of the echo joke gets quieter.
 

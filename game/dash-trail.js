@@ -48,6 +48,20 @@ const comet=shape(point=>{
     }
   }
 });
+const rainbow=shape(point=>{
+  const colors=[0xff3445,0xff8a18,0xffeb34,0x63f34a,0x10f6ff,0x295bfa,0xc353ff];
+  function seam(u,row,tint){
+    const curl=.14*Math.sin(u*5);
+    point(-u,curl+(.5-row/colors.length)*(.58-.25*u),tint,Math.min(1,(1-u)*3));
+  }
+  colors.forEach((tint,row)=>{
+    for(let i=0;i<16;i++){
+      const u=i/16,v=(i+1)/16;
+      seam(u,row,tint);seam(v,row,tint);seam(v,row+1,tint);
+      seam(u,row,tint);seam(v,row+1,tint);seam(u,row+1,tint);
+    }
+  });
+});
 const material=new T.MeshBasicMaterial({
   vertexColors:true,side:T.DoubleSide,forceSinglePass:true,transparent:true,depthWrite:false,
 });
@@ -66,16 +80,24 @@ export function createDashTrail(parent){
   clear();
   function setTrail(next){
     clear();
-    id=next==='comet'||next==='bubble'?next:null;
-    trail.geometry=id==='comet'?comet:bubble;
+    id=next==='comet'||next==='bubble'||next==='rainbow'?next:null;
+    trail.geometry=id==='comet'?comet:id==='rainbow'?rainbow:bubble;
   }
   function spark(i,x,y,r){
     matrix.makeScale(r,r,r).setPosition(x,y,0);
     trail.setMatrixAt(i,matrix);
   }
+  function ribbon(length,width){
+    matrix.makeScale(length,width,1).setPosition(-.55-.7*(1-width),.65,0);
+    trail.setMatrixAt(0,matrix);
+    trail.visible=true;
+    trail.count=1;
+    trail.instanceMatrix.needsUpdate=true;
+  }
   // The map and reduced-motion dashes share a short, still sample.
   function sample(){
     if(!id)return;
+    if(id==='rainbow')return ribbon(1.62,.84);
     spark(0,-.96,.695,.1);
     spark(1,-1.4,.78,.214);
     spark(2,-1.79,.54,.113);
@@ -97,6 +119,7 @@ export function createDashTrail(parent){
       fade-=dt/.25;
       if(reduced || fade<=0)return clear();
     }
+    if(id==='rainbow')return ribbon(.92+Math.min(1,time/.145)*1.57,fade);
     trail.visible=true;
     trail.count=8;
     for(let i=0;i<trail.count;i++){

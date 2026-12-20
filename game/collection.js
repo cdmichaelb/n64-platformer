@@ -1,6 +1,11 @@
 // Keep the original 60 save IDs, including equipped sails and gear rewards.
 // On islands 9–12 each new kite falls between or after the old ones.
 export const kiteCount=72;
+// A festival reward can fly alongside Pip but has no course pickup or slot.
+export const butterflyId=73;
+export function ownsKite(collected,id){
+  return id===butterflyId?collected.size===kiteCount:collected.has(id);
+}
 export function islandKites(id){
   const first=id<=12 ? 1+3*(id-1) : 37+6*(id-13);
   if(id>=9 && id<=12){
@@ -29,6 +34,6 @@ export function kiteId(stage,item){
 export function loadCollection(prefs){
   const ids=Array.isArray(prefs.collectedKites)?prefs.collectedKites:[];
   const collected=new Set(ids.filter(id=>Number.isInteger(id) && id>=1 && id<=kiteCount));
-  const equipped=collected.has(prefs.equippedKite)?prefs.equippedKite:null;
+  const equipped=ownsKite(collected,prefs.equippedKite)?prefs.equippedKite:null;
   return {collected,equipped};
 }

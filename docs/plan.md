@@ -288,4 +288,4 @@ Pip answers with his own quick, sarcastic observations. Pair each retort with th
 
 ## Beyond Dragon Crown
 
-Playtest landing predictability, especially the transition from a boost to a lift and the timing of a dash after a spring. Compare the time to the first checkpoint on keyboard, controller and touch. For future runs, try a race against a locally stored best-run ghost, remappable controls, an adjustable assist speed and a no-fall medal.
+Playtest landing predictability, especially the transition from a boost to a lift and the timing of a dash after a spring. Compare the time to the first checkpoint on keyboard, controller and touch. Check ghost races and the [achievement patches](../README.md#achievement-patches) for hit-free, no-fall runs. For future runs, try remappable controls and an adjustable assist speed.

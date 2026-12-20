@@ -72,6 +72,14 @@ try{
   assert.equal((await saved()).radio.brass,'heard');
   await page.click('#callFerry');
   await page.waitForFunction(()=>document.querySelector('#radioStatus').textContent==='The ferry answers!');
+  assert.equal((await saved()).patches.horn,1);
+  for(let n=2;n<=5;n++){
+    if(await page.textContent('#callFerry')==='Stop horn')await page.click('#callFerry');
+    await page.click('#callFerry');
+    const {patches}=await saved();
+    assert.equal(patches.horn,n);
+    assert.equal(patches.earned.includes('hello'),n===5);
+  }
   await page.keyboard.press('Escape');
   await start(1);
   await page.evaluate(()=>q.run.advance(5.1,()=>({axis:0})));

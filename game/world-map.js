@@ -77,7 +77,7 @@ function marker(scene,material) {
   function setOutfit(outfit){
     hero.setOutfit(outfit);
     // Show the long end of a new scarf while Pip is standing on the disc.
-    restingYaw=outfit.scarf?-.28:-.64;
+    restingYaw=outfit.pinned?.length ? .31 : outfit.scarf ? -.28 : -.64;
     trail.setTrail(outfit.trail);
     trail.sample();
   }

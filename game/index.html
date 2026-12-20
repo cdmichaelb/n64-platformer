@@ -238,7 +238,7 @@
      </div>
      <div id="resetPrompt" hidden>
        <h2>Reset progress?</h2>
-       <p id="resetInfo">This locks stages 2–16 and erases your kites, wallet, wardrobe, radio calls, ghosts and records on every difficulty.</p>
+       <p id="resetInfo">This locks stages 2–16 and erases your patches, kites, wallet, wardrobe, radio calls, ghosts and records on every difficulty.</p>
        <div>
          <button id="cancelReset">Cancel</button>
          <button id="confirmReset" aria-describedby="resetInfo">Reset all</button>
@@ -246,8 +246,12 @@
      </div>
    </section>
  </div>
+ <button id="openPatches" aria-haspopup="dialog" aria-controls="patchBook" aria-keyshortcuts="B" title="Patch book (B)">
+   <span class="patchMark"></span><span>Patch book</span><kbd id="patchKey">B</kbd><b id="patchCount"></b>
+ </button>
  </div>
 </section>
+<div id="patchToast" role="status" aria-atomic="true" hidden></div>
 <div id="runNotices">
  <div id="ghostSplit" role="status" aria-atomic="true" hidden><span id="splitAt"></span> <strong id="splitDelta"></strong></div>
  <div id="toast" role="status"></div>
@@ -310,6 +314,7 @@
  </div>
  <div id="scoreCard"><span>Score <strong id="totalScore"></strong></span><span id="highScore"></span></div>
  <p id="record"></p>
+ <button id="resultPatches" aria-haspopup="dialog" aria-controls="patchBook" aria-keyshortcuts="B" title="Patch book (B)"></button>
  <button id="resultWardrobe" aria-haspopup="dialog" aria-controls="wardrobe" aria-keyshortcuts="W K" title="Pip’s wardrobe (W) · Kites (K)">
    <svg aria-hidden="true"><use href="#shirt"/></svg>Wardrobe <kbd id="resultKey">W</kbd>
    <span><svg aria-hidden="true"><use href="#ring"/></svg><b id="deposit"></b> banked</span>
@@ -356,6 +361,35 @@
  <button id="cancelActs" class="link">
   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M9 4 3 10l6 6M4 10h11q6 0 6 6v3"/></svg>Back
  </button>
+</dialog>
+<dialog id="patchBook" aria-labelledby="patchTitle">
+ <header>
+   <span class="patchMark"></span><h2 id="patchTitle">Patch book</h2>
+   <strong id="patchTotal"></strong>
+   <button id="closePatches" aria-label="Close patch book" title="Back (Esc)"><svg aria-hidden="true"><use href="#close"/></svg></button>
+ </header>
+ <div id="patchTabs" role="group" aria-label="Patch categories"></div>
+ <div id="patchSpread">
+   <div id="patchGrid" role="group" aria-label="Choose a patch"></div>
+   <section id="patchDetail" aria-live="polite" aria-atomic="true">
+     <div id="patchMedal"></div>
+     <div id="patchCopy">
+       <div id="patchTier"></div>
+       <h3 id="patchName"></h3>
+       <p id="patchGoal"></p>
+       <div id="patchProgress"></div>
+       <div id="patchNext"></div>
+       <div id="patchDialogue"></div>
+     </div>
+     <button id="patchPin" class="action"></button>
+   </section>
+ </div>
+ <footer>
+   <div id="packStrip"><b>Backpack</b><div id="patchPins"></div></div>
+   <span id="patchHelp"></span>
+   <div id="patchReward"></div>
+ </footer>
+ <p id="patchWarning" role="alert" hidden>Storage unavailable. Changes last only this session.</p>
 </dialog>
 <dialog id="radio" aria-labelledby="radioTitle">
  <header>

@@ -187,15 +187,18 @@ export class Sound {
   // Finish the current remark, then reserve the radio through the last
   // punchline. An archive replay highlights its transcript instead of the HUD.
   conversation(id,onEnd,highlight){
+    // A new radio discovery takes priority over an achievement quip.
+    if(this.story && secretScript.reactions[this.story.id] && secretScript.clips[id])this.hush();
     if(!this.canSpeak() || !this.ctx || this.story)return;
     const d=this.dispatch;
     d.pending=d.reply=null;
-    this.story={id,onEnd,highlight,index:0,due:this.ctx.currentTime+.18};
+    const lines=secretScript.clips[id]??secretScript.reactions[id];
+    this.story={id,lines,onEnd,highlight,index:0,due:this.ctx.currentTime+.18};
   }
   nextLine(t){
     const story=this.story,d=this.dispatch;
     if(d.active || t<story.due || t<d.lastEnd+.28)return;
-    const clip=secretScript.clips[story.id][story.index];
+    const clip=story.lines[story.index];
     const buffer=this.decode('secret:'+clip.offset,secrets,secretScript.rate,clip.offset,clip.frames);
     story.highlight?.(story.index);
     this.playLine(story.id,clip,buffer,null,story);
@@ -225,7 +228,7 @@ export class Sound {
       d.active = null;
       this.caption('');
       if(story){
-        if(++story.index<secretScript.clips[story.id].length)return;
+        if(++story.index<story.lines.length)return;
         this.story=null;
         story.onEnd(true);
       }

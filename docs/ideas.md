@@ -2,9 +2,9 @@
 
 Imagine coming back to Bellwind Bay for the one kite you missed in the sea caves. This time Pip catches it, rings the bell and spends his coins on a scarf stitched with little gulls. Back on the map, three kites are flying above the lighthouse. Through the radio, Gale asks, “Now what are you going to do about that empty bit of sky over the mushrooms?”
 
-These 26 ideas explore what else we could do with Pip, Gale and the existing 16 islands. Their numbers are permanent references, independent of priority. For example, “Let’s prototype **K08** in Bellwind Bay” means Storm Chase. Keep the numbers when ideas move or change.
+These 44 ideas explore what else we could do with Pip, Gale and the existing 16 islands. Their numbers are permanent references, independent of priority. For example, “Let’s prototype **K08** in Bellwind Bay” means Storm Chase. Keep the numbers when ideas move or change.
 
-The ideas are open for discussion. **K06**, **K12**, **K19**, **K20** and **K21** are playable in the local game files. **K13** and **K18** build on work already in the game. Their entries distinguish those features from possible additions. See the [game plan](plan.md) and [play guide](../README.md#playing) for the wider game.
+The ideas are open for discussion. **K06**, **K12**, **K16**, **K19**, **K20** and **K21** are playable in the local game files. **K13** and **K18** build on work already in the game. Their entries distinguish those features from possible additions. See the [game plan](plan.md) and [play guide](../README.md#playing) for the wider game.
 
 ## Find an idea
 
@@ -15,8 +15,12 @@ The ideas are open for discussion. **K06**, **K12**, **K19**, **K20** and **K21*
 | Things to collect | [K12 Wardrobe](#k12-pips-wardrobe) · [K13 Kites](#k13-kite-collection) · [K14 Companions](#k14-tiny-companions) · [K15 Souvenirs](#k15-island-souvenirs) · [K16 Patches](#k16-achievement-patches) |
 | Life on the islands | [K17 Home](#k17-pips-home) · [K18 Festival](#k18-kite-festival) · [K19 Weather](#k19-dynamic-weather) · [K20 Radio](#k20-secret-radio-conversations) · [K21 Idle animations](#k21-idle-animations) |
 | Bigger experiments | [K22 Racing](#k22-local-multiplayer-racing) · [K23 Co-op](#k23-pip-and-gale-co-op) · [K24 Bosses](#k24-boss-encounters) · [K25 Photo mode](#k25-photo-mode) · [K26 Soundtrack](#k26-soundtrack-player) |
+| New ways to move and interact | [K27 Thread the Needle](#k27-thread-the-needle) · [K28 Coconut Pinball](#k28-coconut-pinball) · [K29 Water Skipping](#k29-water-skipping) · [K30 Bottled Bounce](#k30-bottled-bounce) · [K31 Rewind](#k31-rewind) |
+| Puzzles and alternative rules | [K32 Wind-Up Pip](#k32-wind-up-pip) · [K33 Two of a Kind](#k33-two-of-a-kind) · [K34 Kite Golf](#k34-kite-golf) · [K35 Double or Nothing](#k35-double-or-nothing) · [K36 The Randomizer](#k36-the-randomizer) |
+| Playing on the map | [K37 Kite Fishing](#k37-kite-fishing) · [K38 Kite Workshop](#k38-kite-workshop) · [K39 Island Restoration](#k39-island-restoration) · [K40 The Traveling Merchant](#k40-the-traveling-merchant) |
+| Music, comedy and secrets | [K41 Musical Coin Trails](#k41-musical-coin-trails) · [K42 The Blooper Reel](#k42-the-blooper-reel) · [K43 Pip’s Dreams](#k43-pips-dreams) · [K44 Secret Cheat Codes](#k44-secret-cheat-codes) |
 
-Also see the [island sketchbook](#island-sketchbook) for a kite and souvenir from every island and [design decisions](#design-decisions-to-revisit) for questions to settle before building.
+Jump to the [second brainstorm and its top picks](#second-brainstorm), the [island sketchbook](#island-sketchbook) for a kite and souvenir from every island or the [design decisions](#design-decisions-to-revisit) to revisit before building.
 
 ## Where to start
 
@@ -153,7 +157,7 @@ After a clear, offer a riddle in the album. On two-act islands, identify the rel
 
 ### K16 Achievement patches
 
-Give Pip a travel backpack with three places to pin embroidered badges. Let the player show off a favorite accomplishment on the map and in photos. A patch should suggest a story someone might want to hear.
+Pip now has a travel backpack with three places to pin embroidered badges. The [patch book](../README.md#achievement-patches) has 49 designs, including ten secrets. Open it with **B** on the map or results screen. A patch should suggest a story someone might want to hear.
 
 | Patch | How to earn it | Embroidery |
 | --- | --- | --- |
@@ -162,7 +166,7 @@ Give Pip a travel backpack with three places to pin embroidered badges. Let the 
 | Second Helping | Clear both picnic acts with all three kites in each. | A second slice of cake |
 | By a Whisker | Earn three perfect dodges in one challenge run. | One singed whisker |
 
-Start with the first two. Show the unlock after the bell, with a single action to pin it. Keep each condition visible in the patch book so players can pick their next goal.
+The first two are in the game. Second Helping and By a Whisker are still ideas. The results screen gathers new patches under **This run**. Future photo mode could let players turn Pip around and take a close-up of their favorites.
 
 ## Life on the islands
 
@@ -254,6 +258,235 @@ Freeze the timer, hazards, animation and queued dialogue together. Restore the e
 Turn a little tabletop radio into a music collection. Each bell unlocks that island’s theme. Tune through illustrated station cards, favorite a track and let Pip dance to it. Include the title music and opening theme from the start.
 
 Try *Afterburner Alley* and *The Pearl Choir* first. Let the listener switch between the main tune and the fuller arrangement they hear further along the route. Show where the music came from, honor the music slider and fade back to the map theme when the radio closes. A shelf of 16 lit station buttons would make a lovely record of the trip.
+
+## Second brainstorm
+
+K27–K44 are proposals for the existing islands. The seven favorites below keep their original ranking. The effort estimates are rough, and the suggested controls, prices and rewards are starting points for playtests.
+
+| Pick | Idea | Effort | Why try it first |
+| --- | --- | --- | --- |
+| 1 | [K39 Island Restoration](#k39-island-restoration) | Large | Give players a reason to save coins and let them see the islands come back to life. |
+| 2 | [K27 Thread the Needle](#k27-thread-the-needle) | Medium | Turn the string between Pip and his kite into a tool the player can learn to aim. |
+| 3 | [K38 Kite Workshop](#k38-kite-workshop) | Medium | Let players fly something they designed and share it with a friend. |
+| 4 | [K42 The Blooper Reel](#k42-the-blooper-reel) | Medium | Give a disastrous jump a second life as a great sight gag. |
+| 5 | [K44 Secret Cheat Codes](#k44-secret-cheat-codes) | Small to medium | Reward experimentation with the sort of surprises friends pass around on the playground. |
+| 6 | [K37 Kite Fishing](#k37-kite-fishing) | Medium | Give players a quiet reason to linger on the map between runs. |
+| 7 | [K33 Two of a Kind](#k33-two-of-a-kind) | Large | Let a solo player plan and execute both halves of a cooperative puzzle. |
+
+## New ways to move and interact
+
+### K27 Thread the Needle
+
+In Lantern Market, Pip runs beneath a dark paper lantern while his kite sails above it. The string catches an open hook, the lantern lights up and a note rings out. The next hook hangs a little higher. Should Pip hop or wait for his kite to swing up behind him?
+
+Make the middle of the string the part that counts. A dash stretches it behind Pip, a jump lifts the lower end and a turn sweeps it overhead. Give the hook a wide mouth and a brief glint when the string is in reach. The line slips free after a catch so Pip can keep running. Offer a loaner kite if the player has nothing equipped. Every sail should have the same reach.
+
+**First try.** Hang three hooks along a clear stretch of market roof. The first teaches the catch at a run, the second asks for a hop and the third completes a musical phrase. Give the hooks a shape distinct from the red lanterns that lift Pip. Once the sweep feels predictable, try threading bell handles in the Bay and pulling a switch that reveals a shortcut. Check that reduced motion gives the same catches.
+
+### K28 Coconut Pinball
+
+Dash into a falling coconut just before impact to bat it down the pier. A side hit sends it skimming along the boards. Clip it from below for a high arc over the next gap. Let it sweep up coins for Pip, with a little trail of gold traveling back to the counter. Can the coconut strike the bell before he gets there?
+
+| Island | What happens after a good hit |
+| --- | --- |
+| Bellwind Bay | The coconut bounces along the wharves. Dash into it again to keep it going. |
+| Frostbell Pass | A snowball grows as it rolls over snow and picks up speed on ice. |
+| Moonlit Manor | A pumpkin bursts into candy that scatters through a nearby coin arc. |
+| Cinderfall Caldera | A meteor punches through a cracked barrier to expose a bonus route. |
+| Lantern Market | A teapot shatters in a fan of porcelain, sweeping coins off several steps at once. |
+
+**First try.** Use the last coconut in the Bay. A well-timed dash makes a hollow *tok* and sends it toward the bell. An early dash still risks a hit. Award each pickup once, even if Pip and the coconut reach it together. Let a bell strike earn a special chime, then wait for Pip to land at the finish to end the run.
+
+### K29 Water Skipping
+
+Spend an air dash just above the water to skim across it. Pip’s heels throw up two little fans of spray, and the first skip carries him back into the air. Tap dash as his paws touch down again to keep skipping. Each rebound is lower, so the player has to choose when to jump back toward shore.
+
+Give the first contact a generous window. A ripple closing around Pip’s reflection and a rising plink suggest the next tap. Let him use an extra jump if he still has one. A missed tap makes a normal splash and sends him back to the flag.
+
+**First try.** Set up a recovery under a Bellwind Bay gap with enough clearance to see the water and a low landing within reach. Test an accidental short jump and a deliberate dive. Once both work, put a short coin trail close to the surface to tempt players off the high route. Try strawberry milk at Confetti Cake for a pink, sticky variation.
+
+### K30 Bottled Bounce
+
+Hold a store button as Pip crosses a spring to tuck its launch into his scarf. The spring compresses underfoot, a coil appears on the scarf and Pip keeps running. Tap again to release the full upward impulse, even in midair. Leave the button alone and the spring works as usual.
+
+Allow one charge. While it’s full, the next spring launches Pip normally. Spending the charge gives him height while preserving his horizontal speed. A fall clears it and resets the spring. Show a coil icon as well as a glow so players can see the charge with any scarf equipped.
+
+**First try.** Use the spring after the Bay’s first flag. Compare launching from the pad with carrying the bounce to the lip of the wharf and releasing it over the gap. Check that Pip can store a charge while standing on the pad without immediately triggering it again. Then look for shortcuts in Sporelight Hollow where a late bounce could meet a higher lift spore.
+
+### K31 Rewind
+
+When Pip sails just under a kite, hold rewind to roll back up to three seconds. Loose coins spin out of his pocket into their arcs, a meteor climbs back into the sky and the pieces of a crumbling shelf fit themselves together. Play short effects backward and soften the music. Release to take control at the chosen instant.
+
+Try three uses per run, with an unlimited practice option. Offer a pause-menu shortcut to jump straight back to the last safe footing for players who find the moving rewind hard to follow. Let a player rescue a fall during the recovery pause. Stop at the most recent flag and show how much history is available.
+
+**First try.** Miss the long jump after Cinderfall’s second kite, rewind onto intact crust and change the dash timing. Restore Pip’s jump and dash availability, the shelf, the hazard and the run’s pickups together. Keep permanent kite discoveries and spent rewind charges outside the rewind. Check that recatching a coin never pays twice. Give assisted clears their own times and ghosts.
+
+## Puzzles and alternative rules
+
+### K32 Wind-Up Pip
+
+Freeze a stretch between two flags and put a little brass key in Pip’s back. He runs right on his own. Place a jump marker at the edge of a platform, a second one in midair for a double jump and a dash marker just before the landing. Wind the key and watch the whole plan play out.
+
+Let players drag markers or nudge them with buttons. Stretch a jump marker to hold the jump longer. After a miss, leave a dotted trail showing where Pip actually went. Dim commands he never reached and let the player step through the last attempt. A solved route earns a clear, with extra credit for catching a kite or beating a target number of commands.
+
+**First try.** Teach a single jump at the first Bay gap. Then try Clockwork Spire Act 2 between flags 9 and 10. The three winding keys lift Pip automatically. The puzzle is where to jump for the middle kite and when to dash afterward. Repeat the same plan twice to check that the gears, lifts and landings behave identically.
+
+### K33 Two of a Kind
+
+Play a short stretch twice. On the first pass, stand on a pressure plate to raise a bridge and wait. Rewind to the flag. On the second pass, sprint across while the first Pip holds it up. If he stepped off too soon, rerecord the first pass and give yourself a longer opening.
+
+Distinguish the two Pips with different scarves and symbols. Let the recording operate marked switches, trip a spring for the live Pip or lure a falling hazard toward an empty platform. Give ordinary coins to the live Pip alone. Keep a visible countdown over switches so the player can see how long the recording will help. Let them retry the second pass without repeating a good first one.
+
+**First try.** Put a plate and a folding bridge on the Bay’s wharves. Once players understand the handoff, place two bells at different heights in Clockwork Spire. Ask them to ring both within half a second. The existing race ghost can show the route, but this puzzle also needs to remember exactly when the first Pip touched each switch.
+
+### K34 Kite Golf
+
+Give the player a flag to aim for and a limited view of the launch arc. Pip stands still while the player chooses angle and power, then lets the kite pull him into the air. The next shot begins wherever he comes to rest. Count launches all the way to the bell and set a par for each stretch between flags.
+
+Springs and airborne lifts extend a shot for free. Ice lets Pip slide after landing, which can carry him beautifully toward the flag or straight over the edge. A fall costs the shot and returns him to the last safe launch point. Let the player inspect the landing area before committing.
+
+**First try.** Play the Bay to the first flag. Compare a conservative series of short hops with a high shot over the wharves for Wind Star. Add a separate three-kite scorecard so players can compete for the fewest shots while collecting the full set. Try a second hole on Frostbell’s ice to see whether players can predict the slide.
+
+### K35 Double or Nothing
+
+Every flag offers a choice. Bank the bonus you’ve earned or carry it into the next stretch at a higher multiplier. The player can pick **Bank** or **Risk** on the approach and change their mind right up to the flag. Default to banking on the first run. Offer a paused choice for anyone who wants time to think.
+
+| Consecutive checkpoints reached without banking or falling | Multiplier on the unbanked bonus |
+| --- | --- |
+| 1 | ×1.5 |
+| 2 | ×2 |
+| 3 | ×3 |
+| 4 | ×5 |
+| 5 or more | ×10 |
+
+For a first scoring pass, add 100 base bonus points per clean stretch. After two flags, Pip can bank 200 × 2 for **400 points**. Risk another clean stretch and the offer becomes 300 × 3 for **900 points**. Banking secures that amount and starts a fresh chain. A fall or hit wipes out the open offer. The bell automatically banks what’s left. Keep spendable coins, collected kites and secured points safe.
+
+**First try.** Teach the decision at the Bay’s third flag, ahead of the spring and the last gap. Show both the current offer and the next possible payout. Then try holding ×10 across Cinderfall’s last crumbling ledges. Watch where people choose to cash out and whether faster players can read the offer in time.
+
+### K36 The Randomizer
+
+Draw three modifier cards before a replay. Reveal them one at a time, show a tiny preview of the combination and let the player choose **Play**, **Reroll** or **Copy code**. Keep the same rules through checkpoint returns. A shared code should recreate the course, act, difficulty and draw offline.
+
+| Possible cards | What changes |
+| --- | --- |
+| Giant Pip · Tiny Pip | Change Pip’s size and reach. Keep the takeoff point easy to see at either scale. |
+| Rubber Platforms · Super Springs | Make ordinary landings bounce or give launch pads an enormous kick. |
+| Exploding Coins | A coin pops its neighbors in a chain reaction. Each pays once. |
+| Reversed Gravity | Mark the entry and exit of short stretches where Pip runs along the ceiling. |
+| Slippery Terrain | Give ordinary platforms Frostbell’s long slide. |
+| Giant Hazards | Grow falling objects to ten times their usual size. Show their full footprint before they drop. |
+| Mystery Jump Sounds | Give each jump a surprise sound, from a squeaky boot to a ferry horn. |
+| Flock of Gulls | A new bird joins the chase at every flag. By the bell Pip has a noisy entourage. |
+
+**First try.** Roll Tiny Pip, Super Springs and Flock of Gulls in Bellwind Bay. Try the same code twice and compare the result. Keep conflicting cards such as Giant Pip and Tiny Pip apart. For route-changing effects, start with combinations known to leave a path to the bell. Keep a restart and reroll handy for experiments that strand Pip.
+
+## Playing on the map
+
+### K37 Kite Fishing
+
+Choose a pier on an unlocked island and let Pip fly his kite over the water. Steer it sideways, lower a lure from the line and twitch it just ahead of a shadow. When the fish bites, reel while the line has slack and ease off when it pulls tight. The bend of the rod-like kite spar and a tension gauge tell the same story with sound off.
+
+Try a silver sprat that follows a steady lure in Bellwind Bay, a lanternfish attracted to pauses at Lantern Market and a pufferfish at Coral Cathedral that inflates and lifts Pip right off the pier. Record the species, island and biggest catch in a field guide. Let players keep a favorite in an aquarium, release it or sell the catch for wardrobe and restoration coins.
+
+**First try.** Add a single fishing spot to the Bay and give its two fish different bite patterns. Let players practice without spending bait. A snapped line costs a few seconds, and the fish remains visible for another cast. See whether players learn to recognize the fish by how it moves before they see its name.
+
+### K38 Kite Workshop
+
+Open a workbench from the wardrobe’s Kites tab. Choose a sail shape, paint its panels, stamp a symbol, then pick a tail and tie on ribbons. Preview the result in a breeze and behind Pip as he runs and dashes. Name it, save a copy and equip it beside the designs found on the islands.
+
+Turn discoveries into materials. Catching Wind Star could unlock a star stencil, Luna Moth a pair of wings and Aurora a shimmering border. Let players mix them freely. Keep handmade designs in their own tab so the 72-kite collection and festival still recognize finds from the courses. Give custom sails the same reach in Thread the Needle.
+
+**First try.** Offer three shapes, six colors, two stamps and a striped tail. Build a kite, send its design as a short text code and reconstruct it offline in a second save. Preview imports before saving. A friend can fly the finished design while still earning the original kites and workshop tools on their own trip.
+
+### K39 Island Restoration
+
+Start with small signs that the islands could use a hand. An empty berth sits beside the pier. A gondola hangs halfway up the mountain. Windmill sails creak without turning. Let Pip spend banked coins to put things right. The next time a player runs that course, someone should be there enjoying what they helped build.
+
+Select a cleared island, choose a project and preview the change on the map. Show the cost and the balance that would remain. After a purchase, give the player a brief moment to watch the work finish. On the next visit, let the change speak for itself through a sound, an animation or a new face along the route.
+
+| Island | Project on the map | Payoff during a run |
+| --- | --- | --- |
+| Bellwind Bay | Repair the pier and reopen the lighthouse. | A ferry pulls in, the keeper waves and the beam crosses the sail of Pip’s kite. |
+| Sporelight Hollow | Plant a luminous mushroom garden. | A wave of light travels through the caps as Pip passes. |
+| Neon Overdrive | Reopen the dark arcade. | A cabinet in the window plays a tiny version of Pip’s first jump. |
+| Frostbell Pass | Repair the gondola line. | Passengers cross the ravine and wave through the glass. |
+| Cinderfall Caldera | Rebuild the observatory. | A telescope turns to follow the eclipse. |
+| Sunscar Sands | Clear the oasis channels. | Water fills the carved pools and birds settle on the rim. |
+| Canopy Falls | Mend the canopy walk. | A troop of curious monkeys keeps pace high above the trail. |
+| Confetti Cake | Open a hillside bakery. | Bakers pipe icing onto the scenery and light the candles. |
+| Moonlit Manor | Restore the ballroom. | Ghostly couples waltz behind the windows. |
+| Starbound Station | Bring the docking lights back online. | A shuttle glides in and a tiny crew tumbles out in low gravity. |
+| Windmill Ridge | Rebuild a broken windmill. | The mill turns, flour sacks fill and a baker hangs out fresh loaves. |
+| Lantern Market | Sponsor a lantern parade. | A procession of glowing boats follows Pip along the canal. |
+| Coral Cathedral | Replant the coral garden. | Schools of fish gather around the arches in time with the choir. |
+| Clockwork Spire | Repair the town clock. | A procession of mechanical animals appears when the bell rings. |
+| Dragon Crown | Repair the cliffside nursery. | Hatchlings practice their first flights beneath the aurora. |
+| Little-Big Picnic | Build a village for the ants. | A crumb-sized train carries lunch between the sandwiches. |
+
+**First try.** Price the Bay pier at 50 coins and the lighthouse at another 150. A player who collects all 81 Bay coins can buy the pier and a 25-coin gull scarf on the first visit. Bring the ferry back after the pier repair, then tie its evening arrival to the lighthouse. Try **Call the ferry** on the cottage radio both before and after the repair.
+
+Save completed work across difficulties and acts. Keep the platform edges, hazard warnings and timing familiar so old ghosts still make sense. The long-term reward is an archipelago full of traffic, people and light beneath the festival kites. Check that the player can recognize a restored island at map scale without opening its menu.
+
+### K40 The Traveling Merchant
+
+A merchant drifts between unlocked islands in a boat held aloft by a patchwork balloon. A little pennant on the page selector points to his current stop. Sometimes the hull is wedged in a completely impossible place, including the rim of Cinderfall Caldera. He insists he took the scenic route.
+
+Offer a small rotating selection of rare clothing, workshop stamps, decorations for restored islands and one-run modifiers. Show the effect of a modifier before spending anything and let the buyer choose when to use it. Let players pin one item until they can afford it. Bring stock around again so missing a visit never locks anyone out.
+
+**First try.** Move the boat after every three completed runs, with a route through the Bay, the Hollow and the volcano once they’re open. Give the merchant a different greeting at each stop. Try a windsock for the repaired pier, a patchwork scarf and a voucher for a Super Springs run. Make the shop easy to find even while most of the map is under cloud.
+
+## Music, comedy and secrets
+
+### K41 Musical Coin Trails
+
+Treat each arc of coins like a short musical phrase. The first coin plays a pickup note, the next few climb with Pip and the last resolves as he lands. Leave a little hole in the phrase when he misses one. Completing several arcs in a row brings in a countermelody, then percussion, then a fuller arrangement that lasts to the bell.
+
+Give each island a voice. Neon Overdrive could answer the pink gates with a bright synth, Coral Cathedral could add a line to the choir and Little-Big Picnic could sound like someone playing teaspoons on jam jars. Let the final bell quote the phrase the player completed most often.
+
+**First try.** Score two adjacent coin arcs in Neon Overdrive and play them slowly, at a sprint and on Very Hard. Give each pickup an immediate sound, then bring in the backing instrument on the next beat. Make sure a player can still hear hazard warnings and Gale. Give complete arcs a small visual flourish for players with the music off. Keep blue guide rings quiet on retries.
+
+### K42 The Blooper Reel
+
+At the results screen, offer a short replay of the funniest moment of the run. Look for a near miss at the last platform, three encounters with the same coconut, a spectacular overshoot of a kite, a splash immediately after praise from Gale or an escape that looked impossible. Give narrow escapes as much screen time as disasters.
+
+Keep a few seconds of action around each candidate. Capture the falling object, collapsing ledge, pickup and radio cue that made the moment funny alongside Pip’s motion. The fastest-run ghost alone would lose the setup. Pick one highlight per run and give it a title such as *A Perfect Landing, Eventually*. Let the player watch at full speed, slow down the critical moment or skip straight to the map.
+
+**First try.** Record a miss at the Bay’s last gap and a last-second recovery on Cinderfall’s crust. Start playback one jump before the incident and hold long enough to see the outcome. Offer an optional line from Gale after the replay. Keep playback separate from scoring, saved ghosts and purchases, and let players turn off the suggestion.
+
+> **Gale** — I’d like to see that again.
+>
+> **Pip** — I was afraid you’d say that.
+
+### K43 Pip’s Dreams
+
+When Pip curls up for a nap, let an illustrated bubble drift above his head. Select it to enter a short, surreal game built from familiar scenery. A normal movement input wakes Pip immediately. Offer a **Dream** option after the first nap so curious players can revisit the games without waiting.
+
+| Dream | How to play |
+| --- | --- |
+| Wrong Side of the Wharf | Run along the underside of the pier. Jump downward to catch coins, then fall back up to the boards. |
+| Cupcake Keep-Up | Bounce between enormous cupcakes. Every landing squashes one, so pick the next cake before the frosting gives way. |
+| Lunch on the Loose | Chase a runaway sandwich across the picnic blanket. Grab each ingredient it sheds to rebuild lunch. |
+| One Very Small Fox | Ride an enormous kite and move Pip from wing to wing to steer it through clouds. |
+| Bellwind Backwards | Dodge falling bells and collect coconuts. The last coconut rings when Pip picks it up. |
+
+**First try.** Start Cupcake Keep-Up from a map nap and aim for ten bounces. Let a miss drop Pip into the frosting and wake him on the very same island. For naps inside a course, freeze the run, clock and hazards together and return to the exact resting spot. Keep dream scores separate so no one needs to nap to progress.
+
+### K44 Secret Cheat Codes
+
+Hide button sequences in the world. A row of weather vanes points left, right, right, up. A radio sign-off supplies the last two taps. Enter the sequence at the title screen and listen for a tiny bell. A newly discovered code goes into a little notebook so players can toggle it later without memorizing the sequence.
+
+| Code | Effect |
+| --- | --- |
+| Big Head | Pip’s ears barely fit on screen. Keep his feet and landing point visible. |
+| Moon Boots | Low gravity turns a hop into a leisurely trip over the rooftops. |
+| Oops, All Cakes | Every falling hazard becomes a cupcake, complete with an icing splat. |
+| Disco Mode | Give the scenery rainbow lighting and a dance arrangement of the island theme. Use steady colors with reduced motion. |
+| Invisible Pip | Only the scarf and kite remain visible. Offer a small landing shadow for anyone who wants a clue. |
+| Maximum Fluff | Pip’s tail grows to absurd proportions and takes a moment to catch up after a turn. |
+| Gale Mode | Gale calls almost every action like an increasingly exhausted sports commentator. Keep the voice and caption settings in effect. |
+| Chaos Mode | Change the active effect every ten seconds. Show the next one in advance and wait for solid ground before changing gravity. |
+
+**First try.** Hide one sequence for Maximum Fluff and another for Moon Boots. Try entering them on a keyboard, controller and a touch panel with the same symbols. Give players a clear **Cheats on** indicator and a single action to turn everything off. Disable standard times, scores and ghost replacement for the whole affected run, even if a code is switched off partway through. Start a fresh run to compete again.
 
 ## Island sketchbook
 

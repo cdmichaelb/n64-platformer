@@ -34,7 +34,7 @@ Older saves keep every unlocked island. A full run completed before the split on
 
 Your browser saves each design as soon as you catch it, even if you restart or leave before the bell. All difficulties share the collection and equipped kite. A checkmark marks repeat pickups, which still earn 2,500 points on each run. Existing collections keep every design, including your equipped kite. The 12 new kites are spread across Stages 9–12. Saves from before kite collecting start empty because scores alone cannot identify catches.
 
-**Kite Festival** · Each catch puts that kite in the sky above its home island. Collect all 72 to light up all three pages with fireworks, confetti and bunting over a sunset sea. Reduced motion keeps the decorations still.
+**Kite Festival** · Each catch puts that kite in the sky above its home island. Collect all 72 to light up all three pages with fireworks, confetti and bunting over a sunset sea. Reduced motion keeps the decorations still. The festival also gives Pip the **Prismatic Butterfly**. Equip it above the numbered kites in the wardrobe, or move up from the first row.
 
 **Clothing and trails** · Ring the bell to bank the gold coins you collected on that run. Replays pay too. Try on any piece, then choose **Buy & equip** to spend coins. You can mix five pieces, switch back to the originals and re-equip anything you own for free. Choose **Run**, **Jump**, **Turn** or **Dash** to see the outfit in action. With reduced motion on, these buttons show still poses.
 
@@ -48,11 +48,30 @@ Your browser saves each design as soon as you catch it, even if you restart or l
 
 All difficulties share the wallet and wardrobe. Saves from before the wardrobe was added start with zero coins and get credit for kites already caught. Leaving or restarting before the bell keeps kite discoveries and forfeits the run’s coins. Gear is cosmetic. Spending preserves scores and records. If the browser can't save changes, the wallet and wardrobe last for the current session.
 
+### Achievement patches
+
+Open **Patch book** on the map or results screen with **B** or a click of the right stick. Choose a patch to see its challenge and progress. Ten secret patches show clues until you find them. Try waiting at the start of Confetti Cake. Some discoveries give Gale and Pip a new exchange that you can read again in the book.
+
+Pin up to three earned patches to Pip’s backpack. Select a pinned patch to take it off. Choose **Turn** in the wardrobe to see the pack. Each patch has bronze, silver, gold or rainbow stitching.
+
+| Patches earned | Free wardrobe reward |
+| ---: | --- |
+| 5 | Patchwork scarf |
+| 10 | Aviator goggles |
+| 20 | Golden boots |
+| 30 | Rainbow trail |
+| 40 | Captain Pip outfit |
+| 49 | Golden Pip outfit and a sparkling crown you can wear separately |
+
+New patches save when you earn them. Ring the bell to review the run’s discoveries. All difficulties share the book. Ghost challenges still count if the ghost display is off. Sporelight Hollow has five purple spores, so keep bouncing on return visits to reach ten. **Fashion Icon** counts the seven shop pieces and three kite unlocks. Older saves get credit for achievements their records, kites, wardrobe and calls can prove. If storage is unavailable, your patches last for the session.
+
+### Progress and settings
+
 **Debug** is in the bottom-left corner of the map. **Unlock all** opens all 16 stages without awarding kites, gear, coins, scores or times. To try a second act before clearing the first, select its island and reopen **Debug**.
 
 **Test Kite Festival** previews the celebration with every kite flying over each unlocked island. It leaves your save unchanged. Choose **End Festival Test**, start a stage or return to the title to end the preview.
 
-**Reset all** asks for confirmation, then returns you to Stage 1 and clears your kite collection, equipped kite, wallet, wardrobe, foghorn, radio calls, unlocks, ghosts and records on all three difficulties. Your difficulty, ghost display, replay weather, audio and accessibility settings stay the same.
+**Reset all** asks for confirmation, then returns you to Stage 1 and clears your patch book, pins, kite collection, equipped kite, wallet, wardrobe, foghorn, radio calls, unlocks, ghosts and records on all three difficulties. Your difficulty, ghost display, replay weather, audio and accessibility settings stay the same.
 
 Choose **Normal**, **Hard +20%** or **Very Hard +40%** at the top left of the world map. Press **H** or the controller’s **Y** button to cycle through them. Normal is the default. The faster modes speed up the whole stage, including jumps and falling hazards. The timer measures actual playing time, and music and radio voices keep their original tempo. All three difficulties share island unlocks and keep separate best times and high scores.
 
@@ -156,6 +175,9 @@ In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from s
 | Change map page | Page Up / Page Down | Left / right shoulder buttons |
 | Open or close Cottage radio on the map | R, Esc to close | Click the left stick, B to close |
 | Choose a station, call or action | Arrows, then Enter or Space | Left stick or D-pad, then A |
+| Open the patch book on the map or results | B, Esc to close | Click the right stick, B to close |
+| Switch patch categories | Page Up / Page Down | LB / RB |
+| Choose and pin or unpin a patch | Arrows, then Enter or Space | Left stick or D-pad, then A |
 | Open the wardrobe from the map or results | W | View / Select |
 | Open Kites from the map or results | K | X |
 | Switch wardrobe tabs | Page Up / Page Down | LB / RB |
@@ -260,6 +282,8 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | [game/difficulty.js](game/difficulty.js) | Speed and record storage for each difficulty, including support for older saves |
 | [game/progress.js](game/progress.js) | Stage unlocks from saved records and progress reset |
 | [game/collection.js](game/collection.js), [game/kite-gallery.js](game/kite-gallery.js) | Kite identities, saved discoveries and equipment selection |
+| [game/patches.js](game/patches.js), [game/patch-run.js](game/patch-run.js), [game/patch-progress.js](game/patch-progress.js) | Patch catalogue, course challenges, cumulative goals and saved pins |
+| [game/patch-book.js](game/patch-book.js), [game/patch-art.js](game/patch-art.js), [game/backpack.js](game/backpack.js) | Patch book, stitched designs and wearable backpack |
 | [game/wardrobe.js](game/wardrobe.js), [game/wardrobe-menu.js](game/wardrobe-menu.js), [game/wardrobe-art.js](game/wardrobe-art.js) | Wallet, wardrobe catalogue, purchases, controls and item illustrations |
 | [game/wardrobe-preview.js](game/wardrobe-preview.js), [game/hero-clothes.js](game/hero-clothes.js), [game/dash-trail.js](game/dash-trail.js) | Animated fitting room, wearable models and dash trails |
 | [game/kite-art.js](game/kite-art.js), [game/flight.js](game/flight.js), [game/kite-festival.js](game/kite-festival.js) | All 72 illustrated sails, Pip's tethered kite, island displays and the festival |

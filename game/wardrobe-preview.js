@@ -65,10 +65,11 @@ export function createPreview(canvas,buttons){
     const lift=jump ? 2.1*u*(1-u) : .28*glide;
     const spin=pose!=='turn' ? 0 : reduced ? angle : Math.PI*2*T.MathUtils.smoothstep(u,0,1);
     const x=.18+.37*glide;
-    const player={time,x,y:lift,grounded:!jump&&!dash,facing:1,
+    const player={time,x,y:lift,grounded:!jump&&!dash,facing:1,reduced,showPack:pose==='turn',
       vx:run?5:0,vy:jump?8-16*u:0,dash:glide>.3 ? .16 : 0,stride:reduced ? .1 : time*9};
     pip.root.position.set(x,lift,0);
-    pip.root.rotation.y=spin-.26+.22*glide;
+    // The first still turn faces the pack directly toward the camera.
+    pip.root.rotation.y=spin+(reduced && pose==='turn'?-1.025:-.26)+.22*glide;
     pip.update(reduced?1:dt,player);
     trail.update(dt,player,reduced);
     shadow.position.x=x;
