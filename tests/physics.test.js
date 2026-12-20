@@ -448,10 +448,39 @@ test('the city tunnels block outside traffic without muffling events on the same
   }
 });
 
+test('only movement, jump or dash starts the timer, which keeps running when input stops',()=>{
+  for(const mode of Object.keys(difficulties)){
+    for(const action of [{axis:-1},{axis:.25},{axis:0,jump:true},{axis:0,dash:true}]){
+      const run=new Run(()=>{},bay,mode);
+      run.advance(2,()=>({axis:0,held:true}));
+      assert.ok(run.clock>=1.99);
+      assert.equal(run.elapsed,0);
+      run.tick(dt,action);
+      assert.equal(run.elapsed,dt/run.speed);
+      run.advance(1,()=>({axis:0}));
+      assert.ok(Math.abs(run.elapsed-1-dt/run.speed)<1e-9);
+    }
+  }
+});
+
+test('waiting before the first action leaves finish times and bonuses unchanged, even with a fall',()=>{
+  for(const mode of Object.keys(difficulties)){
+    const play=delay=>{
+      const run=new Run(()=>{},bay,mode);
+      run.advance(delay,()=>({axis:0}));
+      run.advance(40,route({splash:true}));
+      assert.ok(run.player.won);
+      assert.equal(run.falls,1);
+      return [run.elapsed,run.timeBonus,run.score];
+    };
+    assert.deepEqual(play(30),play(0));
+  }
+});
+
 test('Hard and Very Hard advance physics by 20% and 40% while counting playing seconds', () => {
   for(const [difficulty,speed] of [['normal',1],['hard',1.2],['veryHard',1.4]]){
     const run=new Run(()=>{},bay,difficulty);
-    const input=()=>({axis:0});
+    const input=()=>right;
     for(let n=0;n<60;n++)run.advance(1/60,input);
     assert.equal(run.speed,speed);
     assert.ok(Math.abs(run.clock-speed)<1e-6);
@@ -645,7 +674,7 @@ test('the shelf cracks once, falls out from under Pip and rebuilds when clear',(
     const p=run.player, floor=cinder.floorAt(32);
     Object.assign(p,{floor,x:32,y:floor.top});
     const idle=()=>run.tick(dt,{axis:0});
-    idle();
+    run.tick(dt,right);
     assert.ok(run.crumbling.has(floor));
     const start=run.elapsed;
     while(run.clock<BREAK_AFTER && p.grounded)idle();
@@ -702,13 +731,13 @@ test('each pickup scores once and the finish rewards faster runs at any course l
     run.kites++;
     assert.equal(run.score,2600);
     const reference=stage.finish/8.55;
-    run.clock=reference;
+    run.raceClock=reference;
     assert.equal(run.timeBonus,0);
     run.player.won=true;
     assert.equal(run.score,12600);
-    run.clock=reference*.9;
+    run.raceClock=reference*.9;
     assert.ok(run.score>12600);
-    run.clock=reference*3;
+    run.raceClock=reference*3;
     assert.equal(run.score,7600);
   }
 });

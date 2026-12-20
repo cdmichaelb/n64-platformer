@@ -29,11 +29,12 @@ export class Run {
     this.player = spawn(stage,0);
     this.taken = new Set();
     this.guideCoins = new Set();
+    this.raceClock = 0;
     this.clock = this.rings = this.kites = this.checkpoint = this.falls = this.hits = this.wait = 0;
   }
-  // The simulation clock drives the physics. Records measure playing time.
+  // Convert timed simulation steps back to real playing seconds.
   get elapsed() {
-    return this.clock/this.speed;
+    return this.raceClock/this.speed;
   }
   // At ordinary running pace the time bonus is 10,000 points. Scale
   // by distance so a longer course doesn't penalize the same pace.
@@ -63,6 +64,9 @@ export class Run {
     const p=this.player;
     if (p.won) return;
     this.clock+=dt;
+    // Keep the simulation running through the opening call. Only gameplay
+    // starts the race, so holding the menu's confirm button doesn't count.
+    if (this.raceClock>0 || input.axis || input.jump || input.dash) this.raceClock+=dt;
     const event=(type,strength=1,x=p.x,y=p.y+.45)=>this.emit(type,x,y,strength);
     if (this.wait>0) {
       this.wait -= dt;

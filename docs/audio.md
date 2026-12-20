@@ -86,11 +86,15 @@ The mixer keeps the three most recently selected pairs of decoded music buffers.
 
 For stages 11–16, the [score generator](../tools/island_scores.py) and [instrument models](../tools/island_instruments.py) use NumPy to render both parts. Run `python tools/island_scores.py` to regenerate all six scores or pass stage keys to render a selection, such as `python tools/island_scores.py ridge picnic`.
 
+## Second acts
+
+Stages 13–16 enter Act 2 halfway through the island's 60-second theme. Both stems start together and loop through the full score. Each act builds the second layer over the stretch from 80% to 95% of its own course.
+
 ## Little-Big Picnic
 
 [A Crumb for Two](../bank/picnic.wav) gives Pip a skipping wooden mallet tune over two big bass steps per bar. The flute joins after eight bars, then takes the lead halfway through the 128 BPM swing. The [speed layer](../bank/scurry.wav) fills the spaces between strides with plucked guitar, soft snare and triplets on the wooden bars.
 
-Pip’s tiny footsteps crackle on toast, squish on melon and ring on tin lids. The slower thud of a falling acorn cuts through the garden breeze and crickets. A pair of detuned hums follows the nearest available bee. The last seven bees play a rising phrase that spans two octaves.
+Pip’s tiny footsteps crackle on toast, squish on melon and ring on tin lids. The slower thud of a falling acorn cuts through the garden breeze and crickets. A pair of detuned hums follows the nearest available bee. Act 1 ends on seven bees spanning two octaves. An eighth bee carries the phrase up to a high A in Act 2.
 
 ## Dragon Crown
 

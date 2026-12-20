@@ -11,13 +11,26 @@ const cap=new T.CylinderGeometry(1,1,1,32);
 const sky=`
   void main(){
     vec2 p=screen*vec2(aspect,1.);
-    float eve=smoothstep(.55,1.,progress);
     float h=smoothstep(-.14,.52,p.y);
+    #ifdef SECOND_ACT
+    float eve=smoothstep(.04,.82,progress);
+    vec3 sky=mix(vec3(1.,.52,.39),vec3(.22,.13,.49),h);
+    sky=mix(sky,mix(vec3(.66,.38,.68),vec3(.027,.056,.25),h),eve);
+    sky+=vec3(.88,.87,1.)*starlight(p)*(.46+.54*eve);
+    vec2 moon=p-vec2((.39*progress-.26)*min(1.,aspect),.306+.037*eve);
+    float d=length(moon);
+    sky+=vec3(.49,.36,.42)*exp(-7.*d);
+    sky=mix(sky,vec3(1.,.96,.81),1.-smoothstep(.076,.079,d));
+    vec3 cloudColor=mix(vec3(.92,.52,.57),vec3(.39,.36,.63),eve);
+    #else
+    float eve=smoothstep(.55,1.,progress);
     vec3 sky=mix(vec3(.99,.97,.73),vec3(.18,.72,.98),h);
     sky=mix(sky,mix(vec3(1.,.82,.54),vec3(.98,.47,.49),h),eve);
     float d=length(p-vec2(.35-.54*progress,.29-.12*eve));
     sky+=vec3(.38,.26,.08)*exp(-5.*d);
     sky=mix(sky,vec3(1.,1.,.87),1.-smoothstep(.082,.085,d));
+    vec3 cloudColor=mix(vec3(1.,1.,.95),vec3(1.,.89,.78),eve);
+    #endif
     // Two banks of scalloped fair-weather clouds.
     for(int i=0;i<2;i++){
       float j=float(i);
@@ -25,7 +38,7 @@ const sky=`
       float q=fract(x*2.)-.5;
       float cloud=p.y+.04-.07*j+.05*sin(x*9.)+.09*sin(x*5.)
         -.12*sqrt(max(0.,1.-4.*q*q))-.02*cos(x*32.);
-      sky=mix(sky,mix(vec3(1.,1.,.95),vec3(1.,.89,.78),eve),.76*(1.-smoothstep(0.,.008,cloud)));
+      sky=mix(sky,cloudColor,.76*(1.-smoothstep(0.,.008,cloud)));
     }
     gl_FragColor=vec4(sky,1.);
   }`;
@@ -43,6 +56,9 @@ const blanket=`
     c+=.022*(weave.x+weave.y);
     c*=.81+.086*cos(1.5*p.x+sin(1.71*p.y))+.061*cos(p.x*3.+p.y);
     c=mix(c,vec3(.65,.78,.36),smoothstep(25.,33.,-uvFloor.y));
+    #ifdef SECOND_ACT
+    c=c*vec3(.57,.46,.69)+vec3(.065,.04,.14);
+    #endif
     gl_FragColor=vec4(c,1.);
   }`;
 
@@ -356,7 +372,31 @@ function apple(b,x,z){
   }
 }
 
-function garden(b,group,paint,i){
+// Each wire runs from one edge of the 47-unit garden section to the next.
+// The bulbs hang behind the picnic food and above the ants' path.
+function stringLights(b,i){
+  const z=-18;
+  const height=t=>12.8-(3.4+.72*cos(i))*4*t*(1-t);
+  b.lathe(-23.5,waterline,z,8,[[0,.25,0x76435a],[16,.19,0xffc46a],[16.6,.29,0xffdb83]]);
+  const point=(t,h)=>[47*(t-.5),height(t)+h,z];
+  for(let j=0;j<20;j++){
+    const t=j/20,u=(j+1)/20;
+    b.quad(point(t,0),point(u,0),point(u,.102),point(t,.102),ink);
+    if(j%2===0)continue;
+    const [x,y]=point(t,0);
+    const color=[0xff945d,0xffe68d,0x7ffffa,0xff81a9][(i+(j-1)/2)%4];
+    b.lathe(x,y,z,7,[[-.54,.16,ink],[-.24,.15,0x93505c],[.06,.08,ink]]);
+    const at=(u,v)=>[x+u,y+v,z+.04];
+    for(let k=0;k<10;k++){
+      const rim=a=>at(.38*cos(a*tau/10),-.89+.46*sin(a*tau/10));
+      b.tri(at(0,-.89),rim(k),rim(k+1),color,4);
+    }
+    b.tri(at(-.22,-.86),at(-.1,-.57),at(-.08,-.78),cream,6);
+  }
+}
+
+function garden(b,group,paint,i,stage){
+  if(stage.act===2)stringLights(b,i);
   // Clumps of tall, folded grass along the far edge of the blanket.
   for(let j=0;j<35;j++){
     const q=j+i*35,x=(j/35-.5)*47,z=-41-14*cos(q*5);
@@ -425,9 +465,9 @@ function garden(b,group,paint,i){
   }
 }
 
-// A blue butterfly glides between the flowers. Four separate lobes hinge
+// A butterfly glides between the flowers. Four separate lobes hinge
 // along its body, with the lower wings trailing each stroke.
-function butterfly(scene){
+function butterfly(scene,night){
   const root=new T.Group(),body=new Model(),wings=[];
   scene.add(root);
   body.add(round,ink,0,0,0,.17,.91,.171);
@@ -445,7 +485,8 @@ function butterfly(scene){
         wing.tri(0x282550,pt(i,0),pt(i,1),pt(i+1,1));
         const a=pt(i,.8),d=pt(i+1,.8);
         a[2]=d[2]=.022;
-        wing.tri(i%2?0x27ecf8:0x0aaae3,a,d,[s*u,v,.09]);
+        const color=night?(i%2?0xffeaa2:0xc591ff):(i%2?0x27ecf8:0x0aaae3);
+        wing.tri(color,a,d,[s*u,v,.09]);
         if(i>0 && i<5)wing.add(pebble,white,...pt(i,.901),.086,.089,.045);
       }
       const mesh=wing.build(root);
@@ -520,13 +561,54 @@ function procession(scene){
   };
 }
 
+// Small asynchronous pools of light stay behind the platforms. Wrap the
+// swarm outside the camera and draw the entire field in one pass.
+function fireflies(scene){
+  const time={value:0},pan={value:0};
+  const glow=new T.ShaderMaterial({
+    uniforms:{time,pan},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:`
+      uniform float time,pan;
+      varying vec2 p;
+      varying float pulse;
+      void main(){
+        float i=float(gl_InstanceID);
+        float t=time*(.56+.17*sin(12.*i))+11.3*i;
+        float x=2.1*i+1.32*cos(t);
+        float y=6.+7.5*sin(i*39.24)+.83*sin(1.67*t);
+        float z=-7.+3.2*cos(i*64.21);
+        pulse=.5+.5*cos(t*3.23);
+        x+=168.*floor((pan-x)/168.+.5);
+        p=position.xy;
+        vec3 world=vec3(x,y,z)+position*(.62+.23*pulse);
+        gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 p;
+      varying float pulse;
+      void main(){
+        float r=length(p);
+        float bulb=1.-smoothstep(.045,.16,r);
+        float halo=.46*pow(max(0.,1.-r),3.);
+        gl_FragColor=vec4(1.,.98,.41,(bulb+halo)*pulse);
+      }`,
+  });
+  const dots=new T.InstancedMesh(new T.PlaneGeometry(2,2),glow,80);
+  dots.frustumCulled=false;
+  scene.add(dots);
+  return (x,t)=>{pan.value=x;time.value=t;};
+}
+
 export function createPicnic(scene,stage){
-  const draw=voyage(scene,stage,{sky,water:blanket,section:garden,landing,fog:[0xfff3dc,17,89]});
+  const night=stage.act===2;
+  const draw=voyage(scene,stage,{sky,water:blanket,section:garden,landing,
+    tint:night?0xab94cf:null,fog:night?[0x57437e,15,77]:[0xfff3dc,17,89]});
   shadows(scene,stage.spans.map(s=>[(s.left+s.right)/2,0,.66*(s.right-s.left),3.42]));
-  const fly=butterfly(scene),march=procession(scene);
+  const fly=butterfly(scene,night),march=procession(scene),glimmer=night?fireflies(scene):null;
   return (time,camera,reduced)=>{
     draw(time,camera,reduced);
     fly(camera.position.x,camera.position.y,reduced?0:time);
     march(camera.position.x,reduced?0:time);
+    glimmer?.(camera.position.x,reduced?0:time);
   };
 }

@@ -54,7 +54,7 @@ const courseEffects={
 const finales=[
   [117,27],[274,52],[307,57],[405,85],[491,104],
   [721,132],[903,170],[1128,212],[1411,265],[1764,331],
-  [1955,367],[2106,395],[2256,423],[2406,451],[2557,479],[1354,254],
+  [1955,367],[2106,395],
 ];
 const movingBeds=new Set(['magma','traffic','surf','breeze','crickets','confetti','fizz',
   'leaves','reactor','shuttle','sails','paper','bubbles','undertow','gears','steam','wings']);
@@ -63,7 +63,7 @@ const focus = {boost:[.77,.28],bloom:[.76,.21],win: [.17, 2.43], kite: [.67, .39
   splash: [.51, .43], start: [.58, .21], spring: [.83, .13], dash: [.87, .13]};
 
 const ringPhrases=[[0,2,5,7,9,7,5,2],[-3,0,2,5,7,2,5,0],[5,2,0,2,5,9,7,5]];
-const liftPhrase=[0,3,8,12,15,20,24]; // F#, A, D, climbing through two octaves.
+const liftPhrase=[0,3,8,12,15,20,24,27]; // F#, A, D, rising to high A on the eighth bee.
 
 export class Sound {
   config = {master: .9, score: .85, effects: .9, ambience: .82, voice: .82, captions: true, muted: false};
@@ -292,7 +292,9 @@ export class Sound {
         const fade=this.gain(i ? this.excitement : this.ducker,0);
         fade.gain.setTargetAtTime(1,t,.025);
         source.connect(fade);
-        source.start(t);
+        // Enter Act 2 on the second half of the score, keeping both stems
+        // on the same downbeat and the entire loop available afterwards.
+        source.start(t,this.stage.act===2 ? buffer.duration/2 : 0);
         this.stems.push({source,fade});
       });
       this.musicReady=true;
@@ -525,15 +527,15 @@ export class Sound {
     this.target(this.returnFx[0].gain,.21*(1-cave));
     this.target(this.returnFx[1].gain,this.stage.id===13?.28:(this.stage.id===2?.51:.685)*cave);
     const fast = Math.min(1,Math.abs(player.vx)/8);
-    const [start,length]=finales[this.stage.id-1];
-    const finale=(this.x-start)/length;
+    const swell=finales[this.stage.id-1];
+    const finale=swell ? (this.x-swell[0])/swell[1] : (this.x/this.stage.finish-.8)/.15;
     this.energy += ((mode==='run'? (.49*fast + .51*clamp(finale,0,1)) : 0)-this.energy)*.053;
     this.target(this.excitement.gain,.98*this.energy*(1-.76*cave),.21);
     // Pan the spray past each waterfall. Reuse the same stereo pairs in
     // the quiet stretch between falls instead of running one set per cliff.
     const falls=this.stage.waterfalls?.reduce((a,b)=>Math.abs(a-this.x)<Math.abs(b-this.x)?a:b);
     // The wing buzz follows the nearest unspent bee. One detuned pair
-    // serves the whole route, even on the final seven-bee crossing.
+    // serves the whole route, even on the final crossing.
     const bee=this.stage.id===16 && this.stage.spores.reduce((near,lift)=>
       run.spentSpores.has(lift) || (near && Math.abs(near.x-this.x)<Math.abs(lift.x-this.x))
         ? near : lift,null);

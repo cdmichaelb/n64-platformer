@@ -130,7 +130,7 @@
 <div id="hud">
  <div class="pill"><svg><use href="#ring"/></svg><strong id="count">00</strong></div>
  <div class="pill"><svg><use href="#kite"/></svg><strong id="kites">0</strong><small>/ 3</small></div>
- <div id="liveScore">Score <strong id="scoreValue">0</strong></div>
+ <div id="liveScore"><span id="actTag"></span><span>Score</span> <strong id="scoreValue">0</strong></div>
  <div class="pill" id="watch"><span id="hardTag">Hard</span><time id="time">0:00.00</time></div>
 </div>
 <div id="tools">
@@ -201,6 +201,7 @@
            <path d="M6 12V8a6 6 0 0 1 12 0"/><rect x="3" y="12" width="18" height="12" rx="3"/><path d="M12 17v2"/>
          </svg>Unlock all
        </button>
+       <button id="debugAct2" hidden></button>
        <button id="resetAll">
          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
            <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>
@@ -209,7 +210,7 @@
      </div>
      <div id="resetPrompt" hidden>
        <h2>Reset progress?</h2>
-       <p id="resetInfo">This locks stages 2–16 and erases best times and scores on all difficulties.</p>
+       <p id="resetInfo">This locks stages 2–16 and erases all stage and act records on every difficulty.</p>
        <div>
          <button id="cancelReset">Cancel</button>
          <button id="confirmReset" aria-describedby="resetInfo">Reset all</button>
@@ -260,7 +261,7 @@
 </section>
 <section class="dialog" id="victory">
  <div id="stageResult" class="eyebrow">STAGE 1 &nbsp;·&nbsp; BELLWIND BAY</div>
- <h2>Stage clear!</h2>
+ <h2 id="clearTitle">Stage clear!</h2>
  <div id="results">
   <div><span><svg aria-label="Coins"><use href="#ring"/></svg><b id="coinTally"></b></span><strong id="coinPoints"></strong></div>
   <div><span><svg aria-label="Kites"><use href="#kite"/></svg><b id="kiteTally"></b></span><strong id="kitePoints"></strong></div>
@@ -279,6 +280,38 @@
  <button data-control="jump">Jump</button>
 </div>
 </div>
+<dialog id="acts" aria-labelledby="actTitle actPrompt" aria-describedby="actContext">
+ <div id="actContext" class="eyebrow"></div>
+ <h2 id="actTitle"></h2>
+ <div class="actColumns" aria-hidden="true">
+  <span id="actPrompt">Choose an act</span><span>Best time</span><span>High score</span>
+ </div>
+ <button id="act1" class="actOption" aria-keyshortcuts="ArrowUp">
+  <span class="actLabel">
+   <svg viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="19" fill="#087d98"/>
+    <path d="M20 5v4m0 22v4M5 20h4m22 0h4M9 9l3 3m16 16 3 3M9 31l3-3m16-16 3-3" stroke="#fff9c2" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="20" cy="20" r="8" fill="#ffca16" stroke="#fff5a2" stroke-width="2"/>
+   </svg>Act 1
+  </span>
+  <span class="bestTime"></span><span class="bestScore"></span>
+  <svg class="playAct" aria-hidden="true"><use href="#play"/></svg>
+ </button>
+ <button id="act2" class="actOption" aria-keyshortcuts="ArrowDown">
+  <span class="actLabel">
+   <svg viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="19" fill="#403479"/>
+    <path d="M22 8a12 12 0 1 0 10 15A11 11 0 0 1 22 8Z" fill="#fff196"/>
+    <path d="m28 9 1.4 4.4L34 15l-4.6 1.6L28 21l-1.4-4.4L22 15l4.6-1.6Z" fill="white"/>
+   </svg>Act 2
+  </span>
+  <span class="bestTime"></span><span class="bestScore"></span>
+  <svg class="playAct" aria-hidden="true"><use href="#play"/></svg>
+ </button>
+ <button id="cancelActs" class="link">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M9 4 3 10l6 6M4 10h11q6 0 6 6v3"/></svg>Back
+ </button>
+</dialog>
 <script>/*GAME*/</script>
 </body>
 </html>

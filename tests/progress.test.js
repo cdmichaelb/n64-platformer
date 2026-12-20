@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {MeshBasicMaterial,Scene,Vector2} from 'three';
-import {savedDifficulty} from '../game/difficulty.js';
-import {clearProgress,recordKeys,unlockedThrough} from '../game/progress.js';
+import {difficulties,savedDifficulty} from '../game/difficulty.js';
+import {bestFor,recordWin,cleared,canPlayActTwo,clearProgress,recordKeys,unlockedThrough} from '../game/progress.js';
 import {mapStorm} from '../game/map-storm.js';
 import {route,routeHop} from '../game/map-sea.js';
 
@@ -44,13 +44,70 @@ test('legacy records after a gap count once all preceding stages have wins',()=>
   assert.equal(unlockedThrough(prefs),5);
 });
 
-test('each first win opens one more island up to the last stage',()=>{
+test('legacy full-stage wins still open the next island up to the last stage',()=>{
   const prefs={};
   for(const [i,key] of recordKeys.entries()){
     assert.equal(unlockedThrough(prefs),i+1);
     prefs[key]=15+i;
   }
   assert.equal(unlockedThrough(prefs),16);
+});
+
+const throughMarket=()=>Object.fromEntries(recordKeys.slice(0,12).map(key=>[key,50]));
+const finish=(prefs,id,act,mode='normal',elapsed=120,score=50000)=>
+  recordWin(prefs,{stage:{id,act},difficulty:difficulties[mode],elapsed,score});
+
+test('both acts gate the next island and a saved first act can be finished on another difficulty',()=>{
+  let prefs=throughMarket();
+  for(let id=13;id<=16;id++){
+    assert.equal(unlockedThrough(prefs),id);
+    assert.equal(canPlayActTwo(prefs,id),false);
+    finish(prefs,id,1,'hard');
+    prefs=JSON.parse(JSON.stringify(prefs));
+    assert.equal(canPlayActTwo(prefs,id),true);
+    assert.equal(unlockedThrough(prefs),id);
+    assert.equal(cleared(prefs,id,2),false);
+    finish(prefs,id,2,'veryHard');
+    assert.equal(cleared(prefs,id,2),true);
+    assert.equal(unlockedThrough(prefs),Math.min(id+1,16));
+  }
+});
+
+test('legacy full clears retain their own records and Picnic times remain comparable',()=>{
+  const prefs={...throughMarket(),reefBest:350,hardBests:{highScores:{14:125000}},
+    veryHardBests:{dragonBest:255},picnicBest:199,highScores:{16:81000}};
+  assert.equal(unlockedThrough(prefs),16);
+  for(const id of [13,14,15]){
+    assert.ok(cleared(prefs,id,1) && cleared(prefs,id,2));
+    assert.equal(bestFor(prefs,{id,act:1}).time,undefined);
+    assert.equal(bestFor(prefs.hardBests,{id,act:2}).score,undefined);
+    finish(prefs,id,1);
+  }
+  assert.equal(prefs.reefBest,350);
+  assert.equal(prefs.hardBests.highScores[14],125000);
+  assert.equal(prefs.veryHardBests.dragonBest,255);
+  assert.ok(canPlayActTwo(prefs,16));
+  assert.equal(cleared(prefs,16,2),false);
+  assert.deepEqual(finish(prefs,16,1,'normal',205,83000),{record:false,high:true,time:199,score:83000});
+  assert.deepEqual(finish(prefs,16,2,'normal',210,65000),{record:true,high:true,time:210,score:65000});
+});
+
+test('act records are independent by time, score, island and speed, and reset with progress',()=>{
+  const prefs={...throughMarket(),unlockAll:true};
+  assert.equal(canPlayActTwo(prefs,13),true);
+  assert.equal(cleared(prefs,13,1),false);
+  finish(prefs,13,2);
+  delete prefs.unlockAll;
+  assert.equal(unlockedThrough(prefs),13);
+  assert.equal(canPlayActTwo(prefs,13),false);
+  finish(prefs,13,1,'normal',140,60000);
+  finish(prefs,13,1,'hard',110,45000);
+  assert.deepEqual(finish(prefs,13,1,'normal',100,59000),{record:true,high:false,time:100,score:60000});
+  assert.deepEqual(bestFor(prefs.hardBests,{id:13,act:1}),{time:110,score:45000});
+  assert.deepEqual(bestFor(prefs,{id:13,act:2}),{time:120,score:50000});
+  assert.equal(cleared(prefs,14,1),false);
+  clearProgress(prefs);
+  assert.deepEqual(prefs,{});
 });
 
 test('saved islands start clear and new unlocks animate until the last cloud lifts',t=>{

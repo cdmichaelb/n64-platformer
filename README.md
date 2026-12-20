@@ -22,9 +22,15 @@ Lightning occasionally arcs between clouds or strikes the surface below. Turn on
 
 Click or tap an unlocked island, or use the left and right arrows to move Pip along the route and press Space to play. Number shortcuts and direct links also respect stage locks.
 
-**Debug** in the bottom-left corner of the map has two controls. **Unlock all** opens all 16 stages without awarding scores or times. **Reset all** asks for confirmation, then returns you to Stage 1 and clears unlocks and records on all three difficulties. Your difficulty, audio and accessibility settings stay the same.
+**Stages 13–16 have two acts each.** Your first visit starts Act 1. Ring the first bell to unlock **Play Act 2** on the results screen. When you return to that island, choose either act. The game highlights Act 2 until you finish it, then Act 1 for replays. Checkmarks show which acts you've cleared on any difficulty. Best times and high scores reflect the selected difficulty. Each act has its own checkpoints and three kites.
+
+Older saves keep every unlocked island. A previous clear of Coral Cathedral, Clockwork Spire or Dragon Crown counts for both acts. Original full-stage records stay separate from the shorter runs. Little-Big Picnic's original course and records carry over as Act 1.
+
+**Debug** is in the bottom-left corner of the map. **Unlock all** opens all 16 stages without awarding scores or times. To try a second act before clearing the first, select its island and reopen **Debug**. **Reset all** asks for confirmation, then returns you to Stage 1 and clears unlocks and records on all three difficulties. Your difficulty, audio and accessibility settings stay the same.
 
 Choose **Normal**, **Hard +20%** or **Very Hard +40%** at the top left of the world map. Press **H** or the controller’s **Y** button to cycle through them. Normal is the default. The faster modes speed up the whole stage, including jumps and falling hazards. The timer measures actual playing time, and music and radio voices keep their original tempo. All three difficulties share island unlocks and keep separate best times and high scores.
+
+The timer stays at **0:00.00** until your first move, jump or dash in each stage or act. Take your time listening to Gale. Once started, the timer counts stops and respawns, pauses with the game and resets on restart.
 
 Flags save your position for the current run. A red target and exclamation mark warn where the next hazard will land. Run past the target or wait for the impact before crossing. A hit or a fall sends you back to the last flag and keeps your pickups.
 
@@ -38,7 +44,7 @@ Press **Esc** and adjust **Voice** to change both voices together. Set it to zer
 
 ## Courses
 
-Each course has three optional sky kites. The full route offers **11,368 gold coins** and **48 kites**. Distances run from spawn to bell, rounded to two decimal places. Times in seconds come from automated full-collection runs without falls or stops.
+The 20 runs across 16 islands offer **12,043 gold coins** and **60 sky kites**. Distances run from spawn to bell, rounded to two decimal places. Times in seconds come from automated full-collection runs without falls or stops.
 
 | Stage | Course | Distance | Flags | Coins | Falling hazard | Normal (s) | Hard (s) | Very Hard (s) |
 | ---: | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
@@ -54,10 +60,14 @@ Each course has three optional sky kites. The full route offers **11,368 gold co
 | 10 | [Starbound Station](https://cdmichaelb.github.io/n64-platformer/?stage=10) | 2205.37 | 23 | 975 | Saucer | 235.98 | 196.65 | 168.56 |
 | 11 | [Windmill Ridge](https://cdmichaelb.github.io/n64-platformer/?stage=11) | 2444 | 25 | 1100 | Hay bale | 277.77 | 231.48 | 198.41 |
 | 12 | [Lantern Market](https://cdmichaelb.github.io/n64-platformer/?stage=12) | 2632 | 27 | 1175 | Teapot | 273.44 | 227.87 | 195.32 |
-| 13 | [Coral Cathedral](https://cdmichaelb.github.io/n64-platformer/?stage=13) | 2820 | 29 | 1250 | Urchin | 323.15 | 269.29 | 230.82 |
-| 14 | [Clockwork Spire](https://cdmichaelb.github.io/n64-platformer/?stage=14) | 3008 | 31 | 1350 | Gear | 332.74 | 277.28 | 237.67 |
-| 15 | [Dragon Crown](https://cdmichaelb.github.io/n64-platformer/?stage=15) | 3196 | 33 | 1450 | Dragon egg | 350.64 | 292.20 | 250.46 |
-| 16 | [Little-Big Picnic](https://cdmichaelb.github.io/n64-platformer/?stage=16) | 1692 | 17 | 750 | Acorn | 187.41 | 156.17 | 133.86 |
+| 13 | [Coral Cathedral · Act 1](https://cdmichaelb.github.io/n64-platformer/?stage=13&act=1) | 1410 | 14 | 636 | Urchin | 162.30 | 135.25 | 115.93 |
+| 13 | [Coral Cathedral · Act 2](https://cdmichaelb.github.io/n64-platformer/?stage=13&act=2) | 1410 | 14 | 614 | Urchin | 160.91 | 134.09 | 114.93 |
+| 14 | [Clockwork Spire · Act 1](https://cdmichaelb.github.io/n64-platformer/?stage=14&act=1) | 1504 | 15 | 681 | Gear | 167.53 | 139.60 | 119.66 |
+| 14 | [Clockwork Spire · Act 2](https://cdmichaelb.github.io/n64-platformer/?stage=14&act=2) | 1504 | 15 | 669 | Gear | 165.28 | 137.74 | 118.06 |
+| 15 | [Dragon Crown · Act 1](https://cdmichaelb.github.io/n64-platformer/?stage=15&act=1) | 1598 | 16 | 730 | Dragon egg | 176.37 | 146.97 | 125.98 |
+| 15 | [Dragon Crown · Act 2](https://cdmichaelb.github.io/n64-platformer/?stage=15&act=2) | 1598 | 16 | 720 | Dragon egg | 174.33 | 145.28 | 124.52 |
+| 16 | [Little-Big Picnic · Act 1](https://cdmichaelb.github.io/n64-platformer/?stage=16&act=1) | 1692 | 17 | 750 | Acorn | 187.41 | 156.17 | 133.86 |
+| 16 | [Little-Big Picnic · Act 2](https://cdmichaelb.github.io/n64-platformer/?stage=16&act=2) | 1504 | 15 | 675 | Acorn | 163.18 | 135.98 | 116.55 |
 
 ## Route tips
 
@@ -83,13 +93,13 @@ In Stage 11, catch the breeze above the tulip fields in Windmill Ridge. Jump int
 
 In Stage 12, ride the **cyan arrows** past the canal stalls in Lantern Market. Stay on the tiles through consecutive strips, then jump off the second red paper lantern for the middle kite. The 41 boosts make this longer course a few seconds faster than the Ridge on the full-collection route. [Paper Lantern Parade](bank/lantern.wav) accompanies the race.
 
-In Stage 13, climb the arches of Coral Cathedral on **jellyfish**. Run onto the gold springs to reach the higher groups. Jump again on the fourth jellyfish after flag 24 for the last kite. [The Pearl Choir](bank/reef.wav) follows the climb through six jellyfish to the bell.
+In Stage 13, climb the arches of Coral Cathedral on **jellyfish**. Run onto the gold springs to reach the higher groups. In Act 2, jump from the fourth jellyfish after flag 9 for the middle kite. [The Pearl Choir](bank/reef.wav) follows the climb through six jellyfish to the bell.
 
 In Stage 14, listen to the ticking of [A Minute to Midnight](bank/clock.wav) in Clockwork Spire. For broad gaps, jump twice and dash on the way down. For a long gap with a spring at the edge, dash at the top of the bounce. The **golden keys** lift you past falling gears.
 
-In Stage 15, dodge dragon eggs to [Wings Above the Crown](bank/dragon.wav). Take the last kite with a jump from the fifth **blue crystal**. After flag 33, run over both strips, hold right through six crystals and jump once more to reach Dragon Crown.
+In Stage 15, dodge dragon eggs to [Wings Above the Crown](bank/dragon.wav). Under the aurora in Act 2, take the middle kite with a jump from the fifth **blue crystal**. After flag 16, run over both strips, hold right through six crystals and jump once more to reach Dragon Crown.
 
-In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from sandwiches to watermelon slices and jam lids, dodging falling acorns as [A Crumb for Two](bank/picnic.wav) plays. Jump from the second **bumblebee** after flag 8 for the middle kite. Run across both melon strips after flag 17 and hold right through seven bees to reach the bell.
+In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from sandwiches to watermelon slices and jam lids, dodging falling acorns as [A Crumb for Two](bank/picnic.wav) plays. In Act 1, jump from the second **bumblebee** after flag 8 for the middle kite. In Act 2, climb the spring-loaded jars by firefly light. Jump onto the melon after flag 15 and hold right through the boost, spring and eight bees to reach the final bell.
 
 ## Controls
 
@@ -99,6 +109,8 @@ In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from s
 | Choose a title screen option | Up / down arrows, then Enter or Space | Left stick or D-pad up / down, then A |
 | Open the map with Start selected | Enter or Space | A or Start |
 | Choose an island and play | Left / right arrows, then Space or Enter | Left stick or D-pad, then A |
+| Choose an act after clearing Act 1 | Up / down arrows, then Enter or Space | Left stick or D-pad up / down, then A |
+| Close the act menu | Esc | B |
 | Start an unlocked stage directly | 1–9, 0 for Stage 10, Shift+1 through Shift+6 for Stages 11–16 | Choose an island with the D-pad and press A |
 | Cycle difficulty on the map | H | Y |
 | Move | A / D or left / right arrows | Left stick or D-pad |
@@ -107,13 +119,13 @@ In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from s
 | Dash | Shift or X | X or right bumper |
 | Pause and mix | Esc or P | Start |
 | Mute | M | Speaker button on screen |
-| Restart | R | Restart stage in pause menu |
+| Restart current stage or act | R | Restart in pause menu |
 
 Hold jump for height. A dash recharges on landing. On touchscreens the controls appear along the lower edge. Landscape gives the longest view ahead. Use the on-screen sliders with touch, pointer or keyboard. When local storage is available, your browser remembers map progress, including **Unlock all**, along with difficulty, sound settings, captions, reduced motion and stage records.
 
 ## Browser build
 
-Pushes to `main` build and publish the site through [GitHub Actions](.github/workflows/pages.yml). The deployed folder contains just the game and encoded audio. The source audio stays in `bank/`. Link to a course with `?stage=1` through `?stage=16`.
+Pushes to `main` build and publish the site through [GitHub Actions](.github/workflows/pages.yml). The deployed folder contains just the game and encoded audio. The source audio stays in `bank/`. Link to a course with `?stage=1` through `?stage=16`. Append `&act=1` or `&act=2` to highlight that act when the act menu opens.
 
 To build the site locally, install Node.js 22 and FFmpeg with libmp3lame, then run the following commands.
 
@@ -129,7 +141,7 @@ Serve `output/pages/` over HTTP. The smoke test needs Chrome and also accepts a 
 
 Install Node.js 22 and FFmpeg with libmp3lame. Run `npm ci` and `npm run build` to create **output/Kitewake.html**. The build also creates `Kitewake-Stage-2.html` through `Kitewake-Stage-16.html`. Each file selects its island if unlocked, otherwise the furthest available island. FFmpeg compresses only the music to MP3 in the offline game. Effects and voices keep their original PCM samples.
 
-Run `python tools/package.py` after building to create **output/Kitewake-Stages-1-16.zip** with the game, play guide, stage plan, soundtrack and listening reels. The archive needs only one HTML file for all 16 courses.
+Run `python tools/package.py` after building to create **output/Kitewake-Stages-1-16.zip** with the game, play guide, stage plan, soundtrack and listening reels. The archive needs only one HTML file for all 16 islands and their acts.
 
 The supplied audio bank is ready to use. Regenerating music or effects needs Python and NumPy. Run `python tools/island_scores.py` to regenerate just the six latest scores. To rebuild the 132 radio exchanges for Stages 11–16, edit [tools/voyage_dialogue.py](tools/voyage_dialogue.py), then run `python tools/dispatch.py --voyage` with the [local speech tools](docs/audio.md#regenerating-the-voice). The test and capture commands below also use Chrome. Run only the captures you need.
 
@@ -174,7 +186,7 @@ node tests/loop.js --picnic
 python tools/package.py
 ```
 
-Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`. The capture test sends normal button inputs through the game loop. `--listen` adds time for the opening radio call. Choose a different file stem to retain earlier recordings. Use `--direct` for a clean run, `--twice` to miss the Bay’s cave jump twice or `--foley` to mute the score and voice.
+Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`. The capture test sends normal button inputs through the game loop. `--listen` adds time for the opening radio call. Choose a different file stem to retain earlier recordings. Use `--direct` for a clean run, `--twice` to miss the Bay’s cave jump twice or `--foley` to mute the score and voice. Stages 13–16 default to Act 1. For the second act, use e.g. `npm.cmd run capture:picnic -- --act2`.
 
 ## Source map
 
@@ -182,6 +194,7 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | --- | --- |
 | [game/stage.js](game/stage.js), [game/hollow-stage.js](game/hollow-stage.js), [game/neon-stage.js](game/neon-stage.js), [game/frost-stage.js](game/frost-stage.js), [game/cinder-stage.js](game/cinder-stage.js), [game/desert-stage.js](game/desert-stage.js), [game/jungle-stage.js](game/jungle-stage.js), [game/cake-stage.js](game/cake-stage.js), [game/haunt-stage.js](game/haunt-stage.js), [game/orbit-stage.js](game/orbit-stage.js), [game/run.js](game/run.js) | Scoring, routes, portals, collisions, pickups, 120 Hz physics |
 | [game/course-data.js](game/course-data.js), [game/ridge-stage.js](game/ridge-stage.js), [game/lantern-stage.js](game/lantern-stage.js), [game/reef-stage.js](game/reef-stage.js), [game/clock-stage.js](game/clock-stage.js), [game/dragon-stage.js](game/dragon-stage.js), [game/picnic-stage.js](game/picnic-stage.js) | Routes, lifts, gold coin arcs and gameplay tips for Stages 11–16 |
+| [game/acts.js](game/acts.js), [game/split-course.js](game/split-course.js), [game/picnic-two-stage.js](game/picnic-two-stage.js) | Act boundaries, extra kites and the second Little-Big Picnic course |
 | [game/nearby.js](game/nearby.js) | Finds nearby platforms and pickups for collision checks |
 | [game/main.js](game/main.js), [game/view.js](game/view.js) | Input, HUD, game states, follow camera and rendering |
 | [game/intro.js](game/intro.js), [game/intro-music.js](game/intro-music.js), [game/title-music.js](game/title-music.js) | Opening movie, its score and the title screen theme |

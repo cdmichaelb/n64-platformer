@@ -102,6 +102,20 @@ const sky=`
     vec2 p=screen*vec2(aspect,1.);
     float u=progress;
     float h=smoothstep(-.23,.57,p.y+.06*sin(4.*p.x+.004*pan));
+    #ifdef SECOND_ACT
+    vec3 c=mix(vec3(.65,.24,.53),vec3(.035,.03,.22),h);
+    c+=vec3(.72,.86,1.)*starlight(p);
+    // The moon is the last dial of the Spire, with twelve marks around
+    // its halo. The crescent travels over the rooftops toward the bell.
+    vec2 d=p-vec2((-.09+.40*u)*min(1.,.56*aspect),.282+.043*sin(u*4.));
+    float radius=length(d);
+    c+=vec3(.18,.34,.44)*exp(-6.*radius);
+    float arc=1.-smoothstep(.001,.003,abs(radius-.155));
+    float tick=smoothstep(.94,.99,cos(12.*atan(d.x,d.y)));
+    c+=vec3(.86,.72,.4)*(.45*arc+tick*(1.-smoothstep(.009,.013,abs(radius-.146))));
+    float crescent=(1.-smoothstep(.112,.115,radius))*smoothstep(.089,.092,length(d-vec2(.047,.035)));
+    c=mix(c,vec3(1.,.95,.73),crescent);
+    #else
     vec3 a=mix(vec3(1.,.49,.21),vec3(.41,.24,.55),u);
     vec3 c=mix(a,mix(vec3(.33,.106,.41),vec3(.051,.042,.2),u),h);
     vec2 d=p-vec2(.3-.63*u,.22+.052*cos(u*8.));
@@ -114,27 +128,35 @@ const sky=`
       float strand=abs(p.y+.097-.107*i-.021*sin(x*8.)-.013*sin(24.*x));
       c=mix(c,vec3(1.,.618,.4),.23*(1.-smoothstep(.003,.02,strand)));
     }
+    #endif
     gl_FragColor=vec4(c,1.);
   }`;
 const water=`
   void main(){
     vec2 p=uvFloor;
     float f=.5+.5*sin(.97*p.x+.71*sin(.43*p.y)+.8*clock+.9*cos(.63*p.y));
+    #ifdef SECOND_ACT
+    vec3 c=mix(vec3(.08,.04,.27),vec3(.17,.49,.71),f);
+    c+=vec3(.99,.84,.55)*sparkle(p*vec2(.33,1.),clock);
+    gl_FragColor=vec4(mix(c,vec3(.36,.17,.46),smoothstep(1.,50.,-p.y)),1.);
+    #else
     vec3 c=mix(vec3(.37,.087,.201),vec3(1.,.42,.114),f);
     c+=.32*vec3(1.,.7,.26)*sparkle(p*vec2(.33,1.),clock);
     gl_FragColor=vec4(mix(c,vec3(.91,.31,.28),smoothstep(1.,50.,-p.y)),1.);
+    #endif
   }`;
 
-function district(b,group,mat,i){
+function district(b,group,mat,i,stage){
   const anim=[];
-  // Stepped silhouettes cut into the orange horizon behind the machinery.
+  const night=stage.act===2;
+  // Stepped silhouettes cut into the horizon behind the machinery.
   for(let j=0;j<13;j++){
     const h=7+6*cos((i+j)*3.57),x=-24+j*4,z=-48+sin(j*7)*6;
     b.lathe(x,-4,z,4,[[0,4,0x42244d],[h,4,0x241534],[h+.44,4.3,0x551e40],
       [h+3,1.03,0x341942],[h+5,.21]],{phase:PI/4});
     for(let k=0;k<4;k++){
       const u=x-1.8+1.17*k;
-      b.quad([u,h-6,z+3],[u+.51,h-6,z+3],[u+.51,h-4.64,z+3],[u,h-4.64,z+3],0xff9d38);
+      b.quad([u,h-6,z+3],[u+.51,h-6,z+3],[u+.51,h-4.64,z+3],[u,h-4.64,z+3],night?0xffdd79:0xff9d38);
     }
   }
   if(i%3!==2)anim.push(tower(b,group,mat,11,-4,-24,i===0?1.84:2.69+.38*sin(i*2)));
@@ -144,8 +166,8 @@ function district(b,group,mat,i){
   const pendulum=pb.mesh(group,mat);
   pendulum.position.set(-14,18,-24);
   const radius=3.8+i%4;
-  const a=wheel(group,mat,-7,3,-15,radius,20);
-  const c=wheel(group,mat,-7+radius*1.47,3.1,-15,radius*.5,10,true);
+  const a=wheel(group,mat,-7,3,-15,radius,20,night);
+  const c=wheel(group,mat,-7+radius*1.47,3.1,-15,radius*.5,10,!night);
   for(let j=0;j<3;j++){
     const x=-18+j*17,h=7+j*3;
     b.lathe(x,-4,-33,10,[[0,1.38,bronze],[h,1.24,brass],[h+.22,1.45,ink],
@@ -183,5 +205,6 @@ function landing(b,deck,{left:l,right:r,top:y,mat},i){
 }
 
 export function createClock(scene,stage){
-  return voyage(scene,stage,{sky,water,fog:[0x6b385d,24,93],section:district,landing});
+  const fog=stage.act===2?[0x39316a,16,84]:[0x6b385d,24,93];
+  return voyage(scene,stage,{sky,water,fog,section:district,landing});
 }

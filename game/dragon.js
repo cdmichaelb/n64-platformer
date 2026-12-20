@@ -92,8 +92,9 @@ function guardian(parent){
   }};
 }
 
-function palace(b,x,y,z,s){
+function palace(b,x,y,z,s,night=false){
   const p=(u,v,d)=>[x+s*u,y+s*v,z+s*d];
+  const windowColor=night?0xffd967:0x283569;
   function turret(u,d,w,h){
     const rows=[[0,w,0xb1919a],[.4,w,ivory],[h-.42,w,0x997791],[h-.23,1.15*w,sand],
       [h,1.21*w,gold],[h+.1,1.31*w,roof],[h+.54*w,.95*w,0x376bde],
@@ -101,8 +102,8 @@ function palace(b,x,y,z,s){
     b.lathe(...p(u,0,d),10,rows.map(([v,r,c])=>[s*v,s*r,c]));
     for(const side of [-1,1]){
       const at=(a,v)=>p(u+(side*.34+a)*w,v,d+w*.999);
-      b.quad(at(-.142,h-1.48),at(.142,h-1.48),at(.142,h-.94),at(-.142,h-.94),0x283569);
-      b.tri(at(-.142,h-.94),at(.142,h-.94),at(0,h-.71),0x283569);
+      b.quad(at(-.142,h-1.48),at(.142,h-1.48),at(.142,h-.94),at(-.142,h-.94),windowColor);
+      b.tri(at(-.142,h-.94),at(.142,h-.94),at(0,h-.71),windowColor);
     }
     const v=h+w*3.27;
     b.tri(p(u,v,d),p(u+.96*w,v-.19,d),p(u,v-.37,d),0xf34a40);
@@ -136,6 +137,20 @@ const sky=`
     vec2 p=screen*vec2(aspect,1.);
     float x=p.x+pan*.0013;
     float h=smoothstep(-.12,.54,p.y);
+    #ifdef SECOND_ACT
+    vec3 c=mix(vec3(.74,.39,.69),vec3(.036,.063,.29),h);
+    c+=vec3(.86,.94,1.)*starlight(p);
+    // Two curtains of aurora flow in opposite directions above the peaks.
+    for(int i=0;i<2;i++){
+      float side=i==0?1.:-1.;
+      float u=(p.x+pan*.00054+.28*p.y)*side;
+      float t=u+.032*clock;
+      float arc=p.y-.22-.073*side-.087*sin(6.*t)-.033*sin(17.*t);
+      float rays=.59+.18*sin(52.*u+.7*clock)+.10*cos(139.*u+.6*clock);
+      float glow=smoothstep(-.03,.016,arc)*exp(-9.*max(0.,arc));
+      c+=glow*rays*(i==0?vec3(.52,.14,.56):vec3(.02,.89,.63));
+    }
+    #else
     vec3 c=mix(vec3(.97,.85,.63),vec3(.075,.45,.85),h);
     vec3 eve=mix(vec3(1.,.62,.42),vec3(.31,.17,.64),h);
     c=mix(c,eve,smoothstep(.47,.98,progress));
@@ -150,6 +165,7 @@ const sky=`
       float y=p.y+.14-.044*j+.057*sin(4.*a+j)+.04*cos(9.*a)-.088*sqrt(max(0.,1.-4.*arc*arc));
       c=mix(c,mix(vec3(.9,.808,.926),vec3(1.,.99,.91),smoothstep(-.132,0.,y)),.73*(1.-smoothstep(0.,.009,y)));
     }
+    #endif
     gl_FragColor=vec4(c,1.);
   }`;
 const water=`
@@ -157,14 +173,20 @@ const water=`
     vec2 p=uvFloor*vec2(.175,.12)+vec2(.054*clock,0.);
     float v=sin(2.*p.x)+cos(3.*p.y+sin(2.*p.x))+.32*cos(4.*p.y+4.*p.x);
     float h=.51+.25*v;
+    #ifdef SECOND_ACT
+    vec3 c=mix(vec3(.13,.14,.45),vec3(.53,.40,.84),h);
+    c+=vec3(.02,.30,.11)*smoothstep(.1,.8,progress)*h;
+    #else
     vec3 c=mix(vec3(.52,.70,.98),vec3(1.,.95,.94),h);
     c=mix(c,vec3(.93,.53,.84),progress*progress*.49);
+    #endif
     gl_FragColor=vec4(c+.19*sparkle(p*4.,clock),1.);
   }`;
 
-function kingdom(b,group,mat,i){
+function kingdom(b,group,mat,i,stage){
+  const night=stage.act===2;
   for(let j=0;j<7;j++){
-    const h=14+11*sin(i*7+j*41),x=j*8-24;
+    const h=(14+11*sin(i*7+j*41))*(night ? .58 : 1),x=j*8-24;
     const z=-62+7*sin(i+j);
     b.lathe(x,-4,z,7,[[0,11,0x325587],[h*.68,6,0x5781aa],[h*.81,4,0xe7eaff],
       [h,0,0xe5eefc]]);
@@ -172,7 +194,7 @@ function kingdom(b,group,mat,i){
   const x=i%2?12:-11,y=1+5*sin(i*4.64),z=-29;
   b.lathe(x,y,z,11,[[-8,.3,0x403b82],[-4,4.7,0x675894],[-1.5,7.14,0x965070],
     [-.37,7.64,0x2f9b6b],[.1,7.99,0x84d046]],{stretch:.71});
-  if(i%3!==2)palace(b,x,y,z,1.09+.28*sin(i*2));
+  if(i%3!==2)palace(b,x,y,z,1.09+.28*sin(i*2),night);
   for(let j=0;j<9;j++){
     const u=x+2.39*cos(j*3.4)+4.43*(j%2?1:-1),d=z+2.67*sin(j*4);
     b.lathe(u,y,d,8,[[0,.29,0x6a3453],[1,.28,green],[1.16,1.31,0x17825b],
@@ -211,7 +233,9 @@ function terrace(b,deck,{left:l,right:r,top:y,mat},index){
 }
 
 export function createDragon(scene,stage){
-  const draw=voyage(scene,stage,{sky,water,section:kingdom,landing:terrace,fog:[0xd7c5ea,27,94]});
+  const night=stage.act===2;
+  const draw=voyage(scene,stage,{sky,water,section:kingdom,landing:terrace,
+    tint:night?0xd1c3ff:null,fog:night?[0x484184,15,89]:[0xd7c5ea,27,94]});
   const {root,fly}=guardian(scene);
   root.scale.setScalar(1.24);
   root.rotation.y=-.31;
@@ -220,7 +244,8 @@ export function createDragon(scene,stage){
     const {x,y}=camera.position,t=reduced?0:time;
     const u=x/stage.finish;
     const glide=.42*cos(.086*t)+.09*sin(.18*t);
-    root.position.set(x+(.22+glide)*10+2.1*cos(u*24),y+.26*cos(3.97*t)+.57*sin(.677*t),-14.5-2.4*sin(.203*t));
+    const reach=night?Math.min(1,camera.aspect*1.15):1;
+    root.position.set(x+reach*((.22+glide)*10+2.1*cos(u*24)),y+.26*cos(3.97*t)+.57*sin(.677*t),-14.5-2.4*sin(.203*t));
     root.rotation.z=.081*sin(3.97*t+.64);
     fly(t);
   };

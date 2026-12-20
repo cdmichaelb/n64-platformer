@@ -11,14 +11,23 @@ const sky=`
     vec2 p=screen*vec2(aspect,1.);
     float light=smoothstep(-.25,.56,p.y);
     float deep=smoothstep(.16,.53,progress)*(1.-smoothstep(.72,.981,progress));
+    #ifdef SECOND_ACT
+    vec3 c=mix(vec3(.086,.026,.25),vec3(.19,.18,.66),light);
+    c+=vec3(.04,.41,.22)*light*deep;
+    #else
     vec3 c=mix(vec3(.019,.065,.291),vec3(.08,.916,.908),light);
     c=mix(c,vec3(.161,.077,.426),deep*(1.-.31*light));
+    #endif
     float ray=(p.x+.31*p.y)/(1.73-p.y)+pan*.0019;
     float shimmer=.093*sin(ray*14.+clock*.54);
     float stria=.55+.28*cos(ray*29.+shimmer)+.143*sin(78.*ray+shimmer)+.202*cos(134.*ray+shimmer);
+    #ifdef SECOND_ACT
+    c+=vec3(.09,.29,.35)*pow(max(0.,stria),4.)*light;
+    #else
     c+=vec3(.476,.45,.35)*pow(max(0.,stria),4.)*light;
     float ripple=sin(p.y*188.+sin(ray*61.-clock)+sin(ray*128.+clock));
     c+=vec3(.26,.16,.17)*smoothstep(.24,.51,p.y)*smoothstep(.71,1.,ripple);
+    #endif
     gl_FragColor=vec4(c,1.);
   }`;
 
@@ -29,9 +38,14 @@ const water=`
     float u=cos(p.x+1.33*sin(1.73*p.y+t))+sin(p.y+.55*t+sin(p.x*1.81));
     float v=cos(p.y+sin(p.x-t))+sin(2.03*p.x+sin(1.54*p.y+.72*t));
     float light=1.-smoothstep(.04,.23,min(abs(u),abs(v)));
+    #ifdef SECOND_ACT
+    vec3 color=mix(vec3(.02,.02,.15),vec3(.13,.13,.40),smoothstep(1.,37.,-uvFloor.y));
+    color+=vec3(.02,.76,.75)*light*(.41+.23*cos(p.x+t)+.12*sin(p.y));
+    #else
     vec3 color=mix(vec3(.086,.123,.416),vec3(.04,.517,.628),smoothstep(1.,37.,-uvFloor.y));
     color.rb+=vec2(.093,.119)*sin(progress*3.14159);
     color+=vec3(.17,.29,.24)*light*(.38+.21*cos(p.x+t)+.13*sin(p.y));
+    #endif
     gl_FragColor=vec4(color,1.);
   }`;
 
@@ -68,17 +82,21 @@ function kelp(group,paint,i){
   };
 }
 
-function school(group,paint,i) {
+function school(group,paint,i,deep) {
   const b=new Batch();
   for(let j=0;j<8;j++){
     const x=(j%4)*2.63,y=1.36*Math.floor(j/4)+.6*sin(4.3*j),z=.52*cos(j*1.73);
     const p=(u,v,d=0)=>[x+u,y+v,z+d];
-    const c=i%2?0xff6e30:0xffc025;
-    b.tri(p(-.52,0),p(-1.07,.39),p(-1.07,-.39),0xff4757);
-    b.tri(p(-.38,.21),p(-.18,.63),p(.31,.33),0xc93960);
+    const c=deep?0x365ad7:i%2?0xff6e30:0xffc025;
+    b.tri(p(-.52,0),p(-1.07,.39),p(-1.07,-.39),deep?0xe54bff:0xff4757);
+    b.tri(p(-.38,.21),p(-.18,.63),p(.31,.33),deep?0xaa74ff:0xc93960);
     b.quad(p(-.66,0),p(-.18,.46),p(.58,.24),p(.83,0),c);
     b.quad(p(-.66,0),p(-.17,-.42),p(.53,-.27),p(.83,0),c,.69);
-    b.quad(p(-.21,.42,.02),p(.07,.35,.02),p(-.01,-.37,.02),p(-.25,-.37,.02),0xffefdc);
+    if(deep){
+      // A school of lanternfish traces the upper edge of the ruins.
+      b.quad(p(-.6,0,.02),p(-.07,.19,.02),p(.35,.18,.02),p(-.09,-.05,.02),0x24ffe6,2.3);
+      b.quad(p(.34,.09,.02),p(.51,.24,.02),p(.67,.09,.02),p(.51,-.05,.02),0xadffff,2);
+    }else b.quad(p(-.21,.42,.02),p(.07,.35,.02),p(-.01,-.37,.02),p(-.25,-.37,.02),0xffefdc);
     b.quad(p(.39,.09,.03),p(.51,.19,.03),p(.63,.09,.03),p(.51,0,.03),0x173765);
   }
   const fish=b.mesh(group,paint);
@@ -108,7 +126,8 @@ function arcade(b,x,z,i){
   }
 }
 
-function section(b,group,paint,i){
+function section(b,group,paint,i,stage){
+  const deep=stage.act===2;
   const x=9.3+4.13*sin(i*1.58);
   if(i%3!==1)cathedral(b,x,waterline,-37,2.87+.37*sin(i*3.44));
   else{
@@ -130,10 +149,10 @@ function section(b,group,paint,i){
     const u=j*7.32,h=2.3+1.34*sin(u*3+i),z=-14+3.1*sin(u*4);
     b.lathe(u,waterline,z,8,[[0,5.18,lapis],[.61*h,4.67,0x375e9d],[h,3.14,0x377da3]]);
     const top=waterline+h;
-    if(j===0||j%2)fanCoral(b,u-1,top,z,1.25+.55*cos(u+i),coral[(j+i+3)%4]);
+    if(j===0||j%2)fanCoral(b,u-1,top,z,1.25+.55*cos(u+i),deep?0x5fffee:coral[(j+i+3)%4]);
     if(j!==0)sponges(b,u+1.43,top,z+.61,1.25+.31*sin(u+i));
   }
-  const sway=kelp(group,paint,i),swim=school(group,paint,i);
+  const sway=kelp(group,paint,i),swim=school(group,paint,i,deep);
   return (t,camera)=>{
     if(Math.abs(group.position.x-camera.position.x)>camera.aspect*22+37)return;
     swim(t);
@@ -216,7 +235,9 @@ function bubbles(scene) {
 }
 
 export function createReef(scene,stage){
-  const draw=voyage(scene,stage,{sky,water,section,landing,fog:[0x147eb2,27,126]});
+  const deep=stage.act===2;
+  const draw=voyage(scene,stage,{sky,water,section,landing,
+    tint:deep?0xccaaff:null,fog:deep?[0x292472,14,87]:[0x147eb2,27,126]});
   const rise=bubbles(scene);
   return (time,camera,reduced)=>{
     draw(time,camera,reduced);

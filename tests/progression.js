@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
 import {checkAccess,resetAll,unlockAll} from './map-controls.js';
+import {drivers,countsFor} from './act-drivers.js';
 
 const driver=name=>`(()=>{${readFileSync('tests/'+name+'.js','utf8')
   .replace('export function route','function route')};return route;})()`;
@@ -22,15 +23,19 @@ const courses=[
   ['orbit','Starbound Station',975,23,25,40],
   ['ridge','Windmill Ridge',1100,25,8,59],
   ['lantern','Lantern Market',1175,27,41,39],
-  ['reef','Coral Cathedral',1250,29,6,75],
-  ['clock','Clockwork Spire',1350,31,14,28],
-  ['dragon','Dragon Crown',1450,33,22,62],
-  ['picnic','Little-Big Picnic',750,17,11,40],
+  ['reef','Coral Cathedral'],
+  ['clock','Clockwork Spire'],
+  ['dragon','Dragon Crown'],
+  ['picnic','Little-Big Picnic'],
 ];
 const names=['',...courses.map(([,name])=>name)];
 const routes=courses.map(([key])=>key?key+'-route':'route');
 const recordKeys=courses.map(([key])=>key?key+'Best':'best');
 const points=n=>n.toLocaleString('en-US');
+const timeText=seconds=>{
+  const ticks=Math.round(seconds*100);
+  return Math.floor(ticks/6000)+':'+((ticks%6000)/100).toFixed(2).padStart(5,'0');
+};
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 try {
   const small={width:832,height:468};
@@ -39,7 +44,8 @@ try {
   page.on('pageerror',error=>{errors.push(error.message);console.error(error);});
   page.on('console',message=>{if(message.type()==='error') errors.push(message.text());});
   await page.addInitScript({content:`
-    window.routes=[null,${routes.map(driver).join(',')}];
+    ${drivers}
+    window.routes=[null,${routes.slice(0,12).map(driver).join(',')}];
   `});
   await page.addInitScript(()=>{
     const raf=window.requestAnimationFrame.bind(window);
@@ -52,7 +58,6 @@ try {
     });
     const loops=new Set();
     let previous,buttons,analyser;
-    const attempts=window.routes.map(()=>0);
     const events=[];
     window.__kitewakeTest={
       event(type){events.push(type);},
@@ -62,7 +67,11 @@ try {
           events.length=0;
           // Take one intentional fall on the replay to check that a slower
           // finish doesn't replace any course's stored record.
-          buttons=window.routes[run.stage.id]({splash:attempts[run.stage.id]++>0});
+          const {id,act}=run.stage;
+          const key=id+'-'+act;
+          const options={splash:sessionStorage.getItem(key)==='played'};
+          sessionStorage.setItem(key,'played');
+          buttons=act?window.actRoute(run.stage,options):window.routes[id](options);
         }
         return buttons(run);
       },
@@ -77,6 +86,8 @@ try {
           source.addEventListener('ended',()=>loops.delete(source),{once:true});
         }
         window.qa={run,mode,audio,loops,analyser,events,renderer};
+        // Optional fast pass still simulates every input, pickup and hazard.
+        if(mode==='run' && window.fastRun===run)run.advance(2,window.__kitewakeTest.input);
       }
     };
   });
@@ -84,6 +95,8 @@ try {
   const state=async (id,mode)=>{
     await page.waitForFunction(([id,mode])=>window.qa?.mode===mode && qa.run.stage.id===id,
       [id,mode],{timeout:mode==='won'?(id>=11?210000:120000):30000});
+    assert.equal(await page.isVisible('#acts'),false);
+    if(mode==='map' && id>=13)assert.equal(await page.isVisible('#courseBest'),false);
     assert.equal(await page.getAttribute('body','data-stage'),String(id));
     assert.equal(await page.textContent('#stageName'),names[id]);
     for(let i=1;i<names.length;i++){
@@ -91,7 +104,7 @@ try {
       assert.equal(await page.getAttribute(selector,'aria-pressed'),String(id===i));
     }
   };
-  const checkAudio=async id=>{
+  const checkAudio=async (id,act=1)=>{
     await page.waitForFunction(id=>{
       const {audio,loops,analyser}=qa;
       if(audio.stage.id!==id || !audio.musicReady || audio.ctx.state!=='running')return false;
@@ -113,7 +126,8 @@ try {
     if(id>=11) {
       const beds=[['breeze','sails'],['breeze','crickets','paper'],['bubbles','undertow'],
         ['gears','steam'],['breeze','wings'],['breeze','crickets','bees']][id-11];
-      const markers=Array(courses[id-1][3]+1).fill(id===13?'pearl':id===14?'relay':'pennant');
+      const flags=id>=13?countsFor(id,act).flags:courses[id-1][3];
+      const markers=Array(flags+1).fill(id===13?'pearl':id===14?'relay':'pennant');
       assert.deepEqual(result.beds.sort(),[...beds,...beds,...markers].sort());
       return;
     }
@@ -134,26 +148,45 @@ try {
     assert.equal(result.beds.filter(b=>b==='pennant').length,[0,5,5,0,8,0,10,12,15,19,0][id]);
     assert.equal(result.beds.filter(b=>b==='relay').length,id===3?8:id===10?24:0);
   };
-  const expected={times:routes.map(()=>null),scores:{}};
+  const expected={times:routes.map(()=>null),scores:{},acts:{}};
+  const checkPicker=async (id,mode='map')=>{
+    await page.waitForSelector('dialog#acts[open]',{timeout:3000});
+    assert.equal(await page.getAttribute('body','data-mode'),mode);
+    const focus=expected.acts[id+'-2']?'act1':'act2';
+    assert.equal(await page.evaluate(()=>document.activeElement.id),focus);
+    for(const n of [1,2]){
+      // Picnic's first act retains its original stage record.
+      const best=id===16 && n===1
+        ? {time:expected.times[id-1],score:expected.scores[id]}
+        : expected.acts[id+'-'+n];
+      const button=page.locator('#act'+n);
+      assert.equal((await button.getAttribute('data-cleared'))!==null,!!best?.time);
+      assert.equal(await button.locator('.bestTime').textContent(),best?.time?timeText(best.time):'—');
+      assert.equal(await button.locator('.bestScore').textContent(),best?.score?points(best.score):'—');
+    }
+  };
   const checkRecords=async()=>{
     const records=await page.evaluate(keys=>{
       const prefs=JSON.parse(localStorage.getItem('kitewake.1')||'{}');
       const times=keys.map(key=>prefs[key]??null);
-      return {times,scores:prefs.highScores??{}};
+      return {times,scores:prefs.highScores??{},acts:prefs.acts??{}};
     },recordKeys);
     assert.deepEqual(records,expected);
   };
-  const finish=async (id,replay=false)=>{
+  const finish=async (id,replay=false,act=1)=>{
     await state(id,'run');
+    if(id>=13)assert.equal(await page.getAttribute('body','data-act'),String(act));
     if(!replay)await checkAccess(page,id);
-    await checkAudio(id);
+    await checkAudio(id,act);
     const live=await page.evaluate(()=>({
       value:document.getElementById('scoreValue').textContent,
       rings:qa.run.rings,kites:qa.run.kites
     }));
     assert.equal(live.value,points(100*live.rings+2500*live.kites));
+    if(process.argv.includes('--fast'))await page.evaluate(()=>{window.fastRun=qa.run;});
     await state(id,'won');
-    if(!replay && id<courses.length){
+    const first=id>=13 && act===1;
+    if(!replay && !first && id<courses.length){
       // The next score should be loading while the completed stage still plays.
       assert.deepEqual(await page.evaluate(()=>[qa.audio.stage.id,qa.audio.decoded.has(qa.run.stage.id+1)]),[id,true]);
     }
@@ -163,7 +196,11 @@ try {
       return {rings,kites,falls,elapsed,total:score,timeBonus,flags:count('flag'),
         boosts:count('boost'),lifts:count('bloom'),cracks:count('crack'),breaks:count('crumble')};
     });
-    const [,,rings,flags,boosts,lifts]=courses[id-1];
+    let [,,rings,flags,boosts,lifts]=courses[id-1];
+    if(id>=13){
+      ({coins:rings,flags,boost:boosts,bloom:lifts}=countsFor(id,act));
+      assert.equal(await page.textContent('#clearTitle'),'Act '+act+' clear!');
+    }
     assert.equal(score.rings,rings);
     assert.equal(score.kites,3);
     assert.equal(score.falls,Number(replay));
@@ -180,21 +217,27 @@ try {
     assert.equal(await page.textContent('#timePoints'),'+'+points(score.timeBonus));
     assert.equal(await page.textContent('#totalScore'),points(score.total));
     assert.ok((await page.textContent('#stageResult')).includes(names[id].toUpperCase()));
-    assert.equal(await page.isVisible('#next'),id<names.length-1);
-    if(id<names.length-1)assert.equal((await page.textContent('#next')).trim(),'Play Stage '+(id+1));
+    assert.equal(await page.isVisible('#next'),first || id<names.length-1);
+    if(first || id<names.length-1)
+      assert.equal((await page.textContent('#next')).trim(),first?'Play Act 2':'Play Stage '+(id+1));
     assert.equal(await page.isVisible('#home'),true);
     assert.match(await page.textContent('#record'),replay?/Best \d+:/ : /New best!/);
+    const key=id>=13 && !(id===16 && act===1)?id+'-'+act:null;
     if(replay){
-      assert.ok(score.elapsed>expected.times[id-1]);
-      assert.ok(score.total<expected.scores[id]);
-      assert.equal(await page.textContent('#highScore'),'High score  '+points(expected.scores[id]));
+      const best=key?expected.acts[key]:{time:expected.times[id-1],score:expected.scores[id]};
+      assert.ok(score.elapsed>best.time);
+      assert.ok(score.total<best.score);
+      assert.equal(await page.textContent('#highScore'),'High score  '+points(best.score));
     } else {
       assert.equal(await page.textContent('#highScore'),'New high score!');
-      expected.times[id-1]=score.elapsed;
-      expected.scores[id]=score.total;
+      if(key)expected.acts[key]={time:score.elapsed,score:score.total};
+      else {
+        expected.times[id-1]=score.elapsed;
+        expected.scores[id]=score.total;
+      }
     }
     await checkRecords();
-    console.log(names[id],score);
+    console.log(names[id],id>=13?'Act '+act:'',score);
   };
 
   await page.goto(pathToFileURL('output/Kitewake.html').href,{timeout:90000});
@@ -269,11 +312,57 @@ try {
   for(let id=3;id<names.length;id++){
     await page.click('#next');
     await finish(id);
+    if(id<13)continue;
+    if(id===13){
+      // The results screen stays in place when a shortcut is cancelled.
+      await page.keyboard.press('Shift+Digit3');
+      await checkPicker(id,'won');
+      await page.keyboard.press('Escape');
+      await state(id,'won');
+      await page.click('#home');
+      await state(id,'map');
+      await checkAccess(page,id);
+      // Enter opens the menu without also clicking the newly focused act.
+      await page.keyboard.press('Enter');
+      await checkPicker(id);
+      await page.keyboard.press('Escape');
+      await state(id,'map');
+      await page.keyboard.press('Space');
+      await checkPicker(id);
+      await page.click('#cancelActs');
+      await state(id,'map');
+      await page.reload({timeout:90000});
+      await page.click('#startGame');
+      await page.hover('#start13');
+      await state(id,'map');
+      await page.click('#start13');
+      await checkPicker(id);
+      await page.keyboard.press('ArrowUp');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'act1');
+      await page.keyboard.press('ArrowDown');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'act2');
+      await page.keyboard.press('Space');
+    } else if(id===14)await page.keyboard.press('Enter');
+    else await page.click('#next');
+    await finish(id,false,2);
   }
-  assert.equal(new Set(expected.times).size,routes.length);
+  assert.equal(expected.times.filter(Boolean).length+Object.keys(expected.acts).length,20);
   await page.click('#home');
   await state(courses.length,'map');
-  assert.equal(await page.textContent('#courseBest'),'Best score  '+points(expected.scores[courses.length]));
+  await page.click('#playStage');
+  await checkPicker(16);
+  await page.click('#act2');
+  await finish(16,true,2);
+  // Replay and restart keep the chosen act without asking again.
+  for(const button of ['#again','#restart']){
+    await page.click(button);
+    await state(16,'run');
+    assert.equal(await page.getAttribute('body','data-act'),'2');
+    await page.keyboard.press('Escape');
+    await state(16,'paused');
+  }
+  await page.click('#select');
+  await state(16,'map');
   await page.click('#start');
   await finish(1,true);
   await page.click('#home');
@@ -289,11 +378,21 @@ try {
   for(let id=1;id<names.length;id++){
     await page.hover(id===1?'#start':'#start'+id);
     await state(id,'map');
-    assert.equal(await page.textContent('#courseBest'),'Best score  '+points(expected.scores[id]));
+    if(id>=13){
+      await page.click('#playStage');
+      await checkPicker(id);
+      await page.keyboard.press('Escape');
+      await state(id,'map');
+    } else assert.equal(await page.textContent('#courseBest'),'Best score  '+points(expected.scores[id]));
   }
   for(let id=9;id<=courses.length;id++){
     await page.keyboard.press((id>10?'Shift+':'')+'Digit'+id%10);
+    if(id>=13){
+      await checkPicker(id);
+      await page.keyboard.press('Enter');
+    }
     await state(id,'run');
+    if(id>=13)assert.equal(await page.getAttribute('body','data-act'),'1');
     await checkAudio(id);
     await page.keyboard.press('Escape');
     await page.click('#select');

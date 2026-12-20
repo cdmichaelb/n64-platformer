@@ -34,6 +34,28 @@ async function checkMap(page,selected) {
   assert.ok(await page.isVisible('#stageName'));
 }
 
+async function checkIdleTimer(page) {
+  await page.waitForFunction(()=>document.body.dataset.mode==='run');
+  // Let the game sample input and repaint the HUD across multiple frames.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await page.evaluate(()=>(window.game?.run??window.run).elapsed),0);
+  assert.equal(await page.textContent('#time'),'0:00.00');
+}
+
+async function checkActPicker(page,preferred) {
+  await page.waitForFunction(()=>document.querySelector('#acts').matches(':modal'));
+  assert.equal(await page.getAttribute('body','data-mode'),'map');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'act'+preferred);
+  for(const id of ['act1','act2','cancelActs'])assert.ok(await page.isVisible('#'+id));
+}
+
+async function checkPicnic(page,act) {
+  await checkIdleTimer(page);
+  assert.equal(await page.isVisible('#acts'),false);
+  assert.deepEqual(await page.evaluate(()=>[run.stage.id,run.stage.act]),[16,act]);
+  assert.equal(await page.textContent('#actTag'),'Act '+act);
+}
+
 const browser=await chromium.launch({channel:'chrome', headless:true, args:['--enable-unsafe-swiftshader']});
 const errors=[];
 try {
@@ -147,6 +169,7 @@ try {
   await page.waitForFunction(()=>game.sound.musicReady===true,null,{timeout:6000});
   assert.equal(await page.isVisible('#choice'),false);
   assert.equal(await page.isVisible('#debugToggle'),false);
+  await checkIdleTimer(page);
   await shot('start');
   const verified=await page.evaluate(()=>{
     const s=game.sound;
@@ -169,6 +192,7 @@ try {
   console.log(await page.evaluate(()=>({state:game.sound.ctx.state,calls:game.calls,t:game.run.clock})));
   await page.keyboard.down('ArrowRight');
   await page.waitForFunction(()=>game.run.player.x>1.4);
+  assert.notEqual(await page.textContent('#time'),'0:00.00');
   await page.keyboard.down('Space');
   await page.waitForFunction(()=>game.run.player.y>.54);
   await page.keyboard.up('Space');
@@ -181,6 +205,10 @@ try {
   await page.waitForFunction(()=>game.mode==='run' && game.run.player.x===0);
   await page.keyboard.press('m');
   assert.equal(await page.evaluate(()=>game.sound.config.muted),true);
+  await checkIdleTimer(page);
+  await page.keyboard.press('x');
+  await page.waitForFunction(()=>game.run.player.x>.55);
+  assert.notEqual(await page.textContent('#time'),'0:00.00');
   await page.reload();
   await page.waitForFunction(()=>window.game);
   assert.equal(await page.evaluate(()=>firstMode),'title','Skipping the movie persists across launches');
@@ -242,7 +270,11 @@ try {
   // Exercise pointer capture and both held and edge-triggered actions.
   const phone=await browser.newPage({viewport:{width:915,height:412},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   phone.on('pageerror',e=>errors.push(String(e)));
-  await phone.addInitScript(()=>{window.__kitewakeTest={frame(run){window.run=run;}};});
+  await phone.addInitScript(()=>{
+    // A previous Picnic clear opens the chooser once this island is accessible.
+    localStorage.setItem('kitewake.1',JSON.stringify({picnicBest:198}));
+    window.__kitewakeTest={frame(run){window.run=run;}};
+  });
   await phone.goto(url);
   await phone.waitForFunction(()=>window.run);
   assert.equal(await phone.getAttribute('body','data-mode'),'title','Reduced motion skips the first automatic intro');
@@ -261,8 +293,10 @@ try {
   await checkMap(phone,'start');
   await checkAccess(phone,1);
   await phone.tap('#start');
+  await checkIdleTimer(phone);
   await phone.tap('[data-control="jump"]');
   await phone.waitForFunction(()=>run.player.y>.22,null,{timeout:3000});
+  assert.notEqual(await phone.textContent('#time'),'0:00.00');
   await phone.tap('[data-control="dash"]');
   await phone.waitForFunction(()=>run.player.x>.55,null,{timeout:3000});
   await phone.screenshot({path:'output/touch.png'});
@@ -314,8 +348,28 @@ try {
     if(id===15)await phone.tap('#hard');
     if(id===16)await phone.tap('#veryHard');
     await phone.tap('#start'+id);
+    if(id===16){
+      await checkActPicker(phone,2);
+      // The Normal clear unlocks Act 2, but its time belongs to Normal.
+      assert.equal(await phone.textContent('#actContext'),'Stage 16 · Very Hard');
+      assert.ok(await phone.isVisible('#act1[data-cleared]'));
+      assert.equal(await phone.textContent('#act1 .bestTime'),'—');
+      await phone.tap('#cancelActs');
+      await checkMap(phone,'start16');
+      await phone.tap('#playStage');
+      await checkActPicker(phone,2);
+      await phone.tap('#act1');
+      await checkPicnic(phone,1);
+    }
     await phone.waitForFunction(n=>run.stage.id===n && document.body.dataset.mode==='run',id);
+    if(id>=13)assert.equal(await phone.evaluate(()=>run.stage.act),1);
   }
+  await phone.tap('#pauseBtn');
+  await phone.tap('#select');
+  await phone.tap('#start16');
+  await checkActPicker(phone,2);
+  await phone.tap('#act2');
+  await checkPicnic(phone,2);
   // Measure the widest tally in a narrow landscape viewport, on the
   // same frame as the four-digit text so the HUD cannot refresh first.
   await phone.setViewportSize({width:512,height:384});
@@ -329,6 +383,8 @@ try {
   await phone.close();
   const pad=await browser.newPage();
   await pad.addInitScript(()=>{
+    // Having cleared both acts should put Act 1 first for a replay.
+    localStorage.setItem('kitewake.1',JSON.stringify({picnicBest:198,acts:{'16-2':{time:172}}}));
     window.buttons=[];
     window.axis=0;
     navigator.getGamepads=()=>[{axes:[window.axis,0],buttons:Array.from({length:16},(_,i)=>({pressed:window.buttons.includes(i)}))}];
@@ -359,8 +415,12 @@ try {
   assert.equal(await pad.evaluate(()=>current),'map');
   await pad.evaluate(()=>{window.buttons=[];window.axis=0;});
   await pad.evaluate(()=>new Promise(requestAnimationFrame));
-  await pad.evaluate(()=>{window.buttons=[0];window.axis=.9;});
+  // Holding A to enter the stage is a menu action, even though A also jumps.
+  await pad.evaluate(()=>{window.buttons=[0];});
+  await checkIdleTimer(pad);
+  await pad.evaluate(()=>{window.axis=.9;});
   await pad.waitForFunction(()=>window.run.player.x>1);
+  assert.notEqual(await pad.textContent('#time'),'0:00.00');
   await pad.evaluate(()=>{window.buttons=[];});
   await pad.waitForFunction(()=>window.run.player.x>1.7);
   await pad.evaluate(()=>{window.buttons=[0];});
@@ -387,8 +447,30 @@ try {
     await pad.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     assert.equal(await pad.evaluate(()=>run.stage.id),id);
   }
+  // Opening the dialog with A must not also start the focused act.
   await pad.evaluate(()=>{window.buttons=[0];window.axis=0;});
-  await pad.waitForFunction(()=>window.current==='run' && window.run.stage.id===16);
+  await checkActPicker(pad,1);
+  await pad.evaluate(()=>{window.buttons=[1];});
+  await pad.waitForFunction(()=>!document.querySelector('#acts').open);
+  await checkMap(pad,'start16');
+  await pad.evaluate(()=>{window.buttons=[0];});
+  await checkActPicker(pad,1);
+  await pad.evaluate(()=>{window.buttons=[13];});
+  await pad.waitForFunction(()=>document.activeElement.id==='act2');
+  await pad.evaluate(()=>{window.buttons=[12];});
+  await pad.waitForFunction(()=>document.activeElement.id==='act1');
+  await pad.evaluate(()=>{window.buttons=[0];});
+  await checkPicnic(pad,1);
+  await pad.evaluate(()=>{window.buttons=[9];});
+  await pad.waitForFunction(()=>window.current==='paused');
+  await pad.evaluate(()=>{window.buttons=[1];});
+  await pad.waitForFunction(()=>window.current==='map');
+  await pad.evaluate(()=>{window.buttons=[0];});
+  await checkActPicker(pad,1);
+  await pad.evaluate(()=>{window.buttons=[13];});
+  await pad.waitForFunction(()=>document.activeElement.id==='act2');
+  await pad.evaluate(()=>{window.buttons=[0];});
+  await checkPicnic(pad,2);
   await pad.close();
   assert.deepEqual(errors,[]);
   console.log('Browser checks passed');

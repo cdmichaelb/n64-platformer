@@ -50,7 +50,7 @@ try {
     }};
   });
   const cold={timeout:180000};
-  const response=await page.goto(local?url+'?stage=16':url,{waitUntil:'domcontentloaded',...cold});
+  const response=await page.goto(local?url+'?stage=16&act=2':url,{waitUntil:'domcontentloaded',...cold});
   assert.ok(response?.ok(),'Could not open '+url);
   await page.waitForFunction(()=>window.qa,null,cold);
   assert.equal(await page.evaluate(()=>qa.mode),'intro');
@@ -79,24 +79,29 @@ try {
   await checkAccess(page,1);
   assert.equal(await page.evaluate(()=>qa.run.stage.id),1,'A fresh profile cannot skip ahead via ?stage=');
   await unlockAll(page);
-  for(let id=1;id<=16;id++){
-    await page.click(id===1?'#start':'#start'+id);
-    await page.waitForFunction(id=>{
+  for(let id=1;id<=16;id++)for(const act of id<13?[0]:[1,2]){
+    if(act===2){
+      // No Act 1 records in this profile. The normal island still opens Act 1.
+      assert.equal(await page.getAttribute('body','data-stage'),String(id));
+      await page.click('#debugToggle');
+      await page.click('#debugPanel #debugAct2');
+    }else await page.click(id===1?'#start':'#start'+id);
+    await page.waitForFunction(([id,act])=>{
       const {run,mode,sound,meter,calls}=qa;
-      if(mode!=='run' || !calls || run.stage.id!==id || sound.stage.id!==id ||
+      if(mode!=='run' || !calls || run.stage.id!==id || sound.stage!==run.stage || (run.stage.act??0)!==act ||
          !sound.musicReady || sound.ctx.state!=='running')return false;
       const pcm=new Float32Array(meter.fftSize);
       meter.getFloatTimeDomainData(pcm);
       return pcm.some(v=>Math.abs(v)>.001);
-    },id,cold);
+    },[id,act],cold);
     await page.keyboard.down('ArrowRight');
     await page.waitForFunction(()=>qa.run.player.x>1 && qa.run.rings>0);
     await page.keyboard.up('ArrowRight');
     await page.keyboard.down('Space');
-    await page.waitForFunction(()=>qa.run.player.y>.5);
+    await page.waitForFunction(()=>!qa.run.player.grounded && qa.run.player.y>qa.run.stage.floorAt(0).top+.5);
     await page.keyboard.up('Space');
     const result=await page.evaluate(()=>({
-      name:qa.run.stage.name,calls:qa.calls,coins:qa.run.rings,
+      name:qa.run.stage.name,act:qa.run.stage.act,calls:qa.calls,coins:qa.run.rings,
       music:qa.sound.stems.map(s=>s.source.buffer.duration),
       points:document.getElementById('scoreValue').textContent
     }));

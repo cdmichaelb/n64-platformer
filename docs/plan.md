@@ -180,16 +180,20 @@ The 2205.371856689453-unit course crosses lunar rock and alloy platforms. Gather
 
 ## Stages 11–16 · The six later islands
 
-Each leg spans 94 units. Flags divide the legs, with a bell at the end of the last one. Each course has three optional sky kites. The main route follows the gold coin trail through every lift. An airborne lift restores the second jump and dash. A ground spring gives Pip height for a jump at the top of the bounce or a horizontal dash across a wide opening.
+Each leg spans 94 units. Flags divide the legs, with a bell at the end of the last one. Stages 13–16 have two acts each. Flags, coins and the three optional kites start fresh in each act. The main route follows the gold coin trail through every lift. An airborne lift restores the second jump and dash. A ground spring gives Pip height for a jump at the top of the bounce or a horizontal dash across a wide opening.
 
 | Course | Distance | Flags | Coins | Springs | Lifts | Boosts | Falling objects |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Windmill Ridge | 2,444 | 25 | 1,100 | 20 | 59 | 8 | 87 |
 | Lantern Market | 2,632 | 27 | 1,175 | 10 | 39 | 41 | 92 |
-| Coral Cathedral | 2,820 | 29 | 1,250 | 20 | 75 | 6 | 103 |
-| Clockwork Spire | 3,008 | 31 | 1,350 | 22 | 28 | 14 | 108 |
-| Dragon Crown | 3,196 | 33 | 1,450 | 22 | 62 | 22 | 110 |
-| Little-Big Picnic | 1,692 | 17 | 750 | 9 | 40 | 11 | 68 |
+| Coral Cathedral · Act 1 | 1,410 | 14 | 636 | 11 | 29 | 2 | 55 |
+| Coral Cathedral · Act 2 | 1,410 | 14 | 614 | 9 | 46 | 4 | 48 |
+| Clockwork Spire · Act 1 | 1,504 | 15 | 681 | 11 | 10 | 6 | 55 |
+| Clockwork Spire · Act 2 | 1,504 | 15 | 669 | 11 | 18 | 8 | 52 |
+| Dragon Crown · Act 1 | 1,598 | 16 | 730 | 12 | 27 | 10 | 57 |
+| Dragon Crown · Act 2 | 1,598 | 16 | 720 | 10 | 35 | 12 | 52 |
+| Little-Big Picnic · Act 1 | 1,692 | 17 | 750 | 9 | 40 | 11 | 68 |
+| Little-Big Picnic · Act 2 | 1,504 | 15 | 675 | 15 | 40 | 13 | 58 |
 
 ## Stage 11 · Windmill Ridge
 
@@ -211,38 +215,33 @@ The canal route trades height for speed. Run over cyan arrows at tile level to c
 
 The route climbs through schools of jellyfish, then drops to low shell platforms between the coral arches. Pearl sounds mark the checkpoint flags. An urchin falling through the same space as a jellyfish can still hit Pip.
 
-- After flag 5, jump from the second jellyfish to reach the first kite. After flag 8, keep moving through all four jellyfish to clear the arch.
-- After flag 14, let the jellyfish carry you to the spring. Jump at the top of the bounce for the second kite and dash across the next gap after a double jump.
-- After flag 24, jump from the fourth jellyfish for the last kite. After flag 29, ride six jellyfish and climb the two steps to the bell.
+- **Act 1** opens with a jump from the second jellyfish after flag 5 for the first kite. Double jump for the middle kite after flag 10. After flag 14, let the jellyfish carry you to the spring. Jump at the top of the bounce for the last kite.
+- **Act 2** descends into the deep reef. Jump between the schools after flag 4, from the fourth jellyfish after flag 9 and from the high shell after flag 12 for the three kites. After flag 14, ride six jellyfish and climb the two steps to the bell.
 
 ## Stage 14 · Clockwork Spire
 
 The full coin route takes 37 manual dashes. Some jumps begin on brass, others on copper, and the ticking of the gears continues between the musical phrases. Golden keys carry Pip above the machinery.
 
-- Practice a double jump followed by a descending dash after flag 1. After flag 3, the long opening beyond the spring needs a dash at the top of the bounce.
-- Collect the first kite above the spring after flag 5. Jump from the second key after flag 15 for the next one.
-- After flag 23, make two separate spring launches with a dash at the top of each. The third key after flag 25 leads to the last kite.
-- After flag 31, dash onto the next platform and jump into a chain of four keys. One more jump reaches the bell.
+- **Act 1** uses 17 dashes on the full route. Collect the first kite above the spring after flag 5. Double jump before the strips after flag 10. Jump from the second key after flag 15 for the last kite.
+- **Act 2** uses 20 dashes under a crescent moon. After flag 7, make two separate spring launches with a dash at the top of each. The third key after flag 9 leads to the middle kite. Double jump after flag 14 for the last kite, then dash on the way down. After flag 15, dash onto the next platform and jump into a chain of four keys.
 
 ## Stage 15 · Dragon Crown
 
 Marble terraces and jade ledges lead past falling dragon eggs. The route brings back the quick strips of Lantern Market, the long lift chains of Coral Cathedral and the airborne dashes of Clockwork Spire.
 
-- After flag 6, run off the strip into two blue crystals. Jump from the second for the first kite.
-- After flag 16, take the spring through the crystal pair. Drop to the next spring, then jump at the top of the bounce for the second kite.
-- After flag 26, ride five crystals and jump for the final kite. Save the dash for the gap beyond the next short platform.
-- After flag 33, cross both strips without jumping. Each crystal plays a higher note. Jump from the sixth crystal to land on the crown and ring the bell.
+- **Act 1** sends Pip into two blue crystals after flag 6. Jump from the second for the first kite. After flags 12 and 16, jump again at the top of the spring bounce to reach the remaining kites.
+- **Act 2** follows the dragon under the aurora. Ride three crystals after flag 4 for the first kite. After flag 9, jump from the fifth crystal for the middle kite. Bounce from the spring after flag 15 for the last one. After flag 16, cross both strips without jumping. Jump from the sixth crystal to land on the crown and ring the bell.
 
 ## Stage 16 · Little-Big Picnic
 
 Pip is small enough to hitch a ride on a bumblebee. The camera pulls back to show the size of a single strawberry, with ants hauling crumbs below. Sandwich crusts, watermelon slices and jam lids form the route. Dropping to the blanket sends Pip back to the last flag.
 
-- After flag 2, jump at the top of the spring bounce to catch the first kite above the sandwich.
-- After flag 8, jump from the second bee for the middle kite.
-- After flag 15, double jump from the jar lid and dash at the peak to reach the last kite.
-- After flag 17, run over both melon strips and hold right through seven bees to the finish bell.
+- **Act 1** keeps the original daytime picnic. Jump from the spring after flag 2 and the second bee after flag 8. After flag 15, double jump from the jar lid and dash at the peak for the last kite. Run over both melon strips after flag 17 and hold right through seven bees.
+- **Act 2** starts at twilight. Run up the spring-loaded jam lids. Jump from the second bounce after flag 2 and the third bee after flag 7 for the first two kites. After flag 11, double jump and dash at the peak for the last kite. Beyond flag 15, jump onto the watermelon and keep running through the boost and spring to fly across eight bees to the bell.
 
 ## Points and records
+
+The timer starts on the first movement, jump or dash of a stage or act. Listening to the opening radio call is free. The timer keeps running if Pip stops or respawns. Restarting the run resets the timer to zero until the next action.
 
 Coins give 100 points each and kites give 2,500. When Pip rings the bell, add a time bonus based on average pace. If T is the playing time in seconds and D the course length, award the nearest integer to `20,000 × D / (D + 8.55 × T)`. This gives 10,000 points at standard running speed on every course. A faster finish improves the bonus. The clock pauses with the game. A fall costs recovery time and leaves collected items in the total.
 
@@ -252,7 +251,7 @@ The world map connects 16 islands with a dotted route. Pip marks the selected is
 
 Dark storm clouds initially cover the entire map except Stage 1, Bellwind Bay. When a win opens a new island, the clouds part on the player's return to the map. As soon as they clear, the new stage music starts and Pip hops along the dotted path to the island. The player can start the stage or choose another island during the crossing. A replay that unlocks nothing leaves Pip on the completed island. Lightning occasionally arcs between clouds or strikes the surface below. Reduced motion clears the clouds and moves Pip instantly, stops cloud drift and disables lightning.
 
-Only Bellwind Bay is open on a fresh save. Ring each bell in order to unlock the next island. All three difficulties share the same route. For an existing save, count consecutive finishes from Stage 1 on any combination of Normal, Hard and Very Hard. Keep all best times and high scores separate by stage and difficulty.
+Only Bellwind Bay is open on a fresh save. From Stage 13 onward, entering an island starts Act 1 until the player clears it. The results screen offers a direct route into Act 2. On subsequent visits, an act menu shows completion marks and the selected difficulty's records. It highlights Act 2 until both acts are complete, then Act 1. Replay and restart keep the current act. Clearing both acts opens the next island. A legacy full clear of Stages 13–15 counts for both acts on that island. Legacy Picnic records apply to Act 1. All difficulties share unlocks.
 
 Continue directly from one bell to the next or replay any unlocked stage from the map. Use the arrow keys and Space, click or tap an island, or select a course with the controller and press A. The number keys 1–9 start those stages, 0 starts Starbound Station, and Shift+1 through Shift+6 start Stages 11–16. Shortcuts, stage links and stage-specific offline files follow the same unlock rules.
 

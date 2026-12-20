@@ -1,4 +1,4 @@
-"""Bundle the sixteen playable courses and local listening reels after npm run build."""
+"""Bundle all sixteen islands and local listening reels after npm run build."""
 import json
 import wave
 from pathlib import Path
@@ -171,7 +171,7 @@ In Settings, the Music slider adjusts the title theme, Sails at Sunrise.
 Choose Done to return. On the map, choose Title screen to come back here.
 
 Start at Stage 1, Bellwind Bay. Dark storm clouds cover the rest of the
-map. Ring each bell to unlock the next island and reveal its nameplate.
+map. Clear each stage to unlock the next island and reveal its nameplate.
 When the clouds lift, the new island's music starts and Pip hops along
 the dotted path to it.
 Lightning occasionally arcs between clouds or strikes the surface below.
@@ -182,14 +182,25 @@ For unlocked stages, press 1 through 9 for the first nine stages or 0
 for Starbound Station. Hold Shift and press 1 through 6 for stages 11
 through 16. Direct links also require the island to be unlocked.
 
+Stages 13 through 16 start in Act 1. Ring the first bell to unlock
+Play Act 2 on the results screen. When you return to that island,
+choose either act. Act 2 is highlighted until you finish it. Tap an
+act or press up or down and confirm with Space, Enter or gamepad A.
+Press Esc or gamepad B to go back.
+Each act has its own time, score, coins, checkpoints and three kites.
+Previous clears of Stages 13 through 15 count for both acts. The original
+Picnic course and records carry over as Act 1.
+
 Choose Normal, Hard (+20% speed) or Very Hard (+40% speed) at the top left
 of the world map. Press H on the keyboard or Y on the controller to cycle
-through them. The timer measures actual playing time. Music and radio voices
-keep their usual pace. All three difficulties share island unlocks and
+through them. The timer starts when you first move, jump or dash. Once
+started, it counts stops and respawns and pauses with the game. Music and
+radio voices keep their usual pace. All three difficulties share island unlocks and
 keep separate best times and high scores for each stage.
 
 Open Debug at the bottom left of the map to use Unlock all or Reset all.
-Unlock all opens every island without awarding scores or times. Reset all
+Unlock all opens every island without awarding scores or times. Select
+an island and reopen Debug to try Act 2 early on Stages 13–16. Reset all
 asks for confirmation, then clears map progress, unlocks and records in
 all three modes. It keeps your difficulty, sound and accessibility settings.
 Your browser saves progress, including Unlock all, when local storage
@@ -221,10 +232,14 @@ Stage 9    Moonlit Manor        780 coins, 3 kites, 18 checkpoints
 Stage 10   Starbound Station    975 coins, 3 kites, 23 checkpoints
 Stage 11   Windmill Ridge     1,100 coins, 3 kites, 25 checkpoints
 Stage 12   Lantern Market     1,175 coins, 3 kites, 27 checkpoints
-Stage 13   Coral Cathedral    1,250 coins, 3 kites, 29 checkpoints
-Stage 14   Clockwork Spire    1,350 coins, 3 kites, 31 checkpoints
-Stage 15   Dragon Crown       1,450 coins, 3 kites, 33 checkpoints
-Stage 16   Little-Big Picnic    750 coins, 3 kites, 17 checkpoints
+Stage 13   Coral Cathedral     Act 1   636 coins, 14 checkpoints
+                               Act 2   614 coins, 14 checkpoints
+Stage 14   Clockwork Spire     Act 1   681 coins, 15 checkpoints
+                               Act 2   669 coins, 15 checkpoints
+Stage 15   Dragon Crown        Act 1   730 coins, 16 checkpoints
+                               Act 2   720 coins, 16 checkpoints
+Stage 16   Little-Big Picnic   Act 1   750 coins, 17 checkpoints
+                               Act 2   675 coins, 15 checkpoints
 
 In the Hollow, run over the gold-topped spring mushrooms and jump into
 the floating purple spores to cross wider gaps. Each spore recharges your
@@ -278,23 +293,25 @@ from the second lantern for the middle kite. Keep running through the
 last pair of strips into five lanterns and dodge falling teapots.
 
 In Coral Cathedral, avoid urchins and jump from one school of jellyfish
-to the next. The last kite takes a jump from the fourth jellyfish.
+to the next. Jump from the fourth jellyfish for the middle kite in Act 2.
 Jump into the first of six jellyfish after the last flag.
 
 In Clockwork Spire, watch for falling gears. Take three winding keys
-and jump for the last kite. On the final climb, ride all four keys.
+and jump for the middle kite in Act 2. On the final climb, ride all four keys.
 
 In Dragon Crown, dodge the dragon eggs and use the fifth crystal to
-reach the last kite. Stay on both strips after the last flag to fly
+reach the middle kite in Act 2. Stay on both strips after the last flag to fly
 through six crystals. Jump once more from the last crystal to reach
 the crown.
 
 In Little-Big Picnic, jump from sandwiches to watermelon slices and
 jam lids. Dodge the falling acorns. Jump from the second bee after
-flag 8 for the middle kite. After flag 17, keep running over both
-melon strips to catch a ride on seven bumblebees.
+flag 8 for the middle kite in Act 1. After flag 17, run over both
+melon strips to ride seven bumblebees. In Act 2, climb the spring-loaded
+jars. Jump onto the melon after flag 15, then hold right through the
+boost, spring and eight bees to reach the bell.
 
-Esc pauses and opens the mixer. M toggles sound. R restarts the stage.
+Esc pauses and opens the mixer. M toggles sound. R restarts the current act or stage.
 Gale follows the run by radio. Listen for a comeback when Pip talks back.
 Use Voice to adjust both speakers together. Zero turns off both.
 Uncheck Voice captions to hide their names and lines while keeping speech.
