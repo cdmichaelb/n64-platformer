@@ -1,0 +1,192 @@
+/* The two post-game options enter the same keyboard and pad list as Start. */
+#replayEnding[hidden],#ending,#summary,#logBook [hidden]{display:none}
+#titleActions:has(#replayEnding:not([hidden])){
+ top:66%;font-size:min(2.57vw,3.53vh);gap:.49em
+}
+#titleActions #replayEnding{width:11.1em}
+@media(aspect-ratio < 11/10){
+ #titleActions:has(#replayEnding:not([hidden])){top:78.5%;font-size:min(5.25vw,2.68vh);gap:.43em}
+}
+[data-mode=ending] #ending,[data-mode=summary] #summary{
+ position:absolute;inset:0;display:flex;align-items:center
+}
+[data-mode=ending] #tools{inset:var(--gap) auto auto var(--gap)}
+[data-mode=ending] #messages{bottom:4.1%}
+[data-mode=ending] #dispatch:has(#subtitle:not(:empty)){
+ display:flex;max-width:min(94vw,36em);font-size:clamp(15px,3.05vmin,36px);
+ padding:.54em 1.06em .54em .78em;background:#0a223eee
+}
+[data-mode=ending] #sound{font-size:clamp(15px,2.64vmin,32px)}
+[data-mode=ending] #ending{
+ background:linear-gradient(#00205242,transparent 19% 79%,#290b3040)
+}
+#endingFade{position:absolute;inset:0;background:#ffefc9;opacity:0}
+#filmTools{
+ position:absolute;top:var(--gap);right:var(--gap);display:flex;gap:.53em;
+ font-size:clamp(14px,2.35vmin,24px)
+}
+#filmTools button{
+ color:#fff9df;gap:.64em;height:var(--diam);padding:0 1.1em;border-radius:2em;
+ box-shadow:inset 0 0 0 .08em #ffffff42,0 .16em #05173844;background:#0a2746d9
+}
+#filmTools #pauseEnding{padding:0;width:var(--diam)}
+#filmTools kbd{
+ font:800 .82em Nunito;border:1px solid #fffffe82;padding:0 .36em;border-radius:.34em
+}
+#filmTools button:hover{background:#135383}
+#ending[data-paused] #pauseEnding{background:#ffda27;color:var(--ink)}
+@media(pointer:coarse),(max-width:580px){#filmTools kbd{display:none}}
+@media(max-height:445px){[data-mode=ending]{--gap:2vh;--diam:clamp(32px,9.8vh,43px)}}
+
+/* The type sits in the sky. Island names stay over the water directly
+   beneath their models while the ferry passes in front. */
+#credits{position:absolute;inset:0;text-align:center}
+#creditCard{
+ position:absolute;top:8%;left:19%;width:62%;color:white;
+ font-size:min(3.11vmin,36px);line-height:1.1;
+ filter:drop-shadow(0 .08em .11em #031c4b51)
+}
+#creditRole{
+ display:inline-block;background:#0c365cee;color:#ffde55;border-radius:2em;
+ font:800 .71em/1.2 Nunito;text-transform:uppercase;letter-spacing:.17em;
+ padding:.35em .94em .35em 1.07em
+}
+#creditName{
+ display:block;font:700 min(2.54em,5.93vw)/1.14 Fredoka;letter-spacing:-.025em;
+ color:#fffcdf;-webkit-text-stroke:.092em #112f53;paint-order:stroke fill;
+ text-shadow:0 .075em #112f53,0 .12em #07548550;margin:.03em auto .12em
+}
+#creditNote{
+ display:block;text-wrap:balance;font-size:.92em;line-height:1.22;
+ text-shadow:0 .11em #112f53;-webkit-text-stroke:.23em #112f53;paint-order:stroke fill
+}
+#creditIslands{
+ position:absolute;top:68%;width:100%;font:700 clamp(12px,2.85vmin,33px)/1.08 Fredoka
+}
+#creditIslands span{
+ position:absolute;left:21.7%;transform:translateX(-50%) rotate(-2deg);
+ color:var(--ink);width:max-content;max-width:29vw;text-wrap:balance;background:#fff7d9;
+ padding:.35em .92em .45em;border-radius:2em;border:.144em solid #0f3152;
+ box-shadow:inset 0 -.15em #f8cd7a,0 .15em #0f3152,0 .25em #12325740
+}
+#creditIslands span+span{left:78.3%;transform:translateX(-50%) rotate(2deg)}
+@media(aspect-ratio < 11/10){
+ #creditCard{top:clamp(10vh,21vh - 13vw,14vh);left:4%;width:92%;font-size:min(4.6vw,2.76vh)}
+ #creditName{font-size:min(8.63vw,6.06vh)}
+ #creditNote{font-size:min(3.72vw,.92em)}
+ #creditIslands{top:56%;font-size:min(3.76vw,2.52vh)}
+ #creditIslands span{left:24.8%;max-width:43vw}
+ #creditIslands span+span{left:75.2%}
+}
+
+/* Captain's log. A cream page, stitched rule and a stamp for the eight
+   switches earned at the last bell. Keep the boat in view on the right. */
+[data-mode=summary] #tools{display:none}
+#summary[data-curtain]::after{
+ content:"";position:absolute;inset:0;background:#ffefc9;pointer-events:none;
+ animation:liftCurtain .41s ease-out forwards
+}
+@keyframes liftCurtain{to{opacity:0}}
+#summary{
+ padding-left:5.25vw;background:linear-gradient(90deg,#08255052,transparent 70%);
+ font-size:clamp(14px,min(1.46vw,2.42vh),31px)
+}
+#logBook{
+ width:min(30.4em,46vw);max-height:93dvh;overflow:auto;pointer-events:auto;touch-action:pan-y;
+ background:var(--paper);color:var(--ink);border-radius:1.63em;
+ border:.26em solid var(--ink);padding:1.38em 1.48em 1.04em;text-align:center;
+ box-shadow:inset 0 -.23em #f5d38a,0 .34em #0b2947,0 .8em 1.5em #07244340;
+ font-variant-numeric:tabular-nums
+}
+#logBook .eyebrow{font-size:.78em;letter-spacing:.17em}
+#logBook h2{font-size:2.22em;margin:.04em auto .4em;line-height:1.13}
+#voyageTotals{
+ margin:0;display:grid;grid-template-columns:1.28fr 1fr 1fr;background:#103557;
+ padding:.64em .1em .7em;border-radius:.96em;color:white
+}
+#voyageTotals div+div{border-left:2px dashed #c6f5ff42}
+#voyageTotals dt{font-size:.83em;color:#9bf8f4}
+#voyageTotals dd{margin:0;font:700 1.36em/1.18 Fredoka;white-space:nowrap}
+#voyageTotals #allKites{color:#ffe058}
+#timeNote,#endingWarning,#endingHint{
+ font-size:.78em;color:#316076;margin:.49em auto 0;text-wrap:balance
+}
+.recordHeading{display:flex;justify-content:space-between;align-items:center;margin:1.13em 0 .28em}
+.recordHeading h3{margin:0;font:700 1.24em Fredoka}
+#showRecords{color:#026379;gap:.32em;font-size:.94em;padding:.33em .23em}
+#showRecords span{font-size:1.6em;line-height:.5}
+#logBook table{border-collapse:collapse;text-align:right;font-size:.88em;width:100%}
+#logBook tr>*{padding:.39em .29em}
+#logBook th:first-child{text-align:left}
+#logBook thead th{
+ color:#3b5e73;font-size:.86em;white-space:nowrap;border-block:2px dashed #dcd3af
+}
+#logBook tbody tr:nth-child(even){background:#f8f0d4}
+#logBook tbody th{font:700 1.04em Fredoka}
+#logBook tbody td:nth-last-child(2){color:#086d70}
+#endingReward{
+ display:inline-flex;align-items:center;gap:.46em;padding:.28em .93em .35em;
+ border-radius:2em;background:#ffdf56;color:#573009;font:700 1.02em Fredoka;margin-top:.8em
+}
+#endingReward svg{color:#b95312;width:1.07em;height:1.07em}
+#endingReward:hover{background:#ffcd26;box-shadow:0 .14em #ba6412}
+#endingHint{font-size:.88em;margin-bottom:1.23em}
+#logBook .action{font-size:1.28em;min-width:10.4em}
+#logActions{display:flex;justify-content:space-evenly;gap:.5em;margin-top:.88em}
+#logActions button{font-size:.97em;color:#086184;padding:.51em .17em}
+#logBook button:focus{outline:.16em solid #ef712d;outline-offset:.085em}
+#logBook:not([data-pad]) button:focus:not(:focus-visible){outline:none}
+#recordPages:not([hidden]){display:flex;flex-direction:column;max-height:79dvh}
+#recordTabs{display:flex;margin:0 auto 1em;border-radius:2em;padding:.23em;background:#113653}
+#recordTabs button{padding:.36em 1em .45em;color:white;border-radius:2em}
+#recordTabs [aria-pressed=true]{color:var(--ink);background:#ffdb32}
+#recordScroll{overflow:auto;touch-action:pan-y;overscroll-behavior:contain;margin-bottom:1.25em}
+#courseRecords thead{position:sticky;top:0;background:#f4e4b7}
+#courseRecords td{white-space:nowrap}
+#endingWarning{color:#b23325;margin-top:1em}
+@media(aspect-ratio < 11/10){
+ [data-mode=summary] #summary{padding:0 0 2.9vh;justify-content:center;align-items:end;
+  font-size:clamp(12px,min(3.57vw,1.83vh),23px);background:linear-gradient(transparent 26%,#10144355)}
+ #logBook{width:min(30em,94vw);max-height:71dvh;padding:1.03em 1.07em .69em}
+ #recordPages:not([hidden]){max-height:65dvh}
+}
+@media(max-height:580px) and (aspect-ratio >= 11/10){
+ #summary{padding-left:3vw;font-size:clamp(11px,min(1.78vw,2.89vh),15px)}
+ #logBook{width:min(32em,51vw);padding:.74em 1.2em .53em;max-height:96dvh}
+ #logBook h2{font-size:1.82em;margin-bottom:.2em}
+ #voyageTotals{padding:.38em 0}
+ .recordHeading{margin:.4em 0 0}
+ #logBook tr>*{padding-block:.26em}
+ #endingReward{margin-top:.46em}
+ #endingHint{margin:.34em 0 .8em}
+ #logActions{margin-top:.41em}
+}
+@media(max-width:365px){
+ #logBook{padding-inline:.82em}
+ #voyageTotals dd{font-size:1.23em}
+ #logBook table{font-size:.84em}
+}
+@media(max-height:610px) and (aspect-ratio < 11/10){
+ #logBook{padding-block:.62em .47em}
+ #logBook h2{margin-bottom:.24em}
+ .recordHeading{margin-top:.54em}
+ #logBook tr>*{padding-block:.31em}
+ #endingReward{margin-top:.47em}
+ #endingHint{margin-bottom:.66em}
+ #logActions{margin-top:.53em}
+}
+@media(max-width:780px) and (height > 580px) and (aspect-ratio >= 11/10){
+ #summary{padding-left:2.5vw}
+ #logBook{width:50.5vw;padding-inline:1em}
+}
+@media(max-height:350px) and (aspect-ratio >= 11/10),
+ (max-height:535px) and (aspect-ratio < 11/10){
+ #logBook{padding-block:.52em .26em}
+ #logBook h2{margin:0 auto .11em}
+ #voyageTotals{padding:.28em 0}
+ .recordHeading{margin:.25em 0 0}
+ #endingHint{margin:.26em 0 .51em}
+ #logActions{margin-top:.25em}
+ #logActions button{padding-block:.22em}
+ #logBook tr>*{padding-block:.18em}
+}

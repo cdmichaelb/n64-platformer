@@ -109,6 +109,9 @@
    <path d="M13 31h18v5H13Z" fill="#087292"/><circle cx="22" cy="33.5" r="3.5" fill="#ffd433"/>
   </symbol>
   <symbol id="close" viewBox="0 0 32 32"><path d="M7 7l18 18M25 7 7 25" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+  <symbol id="cheatStar" viewBox="0 0 32 32">
+    <path d="m16 3 4 9 10 1-7.5 6.5L25 29l-9-5-9 5 2.5-9.5L2 13l10-1Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
   <symbol id="receiver" viewBox="0 0 38 32" stroke-linecap="round">
     <path d="M9 11 24 2M26 9h4" fill="none" stroke="#fff7d2" stroke-width="3"/>
     <rect x="3" y="10" width="32" height="20" rx="4" fill="#ffca30" stroke="#fff7d2" stroke-width="2"/>
@@ -128,6 +131,59 @@
   </button>
 </section>
 <div id="introFade"></div>
+<section id="ending" aria-label="Pip’s homecoming">
+  <div id="credits" hidden>
+    <div id="creditCard" aria-live="polite" aria-atomic="true">
+      <span id="creditRole"></span>
+      <strong id="creditName"></strong>
+      <span id="creditNote"></span>
+    </div>
+    <div id="creditIslands"><span></span><span></span></div>
+  </div>
+  <div id="endingFade"></div>
+  <div id="filmTools">
+    <button id="pauseEnding" aria-keyshortcuts="P"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+    <button id="skipEnding" aria-keyshortcuts="Escape Space Enter"><kbd>Esc</kbd><span>Skip ending</span></button>
+  </div>
+</section>
+<section id="summary" aria-labelledby="summaryTitle">
+  <div id="logBook">
+    <div id="logFront">
+      <div class="eyebrow">ADVENTURE COMPLETE</div>
+      <h2 id="summaryTitle">Welcome home, Pip!</h2>
+      <dl id="voyageTotals">
+        <div><dt>Playtime</dt><dd id="playTime"></dd></div>
+        <div><dt>Kites</dt><dd id="allKites"></dd></div>
+        <div><dt>Patches</dt><dd id="allPatches"></dd></div>
+      </dl>
+      <p id="timeNote" hidden>Minimum playtime includes best times from an older save.</p>
+      <div class="recordHeading"><h3>Record totals</h3><button id="showRecords" aria-controls="recordPages">By course <span aria-hidden="true">›</span></button></div>
+      <table id="bestTotals" aria-label="Totals of recorded personal bests">
+        <thead><tr><th>Difficulty</th><th>Courses</th><th>Best times</th><th>High scores</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button id="endingReward" aria-haspopup="dialog" aria-controls="cheatMenu" aria-keyshortcuts="C" title="Open Cheats (C)"><svg aria-hidden="true"><use href="#cheatStar"/></svg><span>Cheats unlocked</span></button>
+      <p id="endingHint"></p>
+      <button class="action" id="finishEnding">World map</button>
+      <div id="logActions">
+        <button id="showResults">Act results</button>
+        <button id="watchAgain">Replay ending</button>
+      </div>
+    </div>
+    <div id="recordPages" hidden>
+      <h2>Course records</h2>
+      <div id="recordTabs" role="group" aria-label="Difficulty"></div>
+      <div id="recordScroll" tabindex="0" role="region" aria-label="Course bests">
+        <table id="courseRecords">
+          <thead><tr><th>Course</th><th>Best time</th><th>High score</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button class="action" id="closeRecords">Back to summary</button>
+    </div>
+    <p id="endingWarning" role="alert" hidden>Storage unavailable. Progress lasts for this session.</p>
+  </div>
+</section>
 <section id="titleScreen" aria-label="Title screen">
   <svg id="titleLogo" viewBox="0 0 843 196" aria-label="Kitewake" role="img"><use href="#wordmark"/><use href="#glints"/></svg>
   <div id="titleActions">
@@ -138,14 +194,20 @@
         <path d="M13 12v10l9-5Z" fill="currentColor"/>
       </svg>Replay Intro
     </button>
+    <button id="replayEnding" hidden>
+      <svg aria-hidden="true"><use href="#kite"/></svg><span>Replay Ending</span>
+    </button>
+    <button id="openCheats" hidden aria-haspopup="dialog" aria-controls="cheatMenu" aria-keyshortcuts="C" title="Cheats (C)">
+      <svg aria-hidden="true"><use href="#cheatStar"/></svg><span>Cheats</span>
+    </button>
     <button id="titleSettings"><svg aria-hidden="true"><use href="#tune"/></svg>Settings</button>
   </div>
 </section>
 <div id="hud">
  <div class="pill"><svg><use href="#ring"/></svg><strong id="count">00</strong></div>
  <div class="pill"><svg><use href="#kite"/></svg><strong id="kites">0</strong><small>/ 3</small></div>
- <div id="liveScore"><span id="actTag"></span><span>Score</span> <strong id="scoreValue">0</strong></div>
- <div class="pill" id="watch"><span id="hardTag">Hard</span><time id="time">0:00.00</time></div>
+ <div id="liveScore"><span id="actTag"></span><span>Score</span> <strong id="scoreValue">0</strong><span id="cheatSummary"></span></div>
+ <div class="pill" id="watch"><span id="hardTag">Hard</span><time id="time">0:00.00</time><span id="cheatRun"></span></div>
 </div>
 <div id="tools">
  <button id="openRadio" class="round" aria-label="Cottage radio" aria-haspopup="dialog" aria-controls="radio" aria-keyshortcuts="R" title="Cottage radio (R)">
@@ -207,6 +269,7 @@
    <button class="round" id="followingStage" aria-label="Next stage"><svg viewBox="0 0 32 32"><path d="m12 6 10 10-10 10" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
    <div id="courseBest"></div>
    <div id="prompt"></div>
+   <button id="mapCheats" hidden aria-haspopup="dialog" aria-controls="cheatMenu" aria-keyshortcuts="C">Cheats on · Manage</button>
  </div>
  <div id="mapExtras">
  <div id="debug">
@@ -238,7 +301,7 @@
      </div>
      <div id="resetPrompt" hidden>
        <h2>Reset progress?</h2>
-       <p id="resetInfo">This locks stages 2–16 and erases your patches, kites, wallet, wardrobe, radio calls, ghosts and records on every difficulty.</p>
+       <p id="resetInfo">This locks stages 2–16, the ending and cheats. It erases your playtime, patches, kites, wallet, wardrobe, radio calls, ghosts and records on every difficulty.</p>
        <div>
          <button id="cancelReset">Cancel</button>
          <button id="confirmReset" aria-describedby="resetInfo">Reset all</button>
@@ -299,6 +362,9 @@
    <button id="weatherOriginal">Original</button>
   </div>
  </div>
+ <button id="menuCheats" hidden aria-haspopup="dialog" aria-controls="cheatMenu" aria-keyshortcuts="C">
+   <span>Cheats</span><kbd id="cheatKey">C</kbd>
+ </button>
  <p class="controls"><b>Move</b> A / D &nbsp; <b>Jump twice</b> Space &nbsp; <b>Dash</b> Shift</p>
  <button class="action" id="resume">Resume</button>
  <div class="menuLinks"><button class="link" id="restart">Restart stage</button>
@@ -330,6 +396,17 @@
  <button data-control="jump">Jump</button>
 </div>
 </div>
+<dialog id="cheatMenu" aria-labelledby="cheatTitle" aria-describedby="cheatRules">
+ <h2 id="cheatTitle">Cheats</h2>
+ <p id="cheatRules" role="status"></p>
+ <div id="cheatList"></div>
+ <footer>
+   <label id="shadowOption" hidden><input id="landingShadow" type="checkbox"> Landing shadow</label>
+   <button id="allCheatsOff">Turn all off</button>
+   <button id="closeCheats" class="action" title="Back (Esc)">Done</button>
+ </footer>
+ <p id="cheatWarning" role="alert" hidden>Storage unavailable. Your shadow setting lasts only this session.</p>
+</dialog>
 <dialog id="acts" aria-labelledby="actTitle actPrompt" aria-describedby="actContext">
  <div id="actContext" class="eyebrow"></div>
  <h2 id="actTitle"></h2>

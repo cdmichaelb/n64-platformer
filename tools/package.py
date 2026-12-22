@@ -196,6 +196,27 @@ Each act has its own time, score, coins, checkpoints and three kites.
 Previous clears of Stages 9 through 15 count for both acts. The original
 Picnic course and records carry over as Act 1.
 
+Ring the last bell in Little-Big Picnic Act 2 on any difficulty to see
+Pip's homecoming and the animated credits. Pause or resume with P or
+gamepad X. Skip with Esc, Space, Enter, A, B or Start. Reduced motion
+uses still shots. Muting the voices keeps the captions on for the film.
+
+Collect all 72 kites for an extra scene after the credits. Complete the
+collection later and the scene plays at the next bell. You can also
+choose Replay Ending or Extended Ending on the title screen.
+
+The summary shows playtime, kites, patches and records. Choose By course
+to see all 24 times and scores. Use left and right to change difficulty
+and up and down to scroll. Playtime counts retries. Older saves show a
+minimum based on recorded times. Act results shows the last run's awards.
+
+The final bell also unlocks all eight Cheats together. Select Cheats
+unlocked on the summary, or press C or gamepad View / Select at the
+title, in Settings or while paused.
+Choose an effect to switch it on or off. Using any cheat makes the run
+unranked until you restart with cheats off. You keep coins, kites and
+island progress. Reloading turns every effect off.
+
 On the map or results screen, open Pip's wardrobe with the shirt button,
 W or gamepad View / Select. Switch tabs with Page Up / Page Down or the
 shoulder buttons. Try on gear, then choose Buy & equip to spend coins
@@ -251,7 +272,8 @@ Open Debug at the bottom left of the map to use Unlock all or Reset all.
 Unlock all opens every island without awarding kites, scores or times. Select
 an island and reopen Debug to try Act 2 early on Stages 9–16. Reset all
 asks for confirmation, then clears patches, kites, coins, gear, the foghorn,
-radio calls, unlocks, ghosts and records in all three modes. It keeps your
+radio calls, playtime, unlocks, ghosts and records in all three modes.
+This also locks the ending and cheats again. The game keeps your
 difficulty, ghost display, replay weather, sound and accessibility settings.
 Your browser saves progress, including Unlock all, when local storage
 is available.

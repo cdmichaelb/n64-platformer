@@ -55,6 +55,13 @@ function bellwind(b,group,material) {
 const islands=[bellwind,sporelight,neonCity,frostbell,caldera,sunscar,canopyFalls,confettiCake,
   moonlitManor,starboundStation,windmillRidge,lanternMarket,coralCathedral,clockworkSpire,dragonCrown,littleBigPicnic];
 
+export function islandModel(id,material){
+  const group=new T.Group(),b=new Batch();
+  const animate=islands[id-1](b,group,material);
+  b.mesh(group,material);
+  return {group,animate};
+}
+
 function marker(scene,material) {
   const token=new T.Group();
   token.name='Pip';
@@ -142,9 +149,7 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
     pageButton(i*pageSize+1,Math.min(stages.length,(i+1)*pageSize)));
   const choices=stages.map(islandButton);
   const stops=stages.map(({id})=>{
-    const group=new T.Group(),b=new Batch();
-    const animate=islands[id-1](b,group,material);
-    b.mesh(group,material);
+    const {group,animate}=islandModel(id,material);
     scene.add(group);
     const lock=document.createElement('span');
     lock.className='islandLock';
@@ -256,7 +261,8 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
     idleSeconds=flight || pending || age<.25 ? 0 : idleSeconds+dt;
     for(const stop of stops)if(stop.group.visible)stop.animate?.(time.value);
     surroundings.animate(time.value);
-    const revealed=storm(dt,reduced,unlocked,viewPage,finalCleared);
+    // The homecoming has already swept all three pages clear.
+    const revealed=storm(dt,reduced || finalCleared,unlocked,viewPage,finalCleared);
     // Let the player see the entire cleared page before the camera
     // and Pip leave together. Same-page unlocks have no extra delay.
     if(!reduced && pending && pageOf(pending.id)>pageOf(current.id)){

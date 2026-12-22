@@ -149,6 +149,10 @@ try {
       if(name==='cinder-crack' && recovery) await page.waitForTimeout(255);
       await page.screenshot({path:'output/'+name+'.png'});
     }
+    if(id===16 && act===2){
+      await page.click('#skipEnding');
+      await page.click('#showResults');
+    }
     await page.waitForFunction(()=>document.body.dataset.mode==='won');
     await page.screenshot({path:'output/'+prefix+'results.png'});
   }

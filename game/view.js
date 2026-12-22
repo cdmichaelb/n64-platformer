@@ -33,6 +33,7 @@ import {createCircuit} from './circuit.js';
 import {createLifts,createWaterJets} from './lifts.js';
 import {createProjectile} from './projectile.js';
 import {createWeather} from './weather.js';
+import {discoLights} from './cheat-art.js';
 
 export function view() {
   const canvas=document.querySelector('#bay');
@@ -43,6 +44,7 @@ export function view() {
   const hemi=new T.HemisphereLight(0xfff9ef,0xb5c5ee,1.85);
   const sun=new T.DirectionalLight(0xfff0cc,2.05);
   actors.add(hemi,sun,sun.target);
+  const disco=discoLights(actors,hemi,sun);
   const low=matchMedia('(pointer: coarse)').matches;
   renderer.shadowMap.enabled=!low;
   renderer.shadowMap.type=T.PCFShadowMap;
@@ -118,10 +120,12 @@ export function view() {
   const damp=(a,b,s)=>a+(b-a)*s;
   function snap(x,y) {fx.clear();trail.clear();cx=x+3;cy=y+2;elevation=y;lead=3;}
   function draw(dt,run,reduced,ghost) {
-    const {player:p,stage}=run;
+    const {player:p,stage,cheats}=run;
+    const invisible=cheats.active('invisible'),bigHead=cheats.active('bigHead');
     const {scene,backdrop,terrain,props,coins,lifts,weather}=scenes.get(stage)??world(stage);
     const forest=stage.id===2,city=stage.id===3,winter=stage.id===4,volcano=stage.id===5,desert=stage.id===6;
-    if(actors.parent!==scene){
+    const changed=actors.parent!==scene;
+    if(changed){
       scene.add(actors);
       hemi.color.setHex(desert?0xfff9ed:volcano?0xffefd9:winter?0xe6f9ff:city?0xc9edff:forest?0xfff1e9:0xfff9ef);
       hemi.groundColor.setHex(desert?0xfbb185:volcano?0xff9272:winter?0x99baf6:city?0xb489ff:forest?0x9581d5:0xb5c5ee);
@@ -133,12 +137,13 @@ export function view() {
     hemi.intensity=volcano?1.83-.15*shade:winter?1.71-.2*shade:city?1.85-.14*shade:forest?1.8-.23*shade:1.85-.32*shade;
     hero.root.position.set(p.x,p.y,0);
     hero.root.visible=run.wait<=0;
-    hero.update(dt,{...p,time:t,idleSeconds:run.idleSeconds,island:stage.id,reduced});
+    hero.update(dt,{...p,time:t,idleSeconds:run.idleSeconds,island:stage.id,reduced,
+      invisible,bigHead,fluff:cheats.active('fluff')});
     ghostView(dt,ghost,reduced);
-    if(hero.root.visible)trail.update(dt,p,reduced);
+    if(hero.root.visible && !invisible)trail.update(dt,p,reduced);
     else trail.clear();
     flight(dt,t,run,reduced);
-    if (!reduced && p.grounded && p.floor.mat==='ice' && run.wait<=0) {
+    if (!invisible && !reduced && p.grounded && p.floor.mat==='ice' && run.wait<=0) {
       // A light trail follows the boot. Hard braking throws up more chips.
       const braking=p.facing*p.vx<0;
       skateTrail+=dt*Math.abs(p.vx)*(braking?7:2.7);
@@ -148,7 +153,7 @@ export function view() {
       }
     } else skateTrail=0;
     const under=stage.floorAt(p.x);
-    shadow.visible=!!under && !run.isBroken(under) && p.y>=under.top && hero.root.visible;
+    shadow.visible=(!invisible || cheats.shadow) && !!under && !run.isBroken(under) && p.y>=under.top && hero.root.visible;
     if (shadow.visible) {
       const k=clamp01((p.y-under.top)/7);
       shadow.scale.set(1-k*.34,.63-k*.19,1);
@@ -162,12 +167,14 @@ export function view() {
     cx=damp(cx,p.x+lead*follow,1-Math.exp(-dt*(reduced?12:9)));
     const vertical=Math.max(elevation+2,p.y-.78);
     cy=damp(cy,vertical,1-Math.exp(-dt*(reduced?5.7:7)));
-    if (p.y+1.77>cy+5) cy=p.y-3.23;
+    const headroom=bigHead && !invisible ? .7 : 3.23;
+    cy=Math.max(cy,p.y-headroom);
     if (p.y<cy-4.29) cy=p.y+4.29;
     // Show the giant food in silhouette while keeping the same jumps and hitboxes.
     const distance=stage.id===16?23.5:18;
     camera.position.set(cx,cy+distance*2.6/18,distance);
     camera.lookAt(cx,cy,0);
+    disco(cheats.active('disco'),reduced?0:t,camera,changed);
     sun.position.set(cx-10,cy+16,8);
     sun.target.position.set(cx,cy,0);
     backdrop(t,camera,reduced,run);
@@ -180,5 +187,5 @@ export function view() {
     fx.update(dt);
     renderer.render(scene,camera);
   }
-  return {draw, snap, burst:fx.burst,renderer,setOutfit};
+  return {draw, snap, burst:fx.burst,splat:projectile.splat,renderer,setOutfit};
 }

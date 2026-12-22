@@ -5,6 +5,7 @@ import {Dispatch} from './dispatch.js';
 import script from '../bank/dispatch.json';
 import voyageScript from '../bank/voyage.json';
 import secretScript from '../bank/secrets.json';
+import {playDisco} from './disco.js';
 
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 const level = {
@@ -59,7 +60,7 @@ const finales=[
 ];
 const movingBeds=new Set(['magma','traffic','surf','breeze','crickets','confetti','fizz',
   'leaves','reactor','shuttle','sails','paper','bubbles','undertow','gears','steam','wings']);
-const usesCourseAudio=mode=>mode!=='intro' && mode!=='title';
+const usesCourseAudio=mode=>!['intro','title','ending','summary'].includes(mode);
 const focus = {boost:[.77,.28],bloom:[.76,.21],win: [.17, 2.43], kite: [.67, .39], flag: [.63, .36],
   splash: [.51, .43], start: [.58, .21], spring: [.83, .13], dash: [.87, .13]};
 
@@ -156,6 +157,9 @@ export class Sound {
     }
     if (this.ctx && this.canSpeak()) this.dispatch.event(type, run, this.ctx.currentTime);
   }
+  secretBuffer(clip){
+    return this.decode('secret:'+clip.offset,secrets,secretScript.rate,clip.offset,clip.frames);
+  }
   hush() {
     const d = this.dispatch;
     if ((d.reply || this.story) && !d.active) this.target(this.bed.gain,1,.05);
@@ -175,6 +179,12 @@ export class Sound {
     this.caption('');
   }
   speak(cue, reply) {
+    if(cue.startsWith('live-')){
+      const lines=secretScript.commentary[cue.slice(5)];
+      const clip=lines[this.variant(cue,lines)];
+      this.playLine(cue,clip,this.secretBuffer(clip));
+      return;
+    }
     // Each dialogue bank starts at offset zero, including reply groups.
     const later=this.stage.id>=11;
     const index=later?voyageScript:script, prefix=later?'voyage:':'voice:';
@@ -199,9 +209,8 @@ export class Sound {
     const story=this.story,d=this.dispatch;
     if(d.active || t<story.due || t<d.lastEnd+.28)return;
     const clip=story.lines[story.index];
-    const buffer=this.decode('secret:'+clip.offset,secrets,secretScript.rate,clip.offset,clip.frames);
     story.highlight?.(story.index);
-    this.playLine(story.id,clip,buffer,null,story);
+    this.playLine(story.id,clip,this.secretBuffer(clip),null,story);
   }
   playLine(cue,clip,buffer,reply,story){
     const c = this.ctx, d = this.dispatch;
@@ -216,7 +225,7 @@ export class Sound {
     d.active = {src,fade,cue,text:clip.text};
     d.lastEnd = start+src.buffer.duration;
     if(!story){
-      if (!reply) d.planReply(cue,clip);
+      if (!reply && clip.replies) d.planReply(cue,clip);
       else if (cue==='pip') d.planComeback(clip);
     }
     const pip=story?clip.speaker==='Pip':cue==='pip';
@@ -259,7 +268,8 @@ export class Sound {
     this.score = this.gain(this.bed);
     this.musicFilter = this.lowpass(this.score,18400);
     this.ducker = this.gain(this.musicFilter,.58);
-    this.excitement = this.gain(this.ducker,0);
+    this.band = this.gain(this.ducker);
+    this.excitement = this.gain(this.band,0);
     this.world = this.gain(this.effects);
     this.returnFx = [];
     for (const [ir,initial] of [['ir-bay',.19],['ir-cave',0]]) {
@@ -287,6 +297,8 @@ export class Sound {
     // A decode that finishes after leaving the map must not start new stems.
     this.ready=null;
     this.musicReady=false;
+    this.stopDisco?.();
+    this.stopDisco=null;
     const t=this.ctx.currentTime;
     for (const {source,nodes} of this.emitters) {
       this.target(nodes.volume.gain,0,.037);
@@ -326,11 +338,12 @@ export class Sound {
     const ready=this.prepareMusic(this.stage.id).then(tracks=>{
       if(this.ready!==ready || !tracks.length)return;
       const t=c.currentTime+.055;
+      this.musicOrigin=t-(this.stage.act===2?tracks[0].duration/2:0);
       tracks.forEach((buffer,i)=>{
         const source=c.createBufferSource();
         source.buffer=buffer;
         source.loop=true;
-        const fade=this.gain(i ? this.excitement : this.ducker,0);
+        const fade=this.gain(i ? this.excitement : this.band,0);
         fade.gain.setTargetAtTime(1,t,.025);
         source.connect(fade);
         // Enter Act 2 on the second half of the score, keeping both stems
@@ -462,7 +475,7 @@ export class Sound {
       else if(id!==5) loop('pennant',pos,.139,3.68,.92+Math.random()*.16);
     }
   }
-  play(name, x = this.x, y = this.y, intensity = 1, chain = 0) {
+  play(name, x = this.x, y = this.y, intensity = 1, chain = 0, cakes = false) {
     if (!this.ctx) return;
     const c = this.ctx, t = c.currentTime;
     const key = name.split('-')[0];
@@ -471,7 +484,7 @@ export class Sound {
     const ui = ['start','click','open','win','return'].includes(key);
     const src = c.createBufferSource();
     const alias = courseEffects[this.stage.id]?.[name];
-    const hazard = hazardEffects[this.stage.hazard]??hazardEffects.meteor;
+    const hazard = cakes?hazardEffects.cupcake:hazardEffects[this.stage.hazard]??hazardEffects.meteor;
     src.buffer = this.pick(name==='warning'?'crash':hazard[name]??alias??name);
     if (this.stage.id===2 && key==='jump') intensity*=1-.17*this.room;
     if (this.stage.id===5) {
@@ -506,7 +519,7 @@ export class Sound {
     } else if (this.stage.id===16 && (key==='step' || key==='land')) {
       // Tiny boots over the crackle of toast, wet melon and tin lids.
       src.playbackRate.value=(key==='step'?1.43:1.21)+Math.random()*.12;
-    } else if (this.stage.id===8 && (key==='hit' || key==='boost')) {
+    } else if ((this.stage.id===8 && (key==='hit' || key==='boost')) || (cakes && key==='hit')) {
       // A short splat of frosting and the faster zip of a candy strip.
       src.playbackRate.value=key==='hit'?1.56:1.23;
     } else if (!['kite','start','flag','win','return'].includes(key)) {
@@ -544,7 +557,10 @@ export class Sound {
     this.x = player.x;
     this.y = player.y+.84;
     if (!this.ctx || !usesCourseAudio(mode)) {
-      if(this.ctx && usesCourseAudio(this.mode))this.stopCourse();
+      if(this.ctx && usesCourseAudio(this.mode)){
+        this.hush();
+        this.stopCourse();
+      }
       this.mode=mode;
       return;
     }
@@ -562,6 +578,12 @@ export class Sound {
     }
     const cave = this.room = this.stage.caveAmount(this.x);
     const quiet = mode === 'paused' || mode === 'settings';
+    const disco=this.musicReady && mode==='run' && run.cheats.active('disco');
+    if(disco && !this.stopDisco)this.stopDisco=playDisco(this);
+    if(!disco && this.stopDisco){
+      this.stopDisco();
+      this.stopDisco=null;
+    }
     const target = mode === 'won' ? .57 : quiet ? .26 : .75-.085*cave;
     this.target(this.musicFilter.frequency, quiet ? 1700 : 18100-14900*cave,.19);
     this.target(this.ducker.gain,target*(t<this.duckUntil?this.duck:1),t<this.duckUntil?.026:.16);
@@ -572,7 +594,7 @@ export class Sound {
     const swell=finales[this.stage.id-1];
     const finale=swell ? (this.x-swell[0])/swell[1] : (this.x/this.stage.finish-.8)/.15;
     this.energy += ((mode==='run'? (.49*fast + .51*clamp(finale,0,1)) : 0)-this.energy)*.053;
-    this.target(this.excitement.gain,.98*this.energy*(1-.76*cave),.21);
+    this.target(this.excitement.gain,disco?.88:.98*this.energy*(1-.76*cave),.21);
     // Pan the spray past each waterfall. Reuse the same stereo pairs in
     // the quiet stretch between falls instead of running one set per cliff.
     const falls=this.stage.waterfalls?.reduce((a,b)=>Math.abs(a-this.x)<Math.abs(b-this.x)?a:b);

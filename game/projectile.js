@@ -327,6 +327,26 @@ function cupcake(parent) {
   };
 }
 
+// A scalloped puddle of buttercream with a strawberry rim. On a direct
+// hit the same splat faces the camera at the point of contact.
+function icingSplat(parent){
+  const b=new Batch(),sides=56;
+  const shape=Array.from({length:sides},(_,i)=>{
+    const a=i*2*PI/sides;
+    return .86+.14*sin(4*a)+.37*(.5+.5*cos(7*a))**2;
+  });
+  b.lathe(0,0,0,sides,[[0,.94,0xb60d57],[.06,1,0xff3372],[.14,.97,0xff96ad],
+    [.18,.89,ivory],[.28,0]],{shape});
+  for(let i=0;i<7;i++){
+    const a=i*2*PI/7,x=cos(a),z=sin(a);
+    const color=[0xff2861,0x1bb8f2,0xffbb17,0xa14ac9][i%4];
+    b.lathe(.48*x,.19,.48*z,6,[[0,.09,color],[.08,.087,color],[.12,.045,color]]);
+    const r=.09+.048*cos(i*3);
+    b.lathe(1.46*x,0,1.46*z,8,[[0,r,0xff739e],[r*.62,r*.93,ivory],[r*1.22,0]]);
+  }
+  return b.mesh(parent,paint);
+}
+
 function pumpkin(parent){
   const jack=facets(parent,tri=>{
     const orange=[0xff8920,0xff5c10,0xe3420e,0xff9726];
@@ -493,8 +513,14 @@ export function createProjectile(parent) {
   const models={coconut,'spore drop':sporeDrop,'pulse bomb':pulseBomb,snowball,meteor,scarab,cupcake,
     pumpkin,saucer,'hay bale':hayBale,teapot,urchin,gear:cog,'dragon egg':dragonEgg,acorn};
   const cache=new Map();
-  let active;
-  return (run,reduced)=>{
+  let active,icing,splatRun,splatTime;
+  function draw(run,reduced){
+    if(splatRun){
+      const age=run.clock-splatTime;
+      icing.visible=run===splatRun && age<.65 && !run.player.won && run.cheats.active('cakes');
+      if(!icing.visible)splatRun=null;
+      else icing.scale.setScalar(reduced?1:Math.min(1,.44+age*6,(.65-age)*5));
+    }
     const shot=run.projectile;
     root.visible=!!shot;
     if(!shot)return;
@@ -503,7 +529,7 @@ export function createProjectile(parent) {
     target.scale.setScalar(reduced?1:1+.35*(1-age/IMPACT_TIME));
     pin.visible=y===null || y>top+4;
     pin.position.y=2.48+(reduced?0:.15*Math.cos(2*Math.PI*age/WARNING_TIME));
-    const name=run.stage.hazard;
+    const name=run.hazard;
     if(active?.group.name!==name){
       if(active)active.group.visible=false;
       if(!cache.has(name)){
@@ -520,5 +546,14 @@ export function createProjectile(parent) {
     active.group.position.y=y-top;
     const t=age-WARNING_TIME;
     active.animate(reduced?0:t,reduced?1:.68+.44*t/(IMPACT_TIME-WARNING_TIME));
+  }
+  draw.splat=(run,x,y,type)=>{
+    icing??=icingSplat(parent);
+    splatRun=run;
+    splatTime=run.clock;
+    const hit=type==='hit';
+    icing.position.set(x,hit?y:run.stage.floorAt(x).top+.03,0);
+    icing.rotation.x=hit?PI/2:0;
   };
+  return draw;
 }

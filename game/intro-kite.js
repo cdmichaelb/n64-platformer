@@ -43,7 +43,7 @@ function ribbon(scene,material,side){
   pos.setUsage(T.DynamicDrawUsage);
   mesh.frustumCulled=false;
   return (kite,t)=>{
-    kite.localToWorld(anchor.set(1.81*side,0,.04));
+    anchor.set(1.81*side,0,.04).applyMatrix4(kite.matrix);
     for(let i=0;i<=n;i++){
       const u=i/n,a=t*6-9*u+side;
       const x=anchor.x-u*(side>0?3.8:4.9)+.29*u*cos(a);
@@ -114,7 +114,10 @@ export function introKite(scene,material){
   return (t,center,hand,roll,yaw)=>{
     kite.position.copy(center);
     kite.rotation.set(.13*sin(3*t),yaw,roll,'YXZ');
-    kite.localToWorld(knot.set(0,-2.08,.38));
+    // The return flight mirrors the whole rig. Keep the line and ribbon
+    // anchors in their common parent's coordinates on both journeys.
+    kite.updateMatrix();
+    knot.set(0,-2.08,.38).applyMatrix4(kite.matrix);
     cord.position.lerpVectors(hand,knot,.5);
     cord.scale.y=knot.distanceTo(hand);
     cord.quaternion.setFromUnitVectors(up,knot.sub(hand).normalize());

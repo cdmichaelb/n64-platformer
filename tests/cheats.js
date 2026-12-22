@@ -1,0 +1,205 @@
+// Check the shared Cheats menu through each input path, then finish runs
+// to check HUD, unlocks and competition rules together.
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+import {readFileSync} from 'node:fs';
+import {chromium} from 'playwright-core';
+import {cheatList} from '../game/cheats.js';
+import {recordKeys} from '../game/progress.js';
+import {checkAccess,resetAll,unlockAll} from './map-controls.js';
+
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
+try{
+  const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  const source=readFileSync('tests/route.js','utf8').replace('export function route','function route');
+  await page.addInitScript({content:source+';window.drive=route;'});
+  await page.addInitScript(()=>{
+    if(!localStorage.getItem('kitewake.1'))localStorage.setItem('kitewake.1',JSON.stringify({introSeen:true,audio:{muted:true}}));
+    window.__kitewakeTest={frame(run,mode,audio,scene){window.qa={run,mode,scene};}};
+    const buttons=Array.from({length:16},()=>({pressed:false}));
+    navigator.getGamepads=()=>[{axes:[0,0],buttons}];
+    window.press=async index=>{
+      for(const value of [true,false]){
+        buttons[index].pressed=value;
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+      }
+    };
+  });
+  const state=mode=>page.waitForFunction(mode=>window.qa?.mode===mode,mode);
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')));
+  const trails=()=>page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('kitewake.ghost.')));
+  const pad=button=>page.evaluate(index=>press(index),button);
+  const key=k=>page.keyboard.press(k);
+  const selector=id=>'[data-cheat="'+id+'"]';
+  const active=async id=>await page.getAttribute(selector(id),'aria-checked')==='true';
+  const focus=()=>page.evaluate(()=>document.activeElement.dataset.cheat??document.activeElement.id);
+  const finish=async()=>{
+    await state('run');
+    assert.ok(await page.evaluate(()=>{
+      qa.run.advance(45,drive());
+      return qa.run.player.won;
+    }));
+    await state('won');
+  };
+  await page.goto(pathToFileURL('output/Kitewake.html').href,{timeout:90000});
+  await state('title');
+  const locked=async()=>{
+    for(const id of ['openCheats','menuCheats','mapCheats'])assert.equal(await page.getAttribute('#'+id,'hidden'),'');
+    await key('c');
+    if(await page.getAttribute('body','data-mode')!=='map')await pad(8);
+    assert.ok(!await page.isVisible('#cheatMenu'));
+  };
+  const loadComplete=async()=>{
+    await page.evaluate(keys=>localStorage.setItem('kitewake.1',JSON.stringify({
+      introSeen:true,audio:{muted:true},...Object.fromEntries(keys.map(k=>[k,200])),acts:{'16-2':{time:170}},
+    })),recordKeys);
+    await page.reload({timeout:90000});
+    await state('title');
+  };
+  // Neither a sequence nor opening the debug map grants the reward.
+  for(const k of ['ArrowLeft','ArrowRight','ArrowRight','ArrowUp','ArrowDown','ArrowUp'])await key(k);
+  assert.equal(await focus(),'titleSettings');
+  await locked();
+  assert.ok(!await page.isVisible('#replayEnding'));
+  await page.click('#titleSettings');
+  await locked();
+  await page.click('#resume');
+  await page.click('#startGame');
+  await unlockAll(page);
+  await locked();
+  await page.click('#playStage');
+  await state('run');
+  await key('Escape');
+  await state('paused');
+  await locked();
+  // A prior finish opens all eight together and survives reloads.
+  await loadComplete();
+  assert.equal(await page.getAttribute('body','data-cheats'),null);
+  await key('ArrowUp');
+  await key('ArrowUp');
+  assert.equal(await focus(),'openCheats');
+  await key('Enter');
+  assert.ok(await page.isVisible('#cheatMenu'));
+  assert.equal(await page.locator('#cheatList [role=switch]:enabled').count(),8);
+  assert.equal(await focus(),'fluff');
+  await key('Space');
+  assert.ok(await active('fluff'));
+  await key('Space');
+  assert.ok(!await active('fluff'));
+  await key('ArrowRight');
+  assert.equal(await focus(),'moon');
+  await key('ArrowDown');
+  assert.equal(await focus(),'invisible');
+  for(const {id} of cheatList){
+    await page.click(selector(id));
+    assert.ok(await active(id),id);
+    await page.click(selector(id));
+    assert.ok(!await active(id),id);
+  }
+  assert.equal((await saved()).codes,undefined);
+  await key('Escape');
+  await pad(8);
+  assert.ok(await page.isVisible('#cheatMenu'));
+  await pad(15);
+  await pad(0);
+  assert.ok(await active('moon'));
+  await pad(0);
+  assert.ok(!await active('moon'));
+  await pad(14);
+  await pad(0);
+  assert.ok(await active('fluff'));
+  await pad(1);
+  assert.ok(!await page.isVisible('#cheatMenu'));
+  await page.setViewportSize({width:360,height:640});
+  await page.tap('#openCheats');
+  await page.tap(selector('disco'));
+  assert.ok(await active('disco'));
+  await page.tap(selector('disco'));
+  assert.ok(!await active('disco') && await active('fluff'));
+  assert.ok(!await page.isVisible('#landingShadow'));
+  await page.tap(selector('invisible'));
+  await page.tap('#landingShadow');
+  await page.tap('#allCheatsOff');
+  assert.ok(await page.isDisabled('#allCheatsOff'));
+  assert.equal(await page.locator('#cheatList [aria-checked=true]').count(),0);
+  await page.tap(selector('invisible'));
+  await page.reload({timeout:90000});
+  await state('title');
+  await key('c');
+  assert.equal(await page.locator('#cheatList button:enabled').count(),8);
+  assert.ok(!await page.isChecked('#landingShadow'));
+  assert.ok(!await active('invisible'));
+  await key('Escape');
+  await key('Enter');
+  await state('map');
+  await page.tap('#playStage');
+  await state('run');
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForFunction(()=>qa.run.player.x<=-3);
+  await page.keyboard.up('ArrowLeft');
+  assert.doesNotMatch(await page.textContent('#hint'),/vanes|radio/i);
+  await key('r');
+  await page.waitForFunction(()=>qa.run.player.x===0);
+  await key('Escape');
+  await state('paused');
+  await page.tap('#menuCheats');
+  await page.tap(selector('bigHead'));
+  await page.tap(selector('bigHead'));
+  assert.match(await page.textContent('#cheatRules'),/unranked/);
+  await key('Escape');
+  await page.tap('#resume');
+  await state('run');
+  assert.ok(!await page.isVisible('#time') && !await page.isVisible('#scoreValue'));
+  assert.equal(await page.textContent('#cheatRun'),'Unranked');
+  await finish();
+  assert.match(await page.textContent('#record'),/No time, score or ghost/);
+  assert.ok(!await page.isVisible('#scoreCard'));
+  assert.equal((await saved()).best,200);
+  assert.equal((await saved()).highScores,undefined);
+  assert.equal((await saved()).wardrobe.coins,81);
+  assert.deepEqual(await trails(),[]);
+  await page.tap('#home');
+  await checkAccess(page,16);
+  await page.tap('#start');
+  await state('run');
+  assert.ok(await page.isVisible('#time') && await page.isVisible('#scoreValue'));
+  await finish();
+  assert.ok((await saved()).best>0 && (await saved()).highScores[1]>0);
+  assert.equal((await trails()).length,1);
+  await page.tap('#home');
+  await page.tap('#backToTitle');
+  await page.tap('#openCheats');
+  await page.tap(selector('chaos'));
+  await page.tap('#closeCheats');
+  await page.tap('#startGame');
+  assert.ok(await page.isVisible('#mapCheats'));
+  await page.tap('#playStage');
+  await state('run');
+  assert.equal(await page.textContent('#cheatRun'),'Cheats on');
+  assert.match(await page.textContent('#cheatSummary'),/Maximum Fluff → Moon Boots/);
+  assert.ok(!await page.isVisible('#ghostSplit'));
+  await page.evaluate(()=>qa.run.advance(10,()=>({axis:0})));
+  await page.waitForFunction(()=>document.getElementById('cheatSummary').textContent.startsWith('Moon Boots → Disco Mode'));
+  await key('Escape');
+  await page.tap('#select');
+  await resetAll(page);
+  assert.equal((await saved()).codes,undefined);
+  assert.equal((await saved()).assistedClears,undefined);
+  assert.ok(!await page.isVisible('#mapCheats'));
+  await page.tap('#backToTitle');
+  await locked();
+  assert.ok(!await page.isVisible('#replayEnding'));
+  await loadComplete();
+  await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('Full','QuotaExceededError');};});
+  await page.tap('#openCheats');
+  await page.tap(selector('moon'));
+  await page.tap(selector('invisible'));
+  await page.tap('#landingShadow');
+  assert.ok(await active('moon') && await page.isVisible('#cheatWarning'));
+  assert.deepEqual(errors,[]);
+  console.log('Cheat switches, keyboard, touch, controller, unranked finishes, Chaos, reset and storage fallback passed');
+}finally{await browser.close();}

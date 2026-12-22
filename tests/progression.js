@@ -95,7 +95,7 @@ try {
 
   const state=async (id,mode)=>{
     await page.waitForFunction(([id,mode])=>window.qa?.mode===mode && qa.run.stage.id===id,
-      [id,mode],{timeout:mode==='won'?(id>=11?210000:120000):30000});
+      [id,mode],{timeout:mode==='won'||mode==='ending'?(id>=11?210000:120000):30000});
     assert.equal(await page.isVisible('#acts'),false);
     if(mode==='map' && id>=9)assert.equal(await page.isVisible('#courseBest'),false);
     assert.equal(await page.getAttribute('body','data-stage'),String(id));
@@ -189,6 +189,17 @@ try {
     }));
     assert.equal(live.value,points(100*live.rings+2500*live.kites));
     if(process.argv.includes('--fast'))await page.evaluate(()=>{window.fastRun=qa.run;});
+    if(id===16 && act===2){
+      await state(id,'ending');
+      await page.keyboard.press('Escape');
+      await state(id,'summary');
+      assert.equal(await page.textContent('#allKites'),'72 / 72');
+      assert.equal(await page.textContent('#watchAgain'),'Replay extended ending');
+      assert.equal(await page.textContent('#bestTotals tbody tr:first-child td'),'24 / 24');
+      assert.equal(await page.isVisible('#timeNote'),false);
+      assert.equal(await page.textContent('#endingReward'),'Cheats unlocked');
+      await page.click('#showResults');
+    }
     await state(id,'won');
     const first=id>=9 && act===1;
     if(!replay && !first && id<courses.length){
@@ -333,6 +344,7 @@ try {
       assert.ok(frames.at(-1).storm,'Lantern Market Act 1 must leave the second page storm in place');
     } else if(id===16){
       assert.equal(frames.at(-1).storm,!final,'Only the last bell of Picnic clears the last storm');
+      if(final)assert.ok(frames.every(f=>!f.storm),'The storm must not reappear after the ending');
     }
   };
   await returnToMap(2);

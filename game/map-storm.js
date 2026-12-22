@@ -3,7 +3,7 @@ import {pageOf,pageSize} from './map-layout.js';
 
 // Seamless rounded cloud tops in red, independent noise for wind in green.
 // Build the relief just once. The shader moves banks at different depths.
-function cloudRelief(){
+export function cloudRelief(){
   const size=256,data=new Uint8Array(size*size*4);
   let seed=613;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;

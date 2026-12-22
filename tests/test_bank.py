@@ -95,6 +95,19 @@ class BankTests(unittest.TestCase):
             self.assertEqual([line["speaker"] for line in turns], ["Gale", "Pip"], patch)
             for line in turns:
                 cursor = self.check_voice_take(line, pcm, cursor, meta["rate"], 5)
+        for play, calls in meta["commentary"].items():
+            self.assertGreaterEqual(len(calls), 2, play)
+            for line in calls:
+                with self.subTest(play=play, line=line["text"]):
+                    self.assertTrue(line["text"].strip())
+                    cursor = self.check_voice_take(line, pcm, cursor, meta["rate"], 2.5)
+        self.assertEqual(set(meta["ending"]), {"home", "festival"})
+        for scene, turns in meta["ending"].items():
+            speakers = ["Gale", "Pip"]*3 + ["Gale"] if scene == "home" else ["Pip", "Gale"]*2
+            self.assertEqual([turn["speaker"] for turn in turns], speakers)
+            for turn in turns:
+                self.assertTrue(turn["text"].strip())
+                cursor = self.check_voice_take(turn, pcm, cursor, meta["rate"], 5)
         self.assertEqual(cursor, len(pcm))
 
     def check_speech(self, name):

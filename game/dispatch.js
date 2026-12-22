@@ -58,6 +58,12 @@ const ambientCues=[
   ...voyage.map(course=>[course+'Zone','voyageBack','voyageIdle']),
 ];
 
+// Gale Mode uses short solo calls. Footsteps keep the channel clear,
+// and a big play can displace a coin or landing in the same breath.
+const playPriority={ring:0,land:1,return:1,crack:1,impact:1,
+  jump:2,sail:2,dash:2,spring:2,bloom:2,boost:2,warning:2,
+  flag:3,kite:3,start:3,splash:4,hit:4,win:5};
+
 // Gameplay offers a topic. Only one short-lived reaction can be waiting, so
 // remarks never queue up behind a long line or outlive a failed jump.
 export class Dispatch {
@@ -80,6 +86,25 @@ export class Dispatch {
     this.turnFrom = null;
     this.inZone = false;
     this.fallLines = this.fallsHere = 0;
+    this.broadcast = false;
+    this.calls = 0;
+  }
+  onAir(run) {
+    const live=run.cheats.active('gale');
+    if(live!==this.broadcast){
+      // A Chaos switch can happen between two speakers.
+      this.pending=this.reply=this.turnFrom=this.idleSince=null;
+      this.broadcast=live;
+    }
+    return live;
+  }
+  coverPlay(type,now){
+    const action=type.startsWith('land-')?'land':type;
+    const priority=playPriority[action];
+    if(priority==null || (this.pending?.priority>priority && this.pending.expires>=now))return;
+    const expires=now+(priority===5?4:priority>=3?1.9:.85);
+    const due=Math.max(now+.02,this.lastEnd+.075);
+    if(due<=expires)this.pending={cue:action,priority,expires,due};
   }
   replyTime(clip, fallback) {
     const beat = beats.get(clip.text) ?? fallback;
@@ -107,6 +132,7 @@ export class Dispatch {
     this.reply = {cue:'comeback', offset:clip.offset, choices:clip.comebacks, due:this.replyTime(clip,beat)};
   }
   takeReply(run, now) {
+    if(this.onAir(run))return;
     const reply = this.reply;
     if (!reply || this.active || now < reply.due) return;
     this.reply = null;
@@ -144,10 +170,16 @@ export class Dispatch {
     }
   }
   event(type, run, now) {
+    if(this.onAir(run))return this.coverPlay(type,now);
     const {stage, falls, hits, kites, rings, spentSpores, player} = run;
     const splashes = falls - hits;
     const hollow = stage.id === 2, city = stage.id === 3, winter = stage.id === 4, lava = stage.id === 5;
     const course=openings[stage.id-1];
+    if(run.hazard==='cupcake' && stage.hazard!=='cupcake'){
+      if(type==='impact')return this.offer('live-icing',now,.22);
+      // These introductions can warn about coconuts or gears.
+      if(type==='start' && (stage.id===7 || stage.id===14))return;
+    }
     if (type === 'win') {
       this.reply = null;
       const all = kites === 3 && rings === stage.rings.length;
@@ -240,6 +272,19 @@ export class Dispatch {
     }
   }
   next(run, now) {
+    if(this.onAir(run)){
+      const line=this.pending;
+      if(!line || this.active || now<line.due)return;
+      this.pending=null;
+      if(now>line.expires)return;
+      ++this.calls;
+      // The booth can complain over a flag, but always call a fall or finish.
+      if(line.priority<4){
+        if(this.calls>=10 && this.calls%3===1)return 'live-spent';
+        if(this.calls<10 && this.calls%4===0)return 'live-winded';
+      }
+      return 'live-'+line.cue;
+    }
     const {stage, player:p, wait} = run;
     if (!p.won && wait <= 0) {
       const [zoneCue,back,idle] = ambientCues[stage.id-1];

@@ -70,20 +70,22 @@ export function createTitle(equipped){
   });
   clouds.material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false});
   let t=0;
-  function draw(renderer,dt){
+  function draw(renderer,dt,cheats){
     t+=dt;
     const w=innerWidth,h=innerHeight,aspect=w/h,stack=aspect<1.1;
     // Shift the lens to put Pip beside the menu, or between the logo and
     // buttons on phones. Keep the sea horizon level on both compositions.
-    const height=stack?Math.max(5.55,2.58/aspect):3.11;
-    const eye=stack?1.17:1.31,depth=height/(2*Math.tan(Math.PI/10));
+    const invisible=cheats.enabled.has('invisible'),bigHead=!invisible && cheats.enabled.has('bigHead');
+    const height=(stack?Math.max(5.55,2.58/aspect):3.11)*(bigHead?1.76:1);
+    const eye=(stack?1.17:1.31)*(bigHead?1.68:1),depth=height/(2*Math.tan(Math.PI/10));
     const anchor=stack?.48:.727,horizon=stack?.405:.435;
     camera.position.set(0,deck+eye,depth);
     camera.setViewOffset(w,h,(.5-anchor)*w,(.5-horizon)*h,w,h);
     const widthAt=z=>height*(depth-z)/depth*aspect;
     const look=smoothstep(t%9,4.8,5.7)-smoothstep(t%9,6.4,7.45);
     const wave=smoothstep(t%9,.35,.94)-smoothstep(t%9,2.07,2.67);
-    pip.update(dt,{time:t,vx:0,vy:0,grounded:true,facing:1});
+    pip.update(dt,{time:t,vx:0,vy:0,grounded:true,facing:1,bigHead,invisible,fluff:cheats.enabled.has('fluff'),reduced:!dt});
+    shade.visible=!invisible || cheats.shadow;
     pip.head.rotation.y+=.48+.53*look;
     pip.head.rotation.z+=.11*wave+.054*sin(t*1.87);
     pip.head.rotation.x-=.33*look;

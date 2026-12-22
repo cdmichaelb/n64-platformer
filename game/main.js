@@ -1,4 +1,6 @@
 import {Run,COIN_POINTS,KITE_POINTS} from './run.js';
+import {createCheats} from './cheats.js';
+import {createCheatMenu} from './cheat-menu.js';
 import {createGhostStore} from './ghost.js';
 import {difficulties,savedDifficulty} from './difficulty.js';
 import {Sound} from './sound.js';
@@ -15,7 +17,9 @@ import {loadRadio,listenForRadio} from './radio.js';
 import {createRadio} from './cottage-radio.js';
 import {pickWeather} from './weather.js';
 import {pageSize,pageOf} from './map-layout.js';
-import {bestFor,recordWin,cleared,canPlayActTwo,unlockedThrough,clearProgress} from './progress.js';
+import {bestFor,recordWin,cleared,canPlayActTwo,unlockedThrough,clearProgress,completed,finalAct} from './progress.js';
+import {clock,trackPlaytime} from './voyage-log.js';
+import {createEnding} from './ending.js';
 import {createIntro,introDuration} from './intro.js';
 import {playIntroMusic} from './intro-music.js';
 import {createTitle} from './title.js';
@@ -39,6 +43,8 @@ try {
   if(stored && typeof stored==='object' && !Array.isArray(stored))prefs=stored;
 } catch {}
 let collection=loadCollection(prefs);
+delete prefs.codes;
+const cheats=createCheats(prefs);
 let wardrobe;
 let radioLog=loadRadio(prefs,collection.collected);
 prefs.difficulty=savedDifficulty(prefs);
@@ -48,11 +54,14 @@ const ghosts=createGhostStore();
 const ghostModes={race:$('ghostRace'),splits:$('ghostSplits'),off:$('ghostOff')};
 const audio=new Sound(prefs.audio, (text,speaker)=>{
   $('dispatch').dataset.speaker=text ? speaker : '';
-  $('speaker').textContent=text ? (speaker==='pip' ? 'Pip' : 'Gale') : '';
+  $('speaker').textContent=text ? (speaker==='pip'?'Pip':speaker==='ferry'?'Ferry':'Gale') : '';
   $('subtitle').textContent=text;
 });
 let reduced=prefs.reduced??matchMedia('(prefers-reduced-motion: reduce)').matches;
 function save() {
+  playtime.sample(run);
+  if(!cheats.shadow)prefs.landingShadow=false;
+  else delete prefs.landingShadow;
   prefs.patches=patches.data;
   if(Object.keys(radioLog).length)prefs.radio=radioLog;
   else delete prefs.radio;
@@ -64,15 +73,11 @@ function save() {
   else delete prefs.equippedKite;
   try {
     localStorage.setItem('kitewake.1',JSON.stringify({...prefs,reduced,audio:audio.config}));
-    $('patchWarning').hidden=$('wardrobeWarning').hidden=$('radioWarning').hidden=true;
+    $('endingWarning').hidden=$('cheatWarning').hidden=$('patchWarning').hidden=$('wardrobeWarning').hidden=$('radioWarning').hidden=true;
   } catch {
-    $('patchWarning').hidden=$('wardrobeWarning').hidden=$('radioWarning').hidden=false;
+    $('endingWarning').hidden=$('cheatWarning').hidden=$('patchWarning').hidden=$('wardrobeWarning').hidden=$('radioWarning').hidden=false;
   }
 }
-const clock=t=>{
-  const ticks=Math.round(t*100);
-  return Math.floor(ticks/6000)+':'+((ticks%6000)/100).toFixed(2).padStart(5,'0');
-};
 const [haunt,orbit,ridge,lantern,reef,spire,dragon,picnic]=acts.map(([first])=>first);
 const stages=[bay,hollow,neon,frost,cinder,desert,jungle,cake,haunt,orbit,ridge,lantern,reef,spire,dragon,picnic];
 const secondActs=new Map(acts.map(([,second])=>[second.id,second]));
@@ -91,10 +96,10 @@ const particleEffects=new Map([
 const points=new Intl.NumberFormat('en-US');
 let unlocked=unlockedThrough(prefs),pendingIsland;
 // The last island has no subsequent unlock to signal its completion.
-const finalCleared=()=>unlocked===stages.length &&
-  (prefs.unlockAll===true || (cleared(prefs,stages.length,1) && cleared(prefs,stages.length,2)));
+const finalCleared=()=>unlocked===stages.length && (prefs.unlockAll===true || completed(prefs));
 const map=createWorldMap(stages,unlocked,finalCleared());
 const courses=stages.flatMap(s=>s.act?[s,secondActs.get(s.id)]:[s]);
+const playtime=trackPlaytime(prefs,courses);
 let patches=loadPatches(prefs,courses),patchRun,patchTime=0,runPatches=[];
 wardrobe=loadWardrobe(prefs,collection.collected,patches.data.earned.length);
 const patchBook=createPatchBook(audio,id=>{
@@ -185,7 +190,37 @@ let linkedAct=stage.act && requested===stage.id ? Number(new URLSearchParams(loc
 const nextCourse=()=>stage.act===1 ? secondActs.get(stage.id) : stages[stage.id];
 const courseName=()=>stage.name+(stage.act?' · Act '+stage.act:'');
 let mode='title',settingsFrom,run,winTime=0,noticeTime=0,device='keyboard',newKites=0;
+const inEnding=()=>mode==='ending'||mode==='summary';
+const ending=createEnding({stages,courses,audio,state,save,renderer:scene.renderer,leave(target){
+  if(target==='map')$('home').click();
+  else{
+    state(target);
+    audio.play('click');
+  }
+}});
+function endingDue(){
+  return finalAct(stage) || (completed(prefs) && collection.collected.size===kiteCount && prefs.encoreSeen!==true);
+}
+function startEnding(fromRun){
+  if(!completed(prefs))return;
+  ending.start({prefs,kites:collection.collected.size,patches:patches.data.earned.length,
+    outfit:outfit(),reduced,course:fromRun?stage:null},fromRun && !finalAct(stage));
+}
 let race,splitUntil=0;
+const cheatMenu=createCheatMenu(cheats,audio,shadowChanged=>{
+  if(mode==='paused'){
+    run.cheats.apply(cheats);
+    ghostReady();
+  }
+  cheatMenu.sync(mode==='paused' && run.cheats.used);
+  if(shadowChanged)save();
+});
+function openCheats(){
+  if(!cheats.unlocked)return;
+  closeDebug();
+  cheatMenu.open(device);
+}
+for(const id of ['openCheats','menuCheats','mapCheats','endingReward'])$(id).onclick=openCheats;
 let titleScene,stopTitle,stopMusic,intro,lastIntroFrame,introTime;
 const outfit=()=>({...wardrobe.equipped,pinned:patches.data.pinned});
 const initialCount=wardrobe.patchCount;
@@ -240,7 +275,7 @@ function compareTime(label,delta){
 }
 function ghostReady(){
   $('ghostSplit').hidden=true;
-  if(race?.target && !run.raceClock && prefs.ghostMode!=='off')
+  if(race?.target && !run.cheats.used && !run.raceClock && prefs.ghostMode!=='off')
     showSplit(prefs.ghostMode==='race'?'Ghost':'Splits',clock(race.time),'',0);
 }
 function setGhostMode(value){
@@ -277,21 +312,27 @@ const cycleWeather=()=>$(prefs.weather==='original'?'weatherDynamic':'weatherOri
 function emit(type,x,y,strength,item) {
   if (type==='jump' && run.player.grounded)
     audio.play('step-'+run.player.floor.mat,x,run.player.y,.64);
-  audio.play(type,x,y,strength,run.spentSpores.size);
-  audio.comment(type,run);
+  const cakes=run.cheats.active('cakes');
+  audio.play(type,x,y,strength,run.spentSpores.size,cakes);
+  // The final bell leads straight into the film. Don't cut a randomized
+  // finish line in half as the island music fades.
+  if(type==='win' && endingDue())audio.hush();
+  else audio.comment(type,run);
   patchRun?.event(type,x,y,strength,item);
   if((type==='hit'||type==='splash') && patches.data.streak){
     patches.data.streak=0;
     save();
   }
+  const impact=type==='hit'||type==='impact';
+  if(impact && cakes)scene.splat(run,x,y,type);
   if (type!=='warning' && (!reduced || ['kite','ring','splash','win','bloom','hit'].includes(type))) {
-    const effect=type==='hit'||type==='impact'?stage.hazard:particleEffects.get(stages[stage.id-1])?.[type]??type;
+    const effect=impact?run.hazard:particleEffects.get(stages[stage.id-1])?.[type]??type;
     scene.burst(effect,x,y,run.player.facing);
   }
-  if (type==='hit') say(stage.hazard[0].toUpperCase()+stage.hazard.slice(1)+' hit!');
+  if (type==='hit') say(run.hazard[0].toUpperCase()+run.hazard.slice(1)+' hit!');
   if (type==='flag'){
     const index=stage.flags.indexOf(x),count=(index+1)+' / '+stage.flags.length;
-    if(race.target && prefs.ghostMode!=='off')compareTime('Flag '+count,race.split(run,index));
+    if(!run.cheats.used && race.target && prefs.ghostMode!=='off')compareTime('Flag '+count,race.split(run,index));
     else say('Checkpoint  ·  '+count);
   }
   if(type==='kite'){
@@ -333,12 +374,16 @@ function emit(type,x,y,strength,item) {
     save();
     $('coinTally').textContent=run.rings+' / '+stage.rings.length;
     $('kiteTally').textContent=run.kites+' / 3';
-    $('coinPoints').textContent='+'+points.format(run.rings*COIN_POINTS);
-    $('kitePoints').textContent='+'+points.format(run.kites*KITE_POINTS);
-    $('timePoints').textContent='+'+points.format(run.timeBonus);
-    $('totalScore').textContent=points.format(run.score);
-    $('highScore').textContent=high?'New high score!':'High score  '+points.format(score);
-    $('record').textContent=clock(run.elapsed)+(record?'  ·  New best!':'  ·  Best '+clock(time));
+    if(run.cheats.used){
+      $('record').textContent='Cheats used · No time, score or ghost saved';
+    }else{
+      $('coinPoints').textContent='+'+points.format(run.rings*COIN_POINTS);
+      $('kitePoints').textContent='+'+points.format(run.kites*KITE_POINTS);
+      $('timePoints').textContent='+'+points.format(run.timeBonus);
+      $('totalScore').textContent=points.format(run.score);
+      $('highScore').textContent=high?'New high score!':'High score  '+points.format(score);
+      $('record').textContent=clock(run.elapsed)+(record?'  ·  New best!':'  ·  Best '+clock(time));
+    }
     const reward=collection.collected.size===kiteCount?'Kite Festival':
       newKites?newKites+' new kite'+(newKites>1?'s':''):'';
     $('home').textContent='World map'+(reward?' · '+reward:'');
@@ -391,12 +436,19 @@ function state(next) {
   }
   if(next==='settings')settingsFrom=mode;
   mode=document.body.dataset.mode=next;
+  if(next==='paused')save();
+  if(next==='title'){
+    $('replayEnding').hidden=!completed(prefs);
+    $('replayEnding').querySelector('span').textContent=collection.collected.size===kiteCount?'Extended Ending':'Replay Ending';
+  }
+  document.body.toggleAttribute('data-assisted',run.cheats.used);
+  cheatMenu.sync(mode==='paused' && run.cheats.used);
   if(next==='run')recordWeather();
   if(stopTitle && !onTitle()){
     stopTitle();
     stopTitle=null;
   }
-  document.title=onTitle()||mode==='intro'?'Kitewake':'Kitewake · '+(mode==='map'?stage.name:courseName());
+  document.title=onTitle()||mode==='intro'?'Kitewake':'Kitewake · '+(inEnding()?'Homecoming':mode==='map'?stage.name:courseName());
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   keys.clear(); touch.clear();
   for(const b of $('touch').children) b.classList.remove('active');
@@ -407,6 +459,7 @@ function state(next) {
   $('ghostKey').hidden=device==='touch';
   $('weatherKey').textContent=device==='pad'?'X':'T';
   $('weatherKey').hidden=device==='touch';
+  $('cheatKey').textContent=device==='pad'?'View':'C';
   document.querySelector('.controls').innerHTML=device==='touch'
     ? 'Tap <b>Jump</b> again in the air for a double jump.'
     : device==='pad' ? '<b>Move</b> Stick &nbsp; <b>Jump twice</b> A &nbsp; <b>Dash</b> X'
@@ -445,7 +498,7 @@ function choosePage(page){
   if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
 }
 function preview(island,hop=false) {
-  if (mode!=='map' || picker.open || $('wardrobe').open || $('radio').open || $('patchBook').open || stage.id===island.id || island.id>unlocked || !$('debugPanel').hidden) return;
+  if (mode!=='map' || picker.open || $('cheatMenu').open || $('wardrobe').open || $('radio').open || $('patchBook').open || stage.id===island.id || island.id>unlocked || !$('debugPanel').hidden) return;
   pendingIsland=null;
   if($('choice').contains(document.activeElement) && document.activeElement!==map.choices[island.id-1])
     document.activeElement.blur();
@@ -517,8 +570,10 @@ function playIsland(island){
 function begin(target=stage){
   if(target.id>unlocked || (target.act===2 && !canPlayActTwo(prefs,target.id)))return;
   const restarted=(mode==='paused'||mode==='run') && !run.player.won && stage===target;
+  if(restarted)playtime.sample(run);
   stage=target;
   reset();
+  run.cheats.apply(cheats);
   run.forecast=cleared(prefs,stage.id,stage.act)?pickWeather(stage):null;
   run.weather=prefs.weather==='dynamic'?run.forecast:null;
   run.radio=listenForRadio(stage,radioLog,receiveCall);
@@ -547,7 +602,7 @@ function pause(){
   }
 }
 function soundBlocked(){
-  return (mode==='intro'||onTitle()) && !audio.config.muted && audio.ctx?.state!=='running';
+  return (mode==='intro'||mode==='ending'||onTitle()) && !audio.config.muted && audio.ctx?.state!=='running';
 }
 function toggle() {
   $('sound').blur();
@@ -618,6 +673,9 @@ $('cancelReset').onclick=()=>{
 $('confirmReset').onclick=()=>{
   testingFestival=false;
   clearProgress(prefs);
+  cheats.allOff();
+  cheats.shadow=true;
+  cheatMenu.sync();
   ghosts.clear();
   collection=loadCollection(prefs);
   radioLog=loadRadio(prefs,collection.collected);
@@ -634,11 +692,16 @@ addEventListener('pointerdown',e=>{
 addEventListener('focusin',e=>{
   if(!$('debugPanel').hidden && !$('debug').contains(e.target))closeDebug();
 });
-const titleButtons=[$('startGame'),$('replayIntro'),$('titleSettings')];
-const titleIndex=()=>Math.max(0,titleButtons.indexOf(document.activeElement));
+const titleButtons=()=>[...$('titleActions').children].filter(button=>!button.hidden);
+const titleIndex=buttons=>Math.max(0,buttons.indexOf(document.activeElement));
+function confirmTitle(){
+  const buttons=titleButtons();
+  buttons[titleIndex(buttons)].click();
+}
 function chooseTitle(direction){
   audio.unlock();
-  titleButtons[(titleIndex()+direction+titleButtons.length)%titleButtons.length].focus();
+  const buttons=titleButtons();
+  buttons[(titleIndex(buttons)+direction+buttons.length)%buttons.length].focus();
   audio.play('click');
 }
 $('startGame').onclick=()=>{
@@ -653,6 +716,7 @@ $('backToTitle').onclick=()=>{
 };
 $('titleSettings').onclick=pause;
 $('replayIntro').onclick=startIntro;
+$('replayEnding').onclick=()=>startEnding(false);
 function startIntro(){
   intro=createIntro(wardrobe.equipped);
   introTime=0;
@@ -764,6 +828,17 @@ addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey) return;
   const k=e.code;
   if(k==='KeyM'){if(!e.repeat)toggle();return;}
+  if($('cheatMenu').open){
+    device='keyboard';
+    cheatMenu.keydown(e);
+    return;
+  }
+  if(inEnding()){
+    device='keyboard';
+    if(k==='KeyC' && mode==='summary' && !e.repeat)openCheats();
+    else ending.keydown(e);
+    return;
+  }
   if($('patchBook').open){
     device='keyboard';
     patchBook.keydown(e);
@@ -808,6 +883,11 @@ addEventListener('keydown',e=>{
     }
     return;
   }
+  if(k==='KeyC' && ['title','settings','paused','map'].includes(mode)){
+    device='keyboard';
+    if(!e.repeat)openCheats();
+    return;
+  }
   if(k==='Escape'||k==='KeyP') {if(!e.repeat)pause();return;}
   if(k==='KeyG' && (mode==='settings'||mode==='paused')){
     if(!e.repeat)cycleGhost();
@@ -824,7 +904,7 @@ addEventListener('keydown',e=>{
       if(!e.repeat)chooseTitle(k==='ArrowUp'?-1:1);
     } else if((k==='Space'||k==='Enter') && e.target!==$('sound')){
       e.preventDefault();
-      if(!e.repeat)titleButtons[titleIndex()].click();
+      if(!e.repeat)confirmTitle();
     }
     return;
   }
@@ -882,7 +962,7 @@ addEventListener('keydown',e=>{
     }
     return;
   }
-  if(mode!=='run') return;
+  if(mode!=='run'||run.player.won) return;
   if(k==='KeyR') {begin();return;}
   keys.add(k);
   if(['KeyW','Space','ArrowUp'].includes(k)) jump=true;
@@ -890,8 +970,10 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>{if(mode==='run' && !qa)pause();});
+addEventListener('pagehide',()=>{if(mode==='run')save();});
 document.addEventListener('visibilitychange',()=>{
   lastIntroFrame=undefined;
+  if(inEnding())ending.silence();
   if(document.hidden) {
     if(mode==='run') pause();
     audio.hush();
@@ -935,10 +1017,26 @@ function gamepad() {
   vertical=down(12)?-1:down(13)?1:Math.abs(pad.axes[1])>.5?Math.sign(pad.axes[1]):0;
   stick=down(14)?-1:down(15)?1:Math.abs(pad.axes[0])>.18?pad.axes[0]:0;
   if(a||b||menu||stick||vertical||shoulder||down(3)||dress||tune||book) device='pad';
+  if($('cheatMenu').open || (dress && ['title','settings','paused','summary'].includes(mode))){
+    if(!$('cheatMenu').open)openCheats();
+    else if(back || dress || (menu&&!padPause))cheatMenu.close();
+    else if(a&&!padJump)cheatMenu.confirm();
+    else if(vertical && vertical!==oldVertical)cheatMenu.move(0,vertical);
+    else if(Math.abs(stick)>.5 && oldStick*Math.sign(stick)<=.5)cheatMenu.move(Math.sign(stick),0);
+    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
+    return;
+  }
+  if(inEnding()){
+    ending.gamepad({confirm:a&&!padJump,back,menu:menu&&!padPause,xPressed,
+      x:Math.abs(stick)>.5 && oldStick*Math.sign(stick)<=.5?Math.sign(stick):0,
+      y:vertical!==oldVertical?vertical:0});
+    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
+    return;
+  }
   if(mode==='title'){
     if(vertical && oldVertical!==vertical)chooseTitle(vertical);
     if(menu&&!padPause)$('startGame').click();
-    else if(a&&!padJump)titleButtons[titleIndex()].click();
+    else if(a&&!padJump)confirmTitle();
     padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
     return;
   }
@@ -1014,12 +1112,16 @@ function frame(now) {
   if(mode==='intro')playIntro(now,dt);
   if(mode==='run') {
     run.advance(dt,readInput);
+    if(playtime.due(run))save();
     $('count').textContent=String(run.rings).padStart(2,'0');
     $('kites').textContent=run.kites;
-    $('scoreValue').textContent=points.format(run.score);
-    $('time').textContent=clock(run.elapsed);
+    if(run.cheats.used)cheatMenu.hud(run.cheats);
+    else{
+      $('scoreValue').textContent=points.format(run.score);
+      $('time').textContent=clock(run.elapsed);
+    }
     if(!$('ghostSplit').hidden && run.elapsed>splitUntil)$('ghostSplit').hidden=true;
-    if(run.player.won && !winTime && prefs.ghostMode!=='off'){
+    if(!run.cheats.used && run.player.won && !winTime && prefs.ghostMode!=='off'){
       if(race.saved==='session')showSplit('Ghost','This session only');
       else if(race.target)compareTime('Finish',race.split(run));
       else if(race.saved)showSplit('Ghost saved',clock(run.elapsed));
@@ -1032,10 +1134,10 @@ function frame(now) {
       '<b>'+h[0]+'</b> Move &nbsp; <b>'+h[1]+'</b> Jump &nbsp; <b>'+h[2]+'</b> Dash';
     const [approach,target]=stage.strikes[0];
     const firstStrike=(x>approach-3 && x<approach) || run.projectile?.x===target;
-    const courseHint=stage.hints?.find(([a,b])=>x>a && x<b);
+    const courseHint=!(firstStrike && run.cheats.active('cakes')) && stage.hints?.find(([a,b])=>x>a && x<b);
     const hint=run.wait>0?'':
       courseHint?courseHint[2]:
-      firstStrike?'Dodge the '+stage.hazard+'! Stay off the <b>red target</b>':
+      firstStrike?'Dodge the '+run.hazard+'! Stay off the <b>red target</b>':
       stage===cake && x>20 && x<31?'Run straight over the <b>rainbow arrows</b> for a boost':
       stage===cake && x>43 && x<55?'Run onto the <b>gold jelly</b> to bounce':
       stage===cake && x>58 && x<70?'Jump into the <b>blue balloon</b> for a lift':
@@ -1084,7 +1186,10 @@ function frame(now) {
       x<6.3 && run.clock<12?basics:
       x>16 && x<31.3 && run.clock<35?'Press <b>'+h[1]+'</b> again in the air to double jump':'';
     if(hint!==lastHint){$('hint').innerHTML=lastHint=hint;$('hint').classList.toggle('show',!!hint);}
-    if(run.player.won && (winTime+=dt)>1.48) state('won');
+    if(run.player.won && (winTime+=dt)>1.48){
+      if(endingDue())startEnding(true);
+      else state('won');
+    }
   }
   if(mode==='map'||mode==='won'){
     const bookKey=device==='pad'?'RS':'B';
@@ -1092,7 +1197,7 @@ function frame(now) {
     const shortcut=device==='pad'?'View':'W';
     if($('wardrobeKey').textContent!==shortcut)$('wardrobeKey').textContent=$('resultKey').textContent=shortcut;
   }
-  if(mode==='map' && !picker.open && !$('wardrobe').open && !$('radio').open && !$('patchBook').open){
+  if(mode==='map' && !picker.open && !$('cheatMenu').open && !$('wardrobe').open && !$('radio').open && !$('patchBook').open){
     const revealed=map.update(dt,reduced,pendingIsland);
     if(revealed && pendingIsland)preview(pendingIsland,!reduced);
   }
@@ -1103,10 +1208,11 @@ function frame(now) {
       refreshSound();
     }
     titleScene??=createTitle(outfit());
-    titleScene.draw(scene.renderer,reduced?0:dt);
-  } else if(mode==='map') map.draw(scene.renderer,dt,reduced,device);
+    titleScene.draw(scene.renderer,reduced?0:dt,cheats);
+  } else if(inEnding())ending.draw(now,dt,device);
+  else if(mode==='map') map.draw(scene.renderer,dt,reduced,device);
   else if(mode==='run'||mode==='won')
-    scene.draw(mode==='run'?dt*run.speed:dt,run,reduced,prefs.ghostMode==='race'?race.pose(run):null);
+    scene.draw(mode==='run'?dt*run.speed:dt,run,reduced,!run.cheats.used && prefs.ghostMode==='race'?race.pose(run):null);
   if($('wardrobe').open)fittingRoom.draw(dt,device);
   qa?.frame?.(run,mode,audio,scene);
   requestAnimationFrame(frame);

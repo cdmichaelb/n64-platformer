@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Vector3 } from 'three';
+import { Box3, Vector3 } from 'three';
 import { Run, TICKS_PER_SECOND } from '../game/run.js';
 import { difficulties } from '../game/difficulty.js';
 import { canRest, idlePose } from '../game/idle.js';
@@ -98,5 +98,32 @@ test('reduced motion holds one quiet pose through all the gestures',()=>{
     hero.update(1/60,{...player,time,island,idleSeconds:time,reduced:true});
     first??=snapshot(hero);
     assert.deepEqual(snapshot(hero),first);
+  }
+});
+
+test('Big Head keeps the boots planted and Invisible Pip leaves only the scarf',()=>{
+  const hero=createHero(),control=createHero();
+  const pose={...new Run(()=>{}).player,time:1};
+  for(const pip of [hero,control])pip.setOutfit({hat:'cupcake',scarf:'sunset',outfit:'astronaut',boots:'wing'});
+  hero.update(tick,{...pose,bigHead:true});
+  const bounds=new Box3().setFromObject(hero.root,true);
+  assert.ok(bounds.max.y>3 && Math.abs(bounds.min.y)<1e-6);
+  hero.update(tick,{...pose,bigHead:true,fluff:true,invisible:true,island:4,idleSeconds:12.3});
+  assert.equal(snapshot(hero).length,2); // collar and streamer, no idle props
+  for(const pip of [hero,control])pip.update(tick,pose);
+  assert.deepEqual(snapshot(hero),snapshot(control));
+});
+
+test('Maximum Fluff trails a turn, with no added lag under reduced motion',()=>{
+  for(const reduced of [false,true]){
+    const hero=createHero();
+    const pose={...new Run(()=>{}).player,time:1,fluff:true,reduced};
+    const extent=()=>new Box3().setFromObject(hero.root,true);
+    hero.update(1,pose);
+    assert.ok(extent().min.x<-2.5);
+    hero.update(.08,{...pose,facing:-1});
+    assert.equal(extent().min.x<-1,!reduced);
+    hero.update(1,{...pose,facing:-1});
+    assert.ok(extent().max.x>2.5);
   }
 });

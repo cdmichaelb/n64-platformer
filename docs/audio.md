@@ -12,17 +12,23 @@ The opening uses the saved music, effects, ambience and master levels. When a br
 
 The **Music** slider controls the title theme. **Replay Intro** switches to the movie score from the beginning. **Start** opens the world map and brings in the selected island's music and ambience.
 
+## Homecoming
+
+[Two Blasts for Home](../game/ending-music.js) carries Pip from the storm to the jetty and through the credits. The 120 BPM score opens in B minor and resolves in D major. The harp, bowed strings, flute, horn, bells and drums use the same samples as the opening and title. Each pair of islands gets two bars. The last eight bars accompany the extra scene for all 72 kites.
+
+The ferry answers twice, then sounds a third time, a callback to the optional Bellwind Bay radio story. The horn and landing use **Effects**, surf and seabirds use **Ambience**, and the conversation uses **Voice**. The level of each recorded syllable drives Pip’s mouth or the receiver’s needle. Pausing or hiding the tab stops all four channels together. Resuming starts each sound at the same point in the scene, including a line already in progress.
+
 ## Pip and Gale
 
 [Pip and Gale, six exchanges](../output/banter.wav) · [Previous takes](../output/banter-before.wav) · [Early Bay run](../output/bay-natural.mp4) · [Early Hollow run](../output/hollow-natural.mp4) · [Pip caption](../output/pip-caption.png) · [Gale’s comeback](../output/comeback-caption.png) · [Pause mixer](../output/pause.png)
 
-The 16 stages contain 470 calls from Gale in 219 groups, 476 replies from Pip and 488 possible comebacks from Gale. The six secret conversations add 18 lines and the three patch reactions add six more. All three mono PCM banks use 24 kHz audio. Each index includes the text, sample offsets and lengths for its own bank.
+The 16 stages contain 470 calls from Gale in 219 groups, 476 replies from Pip and 488 possible comebacks from Gale. The six secret conversations add 18 lines, the three patch reactions add six more and the cheats add 55 calls from Gale. The homecoming adds seven lines and the extended ending adds four. All three mono PCM banks use 24 kHz audio. Each index includes the text, sample offsets and lengths for its own bank.
 
 | Stages | Audio | Index | Clips |
 | --- | --- | --- | ---: |
 | 1–10 | [Dispatch](../bank/dispatch.pcm) | [dispatch.json](../bank/dispatch.json) | 1,038 |
 | 11–16 | [Voyage](../bank/voyage.pcm) | [voyage.json](../bank/voyage.json) | 396 |
-| 1, 4 and 8 plus patch reactions across the islands | [Cottage radio and patches](../bank/secrets.pcm) | [secrets.json](../bank/secrets.json) | 24 |
+| 1, 4 and 8 plus patch reactions, cheats and both endings | [Cottage radio, patches, commentary and homecoming](../bank/secrets.pcm) | [secrets.json](../bank/secrets.json) | 90 |
 
 The [secret conversations](../tools/secret_dialogue.py) use a fixed order for each story. The mixer finishes the current line, then leaves the channel to Gale, Pip and Gale in turn. A fall, hit or finish can interrupt the exchange. The [map radio](../game/cottage-radio.js) highlights each line in the transcript as it plays. The brass foghorn and the ferry’s lower answer use the Effects slider.
 
@@ -67,7 +73,7 @@ uv pip install --python .voice-tools/venv/Scripts/python.exe kokoro-onnx==0.6.1 
 .\.voice-tools\venv\Scripts\python.exe tools/dispatch.py
 # Render the bank for stages 11–16 after editing tools/voyage_dialogue.py
 .\.voice-tools\venv\Scripts\python.exe tools/dispatch.py --voyage
-# Render the secret conversations for Cottage radio
+# Render the secret conversations, patch reactions, commentary and ending
 .\.voice-tools\venv\Scripts\python.exe tools/secret_dialogue.py
 
 npm.cmd run build
@@ -87,11 +93,17 @@ The raw takes are cached under `.voice-tools/takes`. The cache key includes the 
 
 ## Music playback and builds
 
-Each stage has a one-minute stereo theme and a synchronized second part that swells with speed and the approach to the bell. Both [offline](../tools/build.js) and [Pages](../tools/pages.js) builds use FFmpeg to encode the WAV masters as 192 kbps MP3 files. The encoder records delay and padding so the decoder can trim the loop to its original length. The offline HTML embeds the two speech banks and the effects bank as raw PCM. The ZIP also includes the original WAV scores and listening reels.
+Each stage has a one-minute stereo theme and a synchronized second part that swells with speed and the approach to the bell. Both [offline](../tools/build.js) and [Pages](../tools/pages.js) builds use FFmpeg to encode the WAV masters as 192 kbps MP3 files. The encoder records delay and padding so the decoder can trim the loop to its original length. The offline HTML embeds the three speech banks and the effects bank as raw PCM. The ZIP also includes the original WAV scores and listening reels.
 
 The mixer keeps the three most recently selected pairs of decoded music buffers. Revisiting an older stage decodes its tracks again. A delayed download or failed decode from an earlier selection cannot replace the active music.
 
 For stages 11–16, the [score generator](../tools/island_scores.py) and [instrument models](../tools/island_instruments.py) use NumPy to render both parts. Run `python tools/island_scores.py` to regenerate all six scores or pass stage keys to render a selection, such as `python tools/island_scores.py ridge picnic`.
+
+## Cheats
+
+[Disco Mode](../game/disco.js) brings up the second part of each island's theme and adds a synthesized kick drum, handclaps and hi-hat. Each kick briefly lowers the original tracks. The beat joins the music at its current position, including on a mid-run switch in Chaos Mode. The Music slider controls the full arrangement.
+
+Gale Mode gives Gale the radio for short play-by-play calls. He gets winded as the calls pile up. A fall or finish takes precedence over his complaints, and new story conversations can still take the channel. Voice volume and Voice captions follow their usual settings.
 
 ## Second acts
 

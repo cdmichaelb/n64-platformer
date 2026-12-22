@@ -233,6 +233,14 @@ Pip is small enough to hitch a ride on a bumblebee. The camera pulls back to sho
 - **Act 1** keeps the original daytime picnic. Jump from the spring after flag 2 and the second bee after flag 8. After flag 15, double jump from the jar lid and dash at the peak for the last kite. Run over both melon strips after flag 17 and hold right through seven bees.
 - **Act 2** starts at twilight. Run up the spring-loaded jam lids. Jump from the second bounce after flag 2 and the third bee after flag 7 for the first two kites. After flag 11, double jump and dash at the peak for the last kite. Beyond flag 15, jump onto the watermelon and keep running through the boost and spring to fly across eight bees to the bell.
 
+## Homecoming
+
+The last bell at Little-Big Picnic sends a wave of light across all 16 islands. Pip flies back to the jetty where the story began. Gale stays on the radio for the landing. The ferry signal from the Bay’s cottage radio story comes back one last time, even for players who missed the optional conversation.
+
+During the credits the ferry passes the islands in pairs. Pip and the little yellow radio share the deck with a gull, a ghost, a jellyfish and a bee. Bringing all 72 kites home adds a scene after the credits. Complete the collection later to see that scene at the next bell. The title screen offers the full ending on every completed save.
+
+The last bell unlocks the eight cheats together. Save the clear, coins and patches before the movie begins. The player can skip straight to the summary, open the cheat menu, check records for each difficulty, review the last run or return to the cleared map. The play clock adds time across retries and replays. For older saves, label the sum of known times as a minimum.
+
 ## Points and records
 
 The timer starts on the first movement, jump or dash of a stage or act. Listening to the opening radio call is free. The timer keeps running if Pip stops or respawns. Restarting the run resets the timer to zero until the next action.

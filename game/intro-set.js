@@ -9,7 +9,7 @@ import {introSky} from './intro-sky.js';
 const {sin,cos,PI}=Math;
 export const deck=1.44;
 
-function surf(b,r,x=0,z=0) {
+export function surf(b,r,x=0,z=0) {
   const edge=(i,s)=>{
     const a=i*PI/24,w=r*(s+.032*sin(5*a)+.017*cos(9*a));
     return [x+w*cos(a),.024,z+w*.73*sin(a)];
@@ -21,7 +21,7 @@ function surf(b,r,x=0,z=0) {
   }
 }
 
-function port(b){
+export function port(b){
   surf(b,10,-10,-3);
   b.lathe(-10,0,-3,28,[[0,10,0xffc85b],[.42,9.75,0xffed9a],[.54,9,0xc06d44],
     [1,8.88,0x599524],[1.1,9.02,0x9acb25],[deck-.04,8.83,0xb6e644]],{stretch:.73});

@@ -38,6 +38,7 @@ import {route as hollowRoute} from './hollow-route.js';
 
 const original=JSON.parse(readFileSync('bank/dispatch.json'));
 const voyage=JSON.parse(readFileSync('bank/voyage.json'));
+const {commentary}=JSON.parse(readFileSync('bank/secrets.json'));
 const {clips}=original;
 const bankFor=stage=>stage.id>=11?voyage:original;
 const voyageCourses=[
@@ -51,6 +52,57 @@ const courses=[
   [haunt,hauntRoute,'haunt',225],[orbit,orbitRoute,'orbit',265],
   ...voyageCourses.map(([stage,driver,name])=>[stage,driver,name,stage.finish/8.55+15]),
 ];
+
+test('Gale covers each play, gets winded, and starts fresh with a new run',()=>{
+  const run=new Run(()=>{}), d=new Dispatch();
+  run.cheats.apply({enabled:new Set(['gale'])});
+  const heard=[];
+  const events=['start','jump','sail','land-wood','dash','ring','bloom','spring','boost','jump',
+    'warning','impact','crack','flag','kite','hit','return','splash','win'];
+  for(const [i,event] of events.entries()){
+    d.event(event,run,i*3);
+    const cue=d.next(run,i*3+.05);
+    assert.ok(cue.startsWith('live-') && commentary[cue.slice(5)]?.length>=2,cue);
+    heard.push(cue);
+  }
+  assert.deepEqual(heard.slice(0,5),['live-start','live-jump','live-sail','live-winded','live-dash']);
+  assert.ok(heard.includes('live-spent'));
+  assert.equal(heard.at(-1),'live-win');
+  d.reset();
+  assert.equal(d.calls,0);
+});
+
+test('Gale skips stale calls, prefers a flag over coins and drops the queue when the cheat changes',()=>{
+  const run=new Run(()=>{}),d=new Dispatch();
+  d.event('start',run,0);
+  run.cheats.apply({enabled:new Set(['gale'])});
+  assert.equal(d.next(run,.47),undefined);
+  d.event('flag',run,1);
+  d.event('ring',run,1);
+  assert.equal(d.next(run,1.1),'live-flag');
+  d.active={};
+  d.lastEnd=3;
+  d.event('dash',run,1.3);
+  d.active=null;
+  assert.equal(d.next(run,3.1),undefined);
+  d.event('dash',run,3.2);
+  run.cheats.apply({enabled:new Set()});
+  assert.equal(d.next(run,3.3),undefined);
+  d.event('dash',run,8);
+  assert.equal(d.next(run,8.4),'dash');
+});
+
+test('flying cupcakes replace ordinary hazard commentary on both voice banks',()=>{
+  for(const stage of [jungle,clock]){
+    const run=new Run(()=>{},stage), d=new Dispatch();
+    run.cheats.apply({enabled:new Set(['cakes'])});
+    d.event('start',run,0);
+    assert.equal(d.next(run,.5),undefined);
+    d.event('impact',run,1);
+    assert.equal(d.next(run,1.4),'live-icing');
+    assert.ok(commentary.icing.length>=2);
+  }
+});
 
 test('a splash beats a pending dash, expires quickly and gets a callback on recovery',()=>{
   const d=new Dispatch();

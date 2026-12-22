@@ -45,10 +45,12 @@ const bars=[
   [A,71,-1,73,76,-1,73],
 ];
 
-function renderTheme(ctx){
-  const {harp,bell,flute,horn,bow,drum,snare}=instruments(ctx);
-  const rate=harp.buffer.sampleRate, eighth=rate*60/(96*3);
-  const frames=6*bars.length*eighth;
+// The title and ending use the same sampled instruments. Mix each
+// arrangement once, so drawing a busy shot can't move a downbeat.
+export function scoreBuffer(ctx,seconds,unit,loop=false){
+  const {harp,bow,horn}=instruments(ctx);
+  const rate=harp.buffer.sampleRate, eighth=rate*unit;
+  const frames=seconds*rate;
   const mix=ctx.createBuffer(2,frames,rate);
   const left=mix.getChannelData(0), right=mix.getChannelData(1);
   // Transpose the cartridge samples once. Wrap releases across bar one so
@@ -61,13 +63,23 @@ function renderTheme(ctx){
     const l=level*Math.sqrt((1-pan)/2), r=level*Math.sqrt((1+pan)/2);
     let out=Math.round(at*eighth);
     for(let i=0;i<end;i++,out++){
-      if(out===frames)out=0;
+      if(out===frames){
+        if(!loop)break;
+        out=0;
+      }
       const x=i*speed, j=x|0;
       const v=(pcm[j]+(pcm[j+1]-pcm[j])*(x-j))*Math.min(1,(end-i)*slope);
       left[out]+=v*l;
       right[out]+=v*r;
     }
   }
+  return {mix,note};
+}
+
+function renderTheme(ctx){
+  const {harp,bell,flute,horn,bow,drum,snare}=instruments(ctx);
+  const eighth=60/(96*3);
+  const {mix,note}=scoreBuffer(ctx,6*bars.length*eighth,eighth,true);
   bars.forEach(([[bass,...chord],...line],i)=>{
     const t=6*i, bridge=i>=16 && i<24, chorus=i>=24;
     note(harp,t,bass,2.32,.18);

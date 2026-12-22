@@ -3,23 +3,15 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
 import {checkAccess,showStagePage,unlockAll} from './map-controls.js';
+import {localURL,serveLocal} from './local-pages.js';
 
 const local=process.argv[2]==='--local';
-const url=local?'https://example.invalid/n64-platformer/':process.argv[2];
+const url=local?localURL:process.argv[2];
 assert.ok(url,'Pass the game URL to node tests/pages.js');
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 try {
   const page=await browser.newPage({viewport:{width:960,height:540}});
-  if (local) {
-    // Route the build under a subdirectory so absolute URLs fail in CI.
-    await page.route('**/*',route=>{
-      const location=new URL(route.request().url());
-      const file=location.pathname.slice('/n64-platformer/'.length)||'index.html';
-      if (!location.href.startsWith(url) || !/^[A-Za-z0-9-]+\.(html|js|mp3|pcm)$/.test(file))
-        return route.abort('failed');
-      return route.fulfill({path:'output/pages/'+file});
-    });
-  }
+  if(local)await serveLocal(page);
   const errors=[];
   function fail(message) {
     errors.push(message);

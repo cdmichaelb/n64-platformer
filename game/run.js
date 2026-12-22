@@ -3,6 +3,7 @@ import {updateProjectile} from './hazards.js';
 import {nearby} from './nearby.js';
 import {difficulties} from './difficulty.js';
 import {canRest} from './idle.js';
+import {RunCheats} from './cheats.js';
 
 export const TICKS_PER_SECOND=120;
 const step=1/TICKS_PER_SECOND;
@@ -19,6 +20,7 @@ function spawn(stage,x) {
 export class Run {
   constructor(emit,stage=bay,difficulty='normal') {
     this.stage=stage;
+    this.cheats=new RunCheats();
     this.pickupsAt=nearby(stage.items,.79);
     this.spansAt=nearby(stage.spans,.16);
     this.difficulty=difficulties[difficulty];
@@ -38,6 +40,9 @@ export class Run {
   // Convert timed simulation steps back to real playing seconds.
   get elapsed() {
     return this.raceClock/this.speed;
+  }
+  get hazard() {
+    return this.cheats.active('cakes')?'cupcake':this.stage.hazard;
   }
   // At ordinary running pace the time bonus is 10,000 points. Scale
   // by distance so a longer course doesn't penalize the same pace.
@@ -65,6 +70,7 @@ export class Run {
   tick(dt, input) {
     if (this.player.won) return;
     this.clock+=dt;
+    this.cheats.tick(dt/this.speed,this.player.grounded && this.wait<=0);
     // Keep the simulation running through the opening call. Only gameplay
     // starts the race, so holding the menu's confirm button doesn't count.
     if (this.raceClock>0 || input.axis || input.jump || input.dash) this.raceClock+=dt;
@@ -151,7 +157,8 @@ export class Run {
         if (p.vy>6.75) p.vy=6.75;
       }
       p.held-=dt;
-      p.vy=Math.max(-25,p.vy-(p.vy<0?36:31)*dt);
+      const gravity=(p.vy<0?36:31)*(this.cheats.active('moon') ? .44 : 1);
+      p.vy=Math.max(-25,p.vy-gravity*dt);
     }
     const lastY=p.y;
     const lastX=p.x;

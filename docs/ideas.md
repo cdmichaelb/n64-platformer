@@ -4,7 +4,7 @@ Imagine coming back to Bellwind Bay for the one kite you missed in the sea caves
 
 These 44 ideas explore what else we could do with Pip, Gale and the existing 16 islands. Their numbers are permanent references, independent of priority. For example, “Let’s prototype **K08** in Bellwind Bay” means Storm Chase. Keep the numbers when ideas move or change.
 
-The ideas are open for discussion. **K06**, **K12**, **K16**, **K19**, **K20** and **K21** are playable in the local game files. **K13** and **K18** build on work already in the game. Their entries distinguish those features from possible additions. See the [game plan](plan.md) and [play guide](../README.md#playing) for the wider game.
+The ideas are open for discussion. **K06**, **K12**, **K16**, **K19**, **K20**, **K21** and **K44** are playable in the local game files. **K13** and **K18** build on work already in the game. Their entries distinguish those features from possible additions. See the [game plan](plan.md) and [play guide](../README.md#playing) for the wider game.
 
 ## Find an idea
 
@@ -18,7 +18,7 @@ The ideas are open for discussion. **K06**, **K12**, **K16**, **K19**, **K20** a
 | New ways to move and interact | [K27 Thread the Needle](#k27-thread-the-needle) · [K28 Coconut Pinball](#k28-coconut-pinball) · [K29 Water Skipping](#k29-water-skipping) · [K30 Bottled Bounce](#k30-bottled-bounce) · [K31 Rewind](#k31-rewind) |
 | Puzzles and alternative rules | [K32 Wind-Up Pip](#k32-wind-up-pip) · [K33 Two of a Kind](#k33-two-of-a-kind) · [K34 Kite Golf](#k34-kite-golf) · [K35 Double or Nothing](#k35-double-or-nothing) · [K36 The Randomizer](#k36-the-randomizer) |
 | Playing on the map | [K37 Kite Fishing](#k37-kite-fishing) · [K38 Kite Workshop](#k38-kite-workshop) · [K39 Island Restoration](#k39-island-restoration) · [K40 The Traveling Merchant](#k40-the-traveling-merchant) |
-| Music, comedy and secrets | [K41 Musical Coin Trails](#k41-musical-coin-trails) · [K42 The Blooper Reel](#k42-the-blooper-reel) · [K43 Pip’s Dreams](#k43-pips-dreams) · [K44 Secret Cheat Codes](#k44-secret-cheat-codes) |
+| Music, comedy and cheats | [K41 Musical Coin Trails](#k41-musical-coin-trails) · [K42 The Blooper Reel](#k42-the-blooper-reel) · [K43 Pip’s Dreams](#k43-pips-dreams) · [K44 Cheats](#k44-cheats) |
 
 Jump to the [second brainstorm and its top picks](#second-brainstorm), the [island sketchbook](#island-sketchbook) for a kite and souvenir from every island or the [design decisions](#design-decisions-to-revisit) to revisit before building.
 
@@ -261,7 +261,7 @@ Try *Afterburner Alley* and *The Pearl Choir* first. Let the listener switch bet
 
 ## Second brainstorm
 
-K27–K44 are proposals for the existing islands. The seven favorites below keep their original ranking. The effort estimates are rough, and the suggested controls, prices and rewards are starting points for playtests.
+K27–K44 came from a second round of ideas for the existing islands. The seven favorites below keep their original ranking. The effort estimates are rough, and the suggested controls, prices and rewards are starting points for playtests.
 
 | Pick | Idea | Effort | Why try it first |
 | --- | --- | --- | --- |
@@ -269,7 +269,7 @@ K27–K44 are proposals for the existing islands. The seven favorites below keep
 | 2 | [K27 Thread the Needle](#k27-thread-the-needle) | Medium | Turn the string between Pip and his kite into a tool the player can learn to aim. |
 | 3 | [K38 Kite Workshop](#k38-kite-workshop) | Medium | Let players fly something they designed and share it with a friend. |
 | 4 | [K42 The Blooper Reel](#k42-the-blooper-reel) | Medium | Give a disastrous jump a second life as a great sight gag. |
-| 5 | [K44 Secret Cheat Codes](#k44-secret-cheat-codes) | Small to medium | Reward experimentation with the sort of surprises friends pass around on the playground. |
+| 5 | [K44 Cheats](#k44-cheats) | Small to medium | Let players mix silly effects and try familiar jumps under new rules. |
 | 6 | [K37 Kite Fishing](#k37-kite-fishing) | Medium | Give players a quiet reason to linger on the map between runs. |
 | 7 | [K33 Two of a Kind](#k33-two-of-a-kind) | Large | Let a solo player plan and execute both halves of a cooperative puzzle. |
 
@@ -435,7 +435,7 @@ Offer a small rotating selection of rare clothing, workshop stamps, decorations 
 
 **First try.** Move the boat after every three completed runs, with a route through the Bay, the Hollow and the volcano once they’re open. Give the merchant a different greeting at each stop. Try a windsock for the repaired pier, a patchwork scarf and a voucher for a Super Springs run. Make the shop easy to find even while most of the map is under cloud.
 
-## Music, comedy and secrets
+## Music, comedy and cheats
 
 ### K41 Musical Coin Trails
 
@@ -471,22 +471,22 @@ When Pip curls up for a nap, let an illustrated bubble drift above his head. Sel
 
 **First try.** Start Cupcake Keep-Up from a map nap and aim for ten bounces. Let a miss drop Pip into the frosting and wake him on the very same island. For naps inside a course, freeze the run, clock and hazards together and return to the exact resting spot. Keep dream scores separate so no one needs to nap to progress.
 
-### K44 Secret Cheat Codes
+### K44 Cheats
 
-Hide button sequences in the world. A row of weather vanes points left, right, right, up. A radio sign-off supplies the last two taps. Enter the sequence at the title screen and listen for a tiny bell. A newly discovered code goes into a little notebook so players can toggle it later without memorizing the sequence.
+**Playable locally.** Ring the final bell in Little-Big Picnic Act 2 on any difficulty to unlock all eight [Cheats](../README.md#cheats) together. Open the menu from the title screen, Settings or the pause menu. Choose an effect to turn it on and choose it again to turn it off.
 
-| Code | Effect |
+| Cheat | Effect |
 | --- | --- |
-| Big Head | Pip’s ears barely fit on screen. Keep his feet and landing point visible. |
+| Big Head | Pip’s head and ears grow while his feet and landing point stay visible. |
 | Moon Boots | Low gravity turns a hop into a leisurely trip over the rooftops. |
 | Oops, All Cakes | Every falling hazard becomes a cupcake, complete with an icing splat. |
-| Disco Mode | Give the scenery rainbow lighting and a dance arrangement of the island theme. Use steady colors with reduced motion. |
-| Invisible Pip | Only the scarf and kite remain visible. Offer a small landing shadow for anyone who wants a clue. |
+| Disco Mode | Rainbow lights sweep the island to a dance version of its theme. Reduced motion holds the colors steady. |
+| Invisible Pip | Only the scarf and equipped kite remain visible. An optional landing shadow helps line up jumps. |
 | Maximum Fluff | Pip’s tail grows to absurd proportions and takes a moment to catch up after a turn. |
-| Gale Mode | Gale calls almost every action like an increasingly exhausted sports commentator. Keep the voice and caption settings in effect. |
-| Chaos Mode | Change the active effect every ten seconds. Show the next one in advance and wait for solid ground before changing gravity. |
+| Gale Mode | Gale calls almost every action like an increasingly exhausted sports commentator. Voice and captions follow the player’s settings. |
+| Chaos Mode | The game previews the next effect and switches every ten seconds. Gravity changes wait for solid ground. |
 
-**First try.** Hide one sequence for Maximum Fluff and another for Moon Boots. Try entering them on a keyboard, controller and a touch panel with the same symbols. Give players a clear **Cheats on** indicator and a single action to turn everything off. Disable standard times, scores and ghost replacement for the whole affected run, even if a code is switched off partway through. Start a fresh run to compete again.
+**Try it.** Combine Maximum Fluff and Moon Boots in Bellwind Bay. Turn around in midair and watch the tail catch up. Using a cheat keeps the whole run unranked, even if you switch it off before the bell. Choose **Turn all off** and restart to compete for times, scores and ghosts again.
 
 ## Island sketchbook
 

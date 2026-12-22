@@ -4,7 +4,7 @@ import {Batch} from './scenery.js';
 const {sin,cos,PI}=Math;
 const navy=0x161347,ivory=0xffffec;
 
-function ghost(b){
+export function ghost(b){
   // Taper the folds of the sheet at its hem. Keep the eyes and hands
   // above the arrows so the contact point reads clearly even in motion.
   b.lathe(0,0,0,22,[[-.52,.68,0x13e2e1],[-.19,.61,0x68fff8],[.35,.61,0xabffff],
@@ -64,7 +64,7 @@ function lantern(b){
 }
 
 const goldTint=0xffc832;
-function jellyfish(b){
+export function jellyfish(b){
   for(let i=0;i<7;i++){
     const x=(i-3)*.178,c=i%2?0xff6995:0x32f6f1;
     b.lathe(x,-.22,0,6,[[-.84+.14*sin(i),.031,c,.08],[-.58,.054,c,-.071],
@@ -98,7 +98,7 @@ function crystal(b){
   for(const side of [-1,1])b.tri([0,-.983,.038],[side*.69,.202,.012],[side*.55,.05,.222],0xc4ffff);
 }
 
-function bee(b){
+export function bee(b){
   b.lathe(0,0,0,18,[[-.83,.04,navy],[-.56,.31,0xffaa17],[-.47,.53,navy],
     [-.26,.69,0xffcc17],[.02,.76,navy],[.18,.745,0xffc417],[.46,.681,0xffdc45],
     [.73,.47,0xfff37c],[.81,.22,goldTint]],{stretch:.79});
@@ -111,7 +111,7 @@ function bee(b){
   }
 }
 
-function beeWings(parent,material){
+export function beeWings(parent,material){
   for(const side of [-1,1]){
     const b=new Batch();
     for(const [tilt,size] of [[-.36,.74],[.66,1]]){

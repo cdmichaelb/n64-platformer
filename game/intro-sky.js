@@ -37,6 +37,8 @@ export function introSky(scene) {
         c+=.044*(1.-smoothstep(.092,.093,r));
         c+=.074*(1.-smoothstep(.068,.069,r));
         c=mix(c,vec3(1.,1.,.918),1.-smoothstep(.052,.054,r));
+        // A high view can see beyond the edge of the sea plane.
+        c=mix(horizon(),c,smoothstep(-.034,0.,d.y));
         gl_FragColor=vec4(c,1.);
       }`,
   }));
@@ -104,9 +106,8 @@ export function introSky(scene) {
   sea.renderOrder=100;
   sky.renderOrder=101;
   scene.add(sky,sea);
-  return (time,camera)=>{
-    const day=T.MathUtils.smoothstep(time,1,14);
-    sun.set(-.35,.12+.58*day,-1).normalize();
+  return (time,camera,day=T.MathUtils.smoothstep(time,1,14),bearing=-.35,elevation=.12+.58*day)=>{
+    sun.set(bearing,elevation,-1).normalize();
     uniforms.day.value=day;
     uniforms.time.value=time;
     sky.position.copy(camera.position);

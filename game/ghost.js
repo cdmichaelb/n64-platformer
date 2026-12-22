@@ -116,7 +116,7 @@ export function createGhostStore(storage=()=>localStorage){
     };
     run.onStep=r=>{
       const ticks=tickOf(r);
-      if((target && ticks>=target.ticks) || frames.length>=maxFrames-1){
+      if(r.cheats?.used || (target && ticks>=target.ticks) || frames.length>=maxFrames-1){
         r.onStep=null;
         return;
       }

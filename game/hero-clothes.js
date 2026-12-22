@@ -221,7 +221,7 @@ function streamer(loft, id) {
   }
 }
 
-export function createClothes(part, trailingMesh, {head, torso, arms, legs, boots}) {
+export function createClothes(part, trailingMesh, {head, upper, torso, arms, legs, boots}) {
   // Build a piece on first use. A preview can then swap freely without
   // rebuilding geometry or changing any of Pip's animated pivots.
   function slot(build) {
@@ -272,8 +272,8 @@ export function createClothes(part, trailingMesh, {head, torso, arms, legs, boot
   const wearSuit = slot((add, id) => {
     const space = id === 'astronaut', sea = id === 'sailor';
     const legend = id === 'legend', captain = id === 'captain';
-    if (captain || legend) add(torso, (loft,oval) => uniform(loft,oval,legend));
-    else add(torso, space ? astronaut : sea ? sailor : flightJacket);
+    if (captain || legend) add(upper, (loft,oval) => uniform(loft,oval,legend));
+    else add(upper, space ? astronaut : sea ? sailor : flightJacket);
     if (space) add(head, headset);
     const sleeve = space ? [navy, orange, white, steel, white, white]
       : legend ? [plum,shine,gold,brass,gilt,shine]

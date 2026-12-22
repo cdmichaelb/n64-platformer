@@ -14,9 +14,16 @@ export function bestFor(records,{id,act}){
 }
 
 export function recordWin(prefs,run){
+  const {id,act}=run.stage;
+  if(run.cheats?.used){
+    // Advance the route without inventing a time or a difficulty record.
+    const key=act?id+'-'+act:String(id);
+    if(!Array.isArray(prefs.assistedClears))prefs.assistedClears=[];
+    if(!prefs.assistedClears.includes(key))prefs.assistedClears.push(key);
+    return {record:false,high:false};
+  }
   const group=run.difficulty.records;
   const records=group ? (prefs[group]??={}) : prefs;
-  const {id,act}=run.stage;
   const best=bestFor(records,run.stage);
   const record=!positive(best.time) || run.elapsed<best.time;
   const high=!positive(best.score) || run.score>best.score;
@@ -41,8 +48,14 @@ export function clearedIn(records,id,act){
 }
 
 export function cleared(prefs,id,act){
+  if(Array.isArray(prefs.assistedClears) && prefs.assistedClears.includes(act?id+'-'+act:String(id)))return true;
   return [prefs,...recordGroups.map(key=>prefs[key])].some(records=>clearedIn(records,id,act));
 }
+
+// The last bell is the proof of completion, including on older saves.
+// Opening the whole map for testing does not ring it.
+export const finalAct=stage=>stage.id===recordKeys.length && stage.act===2;
+export const completed=prefs=>cleared(prefs,recordKeys.length,2);
 
 export function canPlayActTwo(prefs,id){
   return prefs.unlockAll===true || cleared(prefs,id,1);
@@ -59,6 +72,12 @@ export function unlockedThrough(prefs){
 }
 
 export function clearProgress(prefs){
+  delete prefs.playSeconds;
+  delete prefs.partialPlaytime;
+  delete prefs.encoreSeen;
+  delete prefs.codes;
+  delete prefs.assistedClears;
+  delete prefs.landingShadow;
   for(const key of recordKeys)delete prefs[key];
   delete prefs.acts;
   delete prefs.highScores;

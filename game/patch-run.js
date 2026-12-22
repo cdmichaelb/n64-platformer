@@ -23,7 +23,7 @@ export function trackPatches(run,{award,race,outfit={},onSpore}){
   };
   run.onPatchStep=(dt,input)=>{
     const seconds=dt/run.speed;
-    if(race?.target && run.raceClock>0)earn('copy');
+    if(!run.cheats?.used && race?.target && run.raceClock>0)earn('copy');
     if(id===8 && run.idleSeconds>=12)earn('quality');
     if(!run.raceClock && run.idleSeconds>=18)earn('nap');
 
@@ -90,7 +90,7 @@ export function trackPatches(run,{award,race,outfit={},onSpore}){
         if(riding)chain=run.spentSpores.size;
         break;
       case 'flag':
-        if(race?.target && x===stage.flags.at(-1))behind=race.split(run,stage.flags.length-1)>0;
+        if(!run.cheats?.used && race?.target && x===stage.flags.at(-1))behind=race.split(run,stage.flags.length-1)>0;
         break;
       case 'hit':
         // Every falling hazard is preceded by a red target, even on mute.
@@ -112,16 +112,17 @@ export function trackPatches(run,{award,race,outfit={},onSpore}){
 
   function finish({record,high,previousTime,previousScore}){
     if(id===1 && !run.falls)earn('dry-socks');
-    if(id===1 && run.difficulty===difficulties.veryHard && run.elapsed<16)earn('blink');
     if(id===5 && run.equippedKite===10)earn('snowball');
     if(id===8 && run.equippedKite===23 && outfit.hat==='cupcake')earn('wish');
     if(id===10 && run.equippedKite===29 && outfit.outfit==='astronaut')earn('ground-control');
-    if(id===14 && Math.floor(Math.round(run.elapsed*100)/100)===179)earn('second');
     if(!run.falls && run.kites===3)earn('net');
     if(run.rings===stage.rings.length){
       earn('golden-paws');
       if(!run.falls && run.kites===3)earn('perfect');
     }
+    if(run.cheats?.used)return;
+    if(id===1 && run.difficulty===difficulties.veryHard && run.elapsed<16)earn('blink');
+    if(id===14 && Math.floor(Math.round(run.elapsed*100)/100)===179)earn('second');
     // The first clear sets both records but doesn't beat a previous run.
     if(record && previousTime>0){
       earn('yesterday');

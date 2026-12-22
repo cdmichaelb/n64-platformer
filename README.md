@@ -18,7 +18,7 @@ For offline play, extract **Kitewake-Stages-1-16.zip** and open **Kitewake.html*
 
 Start at **Stage 1, Bellwind Bay**. Follow the dotted trail as it zigzags across three pages of islands. The pages cover **Stages 1–6**, **7–12** and **13–16**. Select a range under the logo to revisit an unlocked page, or move one island at a time.
 
-Storm clouds cover unexplored water. Clear a stage and return to the map to see the clouds lift along the route. After Stage 6 and Stage 12 Act 2, the storm clears from the entire page before Pip hops to the next one. Finishing Little-Big Picnic Act 2 clears the last page. You can also continue straight to the next stage from the results screen.
+Storm clouds cover unexplored water. Clear a stage and return to the map to see the clouds lift along the route. After Stage 6 and Stage 12 Act 2, the storm clears from the entire page before Pip hops to the next one. Finishing Little-Big Picnic Act 2 clears the last page and starts [Pip’s homecoming](#homecoming). You can also continue straight to the next stage from the results screen.
 
 Lightning occasionally arcs between clouds or strikes the surface below. Turn on **Reduced motion** to move Pip instantly, stop the clouds drifting and switch off lightning.
 
@@ -65,13 +65,42 @@ Pin up to three earned patches to Pip’s backpack. Select a pinned patch to tak
 
 New patches save when you earn them. Ring the bell to review the run’s discoveries. All difficulties share the book. Ghost challenges still count if the ghost display is off. Sporelight Hollow has five purple spores, so keep bouncing on return visits to reach ten. **Fashion Icon** counts the seven shop pieces and three kite unlocks. Older saves get credit for achievements their records, kites, wardrobe and calls can prove. If storage is unavailable, your patches last for the session.
 
+### Homecoming
+
+Ring the bell in **Little-Big Picnic, Act 2** on any difficulty. Watch the storm lift across all 16 islands, fly home to Bellwind Bay and hear one last call from Gale. The flight and conversation last 28 seconds, followed by 32 seconds of animated credits. **Reduced motion** tells the same story with still shots. Muting the game or setting Voice to zero turns on dialogue captions during the film.
+
+**Collect all 72 kites** for a 16-second scene after the credits. If you finish your collection later, the extra scene plays at the next bell. You can also choose **Extended Ending** at the title as soon as you have the full set and a final clear. **Skip credits** keeps the extra scene. **Skip ending** goes straight to the summary.
+
+The summary shows your playtime, kites, patches and record totals for each difficulty. Choose **By course** for individual times and scores. Playtime includes retries from your first move through the bell and excludes menus, pauses and movies. Older saves show a minimum based on their recorded times, including retired courses. Record totals cover the 24 current courses.
+
+Choose **World map** to keep exploring or **Act results** to see the last run’s earnings and patches. Choose **Replay Ending** at the title to see the film and updated summary anytime. Older saves with the last bell already rung have the same options. Replays from the title keep your wallet, records and collection intact.
+
+### Cheats
+
+**Finish Little-Big Picnic, Act 2** on any difficulty to unlock all eight cheats together. You can skip the film. Select **Cheats unlocked** on the summary to try them right away. You can also open **Cheats** from the title screen, Settings or the pause menu with a tap, **C** or **View / Select**. The **C** shortcut also works on the map.
+
+Mix and match the effects. Tap or select one to turn it on. **Choose it again to turn it off.** To clear every effect, choose **Turn all off**. Reloading switches off all cheats and keeps the menu unlocked.
+
+| Cheat | Effect |
+| --- | --- |
+| Maximum Fluff | Pip’s huge tail swings around after a turn. |
+| Moon Boots | Low gravity stretches each jump. |
+| Disco Mode | Rainbow lights and a dance beat follow the island theme. Reduced motion holds the colors steady. |
+| Invisible Pip | Only the scarf, equipped kite and optional **Landing shadow** remain. |
+| Big Head | Pip’s head and ears grow. His feet land in the same place. |
+| Gale Mode | Gale calls the action until he runs out of breath. Voice and captions follow your settings. |
+| Oops, All Cakes | Every falling hazard turns into a cupcake with a splat of icing. |
+| Chaos Mode | The game previews the next effect and switches every ten seconds. Gravity changes wait for a landing. |
+
+**Cheats on** makes the whole run unranked, even if you turn every cheat off before the bell. You can still unlock islands, collect kites and bank coins. Your best times, high scores and ghosts stay untouched. Start a fresh run with cheats off to compete again.
+
 ### Progress and settings
 
 **Debug** is in the bottom-left corner of the map. **Unlock all** opens all 16 stages without awarding kites, gear, coins, scores or times. To try a second act before clearing the first, select its island and reopen **Debug**.
 
 **Test Kite Festival** previews the celebration with every kite flying over each unlocked island. It leaves your save unchanged. Choose **End Festival Test**, start a stage or return to the title to end the preview.
 
-**Reset all** asks for confirmation, then returns you to Stage 1 and clears your patch book, pins, kite collection, equipped kite, wallet, wardrobe, foghorn, radio calls, unlocks, ghosts and records on all three difficulties. Your difficulty, ghost display, replay weather, audio and accessibility settings stay the same.
+**Reset all** asks for confirmation, then returns you to Stage 1 and clears your patch book, pins, kite collection, equipped kite, wallet, wardrobe, foghorn, radio calls, playtime, unlocks, ghosts and records on all three difficulties. The ending and Cheats lock again. Your difficulty, ghost display, replay weather, audio and accessibility settings stay the same.
 
 Choose **Normal**, **Hard +20%** or **Very Hard +40%** at the top left of the world map. Press **H** or the controller’s **Y** button to cycle through them. Normal is the default. The faster modes speed up the whole stage, including jumps and falling hazards. The timer measures actual playing time, and music and radio voices keep their original tempo. All three difficulties share island unlocks and keep separate best times and high scores.
 
@@ -169,7 +198,13 @@ In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from s
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
 | Skip opening movie | Esc, Space or Enter | A or Start |
+| Pause or resume the ending | P | X |
+| Skip ending, credits or extra scene | Esc, Space or Enter | A, B or Start |
+| Choose a summary action | Arrow keys, then Enter or Space | D-pad or stick, then A |
+| Change difficulty or scroll course records | Left / right or up / down, Esc to return | D-pad or stick, B to return |
 | Choose a title screen option | Up / down arrows, then Enter or Space | Left stick or D-pad up / down, then A |
+| Open Cheats at the title, in Settings or while paused | C (also on the map), Esc to close | View / Select, B to close |
+| Choose a cheat and switch it on or off | Arrow keys, then Enter or Space | D-pad, then A |
 | Open the map with Start selected | Enter or Space | A or Start |
 | Choose an island and play | Left / right arrows, then Space or Enter | Left stick or D-pad, then A |
 | Change map page | Page Up / Page Down | Left / right shoulder buttons |
@@ -213,9 +248,12 @@ To build the site locally, install Node.js 22 and FFmpeg with libmp3lame, then r
 npm ci
 npm run pages
 npm run test:pages -- --local
+node tests/ending.js --local
 ```
 
 Serve `output/pages/` over HTTP. The smoke test needs Chrome and also accepts a deployed URL in place of `--local`. It watches the opening movie through to the title screen, opens the map and checks all 16 stages, both music layers, controls, rendering and scoring.
+
+The ending test runs a final clear and a later kite hunt on an isolated save. It checks the film, voices, credits, rewards, records, replay and reset. Omit `--local` to test the single-file build.
 
 ## Offline build and development
 
@@ -279,8 +317,11 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | [game/main.js](game/main.js), [game/view.js](game/view.js) | Input, HUD, game states, follow camera and rendering |
 | [game/ghost.js](game/ghost.js), [game/ghost-view.js](game/ghost-view.js) | Local recordings, split times, translucent Pip and jump trails |
 | [game/intro.js](game/intro.js), [game/intro-music.js](game/intro-music.js), [game/title-music.js](game/title-music.js) | Opening movie, its score and the title screen theme |
+| [game/ending.js](game/ending.js), [game/ending-scene.js](game/ending-scene.js), [game/ending-music.js](game/ending-music.js) | Homecoming, credits, bonus scene and synchronized soundtrack |
+| [game/voyage-log.js](game/voyage-log.js), [game/completion.js](game/completion.js) | Playtime, completion summary and course records |
 | [game/difficulty.js](game/difficulty.js) | Speed and record storage for each difficulty, including support for older saves |
-| [game/progress.js](game/progress.js) | Stage unlocks from saved records and progress reset |
+| [game/progress.js](game/progress.js) | Stage unlocks from saved records and unranked clears, plus progress reset |
+| [game/cheats.js](game/cheats.js), [game/cheat-menu.js](game/cheat-menu.js), [game/cheat-art.js](game/cheat-art.js) | Cheats menu, Chaos Mode and rainbow lighting |
 | [game/collection.js](game/collection.js), [game/kite-gallery.js](game/kite-gallery.js) | Kite identities, saved discoveries and equipment selection |
 | [game/patches.js](game/patches.js), [game/patch-run.js](game/patch-run.js), [game/patch-progress.js](game/patch-progress.js) | Patch catalogue, course challenges, cumulative goals and saved pins |
 | [game/patch-book.js](game/patch-book.js), [game/patch-art.js](game/patch-art.js), [game/backpack.js](game/backpack.js) | Patch book, stitched designs and wearable backpack |

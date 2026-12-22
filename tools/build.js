@@ -5,7 +5,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 const read=path=>readFileSync(path,'utf8');
 const font=(name,weight)=>readFileSync('node_modules/@fontsource/'+name+'/files/'+name+'-latin-'+weight+'-normal.woff2').toString('base64');
 const css=read('game/style.css').replace('FREDOKA',font('fredoka',700)).replace('NUNITO',font('nunito',800))
-  +'\n'+read('game/patch-book.css');
+  +'\n'+read('game/patch-book.css')+'\n'+read('game/cheats.css')+'\n'+read('game/ending.css');
 const notices=['three','@fontsource/fredoka','@fontsource/nunito'].map(name=>name+'\n'+read('node_modules/'+name+'/LICENSE')).join('\n');
 const template=read('game/index.html')
   .replace('/*STYLES*/',()=>css)

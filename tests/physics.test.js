@@ -279,7 +279,7 @@ test('the retry trail draws translucent blue rings at the original pickups and r
   assert.ok(!trail.visible && goldAt(first.x));
 });
 
-test('each stage shows its own falling object over the shared warning target',()=>{
+test('each stage can swap its falling object for a cupcake over the same warning target',()=>{
   const parent=new Group(), draw=createProjectile(parent);
   const names=['coconut','spore drop','pulse bomb','snowball','meteor','scarab','coconut','cupcake',
     'pumpkin','saucer','hay bale','teapot','urchin','gear','dragon egg','acorn'];
@@ -304,9 +304,41 @@ test('each stage shows its own falling object over the shared warning target',()
     const position=models[0].getWorldPosition(new Vector3());
     assert.ok(position.distanceTo(new Vector3(x,run.projectile.y,0))<1e-6);
     assert.ok(falling.some(n=>n.isMesh && !markers.includes(n)));
+    run.cheats.apply({enabled:new Set(['cakes'])});
+    const cakes=render(run,reduced).filter(n=>names.includes(n.name));
+    assert.deepEqual(cakes.map(n=>n.name),['cupcake']);
+    assert.ok(cakes[0].getWorldPosition(new Vector3()).equals(position));
+    run.cheats.apply({enabled:new Set()});
+    assert.ok(render(run,reduced).includes(models[0]));
     updateProjectile(run,trigger,2*dt);
     assert.ok(!render(run,reduced).some(n=>n.isMesh));
   }
+});
+
+test('cupcake icing stays still with reduced motion and clears on expiry, retry or toggle',()=>{
+  const parent=new Group(),draw=createProjectile(parent);
+  const run=new Run(()=>{}),[,x]=bay.strikes[0],top=bay.floorAt(x).top;
+  run.cheats.apply({enabled:new Set(['cakes'])});
+  draw.splat(run,x,top+.12,'impact');
+  draw(run,true);
+  const icing=parent.children.find(n=>n.isMesh && n.visible);
+  assert.ok(icing.position.y>top && icing.position.y<top+.12);
+  const size=icing.scale.clone();
+  run.clock+=.5;
+  draw(run,true);
+  assert.ok(icing.visible && icing.scale.equals(size));
+  run.clock+=.5;
+  draw(run,true);
+  assert.ok(!icing.visible);
+  draw.splat(run,x,top+2,'hit');
+  draw(run,false);
+  assert.ok(icing.visible && icing.position.y===top+2);
+  draw(new Run(()=>{}),false);
+  assert.ok(!icing.visible);
+  draw.splat(run,x,top+2,'hit');
+  run.cheats.apply({enabled:new Set()});
+  draw(run,false);
+  assert.ok(!icing.visible);
 });
 
 test('a coconut warns, falls, hits once and resets at the flag with pickups intact',()=>{
