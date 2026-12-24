@@ -1,4 +1,13 @@
-import {Run,COIN_POINTS,KITE_POINTS} from './run.js';
+import {Run} from './run.js';
+import {createResults} from './results.js';
+import {actionFor} from './bindings.js';
+import {connectedPads,createGamepads} from './gamepad.js';
+import {createRumble} from './rumble.js';
+import {createGuidance} from './guidance.js';
+import {createControls} from './controls.js';
+import {createGraphics} from './graphics.js';
+import {createTitleMenu} from './title-menu.js';
+import {navigate,focusItem} from './menu-nav.js';
 import {createCheats} from './cheats.js';
 import {createCheatMenu} from './cheat-menu.js';
 import {createGhostStore} from './ghost.js';
@@ -71,12 +80,13 @@ function save() {
   else delete prefs.collectedKites;
   if(collection.equipped)prefs.equippedKite=collection.equipped;
   else delete prefs.equippedKite;
+  let saved=false;
   try {
     localStorage.setItem('kitewake.1',JSON.stringify({...prefs,reduced,audio:audio.config}));
-    $('endingWarning').hidden=$('cheatWarning').hidden=$('patchWarning').hidden=$('wardrobeWarning').hidden=$('radioWarning').hidden=true;
-  } catch {
-    $('endingWarning').hidden=$('cheatWarning').hidden=$('patchWarning').hidden=$('wardrobeWarning').hidden=$('radioWarning').hidden=false;
-  }
+    saved=true;
+  } catch {}
+  for(const id of ['controls','ending','cheat','patch','wardrobe','radio'])$(id+'Warning').hidden=saved;
+  return saved;
 }
 const [haunt,orbit,ridge,lantern,reef,spire,dragon,picnic]=acts.map(([first])=>first);
 const stages=[bay,hollow,neon,frost,cinder,desert,jungle,cake,haunt,orbit,ridge,lantern,reef,spire,dragon,picnic];
@@ -85,15 +95,12 @@ const icons=['play','mushroom','bolt','snowflake','volcano','pyramid','palm','ca
   'flower','lantern','shell','timepiece','crown','melon'];
 const particleEffects=new Map([
   [neon,{splash:'glitch'}],[frost,{splash:'drift'}],[cinder,{splash:'lava'}],
-  [desert,{splash:'quicksand',bloom:'whirlwind'}],[jungle,{bloom:'splash'}],
-  [cake,{splash:'milk',bloom:'confetti',boost:'confetti'}],
-  [haunt,{splash:'mist',bloom:'ghost'}],
-  [orbit,{splash:'stardust',bloom:'stardust'}],
-  [ridge,{bloom:'petals'}],[lantern,{bloom:'sparks'}],[reef,{bloom:'bubbles',splash:'bubbles'}],
-  [spire,{bloom:'sparks',splash:'gear'}],[dragon,{bloom:'crystal',splash:'mist'}],
-  [picnic,{bloom:'petals',splash:'crumbs',boost:'petals'}],
+  [desert,{splash:'quicksand'}],[cake,{splash:'milk',boost:'confetti'}],
+  [haunt,{splash:'mist'}],[orbit,{splash:'stardust'}],[reef,{splash:'bubbles'}],
+  [spire,{splash:'gear'}],[dragon,{splash:'mist'}],[picnic,{splash:'crumbs',boost:'petals'}],
 ]);
 const points=new Intl.NumberFormat('en-US');
+const results=createResults(points);
 let unlocked=unlockedThrough(prefs),pendingIsland;
 // The last island has no subsequent unlock to signal its completion.
 const finalCleared=()=>unlocked===stages.length && (prefs.unlockAll===true || completed(prefs));
@@ -166,7 +173,7 @@ function receiveCall(id,fresh){
     if(id==='brass'){
       audio.play('open');
       say('Brass foghorn  ·  Cottage radio',2.4);
-    }else if(!audio.canSpeak())say('New call  ·  Cottage radio',2);
+    }else if(!audio.canFollow())say('New call  ·  Cottage radio',2);
   }
   audio.conversation(id,complete=>{
     if(complete){
@@ -178,7 +185,7 @@ function receiveCall(id,fresh){
 let testingFestival=false;
 function syncCollection(){
   syncRadio();
-  map.setCollection(collection.collected,testingFestival);
+  map.setProgress(prefs,collection.collected,testingFestival);
   map.setEquipped(collection.equipped);
   updateWardrobeButton();
 }
@@ -190,6 +197,7 @@ let linkedAct=stage.act && requested===stage.id ? Number(new URLSearchParams(loc
 const nextCourse=()=>stage.act===1 ? secondActs.get(stage.id) : stages[stage.id];
 const courseName=()=>stage.name+(stage.act?' · Act '+stage.act:'');
 let mode='title',settingsFrom,run,winTime=0,noticeTime=0,device='keyboard',newKites=0;
+const pausedRun=()=>mode==='paused' || (mode==='settings' && settingsFrom==='paused');
 const inEnding=()=>mode==='ending'||mode==='summary';
 const ending=createEnding({stages,courses,audio,state,save,renderer:scene.renderer,leave(target){
   if(target==='map')$('home').click();
@@ -208,11 +216,11 @@ function startEnding(fromRun){
 }
 let race,splitUntil=0;
 const cheatMenu=createCheatMenu(cheats,audio,shadowChanged=>{
-  if(mode==='paused'){
+  if(pausedRun()){
     run.cheats.apply(cheats);
     ghostReady();
   }
-  cheatMenu.sync(mode==='paused' && run.cheats.used);
+  cheatMenu.sync(pausedRun() && run.cheats.used);
   if(shadowChanged)save();
 });
 function openCheats(){
@@ -255,9 +263,40 @@ const fittingRoom=createWardrobe({
   },
 });
 const onTitle=()=>mode==='title' || (mode==='settings' && settingsFrom==='title');
-const mixMode=()=>onTitle()?'title':mode;
+const mixMode=()=>onTitle() || mode==='quit'?'title':mode;
 const keys=new Set(), touch=new Set();
-let jump=false,dash=false;
+const pads=createGamepads();
+const rumble=createRumble();
+let guidance;
+const controls=createControls(prefs,()=>{save();refreshControls();},pads);
+const graphics=createGraphics(prefs,save,scene);
+const titleMenu=createTitleMenu({prefs,courses,audio,begin,intro:startIntro,ending:()=>startEnding(false),
+  credits:()=>ending.start({creditsOnly:true,reduced,outfit:outfit()}),quit});
+$('openControls').onclick=()=>controls.open(device);
+let jump=false,dash=false,stick=0,padHeld=false;
+function refreshControls(){
+  const pad=device==='pad';
+  document.body.toggleAttribute('data-pad',pad);
+  $('skipIntro').querySelector('kbd').textContent=pad?'A':'Esc';
+  $('ghostKey').textContent=pad?'Y':'G';
+  $('ghostKey').hidden=$('weatherKey').hidden=device==='touch';
+  $('weatherKey').textContent=pad?'X':'T';
+  $('cheatKey').textContent=pad?'View':'C';
+  $('patchKey').textContent=pad?'RS':'B';
+  $('wardrobeKey').textContent=$('resultKey').textContent=pad?'View':'W';
+  if($('patchBook').open)patchBook.help(device);
+  const [move,leap,burst]=controls.hints[pad?'pad':'keyboard'];
+  document.querySelector('.controls').innerHTML=device==='touch'
+    ? 'Tap <b>Jump</b> again in the air for a double jump.'
+    : '<b>Move</b> '+move+' &nbsp; <b>Jump twice</b> '+leap+' &nbsp; <b>Dash</b> '+burst;
+}
+function useDevice(id){
+  if(device===id)return;
+  if(device==='pad')rumble.stop();
+  device=id;
+  refreshControls();
+}
+refreshControls();
 function say(msg,seconds=1.1) {
   $('toast').textContent=msg;
   noticeTime=seconds;
@@ -310,6 +349,8 @@ for(const [key,id] of [['dynamic','weatherDynamic'],['original','weatherOriginal
 }
 const cycleWeather=()=>$(prefs.weather==='original'?'weatherDynamic':'weatherOriginal').click();
 function emit(type,x,y,strength,item) {
+  guidance.event(type,x);
+  if(device==='pad')rumble.play(type,x,strength,run,prefs.vibration);
   if (type==='jump' && run.player.grounded)
     audio.play('step-'+run.player.floor.mat,x,run.player.y,.64);
   const cakes=run.cheats.active('cakes');
@@ -325,7 +366,8 @@ function emit(type,x,y,strength,item) {
   }
   const impact=type==='hit'||type==='impact';
   if(impact && cakes)scene.splat(run,x,y,type);
-  if (type!=='warning' && (!reduced || ['kite','ring','splash','win','bloom','hit'].includes(type))) {
+  const handled=scene.motionEvent(type,x,y,strength,run,reduced);
+  if (!handled && type!=='warning' && (!reduced || ['kite','ring','splash','win','hit'].includes(type))) {
     const effect=impact?run.hazard:particleEffects.get(stages[stage.id-1])?.[type]??type;
     scene.burst(effect,x,y,run.player.facing);
   }
@@ -356,11 +398,10 @@ function emit(type,x,y,strength,item) {
     winTime=0;
     bankCoins(wardrobe,run);
     updateWardrobeButton();
-    $('deposit').textContent='+'+points.format(run.rings);
     const group=run.difficulty.records;
     const previousBest=bestFor(group?prefs[group]:prefs,stage);
-    const {record,high,time,score}=recordWin(prefs,run);
-    patchRun.finish({record,high,previousTime:previousBest.time,previousScore:previousBest.score});
+    const best=recordWin(prefs,run);
+    patchRun.finish({...best,previousTime:previousBest.time,previousScore:previousBest.score});
     patches.finish(run);
     syncPatches();
     patchBook.results(patches.data.earned,runPatches);
@@ -371,22 +412,9 @@ function emit(type,x,y,strength,item) {
       // Load the music during the celebration, keeping the winning stage audible.
       audio.prepareMusic(unlocked);
     }
+    rememberCourse(nextCourse()??stage);
     save();
-    $('coinTally').textContent=run.rings+' / '+stage.rings.length;
-    $('kiteTally').textContent=run.kites+' / 3';
-    if(run.cheats.used){
-      $('record').textContent='Cheats used · No time, score or ghost saved';
-    }else{
-      $('coinPoints').textContent='+'+points.format(run.rings*COIN_POINTS);
-      $('kitePoints').textContent='+'+points.format(run.kites*KITE_POINTS);
-      $('timePoints').textContent='+'+points.format(run.timeBonus);
-      $('totalScore').textContent=points.format(run.score);
-      $('highScore').textContent=high?'New high score!':'High score  '+points.format(score);
-      $('record').textContent=clock(run.elapsed)+(record?'  ·  New best!':'  ·  Best '+clock(time));
-    }
-    const reward=collection.collected.size===kiteCount?'Kite Festival':
-      newKites?newKites+' new kite'+(newKites>1?'s':''):'';
-    $('home').textContent='World map'+(reward?' · '+reward:'');
+    results.prepare(run,{...best,patches:runPatches.length,newKites,festival:collection.collected.size===kiteCount});
   }
   qa?.event?.(type,x,y);
 }
@@ -398,6 +426,8 @@ function reset(hop=false) {
   $('patchToast').hidden=true;
   $('ghostSplit').hidden=true;
   run=new Run(emit,stage,prefs.difficulty);
+  guidance=createGuidance(run,stage===bay && !cleared(prefs,1),prefs.galeTips!==false);
+  rumble.stop();
   run.collectedKites=collection.collected;
   run.equippedKite=collection.equipped;
   $('time').textContent=clock(run.elapsed);
@@ -426,7 +456,19 @@ function reset(hop=false) {
   newKites=noticeTime=winTime=0;
   scene.snap(0,run.player.y);
 }
+const settingTabs=[...$('settingTabs').children];
+function showTab(tab){
+  for(const item of settingTabs){
+    item.setAttribute('aria-pressed',String(item===tab));
+    $(item.getAttribute('aria-controls')).hidden=item!==tab;
+  }
+}
+for(const tab of settingTabs)tab.onclick=()=>{
+  showTab(tab);
+  audio.play('click');
+};
 function state(next) {
+  if(next!=='run')rumble.stop();
   closeDebug();
   if(next==='map')syncCollection();
   if(next==='run' || next==='title'){
@@ -436,40 +478,41 @@ function state(next) {
   }
   if(next==='settings')settingsFrom=mode;
   mode=document.body.dataset.mode=next;
+  if(next==='won')results.show(reduced);
   if(next==='paused')save();
-  if(next==='title'){
-    $('replayEnding').hidden=!completed(prefs);
-    $('replayEnding').querySelector('span').textContent=collection.collected.size===kiteCount?'Extended Ending':'Replay Ending';
+  const primary=next==='title'?titleMenu.update(collection.collected.size):null;
+  if(next==='settings' || next==='paused'){
+    showTab(next==='settings'?$('audioTab'):$('gameplayTab'));
+    $('menu').scrollTop=0;
   }
   document.body.toggleAttribute('data-assisted',run.cheats.used);
-  cheatMenu.sync(mode==='paused' && run.cheats.used);
+  cheatMenu.sync(pausedRun() && run.cheats.used);
   if(next==='run')recordWeather();
   if(stopTitle && !onTitle()){
     stopTitle();
     stopTitle=null;
   }
-  document.title=onTitle()||mode==='intro'?'Kitewake':'Kitewake · '+(inEnding()?'Homecoming':mode==='map'?stage.name:courseName());
+  document.title=onTitle()||mode==='intro'||mode==='quit'?'Kitewake':'Kitewake · '+(inEnding()?$('ending').getAttribute('aria-label'):mode==='map'?stage.name:courseName());
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   keys.clear(); touch.clear();
   for(const b of $('touch').children) b.classList.remove('active');
-  jump=dash=false;
+  jump=dash=padHeld=false;
+  stick=0;
+  pads.suppress();
   $('menuTitle').textContent=next==='settings'?'Settings':'Stage '+stage.id+(stage.act?' · Act '+stage.act:'')+' paused'+(run.speed>1?' · '+run.difficulty.label:'');
   $('resume').textContent=next==='settings'?'Done':'Resume';
-  $('ghostKey').textContent=device==='pad'?'Y':device==='touch'?'':'G';
-  $('ghostKey').hidden=device==='touch';
-  $('weatherKey').textContent=device==='pad'?'X':'T';
-  $('weatherKey').hidden=device==='touch';
-  $('cheatKey').textContent=device==='pad'?'View':'C';
-  document.querySelector('.controls').innerHTML=device==='touch'
-    ? 'Tap <b>Jump</b> again in the air for a double jump.'
-    : device==='pad' ? '<b>Move</b> Stick &nbsp; <b>Jump twice</b> A &nbsp; <b>Dash</b> X'
-    : '<b>Move</b> A / D &nbsp; <b>Jump twice</b> Space &nbsp; <b>Dash</b> Shift';
+  if(device==='pad'){
+    const initial={title:primary?.id,map:'playStage',paused:'resume',settings:'resume',quit:'returnTitle',
+      won:$('next').hidden?'again':'next'}[mode];
+    if(initial)focusItem($(initial));
+  }
+  $('sound').title=mode==='run'?'Toggle sound':'Toggle sound (M)';
   audio.update(run,mixMode());
   refreshSound();
 }
 function setDifficulty(id) {
   if (mode!=='map') return;
-  if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+  if (device!=='pad' && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
   if (id===prefs.difficulty) return;
   prefs.difficulty=id;
   reset();
@@ -479,6 +522,7 @@ function setDifficulty(id) {
 function cycleDifficulty(){
   const next=(difficultyIds.indexOf(prefs.difficulty)+1)%difficultyIds.length;
   setDifficulty(difficultyIds[next]);
+  if(device==='pad' && $('difficulty').contains(document.activeElement))focusItem($(prefs.difficulty));
 }
 for(const id of difficultyIds){
   const button=$(id),{label,speed}=difficulties[id];
@@ -495,7 +539,8 @@ function choosePage(page){
   const first=stages[page*pageSize];
   if(!first || first.id>unlocked)return;
   preview(first);
-  if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
+  if(device==='pad')focusItem($('playStage'));
+  else if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
 }
 function preview(island,hop=false) {
   if (mode!=='map' || picker.open || $('cheatMenu').open || $('wardrobe').open || $('radio').open || $('patchBook').open || stage.id===island.id || island.id>unlocked || !$('debugPanel').hidden) return;
@@ -516,8 +561,8 @@ function openWardrobe(kites=false){
   audio.unlock();
   fittingRoom.open({wardrobe,collection,pinned:patches.data.pinned,reduced,stage,unlocked,prefs,fromResults:mode==='won'},kites);
 }
-$('openWardrobe').onclick=$('resultWardrobe').onclick=()=>openWardrobe();
-$('openPatches').onclick=$('resultPatches').onclick=()=>{
+$('extrasWardrobe').onclick=$('openWardrobe').onclick=$('resultWardrobe').onclick=()=>openWardrobe();
+$('extrasPatches').onclick=$('openPatches').onclick=$('resultPatches').onclick=()=>{
   closeDebug();
   audio.unlock();
   if(patches.data.seen!==patches.data.earned.length){
@@ -567,12 +612,19 @@ function playIsland(island){
   audio.play('open');
   picker.showModal();
 }
+function rememberCourse({id,act}){
+  prefs.continueAt={id,act};
+}
 function begin(target=stage){
   if(target.id>unlocked || (target.act===2 && !canPlayActTwo(prefs,target.id)))return;
   const restarted=(mode==='paused'||mode==='run') && !run.player.won && stage===target;
   if(restarted)playtime.sample(run);
   stage=target;
   reset();
+  if(!restarted){
+    rememberCourse(stage);
+    save();
+  }
   run.cheats.apply(cheats);
   run.forecast=cleared(prefs,stage.id,stage.act)?pickWeather(stage):null;
   run.weather=prefs.weather==='dynamic'?run.forecast:null;
@@ -605,7 +657,7 @@ function soundBlocked(){
   return (mode==='intro'||mode==='ending'||onTitle()) && !audio.config.muted && audio.ctx?.state!=='running';
 }
 function toggle() {
-  $('sound').blur();
+  if(device!=='pad')$('sound').blur();
   const blocked=soundBlocked();
   audio.unlock();
   audio.config.muted=!blocked && !audio.config.muted;
@@ -622,11 +674,11 @@ function refreshSound() {
   button.querySelector('use').setAttribute('href',audio.config.muted||blocked?'#mute':'#volume');
   button.setAttribute('aria-pressed',String(audio.config.muted));
 }
+// Developer tools are opt-in for testing and captures.
+$('debug').hidden=new URLSearchParams(location.search).get('debug')!=='1';
 function closeDebug(){
   $('debugPanel').hidden=true;
   $('debugToggle').setAttribute('aria-expanded','false');
-  $('debugActions').hidden=false;
-  $('resetPrompt').hidden=true;
 }
 $('debugToggle').onclick=()=>{
   if(!$('debugPanel').hidden){closeDebug();return;}
@@ -639,6 +691,7 @@ $('debugToggle').onclick=()=>{
     testingFestival?'End Festival Test':'Test Kite Festival';
   $('debugAct2').hidden=!(stage.act && prefs.unlockAll===true);
   $('debugAct2').textContent='Play Stage '+stage.id+' · Act 2';
+  if(device==='pad')focusItem($('unlockAll'));
 };
 $('debugAct2').onclick=()=>begin(secondActs.get(stage.id));
 function applyProgress(){
@@ -660,17 +713,14 @@ $('testKiteFestival').onclick=()=>{
   syncCollection();
   audio.play('click');
 };
-$('resetAll').onclick=()=>{
-  $('debugActions').hidden=true;
-  $('resetPrompt').hidden=false;
-  $('cancelReset').focus();
+$('resetProgress').onclick=$('resetAll').onclick=()=>{
+  pads.suppress();
+  $('resetPrompt').showModal();
 };
-$('cancelReset').onclick=()=>{
-  $('resetPrompt').hidden=true;
-  $('debugActions').hidden=false;
-  $('resetAll').focus();
-};
+$('cancelReset').onclick=()=>$('resetPrompt').close();
 $('confirmReset').onclick=()=>{
+  $('resetPrompt').close();
+  $('extras').close();
   testingFestival=false;
   clearProgress(prefs);
   cheats.allOff();
@@ -685,25 +735,21 @@ $('confirmReset').onclick=()=>{
   applyOutfit();
   syncCollection();
   applyProgress();
+  state(mode);
 };
-addEventListener('pointerdown',e=>{
-  if(!$('debugPanel').hidden && !$('debug').contains(e.target))closeDebug();
+for(const event of ['pointerdown','focusin'])addEventListener(event,e=>{
+  if(!$('debugPanel').hidden && !$('resetPrompt').open && !$('debug').contains(e.target))closeDebug();
 });
-addEventListener('focusin',e=>{
-  if(!$('debugPanel').hidden && !$('debug').contains(e.target))closeDebug();
-});
-const titleButtons=()=>[...$('titleActions').children].filter(button=>!button.hidden);
-const titleIndex=buttons=>Math.max(0,buttons.indexOf(document.activeElement));
-function confirmTitle(){
-  const buttons=titleButtons();
-  buttons[titleIndex(buttons)].click();
+function quit(){
+  const saved=save();
+  state('quit');
+  audio.ctx?.suspend();
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  $('quitMessage').textContent=saved?'Progress saved. You can close this tab.':
+    'Storage unavailable. Closing this tab will lose your changes.';
+  if(saved && window.opener)window.close();
 }
-function chooseTitle(direction){
-  audio.unlock();
-  const buttons=titleButtons();
-  buttons[(titleIndex(buttons)+direction+buttons.length)%buttons.length].focus();
-  audio.play('click');
-}
+$('returnTitle').onclick=()=>{state('title');audio.unlock();};
 $('startGame').onclick=()=>{
   audio.unlock();
   state('map');
@@ -715,8 +761,7 @@ $('backToTitle').onclick=()=>{
   audio.play('click');
 };
 $('titleSettings').onclick=pause;
-$('replayIntro').onclick=startIntro;
-$('replayEnding').onclick=()=>startEnding(false);
+$('pauseSettings').onclick=()=>{state('settings');audio.play('open');};
 function startIntro(){
   intro=createIntro(wardrobe.equipped);
   introTime=0;
@@ -771,8 +816,26 @@ function playIntro(now,dt){
 $('skipIntro').onclick=finishIntro;
 $('captions').checked=audio.config.captions;
 $('captions').onchange=()=>{audio.config.captions=$('captions').checked;save();};
+const commentaryButtons=$('commentary').querySelectorAll('button');
+function showFrequency(){
+  for(const button of commentaryButtons)
+    button.setAttribute('aria-pressed',String(audio.config.commentary===button.value));
+}
+showFrequency();
+for(const button of commentaryButtons)button.onclick=()=>{
+  audio.setCommentary(button.value);
+  showFrequency();
+  audio.play('click');
+  save();
+};
 $('motion').checked=reduced;
 $('motion').onchange=()=>{reduced=$('motion').checked;save();};
+$('galeTips').checked=prefs.galeTips!==false;
+$('galeTips').onchange=()=>{
+  prefs.galeTips=$('galeTips').checked;
+  guidance.enable(prefs.galeTips);
+  save();
+};
 for (const [key,name] of Object.entries({master:'Master',score:'Music',effects:'Effects',ambience:'Ambience',voice:'Voice'})){
   const l=document.createElement('label');
   l.innerHTML='<span>'+name+'</span><input type="range" min="0" max="100" id="'+key+'"><output></output>';
@@ -827,35 +890,59 @@ function confirmAct(){
 addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey) return;
   const k=e.code;
+  useDevice('keyboard');
+  if(mode==='quit'){
+    if(k==='Enter' || k==='Space'){
+      e.preventDefault();
+      if(!e.repeat)$('returnTitle').click();
+    }
+    return;
+  }
+  if($('resetPrompt').open){
+    if(k==='ArrowLeft' || k==='ArrowRight'){
+      e.preventDefault();
+      focusItem($(k==='ArrowLeft'?'cancelReset':'confirmReset'));
+    }
+    return;
+  }
+  if($('controls').open)return controls.keydown(e);
+  if(mode==='run'){
+    const action=actionFor(controls.profiles.keyboard,k);
+    if(!action || (e.target instanceof HTMLButtonElement && (k==='Enter'||k==='Space')))return;
+    e.preventDefault();
+    if(e.repeat)return;
+    if(action==='mute')return toggle();
+    if(run.player.won)return;
+    if(action==='pause')return pause();
+    if(action==='restart')return begin();
+    keys.add(k);
+    if(action==='jump')jump=true;
+    if(action==='dash')dash=true;
+    return;
+  }
   if(k==='KeyM'){if(!e.repeat)toggle();return;}
   if($('cheatMenu').open){
-    device='keyboard';
     cheatMenu.keydown(e);
     return;
   }
   if(inEnding()){
-    device='keyboard';
     if(k==='KeyC' && mode==='summary' && !e.repeat)openCheats();
     else ending.keydown(e);
     return;
   }
   if($('patchBook').open){
-    device='keyboard';
     patchBook.keydown(e);
     return;
   }
   if($('radio').open){
-    device='keyboard';
     radio.keydown(e);
     return;
   }
   if($('wardrobe').open){
-    device='keyboard';
     fittingRoom.keydown(e);
     return;
   }
   if(picker.open){
-    device='keyboard';
     if(k==='ArrowUp'||k==='ArrowDown'){
       e.preventDefault();
       focusAct(k==='ArrowUp'?1:2);
@@ -884,53 +971,45 @@ addEventListener('keydown',e=>{
     return;
   }
   if(k==='KeyC' && ['title','settings','paused','map'].includes(mode)){
-    device='keyboard';
     if(!e.repeat)openCheats();
     return;
   }
+  if($('extras').open)return titleMenu.keydown(e);
   if(k==='Escape'||k==='KeyP') {if(!e.repeat)pause();return;}
-  if(k==='KeyG' && (mode==='settings'||mode==='paused')){
-    if(!e.repeat)cycleGhost();
-    return;
-  }
-  if(k==='KeyT' && (mode==='settings'||mode==='paused')){
-    if(!e.repeat)cycleWeather();
-    return;
-  }
-  if(mode==='title'){
-    device='keyboard';
-    if(k==='ArrowUp'||k==='ArrowDown'){
+  if(mode==='title')return titleMenu.keydown(e);
+  if(mode==='settings'||mode==='paused'){
+    if(k==='KeyG'||k==='KeyT'){
+      if(!e.repeat)cyclePlayOption(k==='KeyG');
+    }else if(mode==='settings' && (k==='PageUp'||k==='PageDown')){
       e.preventDefault();
-      if(!e.repeat)chooseTitle(k==='ArrowUp'?-1:1);
-    } else if((k==='Space'||k==='Enter') && e.target!==$('sound')){
+      if(!e.repeat)switchTab(k==='PageUp'?-1:1);
+    }else if(k.startsWith('Arrow') && !(e.target instanceof HTMLInputElement && e.target.type==='range')){
       e.preventDefault();
-      if(!e.repeat)confirmTitle();
+      navigate(optionRows,$('resume'),{
+        x:Number(k==='ArrowRight')-Number(k==='ArrowLeft'),
+        y:Number(k==='ArrowDown')-Number(k==='ArrowUp'),
+      });
     }
     return;
   }
   if(k==='KeyH' && mode==='map') {
-    device='keyboard';
     if(!e.repeat)cycleDifficulty();
     return;
   }
   if(k==='KeyR' && mode==='map'){
-    device='keyboard';
     if(!e.repeat)$('openRadio').click();
     return;
   }
   if(k==='KeyB' && (mode==='map'||mode==='won')){
-    device='keyboard';
     if(!e.repeat)$('openPatches').click();
     return;
   }
   if((k==='KeyW'||k==='KeyK') && (mode==='map'||mode==='won')){
-    device='keyboard';
     if(!e.repeat)openWardrobe(k==='KeyK');
     return;
   }
   if(mode==='map' && (k==='PageUp'||k==='PageDown')){
     e.preventDefault();
-    device='keyboard';
     if(!e.repeat)choosePage(pageOf(stage.id)+(k==='PageDown'?1:-1));
     return;
   }
@@ -943,7 +1022,6 @@ addEventListener('keydown',e=>{
   }
   if (mode==='map' && (k==='KeyA'||k==='KeyD'||k==='ArrowLeft'||k==='ArrowRight')){
     e.preventDefault();
-    device='keyboard';
     if(!e.repeat) {
       choose(k==='KeyA'||k==='ArrowLeft'?-1:1);
       if(e.target instanceof HTMLButtonElement) map.choices[stage.id-1].focus();
@@ -951,7 +1029,6 @@ addEventListener('keydown',e=>{
     return;
   }
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
-  device='keyboard';
   if(k==='Space'||k.startsWith('Arrow')) e.preventDefault();
   if(e.repeat) return;
   if(mode==='map'||mode==='won') {
@@ -962,11 +1039,6 @@ addEventListener('keydown',e=>{
     }
     return;
   }
-  if(mode!=='run'||run.player.won) return;
-  if(k==='KeyR') {begin();return;}
-  keys.add(k);
-  if(['KeyW','Space','ArrowUp'].includes(k)) jump=true;
-  if(['ShiftLeft','ShiftRight','KeyX'].includes(k)) dash=true;
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>{if(mode==='run' && !qa)pause();});
@@ -978,12 +1050,12 @@ document.addEventListener('visibilitychange',()=>{
     if(mode==='run') pause();
     audio.hush();
     audio.ctx?.suspend();
-  } else audio.ctx?.resume();
+  } else if(mode!=='quit')audio.ctx?.resume();
 });
 for(const b of $('touch').children){
   const key=b.dataset.control;
   b.onpointerdown=e=>{
-    device='touch';
+    useDevice('touch');
     b.setPointerCapture(e.pointerId);
     touch.add(key);
     b.classList.add('active');
@@ -993,111 +1065,167 @@ for(const b of $('touch').children){
   b.onlostpointercapture=()=>{touch.delete(key);b.classList.remove('active');};
 }
 addEventListener('pointerdown',e=>{
-  if (e.pointerType==='touch') device='touch';
+  useDevice(e.pointerType==='touch'?'touch':'keyboard');
   if(soundBlocked() && !$('sound').contains(e.target))audio.unlock();
 });
-let padJump=false,padDash=false,padPause=false,padDifficulty=false,padBack=false,padKites=false,padWardrobe=false,padTune=false,padBook=false,stick=0,vertical=0,shoulder=0;
-function gamepad() {
-  const pad=navigator.getGamepads?.()[0];
-  if (!pad) {stick=vertical=shoulder=0;padJump=padDash=padPause=padDifficulty=padBack=padKites=padWardrobe=padTune=padBook=false;return;}
-  const down=i=>!!pad.buttons[i]?.pressed;
-  const a=down(0),b=down(2)||down(5),menu=down(9);
-  const back=down(1)&&!padBack;
-  padBack=down(1);
-  const xPressed=down(2)&&!padKites;
-  padKites=down(2);
-  const dress=down(8)&&!padWardrobe;
-  padWardrobe=down(8);
-  const tune=down(10)&&!padTune;
-  padTune=down(10);
-  const book=down(11)&&!padBook;
-  padBook=down(11);
-  const oldStick=stick,oldVertical=vertical,oldShoulder=shoulder;
-  shoulder=Number(down(5))-Number(down(4));
-  vertical=down(12)?-1:down(13)?1:Math.abs(pad.axes[1])>.5?Math.sign(pad.axes[1]):0;
-  stick=down(14)?-1:down(15)?1:Math.abs(pad.axes[0])>.18?pad.axes[0]:0;
-  if(a||b||menu||stick||vertical||shoulder||down(3)||dress||tune||book) device='pad';
-  if($('cheatMenu').open || (dress && ['title','settings','paused','summary'].includes(mode))){
-    if(!$('cheatMenu').open)openCheats();
-    else if(back || dress || (menu&&!padPause))cheatMenu.close();
-    else if(a&&!padJump)cheatMenu.confirm();
-    else if(vertical && vertical!==oldVertical)cheatMenu.move(0,vertical);
-    else if(Math.abs(stick)>.5 && oldStick*Math.sign(stick)<=.5)cheatMenu.move(Math.sign(stick),0);
-    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
+function playWithPad(pad){
+  const profile=controls.profiles.pad;
+  const strength=row=>Math.max(...row.map(pad.amount));
+  const hit=action=>profile[action].some(pad.hit);
+  stick=strength(profile.right)-strength(profile.left);
+  padHeld=profile.jump.some(pad.down);
+  if(stick)useDevice('pad');
+  if(hit('mute'))toggle();
+  if(run.player.won)return;
+  if(hit('pause'))return pause();
+  if(hit('restart'))return begin();
+  if(hit('jump'))jump=true;
+  if(hit('dash'))dash=true;
+}
+
+function scrollPanel(dy){
+  const scroll=$('patchBook').open?$('patchDetail'):$('cheatMenu').open?$('cheatList'):
+    $('radio').open?$('radio'):$('wardrobe').open?($('kiteCollection').hidden?$('wardrobe'):$('kiteGallery')):
+    picker.open?picker:$('extras').open?$('extras'):!$('debugPanel').hidden?$('debugPanel'):
+    mode==='summary'?($('recordPages').hidden?$('logBook'):$('recordScroll')):
+    mode==='won'?$('victory'):mode==='paused'||mode==='settings'?$('menu'):null;
+  if(scroll)scroll.scrollTop+=dy*scroll.clientHeight;
+}
+const optionRows=[
+  settingTabs,...[...$('mix').querySelectorAll('input')].map(slide=>[slide]),commentaryButtons,
+  [$('captions')],[$('motion')],[$('galeTips')],...graphics.rows,
+  Object.values(ghostModes),[$('weatherDynamic'),$('weatherOriginal')],
+  [$('openControls'),$('pauseSettings'),$('menuCheats')],[$('resume')],[$('restart'),$('select')],
+];
+function switchTab(step){
+  const index=settingTabs.findIndex(tab=>tab.getAttribute('aria-pressed')==='true');
+  const tab=settingTabs[(index+step+settingTabs.length)%settingTabs.length];
+  tab.click();
+  focusItem(tab);
+}
+function cyclePlayOption(ghost){
+  const group=$(ghost?'ghostModes':'weatherModes');
+  const reveal=$('playOptions').hidden;
+  if(reveal)showTab($('gameplayTab'));
+  if(ghost)cycleGhost();
+  else cycleWeather();
+  if(reveal || group.contains(document.activeElement))focusItem(group.querySelector('[aria-pressed=true]'));
+}
+function navigateMap(input){
+  const {x,back,menu,shoulder}=input;
+  if(back)return $('backToTitle').click();
+  if(menu)return pause();
+  if(shoulder)return choosePage(pageOf(stage.id)+shoulder);
+  const play=$('playStage');
+  const top=[...difficultyIds.map($),$('openRadio'),$('backToTitle'),$('sound'),$('settings')];
+  const bottom=[$('openWardrobe'),$('debugToggle'),$('openPatches'),$('mapCheats')];
+  if(x && ![top,map.pages,bottom].some(row=>row.includes(document.activeElement))){
+    choose(x);
+    focusItem(play);
     return;
   }
-  if(inEnding()){
-    ending.gamepad({confirm:a&&!padJump,back,menu:menu&&!padPause,xPressed,
-      x:Math.abs(stick)>.5 && oldStick*Math.sign(stick)<=.5?Math.sign(stick):0,
-      y:vertical!==oldVertical?vertical:0});
-    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
+  navigate([top,map.pages,[play],bottom],play,input);
+}
+function gamepad(now,dt){
+  const pad=pads.poll(connectedPads(),now,prefs.deadZone);
+  rumble.connect(pad.controller);
+  if(document.hidden || (!qa && !document.hasFocus())){
+    pads.suppress();
     return;
   }
-  if(mode==='title'){
-    if(vertical && oldVertical!==vertical)chooseTitle(vertical);
-    if(menu&&!padPause)$('startGame').click();
-    else if(a&&!padJump)confirmTitle();
-    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
+  if(pad.disconnected && device==='pad'){
+    if(mode==='run'){
+      pause();
+      if(mode==='paused')$('menuTitle').textContent='Controller disconnected';
+    }
+    useDevice('keyboard');
+  }
+  if(!pad.connected){stick=0;padHeld=false;}
+  if(pad.capture || pad.x || pad.y)useDevice('pad');
+  const editing=$('controls').open;
+  controls.gamepad(pad,now);
+  if(editing || !pad.connected || pad.disconnected)return;
+  if(mode==='run')return playWithPad(pad);
+  if(Math.abs(pad.scroll)>.3)scrollPanel(pad.scroll*dt*1.8);
+  const {button,x,y}=pad;
+  if(!pad.capture && !x && !y)return;
+  if(mode==='quit'){
+    if(button(0) || button(9))$('returnTitle').click();
     return;
   }
-  if(mode==='intro'){
-    if((a&&!padJump)||(menu&&!padPause))finishIntro();
-    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
+  if(button(6))return toggle();
+  const confirm=button(0),back=button(1),xPressed=button(2),menu=button(9);
+  const dress=button(8),tune=button(10),book=button(11);
+  const shoulder=Number(button(5))-Number(button(4));
+  const input={x,y,confirm,back,menu,shoulder};
+  if($('resetPrompt').open){
+    if(back || menu)$('cancelReset').click();
+    else navigate([[$('cancelReset'),$('confirmReset')]],$('cancelReset'),input);
     return;
   }
-  if(!$('debugPanel').hidden){
-    if((menu&&!padPause) || back)closeDebug();
-    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
-    return;
-  }
-  if(picker.open){
-    if(vertical && oldVertical!==vertical)focusAct(vertical<0?1:2);
-    if(back || (menu&&!padPause))$('cancelActs').click();
-    else if(a&&!padJump)confirmAct();
-    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
+  if($('cheatMenu').open){
+    if(back || dress || menu)cheatMenu.close();
+    else if(confirm)cheatMenu.confirm();
+    else if(x || y)cheatMenu.move(x,y);
     return;
   }
   const panel=$('radio').open?radio:$('wardrobe').open?fittingRoom:$('patchBook').open?patchBook:null;
-  if(panel || (mode==='map' && tune) || ((mode==='map'||mode==='won') && (dress || xPressed || book))){
-    if(!panel){
-      if(book)$('openPatches').click();
-      else if(mode==='map' && tune)$('openRadio').click();
-      else openWardrobe(xPressed);
-    }
-    else if(back || (menu&&!padPause) || (panel===radio?tune:panel===patchBook?book:dress))panel.close();
-    else if(xPressed && panel===fittingRoom)fittingRoom.gamepadX();
-    else if(panel.switchCategory && shoulder && shoulder!==oldShoulder)panel.switchCategory(shoulder);
-    else if(a&&!padJump)panel.confirm();
-    else if(vertical && oldVertical!==vertical)panel.move(0,vertical);
-    else if(Math.abs(stick)>.5 && oldStick*Math.sign(stick)<=.5)panel.move(Math.sign(stick),0);
-    padJump=a;padPause=menu;padDash=b;padDifficulty=down(3);
+  if(!panel && dress && ['title','settings','paused','summary'].includes(mode))return openCheats();
+  if(inEnding())return ending.gamepad({...input,xPressed});
+  if(mode==='intro'){
+    if(menu || back)finishIntro();
+    else navigate([[$('sound'),$('skipIntro')]],$('skipIntro'),{confirm,x:x||y});
     return;
   }
-  if(mode==='map' && down(3) && !padDifficulty) cycleDifficulty();
-  if((mode==='paused'||mode==='settings') && down(3) && !padDifficulty)cycleGhost();
-  if((mode==='paused'||mode==='settings') && xPressed)cycleWeather();
-  if(mode==='map' && shoulder && shoulder!==oldShoulder)choosePage(pageOf(stage.id)+shoulder);
-  padDifficulty=down(3);
-  if(a&&!padJump) {
-    if(mode==='map'||mode==='won') confirmStage();
-    else if(mode==='run') jump=true;
-    else pause();
+  if(mode==='title' && !panel)return titleMenu.move(input);
+  if(!$('debugPanel').hidden){
+    if(back || menu){
+      closeDebug();
+      focusItem($('debugToggle'));
+    }else{
+      const rows=[...$('debugActions').querySelectorAll('button')].map(button=>[button]);
+      navigate(rows,rows[0][0],input);
+      if($('debugPanel').hidden && mode==='map')focusItem($('playStage'));
+    }
+    return;
   }
-  if(mode==='map' && Math.abs(stick)>.5 && oldStick*Math.sign(stick)<=.5) choose(Math.sign(stick));
-  if(back){
-    if(mode==='paused')$('select').click();
-    else if(mode==='settings')pause();
-    else if(mode==='map')$('backToTitle').click();
+  if(picker.open){
+    if(back || menu)$('cancelActs').click();
+    else navigate([[$('act1')],[$('act2')],[$('cancelActs')]],picker.querySelector('[autofocus]'),input);
+    return;
   }
-  if(b&&!padDash && mode==='run') dash=true;
-  if(menu&&!padPause) pause();
-  padJump=a; padDash=b; padPause=menu;
+  if(panel){
+    if(back || menu || (panel===radio?tune:panel===patchBook?book:dress))panel.close();
+    else if(xPressed && panel===fittingRoom)fittingRoom.gamepadX();
+    else if(panel.switchCategory && shoulder)panel.switchCategory(shoulder);
+    else if(confirm)panel.confirm();
+    else if(x || y)panel.move(x,y);
+    return;
+  }
+  if(mode==='settings' || mode==='paused'){
+    if(back && mode==='paused')$('select').click();
+    else if(back || menu)pause();
+    else if(button(3) || xPressed)cyclePlayOption(button(3));
+    else if(mode==='settings' && shoulder && document.activeElement.type!=='range')switchTab(shoulder);
+    else navigate(optionRows,$('resume'),input);
+    return;
+  }
+  if(book)return $('openPatches').click();
+  if(dress || xPressed)return openWardrobe(xPressed);
+  if(mode==='map'){
+    if(tune)return $('openRadio').click();
+    if(button(3))return cycleDifficulty();
+    navigateMap(input);
+  }else if(mode==='won'){
+    if(back)return $('home').click();
+    const rows=['resultPatches','resultWardrobe','next','again','home'].map(id=>[$(id)]);
+    navigate(rows,$('next').hidden?$('again'):$('next'),input);
+  }
 }
 function read() {
-  const left=keys.has('ArrowLeft')||keys.has('KeyA')||touch.has('left');
-  const right=keys.has('ArrowRight')||keys.has('KeyD')||touch.has('right');
-  const held=keys.has('Space')||keys.has('ArrowUp')||keys.has('KeyW')||touch.has('jump')||padJump;
-  const input={axis:(Number(right)-Number(left))||stick,held,jump,dash};
+  const pressed=action=>touch.has(action) || controls.profiles.keyboard[action].some(code=>keys.has(code));
+  const axis=(Number(pressed('right'))-Number(pressed('left')))||stick;
+  const input={axis,held:pressed('jump')||padHeld,jump,dash};
   jump=dash=false;
   return input;
 }
@@ -1107,7 +1235,12 @@ const readInput=run=>qa?.input?.(run)??read();
 function frame(now) {
   const dt=Math.min(.12,(now-then)*.001);
   then=now;
-  gamepad();
+  gamepad(now,dt);
+  if(mode==='quit'){
+    // Keep controller wake-up available without rendering the 3D scene.
+    setTimeout(()=>requestAnimationFrame(frame),100);
+    return;
+  }
   if(patchTime>0 && (patchTime-=dt)<=0)$('patchToast').hidden=true;
   if(mode==='intro')playIntro(now,dt);
   if(mode==='run') {
@@ -1129,14 +1262,13 @@ function frame(now) {
     noticeTime-=dt;
     $('toast').classList.toggle('show',noticeTime>0);
     const x=run.player.x;
-    const h=device==='touch'?['◀ ▶','Jump','Dash']:device==='pad'?['Stick','A','X']:['A / D','Space','Shift'];
+    const h=device==='touch'?['◀ ▶','Jump','Dash']:controls.hints[device];
     const basics=device==='touch'?'Hold <b>▶</b> to run. Tap <b>Jump</b> at the edge.':
       '<b>'+h[0]+'</b> Move &nbsp; <b>'+h[1]+'</b> Jump &nbsp; <b>'+h[2]+'</b> Dash';
     const [approach,target]=stage.strikes[0];
     const firstStrike=(x>approach-3 && x<approach) || run.projectile?.x===target;
     const courseHint=!(firstStrike && run.cheats.active('cakes')) && stage.hints?.find(([a,b])=>x>a && x<b);
-    const hint=run.wait>0?'':
-      courseHint?courseHint[2]:
+    const standard=courseHint?courseHint[2]:
       firstStrike?'Dodge the '+run.hazard+'! Stay off the <b>red target</b>':
       stage===cake && x>20 && x<31?'Run straight over the <b>rainbow arrows</b> for a boost':
       stage===cake && x>43 && x<55?'Run onto the <b>gold jelly</b> to bounce':
@@ -1185,23 +1317,26 @@ function frame(now) {
       stage===hollow && x>29 && x<43?'Run over <b>spring mushrooms</b> to bounce':
       x<6.3 && run.clock<12?basics:
       x>16 && x<31.3 && run.clock<35?'Press <b>'+h[1]+'</b> again in the air to double jump':'';
-    if(hint!==lastHint){$('hint').innerHTML=lastHint=hint;$('hint').classList.toggle('show',!!hint);}
-    if(run.player.won && (winTime+=dt)>1.48){
+    const advice=guidance.advice();
+    const hint=advice || (run.wait>0 || run.player.won?'':guidance.lesson(h)??standard);
+    if(hint!==lastHint){
+      $('hint').innerHTML=lastHint=hint;
+      $('hint').classList.toggle('show',!!hint);
+      $('hint').toggleAttribute('data-tip',!!advice);
+    }
+    // Let the island's closing accent land before the film score enters.
+    if(run.player.won && (winTime+=dt)>(endingDue()?3.1:1.48)){
       if(endingDue())startEnding(true);
       else state('won');
     }
   }
-  if(mode==='map'||mode==='won'){
-    const bookKey=device==='pad'?'RS':'B';
-    if($('patchKey').textContent!==bookKey)$('patchKey').textContent=bookKey;
-    const shortcut=device==='pad'?'View':'W';
-    if($('wardrobeKey').textContent!==shortcut)$('wardrobeKey').textContent=$('resultKey').textContent=shortcut;
-  }
+  if(mode==='won')results.draw();
   if(mode==='map' && !picker.open && !$('cheatMenu').open && !$('wardrobe').open && !$('radio').open && !$('patchBook').open){
     const revealed=map.update(dt,reduced,pendingIsland);
     if(revealed && pendingIsland)preview(pendingIsland,!reduced);
   }
   audio.update(run,mixMode());
+  const refresh=graphics.changed();
   if(onTitle()){
     if(!stopTitle && !audio.config.muted && audio.ctx?.state==='running'){
       stopTitle=playTitleMusic(audio);
@@ -1210,9 +1345,10 @@ function frame(now) {
     titleScene??=createTitle(outfit());
     titleScene.draw(scene.renderer,reduced?0:dt,cheats);
   } else if(inEnding())ending.draw(now,dt,device);
-  else if(mode==='map') map.draw(scene.renderer,dt,reduced,device);
-  else if(mode==='run'||mode==='won')
-    scene.draw(mode==='run'?dt*run.speed:dt,run,reduced,!run.cheats.used && prefs.ghostMode==='race'?race.pose(run):null);
+  else if(mode==='map' || (refresh && mode==='settings' && settingsFrom==='map'))
+    map.draw(scene.renderer,mode==='map'?dt:0,reduced,device);
+  else if(mode==='run'||mode==='won'||(refresh && pausedRun()))
+    scene.draw(mode==='run'?dt*run.speed:mode==='won'?dt:0,run,reduced,!run.cheats.used && prefs.ghostMode==='race'?race.pose(run):null);
   if($('wardrobe').open)fittingRoom.draw(dt,device);
   qa?.frame?.(run,mode,audio,scene);
   requestAnimationFrame(frame);

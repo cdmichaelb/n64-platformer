@@ -1,12 +1,4 @@
-/* The two post-game options enter the same keyboard and pad list as Start. */
 #replayEnding[hidden],#ending,#summary,#logBook [hidden]{display:none}
-#titleActions:has(#replayEnding:not([hidden])){
- top:66%;font-size:min(2.57vw,3.53vh);gap:.49em
-}
-#titleActions #replayEnding{width:11.1em}
-@media(aspect-ratio < 11/10){
- #titleActions:has(#replayEnding:not([hidden])){top:78.5%;font-size:min(5.25vw,2.68vh);gap:.43em}
-}
 [data-mode=ending] #ending,[data-mode=summary] #summary{
  position:absolute;inset:0;display:flex;align-items:center
 }
@@ -135,7 +127,7 @@
 #logActions{display:flex;justify-content:space-evenly;gap:.5em;margin-top:.88em}
 #logActions button{font-size:.97em;color:#086184;padding:.51em .17em}
 #logBook button:focus{outline:.16em solid #ef712d;outline-offset:.085em}
-#logBook:not([data-pad]) button:focus:not(:focus-visible){outline:none}
+body:not([data-pad]) #logBook button:focus:not(:focus-visible){outline:none}
 #recordPages:not([hidden]){display:flex;flex-direction:column;max-height:79dvh}
 #recordTabs{display:flex;margin:0 auto 1em;border-radius:2em;padding:.23em;background:#113653}
 #recordTabs button{padding:.36em 1em .45em;color:white;border-radius:2em}

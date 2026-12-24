@@ -18,7 +18,7 @@ try {
     window.__kitewakeTest={frame(run,mode,sound){window.sound=sound;}};
     localStorage.setItem('kitewake.1',JSON.stringify({audio:{effects:0,ambience:0,voice:0}}));
   });
-  await page.goto(pathToFileURL(entry).href,{timeout:90000});
+  await page.goto(pathToFileURL(entry).href+'?debug=1',{timeout:90000});
   await selectForCapture(page,stage);
   await page.click('#playStage');
   assert.equal(await page.evaluate(()=>sound.stage.id),stage);

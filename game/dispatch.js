@@ -64,6 +64,14 @@ const playPriority={ring:0,land:1,return:1,crack:1,impact:1,
   jump:2,sail:2,dash:2,spring:2,bloom:2,boost:2,warning:2,
   flag:3,kite:3,start:3,splash:4,hit:4,win:5};
 
+// Minimum silence after a line, by event priority. Keep the bell available
+// at every frequency. A reaction that misses its window is still discarded.
+const pacing={
+  low:    {rest:[14,11,9,7,.4], reply:26, comeback:48, live:3.5},
+  normal: {rest:[4.55,3.55,1.75,.95,.4], reply:11.5, comeback:24, live:.075},
+  high:   {rest:[2,1.5,.9,.55,.4], reply:6, comeback:14, live:.035},
+};
+
 // Gameplay offers a topic. Only one short-lived reaction can be waiting, so
 // remarks never queue up behind a long line or outlive a failed jump.
 export class Dispatch {
@@ -73,6 +81,13 @@ export class Dispatch {
   lastReply = -Infinity;
   lastComeback = -Infinity;
   pipTurns = 0;
+  frequency = 'normal';
+
+  setFrequency(value) {
+    this.frequency = value==='off' || Object.hasOwn(pacing,value) ? value : 'normal';
+    this.pending=this.reply=this.idleSince=this.turnFrom=null;
+  }
+  get pace() { return pacing[this.frequency]; }
 
   constructor(random=Math.random) {
     this.random = random;
@@ -103,7 +118,7 @@ export class Dispatch {
     const priority=playPriority[action];
     if(priority==null || (this.pending?.priority>priority && this.pending.expires>=now))return;
     const expires=now+(priority===5?4:priority>=3?1.9:.85);
-    const due=Math.max(now+.02,this.lastEnd+.075);
+    const due=Math.max(now+.02,this.lastEnd+(action==='win'?.075:this.pace.live));
     if(due<=expires)this.pending={cue:action,priority,expires,due};
   }
   replyTime(clip, fallback) {
@@ -113,10 +128,11 @@ export class Dispatch {
   // The exact take owns its punchlines. Let the pair introduce themselves
   // once, then leave whole calls unanswered and spread retorts across a run.
   planReply(cue, clip, roll=this.random()) {
+    if (!this.pace) return;
     this.unanswered++;
-    if (this.lastEnd-this.lastReply < 11.5) return;
+    if (this.lastEnd-this.lastReply < this.pace.reply) return;
     const intro = openings.includes(cue);
-    if (this.lastReply !== -Infinity) {
+    if (this.lastReply !== -Infinity && this.frequency!=='high') {
       if (intro ? roll > .3 : this.unanswered < 2 || (this.unanswered === 2 && roll > .45)) return;
     }
     const beat = pipBeats[cue] ?? (clip.text.endsWith('?') ? .21 : .26);
@@ -125,8 +141,9 @@ export class Dispatch {
   planComeback(clip, roll=this.random()) {
     // Only Pip can invite a final word. Give him the last word next time
     // and keep long exchanges apart, including across quick retries.
+    if (!this.pace) return;
     this.pipTurns++;
-    if (this.lastEnd-this.lastComeback < 24 || (this.pipTurns === 1 && this.lastComeback !== -Infinity)) return;
+    if (this.lastEnd-this.lastComeback < this.pace.comeback || (this.pipTurns === 1 && this.lastComeback !== -Infinity)) return;
     if (roll >= .38 && this.pipTurns < 3) return;
     const beat = clip.text.endsWith('?') ? .24 : .32;
     this.reply = {cue:'comeback', offset:clip.offset, choices:clip.comebacks, due:this.replyTime(clip,beat)};
@@ -161,7 +178,7 @@ export class Dispatch {
     if (this.used.has(cue) || this.pending?.priority >= priority) return;
     // A finish can wait for speech to end. A routine observation has just
     // a fraction of a second to make sense. Most events pass in silence.
-    const rest = [4.55, 3.55, 1.75, .95, .4][priority];
+    const rest = this.pace.rest[priority];
     const due = Math.max(now+delay, this.lastEnd+rest);
     const expires = now+delay+[.38,.55,.65,1.15,4][priority];
     if (due <= expires) {
@@ -170,6 +187,7 @@ export class Dispatch {
     }
   }
   event(type, run, now) {
+    if(!this.pace)return;
     if(this.onAir(run))return this.coverPlay(type,now);
     const {stage, falls, hits, kites, rings, spentSpores, player} = run;
     const splashes = falls - hits;
@@ -185,7 +203,7 @@ export class Dispatch {
       const all = kites === 3 && rings === stage.rings.length;
       const cue = stage.id>=3 ? course+(all?'Perfect':'Win') :
                   all && !falls ? 'clean' : all && splashes ? 'haul' : (hollow ? 'finishHollow' : 'finishBay');
-      this.offer(cue, now, .82, 4);
+      this.offer(cue, now, 1.92, 4);
     } else if (type === 'start') {
       if (now-this.lastIntro > 12) this.offer(course, now, .46, 1);
     } else if (type === 'splash' || type === 'hit') {
@@ -272,6 +290,7 @@ export class Dispatch {
     }
   }
   next(run, now) {
+    if(!this.pace)return;
     if(this.onAir(run)){
       const line=this.pending;
       if(!line || this.active || now<line.due)return;

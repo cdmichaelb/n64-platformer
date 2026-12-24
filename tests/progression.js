@@ -58,13 +58,21 @@ try {
       callback(start===undefined?t:start+(t-start)*8);
     });
     const loops=new Set();
-    let previous,buttons,analyser;
+    let previous,buttons,analyser,jingle;
     const events=[];
     window.__kitewakeTest={
-      event(type){events.push(type);},
+      event(type){
+        events.push(type);
+        if(type==='win'){
+          const {audio}=window.qa;
+          const cue=audio.victory;
+          jingle=cue && cue.source.buffer===audio.jingles && !cue.source.loop ? cue.offset : null;
+        }
+      },
       input(run){
         if(previous!==run) {
           previous=run;
+          jingle=null;
           events.length=0;
           // Take one intentional fall on the replay to check that a slower
           // finish doesn't replace any course's stored record.
@@ -86,7 +94,14 @@ try {
           loops.add(source);
           source.addEventListener('ended',()=>loops.delete(source),{once:true});
         }
-        window.qa={run,mode,audio,loops,analyser,events,renderer};
+        if(mode==='won' && window.qa?.mode!=='won'){
+          const panel=document.getElementById('victory');
+          window.openingTally={
+            score:Number(document.getElementById('totalScore').textContent.replaceAll(',','')),
+            animations:panel.getAnimations({subtree:true}).map(a=>a.animationName),
+          };
+        }
+        window.qa={run,mode,audio,loops,analyser,events,renderer,jingle};
         // Optional fast pass still simulates every input, pickup and hazard.
         if(mode==='run' && window.fastRun===run)run.advance(2,window.__kitewakeTest.input);
       }
@@ -201,6 +216,7 @@ try {
       await page.click('#showResults');
     }
     await state(id,'won');
+    assert.equal(await page.evaluate(()=>qa.jingle),(id-1)*3.8,'Completion jingle for '+names[id]);
     const first=id>=9 && act===1;
     if(!replay && !first && id<courses.length){
       // The next score should be loading while the completed stage still plays.
@@ -235,6 +251,11 @@ try {
     assert.ok(score.elapsed>0 && score.timeBonus>0);
     const coins=score.rings*100,kites=score.kites*2500;
     assert.equal(score.total,coins+kites+score.timeBonus);
+    const opening=await page.evaluate(()=>window.openingTally);
+    assert.ok(opening.score>=0 && opening.score<score.total);
+    assert.ok(opening.animations.includes('rewardPop'));
+    assert.equal(opening.animations.filter(name=>name==='recordStamp').length,replay?0:2);
+    await page.waitForSelector('#victory:not([data-counting])');
     assert.equal(await page.textContent('#coinPoints'),'+'+points(coins));
     assert.equal(await page.textContent('#kitePoints'),'+'+points(kites));
     assert.equal(await page.textContent('#timePoints'),'+'+points(score.timeBonus));
@@ -263,7 +284,7 @@ try {
     console.log(names[id],id>=9?'Act '+act:'',score);
   };
 
-  await page.goto(pathToFileURL('output/Kitewake.html').href,{timeout:90000});
+  await page.goto(pathToFileURL('output/Kitewake.html').href+'?debug=1',{timeout:90000});
   await state(1,'intro');
   await page.keyboard.press('Enter');
   await state(1,'title');

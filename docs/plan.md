@@ -10,7 +10,9 @@ This is a 2.5D platformer with a side-on path through a 3D world. Bright polygon
 
 Play the skippable 30-second opening on the first launch unless reduced motion is on. Remember the first launch in local storage, even if the player skips the movie or later uses **Reset all**. Subsequent launches open the title screen.
 
-The title screen loops its own theme, *Sails at Sunrise*. **Start** opens the world map. **Replay Intro** plays the movie from the beginning, even with reduced motion on. Finishing or skipping the movie returns to the title screen. **Settings** opens the mixer and accessibility controls, and **Done** returns to the screen that opened them. Players can also return from the map with **Title screen**.
+The title screen loops its own theme, *Sails at Sunrise*. **Start** opens the world map. With saved progress, **Continue** starts the displayed course from the beginning and **World map** lets players choose another. Clearing a course moves Continue to the next stage or act. **Extras** holds the replays, wardrobe, patch book, unlocked cheats and progress reset. **Credits** plays the existing credits without triggering the ending or awarding a clear. **Quit** saves and stops the game.
+
+**Settings** groups Audio, Accessibility, Graphics and Gameplay separately, with **Controls** for input bindings. **Done** returns to the screen that opened Settings. From pause, the player can resume, restart or return to the map without going through Settings.
 
 ## Falling hazards
 
@@ -257,7 +259,7 @@ Only Bellwind Bay is open on a fresh save. From Stage 9 onward, entering an isla
 
 Continue directly from one bell to the next or replay any unlocked stage from the map. Use the arrow keys and Space, click or tap an island, or select a course with the controller and press A. The number keys 1–9 start those stages, 0 starts Starbound Station, and Shift+1 through Shift+6 start Stages 11–16. Shortcuts, stage links and stage-specific offline files follow the same unlock rules.
 
-The **Debug** menu at the bottom left of the map offers **Unlock all** to open every stage without awarding kites or creating records. **Reset all** requires confirmation and clears the collection, equipment, unlocks and records for all three difficulties. It leaves difficulty, mix levels, mute, voice captions and reduced motion intact. Map progress and the debug unlock persist in the browser when local storage is available.
+Each unlocked island shows bells and kites collected across its acts and all difficulties. A gold-on-teal badge marks full completion. Test links with `?debug=1` expose **Unlock all** and festival preview without filling in the badges. **Extras → Reset progress** requires confirmation and clears the collection, equipment, unlocks and records for all three difficulties. It keeps the player's settings.
 
 ## Kite collection and festival
 

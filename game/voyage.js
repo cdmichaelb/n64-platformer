@@ -85,7 +85,7 @@ export function voyage(scene,stage,{sky,water,fog,section,landing,tint}) {
     return {group,animate};
   });
   const near=new Map();
-  return (time,camera,reduced)=>{
+  return (time,camera,reduced,run)=>{
     const x=camera.position.x,t=reduced?0:time;
     uniforms.clock.value=t;
     uniforms.pan.value=x;
@@ -99,20 +99,23 @@ export function voyage(scene,stage,{sky,water,fog,section,landing,tint}) {
     const view=Math.max(49,camera.aspect*15);
     for(const [i,span] of stage.spans.entries()){
       const distance=Math.max(span.left-x,x-span.right);
-      const meshes=near.get(i);
-      if(meshes && distance>view+18){
-        for(const mesh of meshes){
+      let entry=near.get(i);
+      if(entry && distance>view+18){
+        for(const mesh of entry.meshes){
           scene.remove(mesh);
           mesh.geometry.dispose();
         }
         near.delete(i);
-      }else if(!meshes && distance<view){
+        continue;
+      }else if(!entry && distance<view){
         const b=new Batch(),deck=new Terrain();
-        landing(b,deck,span,i,stage);
-        const objects=[deck.build(scene)];
-        if(b.points.length)objects.push(b.mesh(scene,paint));
-        near.set(i,objects);
+        const bed=landing(b,deck,span,i,stage);
+        const meshes=[deck.build(scene)];
+        if(b.points.length)meshes.push(b.mesh(scene,paint));
+        entry={meshes,sway:bed?.bind(meshes[1])};
+        near.set(i,entry);
       }
+      entry?.sway?.(time,run,reduced);
     }
   };
 }

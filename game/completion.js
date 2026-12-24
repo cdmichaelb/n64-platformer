@@ -58,7 +58,6 @@ export function createSummary({courses,audio,replay,leave}){
   finish.onclick=()=>leave(fromRun?'map':'title');
   results.onclick=()=>leave('won');
   again.onclick=replay;
-  $('logBook').onpointerdown=()=>$('logBook').removeAttribute('data-pad');
   function open({prefs,patches,kites,course}){
     fromRun=Boolean(course);
     data=courseRecords(prefs,courses);
@@ -79,12 +78,17 @@ export function createSummary({courses,audio,replay,leave}){
     results.textContent=course?.act?'Act results':'Stage results';
     again.textContent=full?'Replay extended ending':'Replay ending';
     $('logBook').scrollTop=0;
-    finish.focus({preventScroll:true});
+    finish.focus({preventScroll:!document.body.hasAttribute('data-pad')});
   }
   function move(x,y){
     if(!records.hidden){
       if(x)select(difficulty+x);
-      if(y)scroll.scrollTop+=y*scroll.clientHeight*.72;
+      if(y){
+        const bottom=scroll.scrollTop+scroll.clientHeight>=scroll.scrollHeight-1;
+        if(document.activeElement===$('closeRecords'))tabs[difficulty].focus();
+        else if(y>0 && bottom || y<0 && scroll.scrollTop===0)$('closeRecords').focus();
+        else scroll.scrollTop+=y*scroll.clientHeight*.72;
+      }
       return;
     }
     const items=[finish,results,again,$('endingReward'),more].filter(button=>!button.hidden);

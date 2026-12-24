@@ -44,14 +44,21 @@ try {
     assert.equal(await page.isVisible('#subtitle'),false);
   };
 
-  await page.goto(pathToFileURL('output/Kitewake.html').href);
+  await page.goto(pathToFileURL('output/Kitewake.html').href+'?debug=1',{timeout:90000});
   await openMap(page);
   await unlockAll(page);
+  await page.waitForFunction(()=>qa.audio.musicReady && qa.audio.jingles);
+  await page.evaluate(()=>{qa.preview=qa.audio.stems[0].source;});
   await start(1);
   await speaking();
+  assert.ok(await page.evaluate(()=>qa.audio.stems.length===2 && qa.audio.stems[0].source!==qa.preview));
   assert.ok(await page.isVisible('#subtitle'));
   await page.screenshot({path:'output/voice-caption.png'});
   await quiet('run');
+  await page.evaluate(()=>{qa.track=qa.audio.stems[0].source;});
+  await page.keyboard.press('Escape');
+  await page.click('#resume');
+  assert.ok(await page.evaluate(()=>qa.audio.stems[0].source===qa.track),'Pause keeps the same music');
 
   // Reload for a fresh opening line each time, independent of retry cooldowns.
   for(const key of ['Escape','r','m']){
@@ -60,8 +67,16 @@ try {
     await start(2);
     await speaking();
     assert.ok(await page.isVisible('#subtitle'));
-    await page.evaluate(()=>{qa.previous=qa.run;});
+    await page.evaluate(()=>{qa.previous=qa.run;qa.line=qa.audio.dispatch.active;});
     await page.keyboard.press(key);
+    if(key==='m'){
+      assert.equal(await page.evaluate(()=>qa.audio.config.muted),true);
+      assert.ok(await page.evaluate(()=>qa.line===qa.audio.dispatch.active &&
+        document.querySelector('#subtitle').textContent===qa.line.text));
+      await page.waitForFunction(()=>qa.audio.bed.gain.value>.99 && qa.audio.master.gain.value<.001);
+      await quiet('run');
+      continue;
+    }
     // Waiting only for the normal end of the line would mask a missed cancel.
     await page.waitForFunction(()=>!qa.audio.dispatch.active,null,{timeout:450});
     if(key==='Escape'){
@@ -69,7 +84,6 @@ try {
       await page.click('#select');
       await quiet('map');
     } else {
-      if(key==='m')assert.equal(await page.evaluate(()=>qa.audio.config.muted),true);
       if(key==='r')await page.waitForFunction(()=>qa.run!==qa.previous);
       await quiet('run');
     }
@@ -80,11 +94,48 @@ try {
   await page.click('#settings');
   assert.equal(await page.locator('#mix input[type=range]').count(),5);
   await page.locator('#voice').fill('0');
+  await page.click('#commentaryLow');
+  await page.click('#resume');
+  await start(1);
+  await page.waitForFunction(()=>qa.audio.dispatch.active && document.querySelector('#subtitle').textContent);
+  assert.equal(await page.textContent('#speaker'),'Gale');
+  assert.equal(await page.evaluate(()=>qa.ducked),false);
+  assert.ok(await page.evaluate(()=>qa.audio.voice.gain.value<.001));
+  await page.waitForFunction(()=>document.querySelector('#speaker').textContent==='Pip');
+  await page.keyboard.press('Escape');
+  await page.click('#pauseSettings');
+  await page.click('#commentaryOff');
+  await page.reload();
+  await openMap(page);
+  await page.click('#settings');
+  assert.equal(await page.getAttribute('#commentaryOff','aria-pressed'),'true');
+  await page.locator('#voice').fill('80');
+  await page.click('#resume');
+  await start(1);
+  await page.waitForFunction(()=>qa.audio.ctx.currentTime-qa.started>1);
+  assert.deepEqual(await page.evaluate(()=>[qa.spoke,qa.ducked,qa.captioned]),[false,false,false]);
+  // With commentary off, a discovery still tells its story in captions.
+  await page.evaluate(()=>{
+    qa.audio.config.master=0;
+    qa.audio.volume();
+    qa.audio.conversation('brass',complete=>{qa.finished=complete;});
+  });
+  await page.waitForFunction(()=>qa.audio.dispatch.active?.cue==='brass');
+  assert.ok(await page.isVisible('#subtitle'));
+  await page.waitForFunction(()=>qa.finished===true,null,{timeout:12000});
+  assert.equal(await page.evaluate(()=>qa.ducked),false);
+  await page.evaluate(()=>{qa.audio.config.master=.9;qa.audio.volume();});
+  await page.keyboard.press('Escape');
+  await page.click('#pauseSettings');
+  await page.click('#commentaryNormal');
+  await page.locator('#voice').fill('0');
+  await page.click('#accessibilityTab');
   await page.uncheck('#captions');
   await page.reload();
   await openMap(page);
   await page.click('#settings');
   assert.equal(await page.inputValue('#voice'),'0');
+  await page.click('#accessibilityTab');
   assert.equal(await page.isChecked('#captions'),false);
   assert.equal(await page.evaluate(()=>qa.audio.config.muted),false);
   await page.click('#resume');
@@ -116,10 +167,12 @@ try {
     localStorage.setItem('kitewake.1',JSON.stringify(prefs));
   });
   await page.reload();
+  await page.click('#titleExtras');
   await page.click('#openCheats');
   await page.click('[data-cheat="gale"]');
   await page.click('[data-cheat="disco"]');
   await page.click('#closeCheats');
+  await page.click('#closeExtras');
   await openMap(page);
   await start(1);
   await speaking();
@@ -127,8 +180,11 @@ try {
   await audible();
   assert.equal(await page.textContent('#subtitle'),'');
   await page.keyboard.press('Escape');
-  await page.check('#captions');
+  await page.click('#pauseSettings');
   await page.locator('#score').fill('85');
+  await page.click('#accessibilityTab');
+  await page.check('#captions');
+  await page.click('#resume');
   await page.click('#resume');
   await page.waitForFunction(()=>qa.audio.stopDisco);
   // Silence the two original stems and listen for just the new drum part.

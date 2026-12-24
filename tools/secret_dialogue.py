@@ -1,5 +1,6 @@
 """Render the radio stories, patch exchanges, Gale Mode and the ending."""
 import json
+from voice_edits import polish
 
 from dispatch import BANK, DIRECTION, RATE, READINGS, TOOLS, Reading, Studio, render
 
@@ -141,6 +142,7 @@ def main():
                 for speaker, text, reading in turns]
         for scene, turns in ENDING.items()
     }
+    polish('secrets', samples, meta)
     (BANK / 'secrets.pcm').write_bytes(samples)
     (BANK / 'secrets.json').write_text(json.dumps(meta, indent=2)+'\n',
                                        encoding='utf-8', newline='\n')

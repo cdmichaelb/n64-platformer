@@ -67,6 +67,19 @@ class BankTests(unittest.TestCase):
     def test_voyage(self):
         self.check_speech("voyage")
 
+    def test_victory(self):
+        with wave.open(str(BANK / "victory.wav")) as audio:
+            self.assertEqual((audio.getnchannels(), audio.getsampwidth(), audio.getframerate()), (2, 2, 32000))
+            # Playback seeks directly to the island's 3.8-second slot.
+            pcm = np.frombuffer(audio.readframes(audio.getnframes()), "<i2")
+        tracks = pcm.reshape(16, 121600, 2).astype(float) / 32768
+        self.assertLess(np.max(abs(tracks)), .9)
+        self.assertTrue(np.all(tracks[:, [0, -1]] == 0))
+        energy = np.sqrt(np.mean(tracks[:, :32000]**2, axis=(1, 2)))
+        self.assertTrue(np.all((energy > .04) & (energy < .21)))
+        correlation = np.corrcoef(tracks.mean(axis=2))
+        self.assertLess(np.max(abs(correlation - np.eye(16))), .8)
+
     def check_voice_take(self, line, pcm, cursor, rate, max_seconds):
         self.assertEqual(line["offset"], cursor)
         end = cursor + line["frames"]

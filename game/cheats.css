@@ -1,5 +1,5 @@
 #openCheats[hidden],#menuCheats[hidden],#mapCheats[hidden]{display:none}
-[data-cheats] #titleActions #openCheats :is(svg,span),[data-cheats] #menuCheats span{color:#ffdf52}
+[data-cheats] #extras #openCheats :is(svg,span),[data-cheats] #menuCheats span{color:#ffdf52}
 #menuCheats,#mapCheats{
  background:var(--ink);color:white;gap:.53em;border-radius:2em;
  padding:.3em 1.1em;box-shadow:inset 0 -.13em #081d3b50
@@ -7,22 +7,8 @@
 #mapCheats{display:none;grid-column:1/-1;font-size:clamp(12px,2.19vmin,26px);color:#ffdf52}
 [data-cheats] #mapCheats{display:flex}
 [data-cheats] #courseBest,[data-cheats] #prompt{display:none}
-#menuCheats{min-height:2.25em;margin:.55em auto 0;font-size:.9em}
 #cheatKey{font:inherit;font-size:.85em;border:1px solid #83ddff88;padding:0 .31em;border-radius:.33em}
 @media(pointer:coarse){#cheatKey{display:none}}
-@media(aspect-ratio < 11/10){
- #titleActions:has(#openCheats:not([hidden])){top:79%;font-size:min(5.25vw,2.92vh);gap:.5em}
-}
-@media(aspect-ratio >= 11/10) and (max-height:450px){
- #titleActions:has(#openCheats:not([hidden])){top:64%;font-size:min(3vw,3.78vh);gap:.54em}
-}
-@media(max-height:540px) and (min-width:500px){
- :is([data-mode=paused],[data-mode=settings]) #menu{
-  gap:.4em 1.5em;grid-template-columns:1fr 1.1fr;font-size:min(3.98vh,2.08vw,20px)
- }
- #mix{grid-row:2/6}
- #menuCheats{margin:0 auto;grid-column:1;grid-row:6/8}
-}
 #cheatRun,#cheatSummary,[data-assisted] #time,[data-assisted] #actTag+span,[data-assisted] #scoreValue,
 [data-assisted] #results strong,[data-assisted] #results div:last-child,[data-assisted] #scoreCard{display:none}
 [data-assisted] #results{grid-template-columns:1fr 1fr}

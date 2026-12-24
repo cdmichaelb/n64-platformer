@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {createHero} from './hero.js';
+import {createFollowCamera} from './follow-camera.js';
 import {createGhostView} from './ghost-view.js';
 import {createDashTrail} from './dash-trail.js';
 import {createFlight} from './flight.js';
@@ -7,7 +8,10 @@ import {createScenery} from './scenery.js';
 import {createGrotto} from './grotto.js';
 import {createIslands,createPickups,particles} from './islands.js';
 import {createProps} from './props.js';
-import {clamp01} from './stage.js';
+import {contactShadow,waterSkims} from './surface-fx.js';
+import {createWildlife} from './wildlife.js';
+import {createBellCelebration} from './bell-celebration.js';
+import {createHaze} from './haze.js';
 import {createHollow} from './hollow.js';
 import {createFungi} from './fungi.js';
 import {createDesert} from './desert.js';
@@ -45,10 +49,7 @@ export function view() {
   const sun=new T.DirectionalLight(0xfff0cc,2.05);
   actors.add(hemi,sun,sun.target);
   const disco=discoLights(actors,hemi,sun);
-  const low=matchMedia('(pointer: coarse)').matches;
-  renderer.shadowMap.enabled=!low;
   renderer.shadowMap.type=T.PCFShadowMap;
-  sun.castShadow=true;
   sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-15,right:15,top:11,bottom:-11,near:.5,far:51});
   sun.shadow.normalBias=.019;
@@ -85,10 +86,14 @@ export function view() {
     } else {
       backdrop=createScenery(scene);
       const cave=createGrotto(scene);
-      createIslands(scene);
-      terrain=t=>cave(t,camera);
+      const plants=createIslands(scene);
+      terrain=(t,run,reduced)=>{
+        cave(t,camera);
+        plants(t,run,reduced);
+      };
     }
-    const course={scene,backdrop,terrain,props,coins,lifts,weather:createWeather(scene,stage)};
+    const course={scene,backdrop,terrain,props,coins,lifts,
+      weather:createWeather(scene,stage),wildlife:createWildlife(scene,stage)};
     scenes.set(stage,course);
     return course;
   }
@@ -103,26 +108,37 @@ export function view() {
     trail.setTrail(equipped.trail);
   }
   const flight=createFlight(actors,hero);
-  const shadow=new T.Mesh(new T.CircleGeometry(.46,18),new T.MeshBasicMaterial({
-    color:0x211a41,transparent:true,opacity:.35,depthWrite:false
-  }));
-  shadow.rotation.x=-Math.PI/2;
-  actors.add(shadow);
-  const resize=()=>{
-    camera.aspect=innerWidth/innerHeight;
+  const shadow=contactShadow(actors,hero.boots);
+  const skims=waterSkims(actors);
+  const celebration=createBellCelebration(actors);
+  const haze=createHaze(actors);
+  function setGraphics(width,height,ratio,shadows){
+    // Also switch the light so Three refreshes shadow shaders on cached courses.
+    sun.castShadow=renderer.shadowMap.enabled=shadows;
+    camera.aspect=width/height;
     camera.fov=camera.aspect<1.12 ? Math.min(66,36*1.12/camera.aspect) : 36;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(low?1.25:1.7,devicePixelRatio,1920/innerWidth));
-    renderer.setSize(innerWidth,innerHeight,false);
-  };
-  addEventListener('resize',resize); resize();
-  let cx=3,cy=2,lead=3,t=0,elevation=0,skateTrail=0;
-  const damp=(a,b,s)=>a+(b-a)*s;
-  function snap(x,y) {fx.clear();trail.clear();cx=x+3;cy=y+2;elevation=y;lead=3;}
+    renderer.setDrawingBufferSize(width,height,ratio);
+  }
+  const followCamera=createFollowCamera();
+  let t=0,skateTrail=0;
+  function snap(x,y) {
+    fx.clear();
+    skims.clear();
+    trail.clear();
+    hero.resetMotion();
+    followCamera.snap(x,y);
+    skateTrail=0;
+  }
+  function motionEvent(type,x,y,strength,run,reduced){
+    hero.motionEvent(type,strength);
+    if(type==='win')return true; // The island's bell has its own display.
+    return fx.motionEvent(type,x,y,strength,run,reduced);
+  }
   function draw(dt,run,reduced,ghost) {
     const {player:p,stage,cheats}=run;
     const invisible=cheats.active('invisible'),bigHead=cheats.active('bigHead');
-    const {scene,backdrop,terrain,props,coins,lifts,weather}=scenes.get(stage)??world(stage);
+    const {scene,backdrop,terrain,props,coins,lifts,weather,wildlife}=scenes.get(stage)??world(stage);
     const forest=stage.id===2,city=stage.id===3,winter=stage.id===4,volcano=stage.id===5,desert=stage.id===6;
     const changed=actors.parent!==scene;
     if(changed){
@@ -137,7 +153,7 @@ export function view() {
     hemi.intensity=volcano?1.83-.15*shade:winter?1.71-.2*shade:city?1.85-.14*shade:forest?1.8-.23*shade:1.85-.32*shade;
     hero.root.position.set(p.x,p.y,0);
     hero.root.visible=run.wait<=0;
-    hero.update(dt,{...p,time:t,idleSeconds:run.idleSeconds,island:stage.id,reduced,
+    hero.update(dt,{...p,playable:true,time:t,idleSeconds:run.idleSeconds,island:stage.id,reduced,
       invisible,bigHead,fluff:cheats.active('fluff')});
     ghostView(dt,ghost,reduced);
     if(hero.root.visible && !invisible)trail.update(dt,p,reduced);
@@ -152,40 +168,27 @@ export function view() {
         fx.burst(braking?'brake-ice':'glide-ice',p.x,p.y+.025,Math.sign(p.vx));
       }
     } else skateTrail=0;
-    const under=stage.floorAt(p.x);
-    shadow.visible=(!invisible || cheats.shadow) && !!under && !run.isBroken(under) && p.y>=under.top && hero.root.visible;
-    if (shadow.visible) {
-      const k=clamp01((p.y-under.top)/7);
-      shadow.scale.set(1-k*.34,.63-k*.19,1);
-      shadow.material.opacity=.36-.23*k;
-      shadow.position.set(p.x,under.top+.023,0);
-    }
-    if (p.grounded) elevation=p.y;
-    const follow=Math.min(1,camera.aspect/1.44);
-    const desired=p.won?0:p.vx<-1?-1.84:p.vx>1?3.3:lead;
-    lead=damp(lead,desired,1-Math.exp(-dt*4));
-    cx=damp(cx,p.x+lead*follow,1-Math.exp(-dt*(reduced?12:9)));
-    const vertical=Math.max(elevation+2,p.y-.78);
-    cy=damp(cy,vertical,1-Math.exp(-dt*(reduced?5.7:7)));
-    const headroom=bigHead && !invisible ? .7 : 3.23;
-    cy=Math.max(cy,p.y-headroom);
-    if (p.y<cy-4.29) cy=p.y+4.29;
-    // Show the giant food in silhouette while keeping the same jumps and hitboxes.
-    const distance=stage.id===16?23.5:18;
+    const under=p.grounded?p.floor:stage.floorAt(p.x);
+    shadow(run,under,invisible);
+    skims.update(dt,run,under,reduced || invisible);
+    const {x:cx,y:cy,distance}=followCamera.update(dt,run,camera.aspect,reduced,bigHead && !invisible);
     camera.position.set(cx,cy+distance*2.6/18,distance);
     camera.lookAt(cx,cy,0);
     disco(cheats.active('disco'),reduced?0:t,camera,changed);
     sun.position.set(cx-10,cy+16,8);
     sun.target.position.set(cx,cy,0);
     backdrop(t,camera,reduced,run);
+    haze(t,scene,run,reduced,shade);
     terrain?.(t,run,reduced);
     lifts?.(t,run,reduced,camera);
     props(t,run,reduced);
+    wildlife(t,run,reduced);
+    celebration(dt/run.speed,run,reduced);
     projectile(run,reduced);
     coins(t,run,reduced);
     weather(run,camera,reduced);
-    fx.update(dt);
+    fx.update(dt,reduced,invisible);
     renderer.render(scene,camera);
   }
-  return {draw, snap, burst:fx.burst,splat:projectile.splat,renderer,setOutfit};
+  return {draw,snap,motionEvent,burst:fx.burst,splat:projectile.splat,renderer,setOutfit,setGraphics};
 }

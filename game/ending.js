@@ -3,6 +3,7 @@ import {createEndingScene} from './ending-scene.js';
 import {creditsAt,festivalAt,curtain,dialogue,hornTimes,prepareEndingMusic,playEndingMusic,
   playHarbour,speechLevel} from './ending-music.js';
 import {createSummary} from './completion.js';
+import {navigate} from './menu-nav.js';
 
 const $=id=>document.getElementById(id);
 const credits=[
@@ -31,7 +32,7 @@ export function createEnding({stages,courses,renderer,audio,state,leave,save}){
   function setPaused(value){
     paused=value;
     silence();
-    const label=value?'Resume ending':'Pause ending';
+    const label=(value?'Resume ':'Pause ')+(log.creditsOnly?'credits':'ending');
     pause.setAttribute('aria-label',label);
     pause.title=label+' (P)';
     pause.querySelector('use').setAttribute('href',value?'#play':'#pause');
@@ -39,8 +40,9 @@ export function createEnding({stages,courses,renderer,audio,state,leave,save}){
   }
   function start(options,encoreOnly=false){
     log=options;
-    extended=log.kites===kiteCount;
-    elapsed=encoreOnly && extended?festivalAt:0;
+    extended=!log.creditsOnly && log.kites===kiteCount;
+    elapsed=log.creditsOnly?creditsAt:encoreOnly && extended?festivalAt:0;
+    movie.setAttribute('aria-label',log.creditsOnly?'Credits':'Pip’s homecoming');
     card=-1;
     done=false;
     opening=true;
@@ -59,6 +61,7 @@ export function createEnding({stages,courses,renderer,audio,state,leave,save}){
   function finish(natural=false){
     silence();
     audio.caption('');
+    if(log.creditsOnly)return leave('title');
     done=true;
     elapsed=creditsAt+2;
     $('summary').toggleAttribute('data-curtain',natural && !log.reduced);
@@ -72,7 +75,7 @@ export function createEnding({stages,courses,renderer,audio,state,leave,save}){
       setPaused(false);
     }else finish();
   }
-  pause.onclick=()=>{setPaused(!paused);pause.blur();};
+  pause.onclick=e=>{setPaused(!paused);if(e.detail)pause.blur();};
   skip.onclick=skipScene;
   function titles(t){
     const index=t>=creditsAt && t<festivalAt?Math.floor((t-creditsAt)/4):-1;
@@ -100,7 +103,8 @@ export function createEnding({stages,courses,renderer,audio,state,leave,save}){
   }
   function draw(now,dt,device){
     if(document.hidden)return;
-    const key=skip.querySelector('kbd'),shortcut=device==='pad'?'A':'Esc';
+    const key=skip.querySelector('kbd');
+    const shortcut=device!=='pad'?'Esc':document.activeElement===pause || document.activeElement===$('sound')?'Start':'A';
     if(key.textContent!==shortcut)key.textContent=shortcut;
     if(done){
       if(!stop && audio.ctx?.state==='running')stop=playHarbour(audio);
@@ -120,7 +124,7 @@ export function createEnding({stages,courses,renderer,audio,state,leave,save}){
     const end=extended?curtain:festivalAt;
     if(elapsed>=end){
       finish(true);
-      view.draw(renderer,elapsed,dt,{reduced:log.reduced,summary:true});
+      if(!log.creditsOnly)view.draw(renderer,elapsed,dt,{reduced:log.reduced,summary:true});
       return;
     }
     if(last!==undefined && !paused && !stop && audio.ctx?.state==='running')stop=playEndingMusic(audio,elapsed,extended);
@@ -129,8 +133,7 @@ export function createEnding({stages,courses,renderer,audio,state,leave,save}){
     const horn=hornTimes.findIndex(t=>elapsed>=t && elapsed<t+.74);
     const text=line?.clip.text??(horn<0?'':horn===2?'[A third blast]':'[Ferry horn]');
     const speaker=line?.clip.speaker;
-    const show=audio.config.captions || !audio.canSpeak() || audio.ctx?.state!=='running';
-    const caption=show?text:'';
+    const caption=audio.config.captions?text:'';
     if($('subtitle').textContent!==caption)audio.caption(caption,speaker?speaker.toLowerCase():'ferry');
     const cuts=[8,creditsAt,festivalAt,end];
     const dist=Math.min(...cuts.map(t=>Math.abs(t-elapsed)));
@@ -152,12 +155,12 @@ export function createEnding({stages,courses,renderer,audio,state,leave,save}){
   }
   function gamepad({confirm,back,menu,xPressed,x,y}){
     if(done){
-      if(back || menu || confirm || x || y)$('logBook').toggleAttribute('data-pad',true);
       if(back || menu)summary.back();
       else if(confirm)summary.confirm();
       else if(x || y)summary.move(x,y);
-    }else if(confirm || menu || back)skipScene();
+    }else if(menu || back)skipScene();
     else if(xPressed)setPaused(!paused);
+    else navigate([[$('sound'),pause,skip]],skip,{confirm,x:x||y});
   }
   return {start,draw,keydown,gamepad,silence};
 }

@@ -35,8 +35,9 @@ import scurry from '../bank/scurry.wav';
 import speech from '../bank/dispatch.pcm';
 import voyage from '../bank/voyage.pcm';
 import secrets from '../bank/secrets.pcm';
+import victory from '../bank/victory.wav';
 
-export {samples,speech,voyage,secrets};
+export {samples,speech,voyage,secrets,victory};
 const music=[
   [song,lift],[hollowSong,bloom],[neonSong,turbo],[frostSong,flurry],
   [cinderSong,eruption],[desertSong,sirocco],[jungleSong,cascade],[cakeSong,sprinkles],

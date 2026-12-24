@@ -1,6 +1,7 @@
 import {voyage,block,waterline} from './voyage.js';
 import {mill} from './voyage-models.js';
 import {cottage} from './scenery.js';
+import {plantBed,grass} from './foliage.js';
 
 const {sin,cos}=Math;
 const flowers=[0xff2442,0xffb718,0xff46a3,0x8938f1,0xfff7e9];
@@ -146,7 +147,8 @@ function tulip(b,x,y,z,s,c){
   b.tri(p(-.24,1.02),p(0,1.31),p(.24,1.02),c);
 }
 
-function landing(b,deck,{left:l,right:r,top:y,mat},i,stage){
+function landing(b,deck,span,i,stage){
+  const {left:l,right:r,top:y,mat}=span;
   const w=r-l,x=l+w/2;
   if(mat==='plank'){
     const n=Math.ceil(w/.7);
@@ -190,12 +192,15 @@ function landing(b,deck,{left:l,right:r,top:y,mat},i,stage){
     }
     block(deck,x,y+.58,-1.77,w-.31,.14,.15,0xffe5a8);
   }
+  const bed=plantBed(b.points,span);
+  grass(bed,span,(color,a,c,d)=>b.tri(a,c,d,color));
   for(let j=0;j<w*1.49;j++){
     const u=l+.34+j*(w-.68)/Math.ceil(w*1.49);
     if(stage.boosts.some(a=>Math.abs(a-u)<2.75)||stage.springs.some(a=>Math.abs(a-u)<1))continue;
-    tulip(b,u,y,-1.47,.44+.21*sin(j*7+i),flowers[(j+i)%5]);
-    if(j%4===0)tulip(b,u,y,1.61,.237,flowers[(i+j+3)%5]);
+    bed.grow(u,()=>tulip(b,u,y,-1.47,.44+.21*sin(j*7+i),flowers[(j+i)%5]));
+    if(j%4===0)bed.grow(u,()=>tulip(b,u,y,1.61,.237,flowers[(i+j+3)%5]));
   }
+  return bed;
 }
 
 export function createRidge(scene,stage){

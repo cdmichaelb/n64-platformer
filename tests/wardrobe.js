@@ -57,7 +57,7 @@ try{
     assert.ok(await page.evaluate(()=>qa.run.rings===qa.run.stage.rings.length));
   };
 
-  await page.goto(pathToFileURL('output/Kitewake.html').href,{timeout:90000});
+  await page.goto(pathToFileURL('output/Kitewake.html').href+'?debug=1',{timeout:90000});
   await openMap(page);
   assert.equal(await page.textContent('#wallet'),'0');
   await page.click('#playStage');

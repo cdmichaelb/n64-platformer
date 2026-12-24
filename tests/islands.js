@@ -45,7 +45,7 @@ try{
     await page.click('#select');
     await page.waitForFunction(()=>q.mode==='map');
   };
-  await page.goto(pathToFileURL('output/Kitewake.html').href,{timeout:90000});
+  await page.goto(pathToFileURL('output/Kitewake.html').href+'?debug=1',{timeout:90000});
   await openMap(page);
   await start(1);
   assert.equal(await page.evaluate(()=>q.run.weather),null);

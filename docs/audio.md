@@ -1,5 +1,25 @@
 # Kitewake audio
 
+## Island music and results
+
+The map previews the selected island at a lower volume with a softer high end. Starting a run crossfades into the downbeat of the full arrangement. Act 2 starts at the halfway point of the loop. Pausing and resuming keeps the playhead in place.
+
+The bell strike plays on **Effects**. The two stage layers fade out as the [island jingle](../bank/victory.wav) enters on **Music**. The ordinary finish call waits 1.92 seconds so the melody can come through. The theme fades back in at a quieter level behind the results. A quick retry or return to the map fades out any remaining jingle.
+
+Sound generated the 16 instrumental takes. They were level-matched to about −17.3 LUFS each, faded at the edges and packed in map order as 3.8-second stereo clips at 32 kHz. Both builds use a single seekable MP3. The offline file includes it, and Pages downloads it with the audio banks. Both acts share their island's clip.
+
+## Dialogue review
+
+The listening pass covered all 1,524 recordings against their transcripts, including alternate replies, patch reactions, live commentary, cottage calls and both endings. The [edit list](../tools/voice_edits.py) applies 83 line revisions to the freshly assembled banks. It preserves sample offsets, clip lengths and subtitle text.
+
+| Bank | Reviewed | Revised | Examples |
+| --- | ---: | ---: | --- |
+| Dispatch | 1,038 | 50 | Gale's “take a bow” and “short lead,” Pip's “Does she live here?” and the pause before “Sorry.” |
+| Voyage | 396 | 15 | The vowel in “leading,” Dragon Crown's bow and the hushed Coral Cathedral exchange. |
+| Secrets | 90 | 18 | “Archipelago,” stray sounds after short play calls and the last syllables in “Look up, Gale. Count them.” |
+
+The pronunciation edits crossfade small pieces from the same speaker's other performances. The other edits adjust stress, use existing silence for comic timing and fade out extra consonants or vowels. Recheck the marked times if you change the delivery of a listed line or its source.
+
 ## Opening movie
 
 [The First Gust](../game/intro-music.js) is a 30-second score in D major at 120 BPM. Web Audio builds the instruments locally and mixes them with the Bay's surf, gulls, footsteps and wind. The harp picks up the pace as Pip starts running at 10.5 seconds. The horns enter on takeoff at 14.5 seconds, and the melody resolves as the title appears at 25 seconds.
@@ -38,13 +58,15 @@ A 72/28 blend of the bm_george and bm_daniel styles gave Gale a dry tone with cl
 
 Pip has a younger American voice and a quicker pace. I auditioned eight presets and several blends, then chose 58% am_fenrir and 42% bm_fable. A 6.5% pitch and speed lift gives his voice a lighter sound. The first renders rushed through the punchlines. Rendering short sentences separately left a clearer beat before the punchline.
 
-The index pairs each call from Gale with its possible replies. The opening lines in the Bay and Hollow each have two possible replies. Pip usually answers on the first run. After that, he leaves at least 11.5 seconds between replies and skips intervening calls. Pip waits for the source to end. His reaction to a lost bet comes quickly, while a retort about resting takes longer. A new fall, a finish, a high-priority reaction or an interruption can cancel a pending comeback.
+The index pairs each call from Gale with its possible replies. The opening lines in the Bay and Hollow each have two possible replies. With **Normal** commentary, Pip usually answers on the first run. After that, he leaves at least 11.5 seconds between replies and skips intervening calls. Pip waits for the source to end. His reaction to a lost bet comes quickly, while a retort about resting takes longer. A new fall, a finish, a high-priority reaction or an interruption can cancel a pending comeback.
 
 Each of Pip's replies has its own set of closing lines. When Pip speaks, Gale has a 38% chance to respond if enough time has passed. Gale tries to answer by Pip's third turn. Each comeback ends the exchange. Gale then leaves Pip the last word on the next exchange and waits at least 24 seconds between comebacks. Retrying a stage preserves that spacing. The gap between voices varies from about 0.18 to 0.56 seconds, depending on the exchange and mixer timing. Both gaps use the same interruption checks.
 
 [Dispatch](../game/dispatch.js) listens to gameplay events and watches for sustained idling and backtracking. It holds one pending remark. A more important event can replace it. Unused comments expire before they can queue up. A new shuffle of each group avoids repeating the last selection. Quick retries skip the greeting. In the Bay and Hollow, after two falls in the same stretch, reaching the next flag can earn an encouraging callback. Gale initiates at most three exchanges about falling in one run.
 
-[The mixer](../game/sound.js) reads and caches the selected buffer on demand. Speech stays centred and bypasses environmental reflections. At the default Voice level of 82%, a line lowers the game mix by about 3.35 dB. The game starts this gain change 55 ms before speech. The master limiter still covers the whole mix. Voice at zero stops commentary and its volume changes. The captions checkbox controls text separately while speech is enabled. Pause, mute, retry, stage changes and hiding the tab cancel speech.
+**Low** lengthens the gaps between calls and leaves at least 26 seconds between Pip's replies. **High** shortens that minimum to six seconds and gives Pip more chances to answer. **Off** skips routine chatter, patch reactions and Gale Mode. Story calls and the ending remain available.
+
+[The mixer](../game/sound.js) reads and caches the selected buffer on demand. Speech stays centred and bypasses environmental reflections. At the default Voice level of 82%, a line lowers the game mix by about 3.35 dB. The game starts this gain change 55 ms before speech. The master limiter still covers the whole mix. Silent captions use the same clip durations without lowering the mix. Mute and zero Voice or Master preserve the caption choice. Pause, retry, stage changes and hiding the tab cancel gameplay dialogue.
 
 I listened to both complete Chrome recordings. In the Bay, listen to the pause before “Dreadful parking” at about 13 seconds. In the Hollow, Pip questions the safety of the lights around 3.5 seconds. After the double lift, listen for the three-line exchange about tea around 36–43 seconds. The Bay MP4 measured −15.5 LUFS integrated with a true peak of −1.6 dBTP. The Hollow measured −15.7 LUFS and −2.0 dBTP. The recordings use the game canvas and post-limiter sound. The caption and menu screenshots show the HTML overlays.
 
@@ -103,7 +125,7 @@ For stages 11–16, the [score generator](../tools/island_scores.py) and [instru
 
 [Disco Mode](../game/disco.js) brings up the second part of each island's theme and adds a synthesized kick drum, handclaps and hi-hat. Each kick briefly lowers the original tracks. The beat joins the music at its current position, including on a mid-run switch in Chaos Mode. The Music slider controls the full arrangement.
 
-Gale Mode gives Gale the radio for short play-by-play calls. He gets winded as the calls pile up. A fall or finish takes precedence over his complaints, and new story conversations can still take the channel. Voice volume and Voice captions follow their usual settings.
+Gale Mode gives Gale the radio for short play-by-play calls. He gets winded as the calls pile up. A fall or finish takes precedence over his complaints, and new story conversations can still take the channel. **Commentary**, **Voice** and **Captions** still apply.
 
 ## Second acts
 
@@ -243,7 +265,7 @@ Local Python generators synthesize the stage scores and effects using mathematic
 
 - **Contact.** Each surface has nine running steps and six landings. The sole, heel and toe have separate decays. Short grains and a brushing band suggest grass, coupled modes suggest a bending board on joists, and short bright impacts give stone a hard edge. Ground speed drives the same phase for shoes and footfall triggers. Impact velocity scales landings. A ground jump includes a quieter contact on its takeoff material.
 - **Movement.** Enveloped band-limited noise moves between frequency bands for wind and fabric. Rising FM and a scarf snap mark the second jump. A spring combines a lossy fractional-delay string, metal partials and a changing elastic pitch. Water uses many short upward sweeps with staggered impacts and fine spray.
-- **Rewards.** Bell modes include detuned pairs and shorter inharmonic overtones. Ring chains rotate between D-major pentatonic phrases. The first note has more weight and subsequent notes recede under more important cues. The finish combines a cast bell with a resolving arpeggio.
+- **Rewards.** Bell modes include detuned pairs and shorter inharmonic overtones. Ring chains rotate between D-major pentatonic phrases. The first note has more weight and subsequent notes recede under more important cues. The finish bell fades into the island jingle. The original arpeggio remains as a fallback if the jingle file fails to decode.
 - **Environment.** Two independent takes per loop use equal-power splices, different speeds and randomized start positions. Surf and breeze travel with the listener as a wide bed. Flags and dripping water stay at fixed positions. Long calls, splash tails and other stationary events move across the stereo field relative to Pip.
 - **Acoustics.** The side-view projection uses stereo panning and a distance gain of `1 / (1 + (distance / range)^2)`. Portal position and source location attenuate the direct sound and lower its low-pass cutoff. The sheltered zone runs from x 79 to 121 with six-unit transitions. Two convolution sends use synthetic early reflections and frequency-dependent diffuse decay. The response lengths are 0.54 and 1.86 seconds. This is authored zone occlusion for the course, without full 3D ray tracing.
 - **Buses.** World effects feed the dry bus and both room sends. Interface cues stay clear of room reverb. Action priority determines the depth and release of music ducking. The mixer interpolates gains and cutoff changes on the audio clock. A high-ratio compressor catches master transients. The recorder taps that same output before the speakers.

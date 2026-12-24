@@ -71,7 +71,19 @@ export function unlockedThrough(prefs){
   return id;
 }
 
+// The save holds a course, never a live run. Validate it against today's
+// route, including act locks. Older saves have only records and collectibles.
+export function continueTarget(prefs,courses){
+  const saved=prefs.continueAt;
+  const target=courses.find(c=>c.id===saved?.id && c.act===saved.act);
+  if(target && target.id<=unlockedThrough(prefs) &&
+      (target.act!==2 || canPlayActTwo(prefs,target.id)))return target;
+  if(!cleared(prefs,1) && !positive(prefs.playSeconds) && !prefs.collectedKites?.length)return null;
+  return courses.find(c=>!cleared(prefs,c.id,c.act))??courses.at(-1);
+}
+
 export function clearProgress(prefs){
+  delete prefs.continueAt;
   delete prefs.playSeconds;
   delete prefs.partialPlaytime;
   delete prefs.encoreSeen;

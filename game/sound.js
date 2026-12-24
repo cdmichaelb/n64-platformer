@@ -1,4 +1,4 @@
-import {samples,speech,voyage,secrets,decodeMusic} from './bank.js';
+import {samples,speech,voyage,secrets,victory,decodeMusic} from './bank.js';
 import manifest from '../bank/bay.json';
 import {bay} from './stage.js';
 import {Dispatch} from './dispatch.js';
@@ -61,7 +61,7 @@ const finales=[
 const movingBeds=new Set(['magma','traffic','surf','breeze','crickets','confetti','fizz',
   'leaves','reactor','shuttle','sails','paper','bubbles','undertow','gears','steam','wings']);
 const usesCourseAudio=mode=>!['intro','title','ending','summary'].includes(mode);
-const focus = {boost:[.77,.28],bloom:[.76,.21],win: [.17, 2.43], kite: [.67, .39], flag: [.63, .36],
+const focus = {boost:[.77,.28],bloom:[.76,.21],win: [0, 2.63], kite: [.67, .39], flag: [.63, .36],
   splash: [.51, .43], start: [.58, .21], spring: [.83, .13], dash: [.87, .13]};
 
 const ringPhrases=[[0,2,5,7,9,7,5,2],[-3,0,2,5,7,2,5,0],[5,2,0,2,5,9,7,5]];
@@ -94,6 +94,12 @@ export class Sound {
   constructor(config, caption) {
     this.caption = caption;
     Object.assign(this.config, config);
+    this.setCommentary(this.config.commentary);
+  }
+  setCommentary(value) {
+    this.dispatch.setFrequency(value);
+    this.config.commentary=this.dispatch.frequency;
+    if(this.config.commentary==='off' && !this.story)this.hush();
   }
   gain(to, value = 1) {
     const g = this.ctx.createGain();
@@ -109,7 +115,9 @@ export class Sound {
     const c = this.config;
     this.target(this.master.gain, c.muted ? 0 : c.master, .012);
     for (const key of ['score','effects','ambience','voice']) this.target(this[key].gain, c[key], .017);
-    if (!this.canSpeak()) this.hush();
+    if (!this.canFollow()) this.hush();
+    else if (this.dispatch.active) this.duckVoice();
+    else if (!this.canSpeak()) this.target(this.bed.gain,1,.041);
   }
   // PCM is read once per clip, then shared by all active sources across retries.
   buffer(name, index = 0) {
@@ -150,12 +158,18 @@ export class Sound {
     const c = this.config;
     return !c.muted && c.voice > 0 && c.master > 0;
   }
+  canFollow() {
+    return this.config.captions || this.canSpeak();
+  }
+  duckVoice() {
+    this.target(this.bed.gain,this.canSpeak()?1-.39*this.config.voice:1,.041);
+  }
   comment(type, run) {
     if(this.story){
       if(!['win','hit','splash'].includes(type))return;
       this.hush();
     }
-    if (this.ctx && this.canSpeak()) this.dispatch.event(type, run, this.ctx.currentTime);
+    if (this.ctx && this.canFollow()) this.dispatch.event(type, run, this.ctx.currentTime);
   }
   secretBuffer(clip){
     return this.decode('secret:'+clip.offset,secrets,secretScript.rate,clip.offset,clip.frames);
@@ -197,9 +211,10 @@ export class Sound {
   // Finish the current remark, then reserve the radio through the last
   // punchline. An archive replay highlights its transcript instead of the HUD.
   conversation(id,onEnd,highlight){
+    if(this.config.commentary==='off' && secretScript.reactions[id])return;
     // A new radio discovery takes priority over an achievement quip.
     if(this.story && secretScript.reactions[this.story.id] && secretScript.clips[id])this.hush();
-    if(!this.canSpeak() || !this.ctx || this.story)return;
+    if(!this.canFollow() || !this.ctx || this.story)return;
     const d=this.dispatch;
     d.pending=d.reply=null;
     const lines=secretScript.clips[id]??secretScript.reactions[id];
@@ -220,7 +235,9 @@ export class Sound {
     src.connect(fade);
     // Keep both voices above the spatial mix and ease down the other
     // channels just before the first consonant.
-    this.target(this.bed.gain, 1-.39*this.config.voice, .041);
+    // A silent source still clocks captions, handoffs and story completion.
+    // It never ducks the bed, even if the player mutes mid-sentence.
+    this.duckVoice();
     const start = c.currentTime+.055;
     d.active = {src,fade,cue,text:clip.text};
     d.lastEnd = start+src.buffer.duration;
@@ -266,6 +283,10 @@ export class Sound {
     this.effects = this.gain(this.bed);
     this.ambience = this.gain(this.bed);
     this.score = this.gain(this.bed);
+    // One seekable file, in island order. Every act can finish immediately
+    // without a network request or a decode on the bell frame.
+    c.decodeAudioData(victory.slice().buffer).then(buffer=>{this.jingles=buffer;})
+      .catch(error=>console.warn('Victory music unavailable',error));
     this.musicFilter = this.lowpass(this.score,18400);
     this.ducker = this.gain(this.musicFilter,.58);
     this.band = this.gain(this.ducker);
@@ -287,6 +308,8 @@ export class Sound {
   select(stage) {
     this.hush();
     this.dispatch.reset();
+    this.stopVictory();
+    this.duckUntil=0;
     if (stage===this.stage) return;
     this.stage=stage;
     if (!this.ctx || !usesCourseAudio(this.mode)) return;
@@ -297,6 +320,7 @@ export class Sound {
     // A decode that finishes after leaving the map must not start new stems.
     this.ready=null;
     this.musicReady=false;
+    this.stopVictory();
     this.stopDisco?.();
     this.stopDisco=null;
     const t=this.ctx.currentTime;
@@ -304,11 +328,8 @@ export class Sound {
       this.target(nodes.volume.gain,0,.037);
       source.stop(t+.22);
     }
-    for(const {source,fade} of this.stems) {
-      this.target(fade.gain,0,.048);
-      source.stop(t+.26);
-    }
-    this.emitters.length=this.stems.length=0;
+    this.fadeStems();
+    this.emitters.length=0;
     this.energy=this.duckUntil=this.nextTick=0;
     this.lastRing=-5;
     this.nextGull=t+3.75;
@@ -333,27 +354,62 @@ export class Sound {
   }
   startCourse() {
     this.startBeds();
-    const c=this.ctx;
     this.musicReady=false;
     const ready=this.prepareMusic(this.stage.id).then(tracks=>{
       if(this.ready!==ready || !tracks.length)return;
-      const t=c.currentTime+.055;
-      this.musicOrigin=t-(this.stage.act===2?tracks[0].duration/2:0);
-      tracks.forEach((buffer,i)=>{
-        const source=c.createBufferSource();
-        source.buffer=buffer;
-        source.loop=true;
-        const fade=this.gain(i ? this.excitement : this.band,0);
-        fade.gain.setTargetAtTime(1,t,.025);
-        source.connect(fade);
-        // Enter Act 2 on the second half of the score, keeping both stems
-        // on the same downbeat and the entire loop available afterwards.
-        source.start(t,this.stage.act===2 ? buffer.duration/2 : 0);
-        this.stems.push({source,fade});
-      });
-      this.musicReady=true;
+      this.startTracks(tracks);
     });
     this.ready=ready;
+  }
+  fadeStems() {
+    const t=this.ctx.currentTime;
+    for(const {source,fade} of this.stems) {
+      fade.gain.cancelScheduledValues(t);
+      this.target(fade.gain,0,.09);
+      source.stop(t+.5);
+    }
+    this.stems.length=0;
+  }
+  startTracks(tracks) {
+    this.fadeStems();
+    const c=this.ctx,t=c.currentTime+.055;
+    // Both layers launch together. Act 2 enters halfway through the loop.
+    const offset=this.stage.act===2 ? tracks[0].duration/2 : 0;
+    this.musicOrigin=t-offset;
+    tracks.forEach((buffer,i)=>{
+      const source=c.createBufferSource();
+      source.buffer=buffer;
+      source.loop=true;
+      const fade=this.gain(i ? this.excitement : this.band,0);
+      fade.gain.setTargetAtTime(1,t,.065);
+      source.connect(fade);
+      source.onended=()=>{source.disconnect();fade.disconnect();};
+      source.start(t,offset);
+      this.stems.push({source,fade});
+    });
+    this.musicReady=true;
+  }
+  playVictory() {
+    this.stopVictory();
+    if(!this.jingles)return;
+    const source=this.ctx.createBufferSource(),fade=this.gain(this.score,.82);
+    source.buffer=this.jingles;
+    source.connect(fade);
+    const offset=(this.stage.id-1)*3.8;
+    this.victory={source,fade,offset};
+    source.onended=()=>{
+      source.disconnect();
+      fade.disconnect();
+      if(this.victory?.source===source)this.victory=null;
+    };
+    source.start(this.ctx.currentTime+.15,offset,3.8);
+  }
+  stopVictory() {
+    if(!this.victory)return;
+    const {source,fade}=this.victory;
+    this.victory=null;
+    this.target(fade.gain,0,.035);
+    source.stop(this.ctx.currentTime+.19);
   }
   lowpass(dest,hz) {
     const lp = this.ctx.createBiquadFilter();
@@ -479,7 +535,8 @@ export class Sound {
     if (!this.ctx) return;
     const c = this.ctx, t = c.currentTime;
     const key = name.split('-')[0];
-    if (this.voices.size >= 32) return;
+    if (key==='win') this.playVictory();
+    else if (this.voices.size >= 32) return;
     if (this.voices.size > 20 && (key === 'step' || key === 'gull')) return;
     const ui = ['start','click','open','win','return'].includes(key);
     const src = c.createBufferSource();
@@ -529,6 +586,9 @@ export class Sound {
     const nodes = this.spatial(target);
     const point = ui ? {gain:1,hz:Math.min(17400,c.sampleRate*.46),pan:0} : this.path(x,y,key==='gull'?-3:0,9);
     this.project(nodes,point,intensity*level[key],true);
+    // Keep the physical bell on Effects and leave its old arpeggio out
+    // of the way of the island jingle on Music.
+    if(key==='win' && this.victory)nodes.volume.gain.setTargetAtTime(0,t+.085,.043);
     // Long calls move past the runner, and wet tails remain where the source was.
     let motion;
     if (['gull','splash','spring','flag','bloom','crumble','impact'].includes(key)) {
@@ -565,28 +625,34 @@ export class Sound {
       return;
     }
     if (!usesCourseAudio(this.mode)) this.startCourse();
+    // Crossfade the preview or results music into a fresh downbeat.
+    // Resuming from pause keeps the existing playhead and disco beat.
+    if(mode==='run' && (this.mode==='map' || this.mode==='won') && this.musicReady)
+      this.startTracks(this.stems.map(({source})=>source.buffer));
     const t = this.ctx.currentTime;
     if (t < (this.nextTick||0) && mode === this.mode) return;
     this.mode = mode;
     this.nextTick = t+.032;
     if(this.story && mode===(this.story.highlight?'map':'run'))this.nextLine(t);
     else if (mode!=='run' && mode!=='won') this.hush();
-    else if (this.canSpeak()) {
+    else if (this.canFollow()) {
       const reply = this.dispatch.takeReply(run,t);
       const cue = reply?.cue ?? this.dispatch.next(run,t);
       if (cue) this.speak(cue,reply);
     }
     const cave = this.room = this.stage.caveAmount(this.x);
     const quiet = mode === 'paused' || mode === 'settings';
-    const disco=this.musicReady && mode==='run' && run.cheats.active('disco');
+    const disco=this.musicReady && mode==='run' && !player.won && run.cheats.active('disco');
     if(disco && !this.stopDisco)this.stopDisco=playDisco(this);
     if(!disco && this.stopDisco){
       this.stopDisco();
       this.stopDisco=null;
     }
-    const target = mode === 'won' ? .57 : quiet ? .26 : .75-.085*cave;
-    this.target(this.musicFilter.frequency, quiet ? 1700 : 18100-14900*cave,.19);
-    this.target(this.ducker.gain,target*(t<this.duckUntil?this.duck:1),t<this.duckUntil?.026:.16);
+    const results=mode==='won' || player.won;
+    const target = quiet ? .26 : mode==='map' ? .52 : results ? .43 : .75-.085*cave;
+    const cutoff = quiet ? 1700 : mode==='map' ? 5400 : results ? 8200 : 18100-14900*cave;
+    this.target(this.musicFilter.frequency,cutoff,.19);
+    this.target(this.ducker.gain,target*(t<this.duckUntil?this.duck:1),t<this.duckUntil?.026:results?.42:.16);
     this.target(this.world.gain,quiet?.28:1);
     this.target(this.returnFx[0].gain,.21*(1-cave));
     this.target(this.returnFx[1].gain,this.stage.id===13?.28:(this.stage.id===2?.51:.685)*cave);

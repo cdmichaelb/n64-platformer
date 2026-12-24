@@ -21,7 +21,7 @@ export function createGallery(courses,onEquip,sound){
     const card=cards[id-1];
     if(!card)return;
     card.focus({preventScroll:true});
-    if(id!==butterflyId)card.parentElement.scrollIntoView({block:'nearest'});
+    (id===butterflyId?card:card.parentElement).scrollIntoView({block:'nearest'});
   }
   function move(x,y){
     // Wide screens fit two courses on each row, phones fit one.
@@ -29,10 +29,10 @@ export function createGallery(courses,onEquip,sound){
     const index=order.indexOf(active)+x+columns*y;
     const next=active===butterflyId?(x+y>0?order[0]:null):
       index<0 && cards[butterflyId-1]?butterflyId:order[index];
-    if(next){
-      focus(next);
-      sound('click');
-    }
+    if(!next)return false;
+    focus(next);
+    sound('click');
+    return true;
   }
   function markEquipped(id){
     if(!id)return;
@@ -119,5 +119,5 @@ export function createGallery(courses,onEquip,sound){
     focus(collection.equipped===butterflyId || here.includes(collection.equipped)?
       collection.equipped:here.find(id=>collection.collected.has(id))??here[0]);
   }
-  return {show,move,focusIndex:index=>focus(order.at(index)),confirm:()=>equip(active)};
+  return {show,move,focusIndex:index=>focus(order.at(index))};
 }

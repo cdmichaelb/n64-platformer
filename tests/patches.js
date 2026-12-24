@@ -43,7 +43,7 @@ try{
   },button);
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')));
   const shot=name=>page.screenshot({path:'output/patch-'+name+'.png'});
-  await page.goto(pathToFileURL('output/Kitewake.html').href,{timeout:90000});
+  await page.goto(pathToFileURL('output/Kitewake.html').href+'?debug=1',{timeout:90000});
   await openMap(page);
   await unlockAll(page);
   await page.click('#debugToggle');

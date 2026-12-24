@@ -37,7 +37,7 @@ try {
   const state=mode=>page.waitForFunction(m=>window.qa?.mode===m,mode);
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')));
   const selected=async id=>assert.equal(await page.locator('#difficulty [aria-pressed=true]').getAttribute('id'),id);
-  await page.goto(pathToFileURL('output/Kitewake.html').href);
+  await page.goto(pathToFileURL('output/Kitewake.html').href+'?debug=1');
   await openMap(page);
   await selected('hard'); // Older saves used a boolean.
   await checkAccess(page,2); // The existing Normal best counts as a Stage 1 win.

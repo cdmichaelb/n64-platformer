@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {plantBed,grass} from './foliage.js';
 
 const {PI, sin, cos, min, max, abs, sqrt} = Math;
 const TAU = PI*2;
@@ -178,15 +179,18 @@ function garden(b,span,stage) {
     if(clear(x)) tuft(b,x,y,1.49,.198+.174*rand());
   }
   if(mat!=='moss') return;
+  grass(b.bed,span,body.tri.bind(body));
   for(let x=l+.06;x<r-.06;x+=.12+rand()*.205) {
     const z=(rand()<.52 ? -1 : 1)*(.58+rand()*1.21);
     const shade=rand()>.6?0xb7df43:0x489d42;
     body.disk(shade,x,y+.011,z,.082+rand()*.173,.042+rand()*.136,6);
     if(rand()<.53) {
-      for(const s of [-1,0,1]) {
-        const k=x+s*.047;
-        body.tri(s===0?0xd4fc53:0x75c43a,[k-.043,y,z],[k+.043,y,z],[k+s*.062,y+.058+rand()*.126,z-.052]);
-      }
+      b.bed.grow(x,()=>{
+        for(const s of [-1,0,1]) {
+          const k=x+s*.047;
+          body.tri(s===0?0xd4fc53:0x75c43a,[k-.043,y,z],[k+.043,y,z],[k+s*.062,y+.058+rand()*.126,z-.052]);
+        }
+      },1.25);
     }
   }
 }
@@ -476,21 +480,24 @@ export function createFungi(scene,stage) {
   const chunks=stage.spans.map(span=>{
     const group=new T.Group();
     const b={body:new Batch(),glow:new Batch(),shine:new Batch(),rand};
+    b.bed=plantBed(b.body.pos,span);
     const build=span.mat==='moss'?moss:span.mat==='cap'?cap:log;
     build(b,span,stage);
-    b.body.build(group);
+    const sway=b.bed.bind(b.body.build(group));
     b.shine.build(group,enamel);
     b.glow.build(group,aura);
     scene.add(group);
-    return {group,span};
+    return {group,span,sway};
   });
   const jumps=stage.springs.map(x=>spring(scene,stage,x));
-  return (time,{player},reduced=false)=>{
+  return (time,run,reduced=false)=>{
+    const {player}=run;
     aura.uniforms.time.value=time;
     aura.uniforms.hero.value=player.x;
     aura.uniforms.still.value=reduced;
-    for(const {group,span} of chunks) {
+    for(const {group,span,sway} of chunks) {
       group.visible=player.x>span.left-32 && player.x<span.right+32;
+      sway?.(time,run,reduced);
     }
     for(const jump of jumps) jump(time,player,reduced);
   };

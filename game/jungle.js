@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {plantBed,grass} from './foliage.js';
 import {Batch,palm} from './scenery.js';
 import {Batch as Terrain,palm as coconutPalm} from './islands.js';
 
@@ -421,7 +422,8 @@ function creeper(b,x,y,size){
   }
 }
 
-function landing(scene,stage,{left,right,top,mat},index) {
+function landing(scene,stage,span,index) {
+  const {left,right,top,mat}=span;
   const b=new Terrain(),moss=mat==='moss',w=right-left,x=left+w*.5;
   const colors=moss?[0x863d36,0xa05034,0x733547,0x914436]:[0x57605a,0x6f786c,0x646961,0x50605e];
   tile(b,moss?0x4b2936:jade,x,(pool+top)/2-.41,0,w-.16,top-pool,3.22);
@@ -479,13 +481,15 @@ function landing(scene,stage,{left,right,top,mat},index) {
       garden(b,u,top+h,-1.37,.65,true);
     }
   }
+  const bed=plantBed(b.verts,span);
+  if(moss)grass(bed,span,b.tri.bind(b));
   for(let u=left+1.07;u<right-.62;u+=2.21+.67*sin(u)){
     if(Math.abs(u-(flag??stage.finish))<2.19 || stage.springs.some(a=>Math.abs(a-u)<1.19))continue;
     const size=Math.abs(u)<1.49?.35:moss?.68+.29*sin(u*3):.49;
-    garden(b,u,top,-1.27,size,sin(4*u)>.08);
+    bed.grow(u,()=>garden(b,u,top,-1.27,size,sin(4*u)>.08),.69);
   }
-  for(let u=left+.94;u<right-.62;u+=3.76)garden(b,u,top,1.59,.32,true);
-  b.build(scene);
+  for(let u=left+.94;u<right-.62;u+=3.76)bed.grow(u,()=>garden(b,u,top,1.59,.32,true));
+  return bed.bind(b.build(scene));
 }
 
 export function createJungle(scene,stage){
@@ -495,8 +499,9 @@ export function createJungle(scene,stage){
   riverValley(scene,uniforms,stage.finish);
   rainforest(scene,material,stage.finish);
   stage.waterfalls.forEach((x,i)=>falls(scene,material,water,x,i));
-  stage.spans.forEach((span,i)=>landing(scene,stage,span,i));
-  return (time,camera,reduced)=>{
+  const beds=stage.spans.map((span,i)=>landing(scene,stage,span,i)).filter(Boolean);
+  return (time,camera,reduced,run)=>{
+    for(const update of beds)update(time,run,reduced);
     const evening=T.MathUtils.smoothstep(camera.position.x,stage.finish*.65,stage.finish);
     uniforms.clock.value=reduced?0:time;
     uniforms.pan.value=camera.position.x;

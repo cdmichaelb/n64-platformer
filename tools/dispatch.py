@@ -10,6 +10,7 @@ import numpy as np
 from typing import NamedTuple
 from concurrent.futures import ThreadPoolExecutor
 from prosody import Studio
+from voice_edits import polish
 import neon_dialogue
 import frost_dialogue
 import cinder_dialogue
@@ -419,6 +420,7 @@ def main(lines, name):
                 clip['replies'].append(reply)
             clips[cue].append(clip)
         print(cue, flush=True)
+    polish(name, samples, clips)
     (BANK/(name+'.pcm')).write_bytes(samples)
     (BANK/(name+'.json')).write_text(json.dumps(dict(rate=RATE, clips=clips), indent=2)+'\n',
                                     encoding='utf-8', newline='\n')

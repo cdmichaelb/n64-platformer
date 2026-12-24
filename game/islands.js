@@ -3,6 +3,8 @@ import {spans} from './stage.js';
 import {nearby} from './nearby.js';
 import {kiteId} from './collection.js';
 import {kiteMesh,kiteMaterial} from './flight.js';
+import {movementFX} from './movement-fx.js';
+import {plantBed,grass} from './foliage.js';
 
 const {sin,cos,PI} = Math;
 let seed = 1721;
@@ -96,7 +98,7 @@ function plant(b,x,y,z,size) {
       0x116f47,choose([0x77be1f,0x228b37,0x2ead45]));
   }
 }
-function bluff(b,l,r,y,stone) {
+function bluff(b,l,r,y,stone,bed) {
   const w=r-l,c=(l+r)/2;
   const dark=stone?0x414365:0xa35136;
   b.add(box,dark,c,(y-5)/2-.2,0,w-.36,y+4.57,3.22);
@@ -133,7 +135,9 @@ function bluff(b,l,r,y,stone) {
     if(stone) {
       if(random()<.33) b.add(rock,0x666790,x,y,z,.17,.07,.18);
     } else if(random()<.5){
-      for(let j=0;j<3;j++) b.add(gem,choose([0x69ba24,0xa9dd18,0x539c11]),x+j*.053,y+.048,z,.027,.061+.079*random(),.029,0,0,.5-j*.5);
+      bed.grow(x,()=>{
+        for(let j=0;j<3;j++) b.add(gem,choose([0x69ba24,0xa9dd18,0x539c11]),x+j*.053,y+.048,z,.027,.061+.079*random(),.029,0,0,.5-j*.5);
+      },1.25);
     }
   }
   if(stone) {
@@ -147,10 +151,13 @@ function bluff(b,l,r,y,stone) {
     for(let i=0;i<w*.69;i++) {
       const x=l+.42+random()*(w-.84);
       if(i%3===0) {
-        plant(b,x,y,-1.57,.5+random()*.58);
+        bed.grow(x,()=>plant(b,x,y,-1.57,.5+random()*.58),.52);
       } else {
         const z=random()<.68?1.74:-1.37;
-        for(let j=0;j<3;j++) flower(b,x+.33*j-.33,y,z+random()*.19,.061+random()*.074);
+        for(let j=-1;j<=1;j++){
+          const u=x+.33*j;
+          bed.grow(u,()=>flower(b,u,y,z+random()*.19,.071+random()*.085));
+        }
       }
     }
   }
@@ -194,10 +201,13 @@ function sign(b,x,y) {
 }
 
 export function createIslands(scene) {
-  for(const {left:l,right:r,top:y,mat} of spans){
-    const b=new Batch();
+  const beds=[];
+  for(const span of spans){
+    const {left:l,right:r,top:y,mat}=span;
+    const b=new Batch(),bed=plantBed(b.verts,span);
     if (mat==='wood') pier(b,l,r,y);
-    else bluff(b,l,r,y,mat==='stone');
+    else bluff(b,l,r,y,mat==='stone',bed);
+    if(mat==='grass')grass(bed,span,b.tri.bind(b));
     for(const [x,size,bend] of [[-6.5,1.58,1.17],[-3.72,1.07,-.68],[13.42,1.11,.93],[20,1.26,-1],
       [45,1.32,-1],[54,1.03,.55],[69,1.03,-.82],[124.4,.93,.91],[126.6,.73,-.69],
       [155.84,.69,.48],[166,1.04,1.25],[178,1.33,-.8],[192.55,1.32,.28]]) {
@@ -208,8 +218,10 @@ export function createIslands(scene) {
     }
     if(l===-14) sign(b,1.65,y);
     if(l===44 || l===161.4) sign(b,r-1.41,y);
-    b.build(scene);
+    const update=bed.bind(b.build(scene));
+    if(update)beds.push(update);
   }
+  return (t,run,reduced)=>{for(const update of beds)update(t,run,reduced);};
 }
 
 function goldRing(outline) {
@@ -325,15 +337,12 @@ const debris={
   'hay bale':{colors:[0xffbf23,0xffde64,0xc16e21,0xe49732],speed:6.2,size:.12,stretch:2.6},
   petals:{colors:[0xff4087,0xffdf42,0xfffad6],speed:5.4,size:.16,stretch:1.48},
   teapot:{colors:[0xfffff6,0x529cff,0x274ac5,0xffa830],speed:6.6,size:.175,stretch:1.33},
-  sparks:{colors:[0xff7a1e,0xffd336,0xffffca],speed:6,size:.113,stretch:1.87},
   urchin:{colors:[0xa340ff,0x48118c,0xff4dda],speed:6.3,size:.14,stretch:2.25},
   bubbles:{colors:[0x50cfff,0x45ffff,0xffefff],speed:6.6,size:.13,stretch:1},
   gear:{colors:[0xffca47,0xd16b27,0xfff6c4,0x8e4029],speed:7,size:.13,stretch:1.94},
   'dragon egg':{colors:[0xffe789,0x0fc889,0x026c6e],speed:6.3,size:.18,stretch:1.32},
-  crystal:{colors:[0x31ddff,0x5d8dff,0xffffff],speed:6.33,size:.129,stretch:2.11},
   pumpkin:{colors:[0xff6c17,0xffb61c,0xffef55,0x79eb41],speed:6.1,size:.175,stretch:1.5},
   mist:{colors:[0x9958ec,0xd0a2ff,0x9cddff],speed:6.8,size:.19,stretch:1.2},
-  ghost:{colors:[0xdfffff,0x63ffec,0x83cfff],speed:5.6,size:.127,stretch:1.45},
   saucer:{colors:[0x91caff,0xff267c,0xffbf69,0x36fcff],speed:7,size:.135,stretch:2.3},
   stardust:{colors:[0xfd6dff,0x59fcff,0xfffbd8,0xba8dff],speed:7.3,size:.108,stretch:2.7},
   cupcake:{colors:[0x7a3331,0xffd069,0xff255d,0xfff2d4,0xff78b2],speed:6.3,size:.17,stretch:1.3},
@@ -344,12 +353,12 @@ const debris={
   'pulse bomb':{colors:[0x3231ae,0xff32c5,0x30faff,0xffffff],speed:8,size:.1,stretch:3},
   snowball:{colors:[0x5386d6,0xb7efff,0xfcfeff,0xe9f7ff],speed:4.8,size:.2,stretch:1.32},
   scarab:{colors:[0x154485,0xfdb918,0x24f9ec,0x752867],speed:6.7,size:.15,stretch:1.32},
-  whirlwind:{colors:[0x00c3d7,0xf7ffff,0x69ffff],speed:5.5,size:.12,stretch:2},
   quicksand:{colors:[0xbf5e28,0xffcc58,0xffe590,0xfff9da],speed:8.4,size:.19,stretch:1.31},
   meteor:{colors:[0x31213f,0xff2847,0xffab29,0xfffced],speed:6,size:.14,stretch:1},
 };
 
 export function particles(scene) {
+  const movement=movementFX(scene);
   const fx=new T.InstancedMesh(gem,new T.MeshBasicMaterial(),220);
   fx.frustumCulled=false;
   fx.count=0;
@@ -358,33 +367,34 @@ export function particles(scene) {
   const single=new T.Object3D(),color=new T.Color();
   function burst(type,x,y,dir) {
     const pieces=debris[type];
-    const lava=type==='lava', drift=type==='drift', glitch=type==='glitch', water=lava||drift||type==='splash'||type==='milk'||glitch, star=['ring','kite','flag','win','return'].includes(type);
+    const lava=type==='lava', drift=type==='drift', glitch=type==='glitch', water=lava||drift||type==='splash'||type==='milk'||glitch, star=['ring','kite','flag','return'].includes(type);
     const braking=type==='brake-ice', skating=braking||type==='glide-ice';
-    const run=type.startsWith('step')||skating, boost=type==='boost', dash=type==='dash'||boost;
-    const n=pieces||type==='crumble'?24:skating?(braking?3:1):type==='step-ice'?5:type==='land-snow'?18:boost?24:type==='bloom'?28:water?44:type==='win'?110:run?2:type==='kite'?30:10;
+    const run=type.startsWith('step')||skating, boost=type==='boost';
+    const n=pieces||type==='crumble'?24:skating?(braking?3:1):type==='step-ice'?5:boost?24:water?44:run?2:type==='kite'?30:10;
     const colors=pieces?pieces.colors:lava||type==='crumble'||type==='crack'?[0xff7611,0xffdf63,0xff3c18]:
       type.endsWith('sponge')?[0xffba55,0xffe59d]:type.endsWith('chocolate')?[0x813245,0xee9444]:
       type.endsWith('sand')||type.endsWith('sandstone')?[0xffdfa0,0xd68236,0xffca5a]:
       type.endsWith('crust')?[0xd37c31,0xf9c966]:type.endsWith('basalt')?[0x655272,0x9890ac]:drift||type.endsWith('snow')?[0xfffaff,0xf6fdff,0xadceff]:
       type.endsWith('ice')?[0x73eeff,0xf0fdff,0x9acaff]:glitch?[0xff3292,0x5576ff,0x36fbff]:boost?[0x13ffc4,0xb3fff0,0x00e8ff]:
-      type==='bloom' || type.endsWith('cap') ? [0xff7bce,0xd7fff4,0x55fdea] :
+      type.endsWith('cap') ? [0xff7bce,0xd7fff4,0x55fdea] :
       type.endsWith('moss')?[0x30d6c9,0x92ffcf]:water?[0xe3ffff,0x55ddff,0x33b4ff]:
-      star?(type==='win'?[0xf53727,0xffd900,0x69edc2,0xffffff]:[0xffdf26,0xfff8ce,0xffb900]):
+      star?[0xffdf26,0xfff8ce,0xffb900]:
       type.endsWith('grass')?[0xe7fa6a,0x8ee226]:[0xfffce4,0xf7ffff];
     for(let i=0;i<n;i++){
-      const speed=pieces?pieces.speed:skating?(braking?4.4:2.2):water?8:type==='win'?11:star?4.9:run?1.25:2.93;
+      const speed=pieces?pieces.speed:skating?(braking?4.4:2.2):water?8:star?4.9:run?1.25:2.93;
       const t=random()*2*PI;
-      const life=(skating?.24:type==='win'?1.55:water?.84:run?.16:.39)*(random()*.54+.68);
-      sparks.push({x,y,z:.52+random()*.55,vx:skating?-dir*speed*random():dash?-dir*random()*6:cos(t)*speed*random(),
-        vy:(star && type!=='win'?sin(t):random())*speed + (type==='win'?4:0),
+      const life=(skating?.24:water?.84:run?.16:.39)*(random()*.54+.68);
+      sparks.push({x,y,z:.52+random()*.55,vx:skating?-dir*speed*random():boost?-dir*random()*6:cos(t)*speed*random(),
+        vy:(star?sin(t):random())*speed,
         age:0,life, tint:choose(colors),size:(pieces?pieces.size:run?.055:star?.123:.14)*(.57+random()*.92),
-        stretch:pieces?pieces.stretch:skating?(braking?1:3):type==='step-ice'?3:boost?7:glitch?2:dash?4:1,gravity:star?11:17});
+        stretch:pieces?pieces.stretch:skating?(braking?1:3):type==='step-ice'?3:boost?7:glitch?2:1,gravity:star?11:17});
     }
   }
   return {
-    burst,
-    clear(){sparks.length=0;},
-    update(dt) {
+    burst,motionEvent:movement.motionEvent,
+    clear(){sparks.length=0;movement.clear();},
+    update(dt,reduced,invisible) {
+      movement.update(dt,reduced,invisible);
       let n=0;
       for(let i=sparks.length-1;i>=0;i--){
         const p=sparks[i];

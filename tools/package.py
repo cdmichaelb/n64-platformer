@@ -103,6 +103,7 @@ islands = [
 ]
 
 files = {
+    'bank/victory.wav': 'Audio/Island completion jingles.wav',
     'bank/orbit.wav': 'Audio/Beyond the Rings.wav',
     'bank/nova.wav': 'Audio/Starbound Station - additional layer.wav',
     'output/orbit-banter.wav': 'Audio/Starbound Station radio.wav',
@@ -163,12 +164,20 @@ press Esc, Space or Enter, or use A or Start on a controller to skip it.
 With local storage available, later launches go to the title screen even
 if you skipped the movie or reset your progress.
 
-On the title screen, click or tap Start to open the world map. You can
-also press Enter or Space, or use A or Start on a controller. Use up and
-down to select Replay Intro or Settings. Replay Intro works even with
-Reduced motion on. Choose Enable sound if the game starts quietly.
-In Settings, the Music slider adjusts the title theme, Sails at Sunrise.
-Choose Done to return. On the map, choose Title screen to come back here.
+Choose Start to open the map. Once you start a course, Continue takes you
+to the beginning of the displayed stage or act. Ring the bell to advance
+Continue to the next course. Choose World map to visit a different island.
+Use the arrow keys or D-pad, then press Enter, Space or gamepad A.
+Extras holds Replay Intro, Wardrobe, Patch book and any unlocked extras.
+Credits plays the credits and returns here. Quit saves and stops the game.
+If the tab stays open, close it or choose Return to title.
+
+Open Settings from the title, map or pause menu. Choose Audio for the
+mix, Accessibility for captions, reduced motion and Gale’s tips, Graphics
+for resolution, shadows and fullscreen, or Gameplay for ghost racing
+and replay weather. Controls lets you rebind keys and controller inputs.
+Choose Done to return to the previous screen. If you paused a run,
+choose Resume to keep playing.
 
 Start at Stage 1, Bellwind Bay. Follow the zigzag route through Stages
 1–6, 7–12 and 13–16. Each page has its own layout.
@@ -176,6 +185,8 @@ Pick an unlocked stage range under the logo or use Page Up and Page Down
 or the controller shoulder buttons. Following the dotted path from island
 to island also changes pages. Storm clouds cover unexplored water.
 Clear each stage to unlock the next island and reveal its nameplate.
+Check each island’s bell and kite totals. Gold numbers on teal mean
+you’ve rung every bell and found every kite on that island.
 When the clouds lift, the new island's music starts and Pip hops along
 the dotted path to it. After Stages 6 and 12 the entire page clears
 before Pip moves on. Finish Picnic Act 2 to clear the final page.
@@ -199,11 +210,11 @@ Picnic course and records carry over as Act 1.
 Ring the last bell in Little-Big Picnic Act 2 on any difficulty to see
 Pip's homecoming and the animated credits. Pause or resume with P or
 gamepad X. Skip with Esc, Space, Enter, A, B or Start. Reduced motion
-uses still shots. Muting the voices keeps the captions on for the film.
+uses still shots. The film follows your Captions setting even on mute.
 
 Collect all 72 kites for an extra scene after the credits. Complete the
 collection later and the scene plays at the next bell. You can also
-choose Replay Ending or Extended Ending on the title screen.
+choose Replay Ending or Extended Ending in Extras on the title screen.
 
 The summary shows playtime, kites, patches and records. Choose By course
 to see all 24 times and scores. Use left and right to change difficulty
@@ -268,15 +279,11 @@ first wooden pier in Bellwind Bay. Play any interrupted calls here, or
 mark them as read with voices off. After the first call, visit the same
 island again and wait five seconds at the start to hear the rest.
 
-Open Debug at the bottom left of the map to use Unlock all or Reset all.
-Unlock all opens every island without awarding kites, scores or times. Select
-an island and reopen Debug to try Act 2 early on Stages 9–16. Reset all
-asks for confirmation, then clears patches, kites, coins, gear, the foghorn,
+To start over, open Extras on the title screen and choose Reset progress.
+Confirm Reset all to erase patches, kites, coins, gear, the foghorn,
 radio calls, playtime, unlocks, ghosts and records in all three modes.
-This also locks the ending and cheats again. The game keeps your
-difficulty, ghost display, replay weather, sound and accessibility settings.
-Your browser saves progress, including Unlock all, when local storage
-is available.
+This also locks the ending and cheats again. The game keeps your settings
+and control bindings. Your browser saves progress when storage is available.
 
 Run with A and D or the arrow keys. Hold Space to jump higher and press it
 again in the air to double jump. Shift dashes. Springs launch automatically.
@@ -389,15 +396,20 @@ melon strips to ride seven bumblebees. In Act 2, climb the spring-loaded
 jars. Jump onto the melon after flag 15, then hold right through the
 boost, spring and eight bees to reach the bell.
 
-Esc pauses and opens the mixer. M toggles sound. R restarts the current act or stage.
+Esc pauses the run. Choose Settings, then Audio to adjust the mix.
+M toggles sound. R restarts the current act or stage.
 Gale follows the run by radio. Listen for a comeback when Pip talks back.
-Use Voice to adjust both speakers together. Zero turns off both.
-Uncheck Voice captions to hide their names and lines while keeping speech.
+Commentary sets the frequency of gameplay reactions. Choose Low, Normal
+or High, or choose Off to keep just the stories and ending.
+Voice adjusts both speakers. For subtitles alone, set Voice to zero
+and keep Captions checked. Uncheck Captions to hide the subtitles.
+Music controls each island's completion jingle. Effects controls the bell.
 On a standard controller use the left stick, A to jump, X to dash and
 Start to pause. Landscape works best with touch controls.
 
 The Audio folder contains all 16 stage themes, the extra layers that build
-with speed, and reels of game sounds and dialogue. We generated both
+with speed, 16 completion jingles and reels of game sounds and dialogue.
+The jingles were made with Sound. We generated both
 voices locally with Kokoro v1.0. Gale blends bm_george and bm_daniel.
 Pip blends am_fenrir and bm_fable.
 Everything needed to play is already inside the HTML file.

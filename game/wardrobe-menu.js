@@ -16,6 +16,7 @@ export function createWardrobe({courses,onChange,onEquip,sound}){
   const categories=[...wardrobeSlots,{slot:'kite',label:'Kites'}];
   const kiteTab=wardrobeSlots.length;
   const poses=[...$('poses').children];
+  const footer=[...poses,action],back=$('closeWardrobe'),putAway=$('putAway');
   let category,lastClothing=0,index,session,preview;
   const current=()=>categories[category];
   const wearing=()=>session.wardrobe.equipped[current().slot]??'original';
@@ -78,22 +79,50 @@ export function createWardrobe({courses,onChange,onEquip,sound}){
     const active=pieces.findIndex(p=>p.id===wearing());
     // Show a new option first while the original is still equipped.
     tryOn(active>0?active:1);
-    rack.children[index].focus({preventScroll:true});
+    rack.children[index].focus();
   }
   function switchCategory(delta){
     select((category+delta+categories.length)%categories.length);
     sound('click');
   }
   function move(dx,dy){
-    if(category===kiteTab)return gallery.move(dx,dy);
-    if(dx)return switchCategory(dx);
-    const count=current().pieces.length;
-    tryOn((index+dy+count)%count);
-    rack.children[index].focus({preventScroll:true});
+    const active=document.activeElement,tab=tabs.children[category],kites=category===kiteTab;
+    const bottom=kites?(putAway.hidden?null:putAway):action;
+    if(active===back){
+      if(dy<0 && !bottom)gallery.focusIndex(-1);
+      else (dy<0?bottom:tab).focus();
+    }else if(tabs.contains(active)){
+      const i=[...tabs.children].indexOf(active);
+      if(dx)tabs.children[(i+dx+categories.length)%categories.length].focus();
+      else if(dy<0)back.focus();
+      else if(active!==tab)return active.click();
+      else if(kites)gallery.show(session);
+      else rack.children[index].focus();
+    }else if(kites){
+      if(active===putAway){
+        if(dy>0)back.focus();
+        else gallery.show(session);
+      }else if(gallery.move(dx,dy))return;
+      else if(dy)(dy<0?tab:bottom??back).focus();
+      else return;
+    }else if(footer.includes(active)){
+      if(dx)footer[(footer.indexOf(active)+dx+footer.length)%footer.length].focus();
+      else (dy<0?rack.children[index]:back).focus();
+    }else if(dx)return switchCategory(dx);
+    else if(index+dy<0)tab.focus();
+    else if(index+dy>=rack.children.length)action.focus();
+    else{
+      tryOn(index+dy);
+      rack.children[index].focus();
+    }
     sound('click');
   }
   function confirm(){
-    if(category===kiteTab)return gallery.confirm();
+    const active=document.activeElement;
+    if(rack.contains(active))action.click();
+    else if(dialog.contains(active))active.click();
+  }
+  action.onclick=()=>{
     const {wardrobe,collection:{collected}}=session;
     const {slot,pieces}=current(),item=pieces[index];
     const cost=priceFor(wardrobe,collected,item);
@@ -102,7 +131,7 @@ export function createWardrobe({courses,onChange,onEquip,sound}){
     updateCoins();
     refresh();
     sound(cost?'ring':'click');
-  }
+  };
   for(const [i,{slot,label}] of categories.entries()){
     const button=document.createElement('button');
     button.dataset.slot=slot;
@@ -147,8 +176,7 @@ export function createWardrobe({courses,onChange,onEquip,sound}){
     }
     if(!kites)preview.draw(dt);
   }
-  action.onclick=confirm;
-  $('closeWardrobe').onclick=close;
+  back.onclick=close;
   dialog.oncancel=e=>{e.preventDefault();close();};
   function keydown(e){
     const k=e.code;
@@ -162,10 +190,7 @@ export function createWardrobe({courses,onChange,onEquip,sound}){
       else if(k==='KeyK')tabs.children[kiteTab].click();
       else if(k==='PageUp'||k==='PageDown')switchCategory(k==='PageUp'?-1:1);
       else if(k==='KeyX' && category!==kiteTab)nextPose();
-      else if(k==='Enter'||k==='Space'){
-        if(rack.contains(document.activeElement))confirm();
-        else document.activeElement.click();
-      }
+      else if(k==='Enter'||k==='Space')confirm();
     }
   }
   return {open,close,keydown,move,confirm,switchCategory,draw,

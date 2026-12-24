@@ -85,7 +85,7 @@ try{
     return result;
   };
 
-  await page.goto(pathToFileURL('output/Kitewake.html').href,{timeout:90000});
+  await page.goto(pathToFileURL('output/Kitewake.html').href+'?debug=1',{timeout:90000});
   await openMap(page);
   await start('#playStage');
   const first=await finish(true);
@@ -171,7 +171,9 @@ try{
   await resetAll(page);
   assert.deepEqual(await trails(),[]);
   await page.click('#settings');
+  await page.click('#gameplayTab');
   await page.click('#ghostRace');
+  await page.click('#accessibilityTab');
   await page.check('#motion');
   await page.click('#resume');
   // Reject just the larger replay write, leaving the usual save available.
@@ -184,6 +186,9 @@ try{
   });
   await start('#playStage');
   await finish(false);
+  assert.equal(await page.getAttribute('#victory','data-animate'),null);
+  assert.equal(await page.getAttribute('#victory','data-counting'),null);
+  assert.equal(await page.textContent('#totalScore'),await page.evaluate(()=>qa.run.score.toLocaleString('en-US')));
   assert.deepEqual(await trails(),[]);
   assert.equal((await saved()).wardrobe.coins,81);
   assert.ok((await saved()).best>0);

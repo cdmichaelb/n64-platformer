@@ -5,6 +5,8 @@ import {Batch,palm,lighthouse,cottage} from './scenery.js';
 import {ocean,route,routeHop,openWater} from './map-sea.js';
 import {mapStorm} from './map-storm.js';
 import {kiteFestival,markerKite} from './kite-festival.js';
+import {islandKites} from './collection.js';
+import {cleared} from './progress.js';
 import {chainLayout,pageOf,pageSize} from './map-layout.js';
 import {sporelight,frostbell} from './map-wilds.js';
 import {sunscar} from './map-desert.js';
@@ -113,10 +115,23 @@ function marker(scene,material) {
   return {move,setEquipped:equipped.setEquipped,setOutfit};
 }
 
+// Bells are shared across difficulties just like the act picker. Opening the
+// map for testing or previewing the festival must not fill in either count.
+export function islandProgress(prefs,{id,act},collected){
+  const goals=act?[1,2]:[undefined],ids=islandKites(id);
+  const bells=goals.filter(n=>cleared(prefs,id,n)).length;
+  const kites=ids.filter(n=>collected.has(n)).length;
+  return {bells,goals:goals.length,kites,total:ids.length};
+}
+
 function islandButton({id,name}) {
   const button=document.createElement('button');
   button.id=id===1?'start':'start'+id;
-  button.innerHTML=`<span class="islandLabel"><b>${id}</b><span>${name}</span></span>`;
+  button.innerHTML=`<span class="islandLabel"><b>${id}</b><span>${name}</span>
+    <small class="islandProgress" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="#ffdb38"><path d="M10 4a2 2 0 1 1 4 0c7 2 3 9 8 12v2H2v-2c5-3 1-10 8-12M9 20a3 3 0 0 0 6 0"/></svg>
+      <strong></strong><svg><use href="#kite"/></svg><strong></strong>
+    </small></span>`;
   $('choice').append(button);
   return button;
 }
@@ -159,8 +174,18 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
     return {group,animate,lock};
   });
   const kites=kiteFestival(stops,choices,horizon,span,festival);
-  function setCollection(collected,previewFestival){
+  function setProgress(prefs,collected,previewFestival){
     kites.setCollection(collected,previewFestival);
+    choices.forEach((button,i)=>{
+      const {bells,goals,kites,total}=islandProgress(prefs,stages[i],collected);
+      const [wins,found]=button.querySelectorAll('strong');
+      wins.textContent=bells+'/'+goals;
+      found.textContent=kites+'/'+total;
+      button.toggleAttribute('data-cleared',bells===goals);
+      button.toggleAttribute('data-complete',bells===goals && kites===total);
+      button.setAttribute('aria-description',bells+' of '+goals+' bell'+(goals===1?'':'s')+' rung, '+kites+' of '+total+' kites collected');
+    });
+    if(current)describeProgress();
     $('splash').toggleAttribute('data-festival',festival.value);
     $('splash').setAttribute('aria-label',festival.value?'World map · Kite festival':'World map');
     const ribbon=$('mapRibbon');
@@ -169,6 +194,9 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
   }
   let trail,current,age=1,unlocked=initialUnlocked,hopFrom=null,flight=null;
   let viewPage=0,panStart=0,clearTime=0,idleSeconds=0;
+  function describeProgress(){
+    $('playStage').setAttribute('aria-description',choices[current.id-1].getAttribute('aria-description'));
+  }
   function framePage(page,force=false){
     if(!force && viewPage===page)return;
     viewPage=page;
@@ -245,6 +273,7 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
     $('previousStage').disabled=$('followingStage').disabled=unlocked===1;
     $('stageName').textContent=stage.name;
     $('playStage').setAttribute('aria-label','Play '+stage.name);
+    describeProgress();
     $('courseBest').textContent=record;
   }
   function update(dt,reduced,pending){
@@ -277,11 +306,11 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
   function draw(renderer,dt,reduced,device){
     const input=device==='pad'?'pad':coarse.matches?'touch':'keyboard';
     if(input!==lastDevice) {
-      const pad=input==='pad';
-      const play=input==='touch'?'Tap to play':`<kbd>${pad?'A':'Space'}</kbd> Play`;
-      $('prompt').innerHTML=unlocked===1?`<span>${play}</span><span>Ring the bell to unlock Stage 2</span>`:
+      const play=input==='touch'?'Tap to play':'<kbd>Space</kbd> Play';
+      $('prompt').innerHTML=input==='pad'?'<span><kbd>↑ ↓</kbd> Menu</span><span><kbd>← →</kbd> Stage</span><span><kbd>A</kbd> Play</span>':
+        unlocked===1?`<span>${play}</span><span>Ring the bell to unlock Stage 2</span>`:
         input==='touch'?'Tap an island to play':
-        `<span><kbd>←</kbd><kbd>→</kbd> Stage</span><span><kbd>${pad?'Y':'H'}</kbd> Difficulty</span><span><kbd>${pad?'A':'Space'}</kbd> Play</span>`;
+        `<span><kbd>←</kbd><kbd>→</kbd> Stage</span><span><kbd>H</kbd> Difficulty</span><span>${play}</span>`;
       lastDevice=input;
     }
     // Settle the landing spring immediately if reduced motion was enabled mid-hop.
@@ -289,7 +318,7 @@ export function createWorldMap(stages,initialUnlocked,finalCleared) {
     kites.animate(time.value);
     renderer.render(scene,camera);
   }
-  return {choices,pages,select,update,draw,setCollection,setEquipped:pip.setEquipped,setOutfit:pip.setOutfit,finishHop(){
+  return {choices,pages,select,update,draw,setProgress,setEquipped:pip.setEquipped,setOutfit:pip.setOutfit,finishHop(){
     hopFrom=flight=null;age=1;clearTime=idleSeconds=0;
     framePage(pageOf(current.id));
   }};

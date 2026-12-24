@@ -41,7 +41,7 @@ try {
   });
   const start=async (id,roll=0)=>{
     // A new document gets an independent opening even after the retry test.
-    await page.goto(pathToFileURL('output/Kitewake.html').href);
+    await page.goto(pathToFileURL('output/Kitewake.html').href+'?debug=1');
     await openMap(page);
     if(id>1)await unlockAll(page);
     // Control only the final turn. The real mixer still selects the lines.
@@ -102,8 +102,14 @@ try {
     await pip();
     await page.evaluate(()=>{qa.before=qa.run;});
     await page.keyboard.press(key);
-    await page.waitForFunction(key=>!qa.audio.dispatch.active && !qa.audio.dispatch.reply &&
-      (key==='r'?qa.run!==qa.before:qa.audio.config.muted),key,{timeout:400});
+    if(key==='r'){
+      await page.waitForFunction(()=>!qa.audio.dispatch.active && !qa.audio.dispatch.reply &&
+        qa.run!==qa.before,null,{timeout:400});
+    }else{
+      await page.waitForFunction(()=>qa.audio.config.muted && qa.audio.master.gain.value<.001);
+      assert.equal(await page.textContent('#speaker'),'Pip');
+      assert.equal(await page.textContent('#subtitle'),await page.evaluate(()=>qa.turns[1].line));
+    }
     await silent();
   }
   assert.deepEqual(errors,[]);

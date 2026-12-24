@@ -42,7 +42,9 @@ try {
     }};
   });
   const cold={timeout:180000};
-  const response=await page.goto(local?url+'?stage=16&act=2':url,{waitUntil:'domcontentloaded',...cold});
+  const testUrl=new URL(local?url+'?stage=16&act=2':url);
+  testUrl.searchParams.set('debug','1');
+  const response=await page.goto(testUrl.href,{waitUntil:'domcontentloaded',...cold});
   assert.ok(response?.ok(),'Could not open '+url);
   await page.waitForFunction(()=>window.qa,null,cold);
   assert.equal(await page.evaluate(()=>qa.mode),'intro');
@@ -56,7 +58,7 @@ try {
   assert.equal(await page.evaluate(()=>qa.run.clock),0);
   assert.equal(await page.isVisible('#skipIntro'),false);
   assert.ok(await page.isVisible('#bay'));
-  assert.ok(await page.isVisible('#replayIntro'));
+  assert.ok(await page.isVisible('#titleExtras'));
   assert.ok(await page.isVisible('#titleSettings'));
   assert.equal(await page.isVisible('#choice'),false);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')).introSeen),true);
@@ -68,6 +70,8 @@ try {
   }
   await page.click('#startGame');
   await page.waitForFunction(()=>qa.mode==='map');
+  await page.waitForFunction(()=>qa.sound.jingles);
+  assert.ok(await page.evaluate(()=>Math.abs(qa.sound.jingles.duration-16*3.8)<.001));
   await checkAccess(page,1);
   assert.equal(await page.evaluate(()=>qa.run.stage.id),1,'A fresh profile cannot skip ahead via ?stage=');
   await page.click('#openPatches');

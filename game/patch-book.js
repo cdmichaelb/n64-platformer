@@ -11,6 +11,7 @@ const lock='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a6 6 0 1
 
 export function createPatchBook(audio,onPin){
   const dialog=$('patchBook'),tabs=$('patchTabs'),grid=$('patchGrid'),pin=$('patchPin');
+  const strip=$('patchPins'),back=$('closePatches');
   const groups=Object.keys(patchGroups);
   let data,totals,rows,selected,nextStop,latest=[];
   const has=id=>data.earned.includes(id);
@@ -97,7 +98,6 @@ export function createPatchBook(audio,onPin){
     select(i);
   }
   function pins(){
-    const strip=$('patchPins');
     strip.replaceChildren();
     for(let i=0;i<3;i++){
       const id=data.pinned[i];
@@ -117,13 +117,17 @@ export function createPatchBook(audio,onPin){
     select(selected);
     audio.play(data.pinned.includes(id)?'open':'click');
   }
+  function help(device){
+    const hint=device==='pad'?'LB / RB   Tabs     A   Pin     B   Back':device==='touch'?'':'PgUp / PgDn   Tabs     Enter   Pin';
+    if($('patchHelp').textContent!==hint)$('patchHelp').textContent=hint;
+  }
   function open(current,progress,ids,device){
     data=current.data;
     nextStop=current.nextStop;
     totals=progress;
     latest=ids;
     counter(data);
-    $('patchHelp').textContent=device==='pad'?'LB / RB   Tabs     A   Pin':device==='touch'?'':'PgUp / PgDn   Tabs     Enter   Pin';
+    help(device);
     const next=patchRewards.find(p=>p.patches>data.earned.length);
     $('patchReward').innerHTML=next?
       '<b>At '+next.patches+' patches</b>'+rewardNames(next.patches):'<b>Collection complete!</b>Golden Pip + Sparkling crown';
@@ -152,8 +156,25 @@ export function createPatchBook(audio,onPin){
     audio.play('click');
   }
   function move(dx,dy){
-    const cols=Number(grid.dataset.columns);
-    select(wrap(selected+dx+dy*cols,rows.length));
+    const active=document.activeElement,cols=Number(grid.dataset.columns);
+    const tab=tabs.querySelector('[aria-pressed=true]'),firstPin=strip.querySelector('button');
+    const current=grid.children[selected],canPin=!pin.hidden && !pin.disabled;
+    if(active===back){
+      (dy<0?firstPin??(canPin?pin:current):tab).focus();
+    }else if(tabs.contains(active) || strip.contains(active)){
+      const buttons=[...active.parentElement.querySelectorAll('button')];
+      if(dx)buttons[wrap(buttons.indexOf(active)+dx,buttons.length)].focus();
+      else if(strip.contains(active))(dy<0?(canPin?pin:current):back).focus();
+      else if(dy<0)back.focus();
+      else if(active===tab)current.focus();
+      else return active.click();
+    }else if(active===pin){
+      if(dx>0)select(wrap(selected+1,rows.length));
+      else (dy>0?firstPin??back:current).focus();
+    }else if(dy<0 && selected<cols)tab.focus();
+    else if(dy>0 && selected+cols>=rows.length)(firstPin??back).focus();
+    else if(dx>0 && canPin && ((selected+1)%cols===0 || selected===rows.length-1))pin.focus();
+    else select(wrap(selected+dx+dy*cols,rows.length));
     audio.play('click');
   }
   function confirm(){
@@ -175,10 +196,10 @@ export function createPatchBook(audio,onPin){
     else if(e.code==='PageUp'||e.code==='PageDown')switchCategory(e.code==='PageUp'?-1:1);
     else if(e.code==='Enter'||e.code==='Space')confirm();
   }
-  $('closePatches').onclick=close;
+  back.onclick=close;
   dialog.oncancel=e=>{e.preventDefault();close();};
   pin.onclick=()=>togglePin(rows[selected].id);
-  return {open,close,counter,results,move,confirm,switchCategory,keydown};
+  return {open,close,counter,results,move,confirm,switchCategory,keydown,help};
 }
 
 // Independent of coin and checkpoint notices. Keep the patch summary at the

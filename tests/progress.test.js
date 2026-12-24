@@ -2,9 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {MeshBasicMaterial,Scene,Vector2} from 'three';
 import {difficulties,savedDifficulty} from '../game/difficulty.js';
-import {bestFor,recordWin,cleared,canPlayActTwo,clearProgress,recordKeys,unlockedThrough} from '../game/progress.js';
+import {bestFor,recordWin,cleared,canPlayActTwo,clearProgress,continueTarget,recordKeys,unlockedThrough} from '../game/progress.js';
 import {mapStorm} from '../game/map-storm.js';
 import {chainLayout,pageOf,pageSize} from '../game/map-layout.js';
+import {islandProgress} from '../game/world-map.js';
 import {route,routeHop} from '../game/map-sea.js';
 import {kiteDesign,kiteDesigns} from '../game/kite-art.js';
 import {butterflyId,islandKites,kiteId,loadCollection} from '../game/collection.js';
@@ -199,6 +200,32 @@ const throughMarket=()=>Object.fromEntries(recordKeys.slice(0,12).map(key=>[key,
 const finish=(prefs,id,act,mode='normal',elapsed=120,score=50000)=>
   recordWin(prefs,{stage:{id,act},difficulty:difficulties[mode],elapsed,score});
 
+test('Continue respects saved course and act locks, legacy clears and resets',()=>{
+  const courses=[...Array.from({length:8},(_,i)=>({id:i+1})),...acts.flat()];
+  const target=prefs=>continueTarget(prefs,courses);
+  assert.equal(target({introSeen:true,unlockAll:true,playSeconds:0}),null);
+  assert.equal(target({collectedKites:[2]}),courses[0]);
+  assert.equal(target({continueAt:{id:16,act:2}}),null);
+  assert.equal(target({best:30,continueAt:{id:1}}),courses[0]);
+  assert.equal(target({hardBests:{best:20},continueAt:{id:15,act:2}}),courses[1]);
+  const prefs={...throughMarket(),continueAt:{id:13,act:2},graphics:{shadows:false}};
+  const [first,second]=acts[4];
+  assert.equal(target(prefs),first);
+  finish(prefs,13,1,'veryHard');
+  assert.equal(target(prefs),second);
+  delete prefs.continueAt;
+  assert.equal(target(prefs),second);
+  prefs.assistedClears=['13-2'];
+  assert.equal(target(prefs),acts[5][0]);
+  prefs.clockBest=prefs.dragonBest=prefs.picnicBest=30;
+  finish(prefs,16,2);
+  assert.equal(target(prefs),courses.at(-1));
+  prefs.continueAt={id:1};
+  clearProgress(prefs);
+  assert.equal(target(prefs),null);
+  assert.deepEqual(prefs,{graphics:{shadows:false}});
+});
+
 test('both acts gate the next island and a saved first act can be finished on another difficulty',()=>{
   let prefs=Object.fromEntries(recordKeys.slice(0,8).map(key=>[key,50]));
   for(let id=9;id<=16;id++){
@@ -234,6 +261,30 @@ test('legacy full clears retain their own records and Picnic times remain compar
   assert.equal(cleared(prefs,16,2),false);
   assert.deepEqual(finish(prefs,16,1,'normal',205,83000),{record:false,high:true,time:199,score:83000});
   assert.deepEqual(finish(prefs,16,2,'normal',210,65000),{record:true,high:true,time:210,score:65000});
+});
+
+test('island badges count actual bells across difficulties and only that island’s kites',()=>{
+  const prefs={unlockAll:true,hauntBest:220,picnicBest:100};
+  const collected=new Set([1,2,4,25,61,64,66,60]);
+  const badge=stage=>islandProgress(prefs,stage,collected);
+  assert.deepEqual(badge(bay),{bells:0,goals:1,kites:2,total:3});
+  finish(prefs,1,undefined,'hard');
+  assert.equal(badge(bay).bells,1);
+  const [[manor],[station]]=acts;
+  assert.deepEqual(badge(manor),{bells:2,goals:2,kites:2,total:6});
+  assert.deepEqual(badge(station),{bells:0,goals:2,kites:2,total:6});
+  finish(prefs,10,1,'hard');
+  finish(prefs,10,1,'normal');
+  assert.equal(badge(station).bells,1);
+  finish(prefs,10,2,'veryHard');
+  assert.equal(badge(station).bells,2);
+  const [picnic]=acts.at(-1);
+  assert.deepEqual(badge(picnic),{bells:1,goals:2,kites:1,total:6});
+  prefs.assistedClears=['16-2'];
+  assert.equal(badge(picnic).bells,2);
+  clearProgress(prefs);
+  collected.clear();
+  assert.deepEqual(badge(picnic),{bells:0,goals:2,kites:0,total:6});
 });
 
 test('act records are independent by time, score, island and speed, and reset with progress',()=>{

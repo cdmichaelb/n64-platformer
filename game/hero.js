@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { createClothes } from './hero-clothes.js';
 import { idlePose } from './idle.js';
 import { createIdleProps } from './hero-idle.js';
+import { createFace } from './hero-face.js';
 import { createBackpack } from './backpack.js';
+import { createScarfGlint } from './scarf-glint.js';
 
 const { PI, sin, cos, abs, min, max } = Math;
 const clamp = (x, a = 0, b = 1) => max(a, min(x, b));
@@ -132,11 +134,8 @@ export function createHero() {
       oval(cream, [s * .175, -.117, .218], [.228, .118, .123], [0, s * .48, s * .2], 12);
       oval(cream, [s * .062, -.151, .326], [.126, .119, .143], [0, s * .4, 0], 12);
     }
-    // Chin, tiny smile and dark triangular nose.
+    // Chin and dark triangular nose.
     oval(cream, [0, -.22, .307], [.128, .081, .115]);
-    for (const s of side) {
-      oval(ink, [s * .056, -.208, .445], [.064, .012, .013], [0, s * .11, s * .225]);
-    }
     loft([ink, ink], [[-.159, .021, .021], [-.11, .081, .064], [-.077, .052, .035]], [0, 0, .452]);
     oval(white, [-.022, -.089, .499], [.022, .008, .009]);
 
@@ -164,14 +163,7 @@ export function createHero() {
       oval(0xbdffff, local(.073, -.015, .103), [.017, .016, .008]);
     }
   });
-  const eyes = part(head, (_, oval) => {
-    for (const s of side) {
-      const rot = [0, s * .41, s * .045];
-      oval(ink, [s * .168, 0, .303], [.065, .101, .037], rot, 12);
-      oval(0x8b4830, [s * .179, -.047, .324], [.036, .024, .012], rot);
-      oval(white, [s * .184 - .012, .031, .335], [.024, .028, .011], rot);
-    }
-  });
+  const face = createFace(part, head);
   const ears = side.map(s => {
     const ear = joint(head, s * .219, .2, -.076);
     part(ear, (loft) => {
@@ -212,8 +204,34 @@ export function createHero() {
 
   let phase = touchdown, wind = 0, speed = 0, sprint = 0, spring = 0, flying = false;
   let glide = 0, flip = 1, doubleJump = false, first = true, tailYaw = 0;
+  let glint, wasReady, rechargeAge = Infinity, launchAge = Infinity, landAge = Infinity, weight = 0;
+  let kiteAge = Infinity;
+  function motionEvent(type, strength = 1) {
+    if (type === 'kite') kiteAge = 0;
+    if (type.startsWith('land-')) {
+      // The simulation measures impact before zeroing downward velocity.
+      weight = .46 + .98 * clamp((strength - .6) / .45);
+      landAge = 0;
+    }
+    if (type === 'spring' || type === 'bloom') {
+      launchAge = rechargeAge = 0;
+      doubleJump = false;
+    }
+    if (type === 'dash' || type === 'boost' || type === 'sail') launchAge = Infinity;
+    if (type === 'dash' || type === 'boost') wasReady = false;
+  }
+  function resetMotion() {
+    rechargeAge = launchAge = landAge = kiteAge = Infinity;
+    wasReady = undefined;
+    first = true;
+    phase = touchdown;
+    wind = speed = sprint = spring = glide = tailYaw = 0;
+    flip = 1;
+    flying = doubleJump = false;
+  }
   const update = (dt, {time: t, vx, vy, grounded, facing, dash, jump, won, stride: gait, floor,
-                       idleSeconds = 0, island, reduced, showPack, bigHead, invisible, fluff}) => {
+                       idleSeconds = 0, island, reduced, showPack, bigHead, invisible, fluff,
+                       playable = false, available}) => {
     const {scarf, flutter, earTilt} = clothes;
     upper.visible = lower.visible = !invisible;
     const quiet = reduced && idleSeconds > 0;
@@ -222,9 +240,18 @@ export function createHero() {
     const idle = !quiet && idleSeconds > 2.7 ? idlePose(idleSeconds, island) : standing;
     const {look, pan, check, tug, taste, lick, mist, chase, pounce, nap} = idle;
     const ease = (value, target, rate) => target + (value - target) * Math.exp(-rate * dt);
-    if (!first && grounded && flying) spring = 1;
+    if (playable) {
+      if (available && wasReady === false) rechargeAge = 0;
+      wasReady = available;
+      if (grounded) launchAge = Infinity;
+      else landAge = Infinity;
+      // Bend on impact, then release while the player is already running.
+      spring = reduced ? 0 : weight * min(1, landAge * 24) * Math.exp(-16 * max(0, landAge - .042));
+    } else {
+      if (!first && grounded && flying) spring = 1;
+      spring = ease(spring, 0, 14);
+    }
     flying = !grounded;
-    spring = ease(spring, 0, 14);
     speed = ease(speed, grounded && !won ? clamp(abs(vx) / 6) : 0, 18);
     sprint = ease(sprint, dash > 0 ? 1 : 0, dash > 0 ? 38 : 19);
     phase = gait == null ? phase + dt * abs(vx) * 1.885 : gait + touchdown;
@@ -243,9 +270,18 @@ export function createHero() {
     const bob = won ? abs(sin(t * 5.8)) * .13 : run * (.015 + .04 * cos(phase * 2));
     const lift = clamp(vy / 10, -1, 1);
     const hop = flying ? (1 - speed) * (1 - sprint) : 0;
+    if (jump === 2 && !doubleJump) flip = 0;
+    doubleJump = jump === 2;
+    flip = grounded || reduced ? 1 : min(1, flip + dt / .385);
+    tumble.rotation.x = PI * 2 * flip - sin(2 * PI * flip);
+    // Fold the boots and paws inward through the fast part of the flip.
+    const tuck = playable && flip < 1 ? sin(PI * flip) ** 2 * (1 - sprint) : 0;
+    const fall = playable ? hop * clamp((-vy - 1.5) / 8) : 0;
+    const boost = reduced ? 0 : clamp(1 - launchAge / .33) ** 2;
     const crouch = .06 * chase + .16 * pounce + .25 * nap;
     hips.position.y = -.38 + bob + breath * .009 - spring * .106 + sprint * .11 - crouch;
     torso.rotation.x = .265 * run + glide * (vx*facing < 0 ? .26 : .15) + .78 * sprint + hop * (.12 - lift * .096);
+    if (playable) torso.rotation.x += .38 * tuck - .18 * boost + .14 * spring;
     torso.rotation.x += .13 * check - .08 * tug + .23 * chase + .54 * pounce + 1.13 * nap;
     torso.rotation.y = -.183 * run * sin(phase) - facing * (.23 * pan - .32 * check + .55 * chase + .63 * nap);
     scarf.rotation.x = -.94 * torso.rotation.x + .28 * tug - .27 * nap;
@@ -254,13 +290,16 @@ export function createHero() {
     scarf.rotation.y = packed && showPack ? .86 : sweep ? turn.rotation.y * .72 : 0;
     scarf.position.z = -.227 - .07 * tug;
     // Even without a trail, a dash pulls every scarf long and taut.
-    scarf.scale.z = (sweep ? 1.65 : 1) + .42 * sprint;
+    const spent = playable && !available ? 1 - sprint : 0;
+    if (playable) {
+      // Only dim the streamer. The rest of the outfit shares one material.
+      if (scarf.material === material) scarf.material = material.clone();
+      scarf.material.color.setScalar(1 - .53 * spent);
+    }
+    scarf.scale.z = (sweep ? 1.65 : 1) * (1 - .12 * spent) + .42 * sprint;
     torso.scale.y = 1 + breath * .013 - .071 * spring - .1 * nap;
-    if (jump === 2 && !doubleJump) flip = 0;
-    doubleJump = jump === 2;
-    flip = grounded ? 1 : min(1, flip + dt / .385);
-    tumble.rotation.x = PI * 2 * (flip - sin(2 * PI * flip) / (2 * PI));
     head.rotation.x = -.76 * torso.rotation.x + breath * .034 - lift * .135 + spring * .128;
+    head.rotation.x += .36 * tuck;
     head.rotation.y = -torso.rotation.y - (won ? 0 : facing * .19) + sin(t * 1.9) * .057;
     head.rotation.z = won ? .145 * sin(t * 5.8) : .035 * sin(t * 2.116);
     head.rotation.x += -.58 * look + .24 * check + .12 * tug + .25 * taste + .08 * lick
@@ -272,8 +311,8 @@ export function createHero() {
     head.scale.setScalar(bigHead ? 2.85 : 1);
     head.position.set(0, .295 * (head.scale.y - 1), 0).applyQuaternion(head.quaternion);
     head.position.y += .68;
-    const blink = t % 3.67;
-    eyes.scale.y = clamp(abs(blink - 2.95) * 15, .07, 1 - .93 * max(nap,lick,tug));
+    face(t, idle, {facing, run, sprint, spring, lift, fall, tuck, boost, kiteAge, won, reduced});
+    kiteAge += dt;
     const coil = chase + nap;
     // Leave a little space between the tail and the decorated pocket.
     tail.position.y = .016 - (packed ? .062 : 0);
@@ -285,11 +324,16 @@ export function createHero() {
     const rise = fluff ? .48 - run * .11 - lift * .12 - sprint * .09 - nap * .17
       : (packed ? .073 : .22) - run * .151 - lift * .18 - sprint * .142
         + .19 * chase - .31 * pounce - .17 * nap;
-    wag(t * 5.7 + wind * .28, rise, .094 * (1 - nap), (.19 - .117 * speed) * (1 - coil),
+    wag(t * 5.7 + wind * .28, rise + .21 * fall + .17 * tuck, .094 * (1 - nap), (.19 - .117 * speed) * (1 - coil),
       lag + facing * (4.4 * coil + .32 * chase * sin(11 * idleSeconds)));
-    const loose = 1 - nap * .85;
-    flutter(t * 8.1 + wind * .79, .16 - lift * .15 - sprint * .09,
+    const loose = (1 - nap * .85) * (1 - .48 * spent);
+    flutter(t * 8.1 + wind * .79, .16 - lift * .15 - sprint * .09 - .42 * spent,
       (.103 - .074 * sprint) * loose, (.12 - .09 * sprint) * loose);
+    if (playable) glint ??= createScarfGlint(root);
+    glint?.(scarf, playable && available && !won, t, rechargeAge, reduced);
+    rechargeAge += dt;
+    landAge += dt;
+    launchAge += dt;
 
     for (let i = 0; i < 2; i++) {
       const s = side[i], lead = s * facing;
@@ -304,6 +348,8 @@ export function createHero() {
       const arm = arms[i];
       arm.rotation.z = s * (.297 + .056 * breath + .115 * run + glide * .97 + hop * .64 + sprint * .23);
       arm.rotation.x = .146 + .54 * glide * lead + 1.24 * stride * run + hop * (.78 * lead - .26) + .93 * sprint;
+      arm.rotation.z += s * (.58 * fall + 1.22 * boost - .72 * tuck);
+      arm.rotation.x += (.23 - .59 * lead) * fall - .78 * tuck - .42 * boost;
       if (won) {
         arm.rotation.z = s * (2.15 + .18 * sin(t * 11.6));
         arm.rotation.x = -.53;
@@ -318,12 +364,12 @@ export function createHero() {
       const curl = max(0, -swing);
       const pitch = run * (-.37 * stride + .53 * curl);
       const sole = .112 * cos(pitch) + (pitch > 0 ? .231 : -.103) * sin(pitch);
-      boot.rotation.x = pitch + hop * (.49 - lead * .29) + sprint * .97;
+      boot.rotation.x = pitch + hop * (.49 - lead * .29) + sprint * .97 - .46 * tuck;
       boot.position.z = lead * .061 * (1 - run) + run * (footTravel(stride) - .119 * curl)
-        + hop * .173 * lead - sprint * .365 + glide * lead * .16 + .21 * nap;
+        + hop * .173 * lead - sprint * .365 + glide * lead * .16 + .21 * nap + .17 * tuck;
       boot.position.y = sole - .44 + spring * .106 - breath * .009 - (won ? 0 : bob)
         + run * .105 * clamp(contact - swing, 0, .86)
-        + hop * (.122 + .056 * lead) + sprint * .159 + crouch;
+        + hop * (.122 + .056 * lead) + sprint * .159 + crouch + .105 * tuck + .08 * boost * lead;
       const dy = leg.position.y - boot.position.y;
       leg.rotation.x = -Math.atan2(boot.position.z, dy);
       leg.scale.y = Math.hypot(dy, boot.position.z);
@@ -331,5 +377,5 @@ export function createHero() {
     props(invisible ? standing : idle, idleSeconds, facing, island, floor);
   };
   update(0, { time: 0, vx: 0, vy: 0, grounded: true, facing: 1, dash: 0, jump: 0, won: false });
-  return { root, update, head, arms, setOutfit };
+  return { root, update, head, arms, boots, setOutfit, motionEvent, resetMotion };
 }

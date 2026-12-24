@@ -117,7 +117,7 @@ try {
   if(process.argv.includes('--foley')){
     await page.addInitScript(()=>localStorage.setItem('kitewake.1',JSON.stringify({audio:{score:0,voice:0}})));
   }
-  await page.goto(pathToFileURL('output/Kitewake'+(course?'-Stage-'+id:'')+'.html').href,{timeout:90000});
+  await page.goto(pathToFileURL('output/Kitewake'+(course?'-Stage-'+id:'')+'.html').href+'?debug=1',{timeout:90000});
   await selectForCapture(page,id);
   if(course) await page.screenshot({path:'output/'+prefix+'title.png'});
   const download=page.waitForEvent('download',{timeout:id>=11?600000:id>=9?350000:cake?245000:jungle?225000:155000});
@@ -153,7 +153,8 @@ try {
       await page.click('#skipEnding');
       await page.click('#showResults');
     }
-    await page.waitForFunction(()=>document.body.dataset.mode==='won');
+    await page.waitForSelector('body[data-mode=won] #victory:not([data-counting])');
+    await page.evaluate(()=>Promise.allSettled(document.querySelector('#victory').getAnimations({subtree:true}).map(a=>a.finished)));
     await page.screenshot({path:'output/'+prefix+'results.png'});
   }
   await (await download).saveAs(base+'.webm');

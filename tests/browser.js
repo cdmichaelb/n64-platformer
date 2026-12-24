@@ -9,7 +9,7 @@ async function checkTitle(page) {
   assert.equal(await page.isVisible('#choice'),false);
   assert.equal(await page.isVisible('#mapPages'),false);
   assert.equal(await page.isVisible('#debugToggle'),false);
-  for(const id of ['startGame','replayIntro','titleSettings']){
+  for(const id of ['startGame','titleExtras','titleSettings','titleCredits','quitGame']){
     await page.locator('#'+id).click({trial:true,timeout:4000});
   }
 }
@@ -121,6 +121,7 @@ try {
   await page.keyboard.down('Space');
   await page.keyboard.up('Space');
   await checkTitle(page);
+  assert.equal(await page.isVisible('#continueGame'),false);
   assert.equal(await page.evaluate(()=>game.run.clock),0);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')).introSeen),true);
   await page.evaluate(()=>document.fonts.ready);
@@ -144,13 +145,15 @@ try {
   await page.click('#resume');
   await checkTitle(page);
   await page.waitForFunction(()=>!hearTitle());
-  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowRight');
   assert.equal(await page.evaluate(()=>document.activeElement.id),'titleSettings');
   await page.keyboard.press('Enter');
   await page.locator('#score').fill(volume);
   await page.keyboard.press('Escape');
   await checkTitle(page);
   await page.waitForFunction(()=>hearTitle());
+  await page.click('#titleExtras');
   await page.click('#replayIntro');
   await page.waitForFunction(()=>game.mode==='intro' && game.calls>0 && hearIntro());
   assert.equal(await page.isVisible('#startGame'),false);
@@ -182,8 +185,10 @@ try {
     assert.equal(await page.getAttribute('body','data-mode'),'map');
     assert.equal(await page.getAttribute('body','data-stage'),'1');
   }
-  const debug=await page.locator('#debugToggle').boundingBox();
-  assert.ok(debug.x<1366/4 && debug.y>768*.75,'Debug should be at the bottom left');
+  assert.equal(await page.isVisible('#debugToggle'),false);
+  assert.deepEqual(await page.locator('#start .islandProgress strong').allTextContents(),['0/1','0/3']);
+  await page.goto(url+'?debug=1');
+  await page.click('#startGame');
   await unlockAll(page);
   await checkMap(page,'start');
   await page.keyboard.press('PageDown');
@@ -238,7 +243,13 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>game.mode==='paused');
   await shot('pause');
+  assert.equal(await page.isVisible('#score'),false);
+  assert.equal(await page.isVisible('#motion'),false);
+  await page.click('#pauseSettings');
+  assert.equal(await page.isVisible('#restart'),false);
   await page.locator('#score').fill('52');
+  await page.click('#resume');
+  await page.waitForFunction(()=>game.mode==='paused');
   await page.getByText('Restart stage').click();
   await page.waitForFunction(()=>game.mode==='run' && game.run.player.x===0);
   await page.keyboard.press('m');
@@ -270,15 +281,25 @@ try {
   await page.waitForFunction(()=>game.mode==='run' && game.run.stage.id===3);
   assert.equal(await page.evaluate(()=>game.sound.config.muted),true);
   await page.keyboard.press('Escape');
+  await page.click('#pauseSettings');
+  await page.click('#accessibilityTab');
   await page.check('#motion');
   await page.reload();
   await page.waitForFunction(()=>window.game);
   assert.equal(await page.evaluate(()=>game.mode),'title','Reduced motion should bypass the movie');
   await checkTitle(page);
+  await page.click('#titleExtras');
   await page.click('#replayIntro');
   await page.waitForFunction(()=>game.mode==='intro');
   await page.click('#skipIntro');
   await checkTitle(page);
+  assert.match(await page.textContent('#continueCourse'),/Stage 3/);
+  await page.click('#continueGame');
+  await page.waitForFunction(()=>game.mode==='run' && game.run.stage.id===3);
+  await checkIdleTimer(page);
+  await page.keyboard.press('Escape');
+  await page.click('#select');
+  await page.click('#backToTitle');
   await page.click('#startGame');
   await page.waitForFunction(()=>game.mode==='map');
   await showStagePage(page,16);
@@ -298,6 +319,7 @@ try {
   await page.waitForFunction(()=>window.game);
   assert.equal(await page.evaluate(()=>firstMode),'title');
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('kitewake.1')).introSeen),true);
+  assert.equal(await page.isVisible('#continueGame'),false);
   await page.click('#startGame');
   await page.waitForFunction(()=>game.mode==='map');
   await checkAccess(page,1);
@@ -314,7 +336,7 @@ try {
     localStorage.setItem('kitewake.1',JSON.stringify({hauntBest:170,picnicBest:198}));
     window.__kitewakeTest={frame(run){window.run=run;}};
   });
-  await phone.goto(url);
+  await phone.goto(url+'?debug=1');
   await phone.waitForFunction(()=>window.run);
   assert.equal(await phone.getAttribute('body','data-mode'),'title','Reduced motion skips the first automatic intro');
   await checkTitle(phone);
@@ -323,8 +345,10 @@ try {
   await checkTitle(phone);
   await phone.screenshot({path:'output/title-portrait.png'});
   await phone.tap('#titleSettings');
+  await phone.tap('#accessibilityTab');
   await phone.uncheck('#motion');
   await phone.tap('#resume');
+  await phone.tap('#titleExtras');
   await phone.tap('#replayIntro');
   await phone.tap('#skipIntro');
   await phone.setViewportSize({width:915,height:412});
@@ -427,14 +451,22 @@ try {
     window.__kitewakeTest={frame(run,mode){window.run=run;window.current=mode;}};
   });
   pad.on('pageerror',e=>errors.push(String(e)));
-  await pad.goto(pathToFileURL('output/Kitewake-Stage-16.html').href);
+  await pad.goto(pathToFileURL('output/Kitewake-Stage-16.html').href+'?debug=1');
   await pad.waitForFunction(()=>window.current==='intro');
   await pad.evaluate(()=>{window.buttons=[0];window.axis=.9;});
   await pad.waitForFunction(()=>window.current==='title');
   await pad.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.deepEqual(await pad.evaluate(()=>[current,run.stage.id,run.clock]),['title',1,0]);
   await pad.evaluate(()=>{window.buttons=[13];window.axis=0;});
+  await pad.waitForFunction(()=>document.activeElement.id==='startGame');
+  await pad.evaluate(()=>{window.buttons=[];});
+  await pad.evaluate(()=>new Promise(requestAnimationFrame));
+  await pad.evaluate(()=>{window.buttons=[13];});
+  await pad.waitForFunction(()=>document.activeElement.id==='titleExtras');
+  await pad.evaluate(()=>{window.buttons=[0];});
   await pad.waitForFunction(()=>document.activeElement.id==='replayIntro');
+  await pad.evaluate(()=>{window.buttons=[];});
+  await pad.evaluate(()=>new Promise(requestAnimationFrame));
   await pad.evaluate(()=>{window.buttons=[0];});
   await pad.waitForFunction(()=>window.current==='intro');
   await pad.evaluate(()=>new Promise(requestAnimationFrame));
@@ -445,7 +477,9 @@ try {
   await pad.waitForFunction(()=>window.current==='title');
   await pad.evaluate(()=>{window.buttons=[];});
   await pad.evaluate(()=>new Promise(requestAnimationFrame));
-  await pad.evaluate(()=>{window.buttons=[9];});
+  await pad.evaluate(()=>{window.buttons=[13];});
+  await pad.waitForFunction(()=>document.activeElement.id==='startGame');
+  await pad.evaluate(()=>{window.buttons=[0];});
   await pad.waitForFunction(()=>window.current==='map');
   await pad.evaluate(()=>new Promise(requestAnimationFrame));
   assert.equal(await pad.evaluate(()=>current),'map');

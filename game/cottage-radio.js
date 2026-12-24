@@ -35,7 +35,7 @@ function ferry(audio,answer,end){
 
 export function createRadio(stages,audio,markHeard,onHorn){
   const dialog=$('radio'),tabs=$('stations'),episodes=$('episodes'),body=$('transcript');
-  const play=$('playCall'),horn=$('callFerry'),status=$('radioStatus');
+  const play=$('playCall'),horn=$('callFerry'),status=$('radioStatus'),back=$('closeRadio');
   let log,station,index=0,stopHorn;
   const id=()=>station.calls[index];
   const isPlaying=()=>!!audio.story;
@@ -53,9 +53,11 @@ export function createRadio(stages,audio,markHeard,onHorn){
     return button;
   });
   function controls(){
-    play.hidden=!log[id()] || (!audio.canSpeak() && log[id()]==='heard');
+    const focused=document.activeElement;
+    play.hidden=!log[id()] || (!isPlaying() && !audio.canSpeak() && log[id()]==='heard');
     play.textContent=isPlaying()?'Stop':!audio.canSpeak()?'Mark as read':'Play call';
     horn.hidden=station.island!==1 || !log.brass;
+    if(dialog.open && (focused===play || focused===horn) && focused.hidden)callButtons[index].focus();
     horn.textContent=stopHorn?'Stop horn':'Call the ferry';
     if(!stopHorn)status.textContent=log[id()] && !audio.canSpeak()?'Voice off':'';
     $('callCount').textContent=Object.keys(log).length+' / '+Object.keys(script.clips).length;
@@ -150,23 +152,27 @@ export function createRadio(stages,audio,markHeard,onHorn){
     dialog.close();
     audio.play('click');
   }
-  $('closeRadio').onclick=close;
+  back.onclick=close;
   dialog.oncancel=e=>{e.preventDefault();close();};
   function move(dx,dy){
-    const rows=[stationButtons,callButtons,[play,horn].filter(b=>!b.hidden)].filter(row=>row.length);
+    const rows=[[back],stationButtons,callButtons,[play,horn].filter(b=>!b.hidden)].filter(row=>row.length);
     const active=document.activeElement;
     const row=Math.max(0,rows.findIndex(r=>r.includes(active)));
     const col=Math.max(0,rows[row].indexOf(active));
     const next=rows[(row+dy+rows.length)%rows.length];
-    const button=next[dy?Math.min(col,next.length-1):(col+dx+next.length)%next.length];
+    // Moving between rows should preserve the current call and its playback.
+    const button=dy?next.find(b=>b.getAttribute('aria-pressed')==='true')??next[0]:
+      next[(col+dx+next.length)%next.length];
     button.focus();
-    if(button.parentElement===tabs || button.parentElement===episodes)button.click();
+    if(button.getAttribute('aria-pressed')==='false')button.click();
     audio.play('click');
   }
   function confirm(){
-    if(document.activeElement.getAttribute('aria-pressed')==='true'){
+    const active=document.activeElement;
+    if(!dialog.contains(active))return;
+    if(active.getAttribute('aria-pressed')==='true'){
       if(!play.hidden)play.click();
-    }else document.activeElement.click();
+    }else active.click();
   }
   function keydown(e){
     const k=e.code;

@@ -39,6 +39,7 @@ function bank(name,kbps) {
 export async function buildPages(template) {
   mkdirSync(out,{recursive:true});
   const media={bay:bank('bay',128),dispatch:bank('dispatch',64),voyage:bank('voyage',64),secrets:bank('secrets',64),
+    victory:asset('victory','mp3',encode('victory')),
     music:[
       ['score','lift'],['hollow','bloom'],['neon','turbo'],['frost','flurry'],
       ['cinder','eruption'],['desert','sirocco'],['jungle','cascade'],['cake','sprinkles'],

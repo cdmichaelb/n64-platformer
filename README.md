@@ -10,7 +10,9 @@ Chase sky kites across 16 islands with Pip the fox. Double jump over the waves, 
 
 The 30-second opening movie plays automatically on the first launch unless **Reduced motion** is on. To skip it, click or tap **Skip intro**, press **Esc**, **Space** or **Enter**, or use **A** or **Start** on a controller. When local storage is available, later launches go straight to the title screen even if you skipped the movie or reset your progress.
 
-Choose **Start** to open the world map, **Replay Intro** to watch the movie again, or **Settings** to adjust sound and accessibility. Replay works even with **Reduced motion** on. Choose **Done** to leave Settings. From the map, select **Title screen** to return here.
+Choose **Start** to open the world map. Once you’ve started a course, **Continue** names the stage and act it will start. It takes you to the beginning of your last unfinished course or the next course after a clear. On older saves it picks the first uncleared course. Choose **World map** to pick a different island.
+
+**Extras** opens the wardrobe, patch book and **Replay Intro**, plus the ending and cheats once unlocked. **Credits** plays just the credits and returns here. **Quit** saves progress, stops rendering and silences the game. If the tab stays open, close it or choose **Return to title**.
 
 The title has its own looping theme, *Sails at Sunrise*. Adjust it with the **Music** slider. If your browser blocks autoplay, choose **Enable sound**.
 
@@ -67,13 +69,13 @@ New patches save when you earn them. Ring the bell to review the run’s discove
 
 ### Homecoming
 
-Ring the bell in **Little-Big Picnic, Act 2** on any difficulty. Watch the storm lift across all 16 islands, fly home to Bellwind Bay and hear one last call from Gale. The flight and conversation last 28 seconds, followed by 32 seconds of animated credits. **Reduced motion** tells the same story with still shots. Muting the game or setting Voice to zero turns on dialogue captions during the film.
+Ring the bell in **Little-Big Picnic, Act 2** on any difficulty. Watch the storm lift across all 16 islands, fly home to Bellwind Bay and hear one last call from Gale. The flight and conversation last 28 seconds, followed by 32 seconds of animated credits. **Reduced motion** tells the same story with still shots. **Captions** controls the subtitles and ferry horn descriptions throughout the film, even on mute.
 
-**Collect all 72 kites** for a 16-second scene after the credits. If you finish your collection later, the extra scene plays at the next bell. You can also choose **Extended Ending** at the title as soon as you have the full set and a final clear. **Skip credits** keeps the extra scene. **Skip ending** goes straight to the summary.
+**Collect all 72 kites** for a 16-second scene after the credits. If you finish your collection later, the extra scene plays at the next bell. You can also choose **Extras → Extended Ending** as soon as you have the full set and a final clear. **Skip credits** keeps the extra scene. **Skip ending** goes straight to the summary.
 
 The summary shows your playtime, kites, patches and record totals for each difficulty. Choose **By course** for individual times and scores. Playtime includes retries from your first move through the bell and excludes menus, pauses and movies. Older saves show a minimum based on their recorded times, including retired courses. Record totals cover the 24 current courses.
 
-Choose **World map** to keep exploring or **Act results** to see the last run’s earnings and patches. Choose **Replay Ending** at the title to see the film and updated summary anytime. Older saves with the last bell already rung have the same options. Replays from the title keep your wallet, records and collection intact.
+Choose **World map** to keep exploring or **Act results** to see the last run’s earnings and patches. Choose **Extras → Replay Ending** at the title to see the film and updated summary anytime. Older saves with the last bell already rung have the same options. Replays from the title keep your wallet, records and collection intact.
 
 ### Cheats
 
@@ -96,23 +98,39 @@ Mix and match the effects. Tap or select one to turn it on. **Choose it again to
 
 ### Progress and settings
 
-**Debug** is in the bottom-left corner of the map. **Unlock all** opens all 16 stages without awarding kites, gear, coins, scores or times. To try a second act before clearing the first, select its island and reopen **Debug**.
+Each island shows how many bells you’ve rung and kites you’ve collected across all difficulties. Gold totals on teal mark a fully completed island.
+
+Open **Settings** from the title, map or pause menu. **Done** returns you to that screen. During a run, choose **Resume** to get moving again.
+
+- **Audio** adjusts the five volume levels and commentary frequency.
+- **Accessibility** controls captions, reduced motion and Gale’s tips.
+- **Graphics** switches between windowed and fullscreen, sets shadows and shows the current render resolution. **Low** reduces the GPU load, **Auto** keeps the original scaling and **High** renders up to 4K. Resolution and shadow settings persist. Fullscreen lasts for the current browser session when supported.
+- **Gameplay** controls ghost racing and replay weather. Both are also available directly on pause.
+- **Controls** lets you rebind keyboard and controller inputs.
+
+Choose **Extras → Reset progress** on the title screen and confirm **Reset all** to erase your patch book, pins, kites, wallet, wardrobe, foghorn, radio calls, playtime, unlocks, ghosts and records across all three difficulties. This also locks the ending and Cheats. Your settings and control bindings stay intact.
+
+For testing, append `?debug=1` to the game URL or `&debug=1` to a link with other parameters. **Debug → Unlock all** opens all 16 stages without awarding collectibles or records. To try a second act before clearing the first, select its island and reopen **Debug**.
 
 **Test Kite Festival** previews the celebration with every kite flying over each unlocked island. It leaves your save unchanged. Choose **End Festival Test**, start a stage or return to the title to end the preview.
-
-**Reset all** asks for confirmation, then returns you to Stage 1 and clears your patch book, pins, kite collection, equipped kite, wallet, wardrobe, foghorn, radio calls, playtime, unlocks, ghosts and records on all three difficulties. The ending and Cheats lock again. Your difficulty, ghost display, replay weather, audio and accessibility settings stay the same.
 
 Choose **Normal**, **Hard +20%** or **Very Hard +40%** at the top left of the world map. Press **H** or the controller’s **Y** button to cycle through them. Normal is the default. The faster modes speed up the whole stage, including jumps and falling hazards. The timer measures actual playing time, and music and radio voices keep their original tempo. All three difficulties share island unlocks and keep separate best times and high scores.
 
 The timer stays at **0:00.00** until your first move, jump or dash in each stage or act. Take your time listening to Gale. Once started, the timer counts stops and respawns, pauses with the game and resets on restart.
 
+**Learning the route** · Until you clear Bellwind Bay, prompts appear where you can try each move. They follow your current keys, controller buttons or touch controls. On every island, **Gale’s tips** gives up to four written hints for the same missed crossing or falling hazard. You can turn these off in Settings or while paused. Voice and captions have separate settings.
+
+**Reading Pip’s scarf** · Look for gold sparkles when a dash is ready. The scarf stretches during a dash, then dims and droops until you land or catch a lift. A ring flashes around each lift as Pip regains a jump and dash. The camera looks ahead while running, pulls back on a dash and settles when Pip rests. **Reduced motion** keeps the ready marker steady and removes the extra camera movement, flips and movement bursts.
+
 **Idle animations** · Wait on the map or on stable ground. Pip follows a gull on Bellwind’s beach, tugs his scarf after six seconds and curls up for a nap by eighteen. Watch what he does with his paw at Confetti Cake or his breath at Frostbell Pass. A move, jump or dash works immediately. Reduced motion gives Pip a still resting pose.
+
+**Island life** · Run past the birds on the beach, skim over a channel with a short jump or dash, and watch the grass and flowers spring back behind Pip. Spectators follow him along the route and cheer at the bell. Each island has its own celebration, from Bellwind’s little kites to the turning gears of Clockwork Spire. Both acts share the same theme. Reduced motion keeps the birds and plants still, turns off the spray and shows a still arrangement at the bell.
 
 **Replay weather** · The original lighting stays through your first clear of each course or act on any difficulty. With **Dynamic** on, replays bring passing showers and reflections to Neon Overdrive, fog below the bridges at Moonlit Manor, and snow that clears into northern lights at Frostbell Pass. Every island has its own weather. The forecast stays with you through falls and hits. It leaves traction, jump distances, hazards and records unchanged. Choose **Original** in Settings or while paused to turn it off. Switching back during a run restores the same forecast.
 
 **Ghost racing** · Ring the bell, then choose **Play again** to race a translucent Pip wearing the scarf from your fastest recorded clear. Your first move, jump or dash starts both runners. A kite tail traces the ghost’s jumps. Each flag and the bell show how far ahead or behind you are. The ghost passes through pickups and hazards. If the recorded run included a fall or hit, the ghost fades and returns at the exact time Pip respawned.
 
-Open **Settings** or pause and choose **Race**, **Splits only** or **Off**. Splits only keeps the time comparisons without the second Pip. Off hides both. Reduced motion hides the kite tail. All three display modes keep your fastest recording for each course, act and difficulty. Only a faster clear replaces it.
+Open **Settings → Gameplay** or pause and choose **Race**, **Splits only** or **Off**. Splits only keeps the time comparisons without the second Pip. Off hides both. Reduced motion hides the kite tail. All three display modes keep your fastest recording for each course, act and difficulty. Only a faster clear replaces it.
 
 Ghosts stay in your browser. Older saves keep their records and get a ghost on the next clear. If a ghost won’t fit in local storage, you can still race it for the rest of the session.
 
@@ -120,11 +138,15 @@ Flags save your position for the current run. A red target and exclamation mark 
 
 When you respawn, coins you collected between the checkpoint and where you fell or got hit reappear as **translucent blue rings**. Follow them to line up your jumps. They disappear on contact without adding points or increasing your coin count. Coins you missed stay gold and still count.
 
-**Scoring** gives 100 points for a gold coin and 2,500 for a kite. The counter updates as you collect them. Ring the bell to add a time bonus worth about 10,000 points at normal running pace. A faster run earns more. The [results screen](docs/cinder-results.png) shows all three contributions. Each course or act tracks your highest score and fastest time separately for each difficulty.
+**Scoring** gives 100 points for a gold coin and 2,500 for a kite. The counter updates as you collect them. Ring the bell to add a time bonus worth about 10,000 points at normal running pace. A faster run earns more. The [results screen](docs/cinder-results.png) counts up all three contributions, then highlights new records and rewards. **Reduced motion** shows final totals immediately. Each course or act tracks your highest score and fastest time separately for each difficulty.
 
 Gale, Pip’s guide on the radio, calls out a close shave or a good catch. Pip gives as good as he gets. Across 16 stages, the pair have 470 opening remarks, 476 replies and 488 possible comebacks. The action can cut an exchange short.
 
-Press **Esc** and adjust **Voice** to change both voices together. Set it to zero to play without commentary. Uncheck **Voice captions** to hide the speaker names and subtitles while keeping speech.
+Open **Settings → Audio** to adjust the mix. During a run, press **Esc** first.
+
+- **Commentary** sets how often Gale and Pip react. Choose **Low** for longer breaks, **Normal** for the original pacing or **High** for more conversation. **Off** silences gameplay reactions, including patch quips and Gale Mode. Cottage radio stories, written tips and the ending stay available.
+- **Voice** changes both speakers together. Set it to zero and leave **Captions** checked to read the dialogue without lowering the music or effects. Uncheck **Captions** for speech alone. Muting the game leaves your caption choice in place.
+- **Music** controls island previews, stage themes and [all 16 completion jingles](bank/victory.wav). Each island has its own tune for both acts. The finish bell follows **Effects**.
 
 **Secret radio conversations** · Open the yellow radio on the map, press **R** or click the left stick. Cottage radio holds three two-part stories. Select an unknown call to see its clue. Jump above the coins on Bellwind Bay’s first wooden pier for the brass foghorn. The other stories start when you catch First Snow at Frostbell Pass and Wish Cake at Confetti Cake. Older saves get credit for those kites.
 
@@ -195,17 +217,29 @@ In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from s
 
 ## Controls
 
+Open **Settings → Controls** on the title screen or map, or choose **Controls** while paused. Choose **Keyboard** or **Controller**, pick a slot, then press a key, press a button or tilt either stick. Each action accepts up to three keys and two controller inputs. Changes take effect immediately and save in this browser when storage is available.
+
+- Selecting a filled slot swaps any conflicting assignment. Keep at least one input for each direction, jump, dash and pause. Restart and mute are optional.
+- Use **Delete** or controller **X** on a slot to clear it. During capture, **Esc** cancels. To assign controller **B**, tap it. Hold **B** to cancel instead.
+- **Restore defaults** resets the selected device after confirmation. Resetting game progress leaves both control profiles intact.
+- If Pip moves when you release the stick, raise **Stick dead zone** on the Controller tab. The default is 18%.
+- **Vibration** starts at 50% on compatible controllers. Set it to zero to turn it off. Feel a light pulse for a kite or dash, and stronger feedback for hard landings, nearby meteor impacts and the finish bell. Ordinary coins stay quiet on the controller.
+
+Menu shortcuts stay fixed so you can always get back to Controls. Use the **D-pad or left stick** to move focus, **A** to select, and **B** to go back. While paused, **B** returns to the world map and **Start** resumes. On the map, left and right choose islands while Play is focused. Up and down reach the other rows. The **right stick** scrolls long panels. Disconnecting the active controller pauses a run.
+
+### Default controls
+
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
-| Skip opening movie | Esc, Space or Enter | A or Start |
+| Skip opening movie | Esc, Space or Enter | A, B or Start |
 | Pause or resume the ending | P | X |
 | Skip ending, credits or extra scene | Esc, Space or Enter | A, B or Start |
 | Choose a summary action | Arrow keys, then Enter or Space | D-pad or stick, then A |
 | Change difficulty or scroll course records | Left / right or up / down, Esc to return | D-pad or stick, B to return |
-| Choose a title screen option | Up / down arrows, then Enter or Space | Left stick or D-pad up / down, then A |
+| Choose a title screen option | Arrow keys, then Enter or Space | Left stick or D-pad, then A |
 | Open Cheats at the title, in Settings or while paused | C (also on the map), Esc to close | View / Select, B to close |
 | Choose a cheat and switch it on or off | Arrow keys, then Enter or Space | D-pad, then A |
-| Open the map with Start selected | Enter or Space | A or Start |
+| Choose Start or Continue | Enter or Space | A or Start |
 | Choose an island and play | Left / right arrows, then Space or Enter | Left stick or D-pad, then A |
 | Change map page | Page Up / Page Down | Left / right shoulder buttons |
 | Open or close Cottage radio on the map | R, Esc to close | Click the left stick, B to close |
@@ -226,17 +260,21 @@ In Stage 16, [a single strawberry towers over Pip](docs/picnic.png). Leap from s
 | Close the act menu | Esc | B |
 | Start an unlocked stage directly | 1–9, 0 for Stage 10, Shift+1 through Shift+6 for Stages 11–16 | Choose an island with the D-pad and press A |
 | Cycle difficulty on the map | H | Y |
+| Open Settings on the map | Esc or P | Start |
+| Change Settings category | Page Up / Page Down | LB / RB away from a slider |
+| Adjust a volume slider | Tab to focus, then left / right | Up / down to focus, left / right for 5%, LB / RB for 1% |
+| Change control profiles in Controls | Page Up / Page Down | LB / RB |
 | Cycle ghost racing options in Settings or while paused | G | Y |
 | Switch replay weather in Settings or while paused | T | X |
 | Move | A / D or left / right arrows | Left stick or D-pad |
 | Jump | Space, W or up arrow | A |
 | Double jump | Press jump again in midair | A again |
 | Dash | Shift or X | X or right bumper |
-| Pause and mix | Esc or P | Start |
-| Mute | M | Speaker button on screen |
+| Pause or resume | Esc or P | Start |
+| Mute | M | Left trigger |
 | Restart current stage or act | R | Restart in pause menu |
 
-Hold jump for height. A dash recharges on landing. On touchscreens the controls appear along the lower edge. Landscape gives the longest view ahead. Use the on-screen sliders with touch, pointer or keyboard. When local storage is available, your browser remembers map progress, including **Unlock all**, along with difficulty, sound settings, captions, reduced motion and stage records.
+Hold jump for height. A dash recharges on landing. On touchscreens the controls appear along the lower edge. Landscape gives the longest view ahead. When local storage is available, your browser remembers map progress, including **Unlock all**, along with difficulty, sound settings, captions, reduced motion and stage records.
 
 ## Browser build
 
@@ -314,7 +352,11 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | [game/course-data.js](game/course-data.js), [game/ridge-stage.js](game/ridge-stage.js), [game/lantern-stage.js](game/lantern-stage.js), [game/reef-stage.js](game/reef-stage.js), [game/clock-stage.js](game/clock-stage.js), [game/dragon-stage.js](game/dragon-stage.js), [game/picnic-stage.js](game/picnic-stage.js) | Routes, lifts, gold coin arcs and gameplay tips for Stages 11–16 |
 | [game/acts.js](game/acts.js), [game/split-course.js](game/split-course.js), [game/night-acts.js](game/night-acts.js), [game/voyage-acts.js](game/voyage-acts.js), [game/picnic-two-stage.js](game/picnic-two-stage.js) | Act boundaries, extra kites and the second Little-Big Picnic course |
 | [game/nearby.js](game/nearby.js) | Finds nearby platforms and pickups for collision checks |
-| [game/main.js](game/main.js), [game/view.js](game/view.js) | Input, HUD, game states, follow camera and rendering |
+| [game/main.js](game/main.js), [game/view.js](game/view.js), [game/follow-camera.js](game/follow-camera.js) | Input, HUD, game states, follow camera and rendering |
+| [game/title-menu.js](game/title-menu.js), [game/graphics.js](game/graphics.js), [game/results.js](game/results.js) | Title navigation, display options and score animations |
+| [game/guidance.js](game/guidance.js), [game/rumble.js](game/rumble.js) | Bellwind lessons, Gale’s retry tips and controller vibration |
+| [game/scarf-glint.js](game/scarf-glint.js), [game/movement-fx.js](game/movement-fx.js) | Dash availability, surface particles, wind trails and lift rings |
+| [game/bindings.js](game/bindings.js), [game/controls.js](game/controls.js), [game/gamepad.js](game/gamepad.js), [game/menu-nav.js](game/menu-nav.js) | Saved bindings, Controls dialog, controller polling and menu focus |
 | [game/ghost.js](game/ghost.js), [game/ghost-view.js](game/ghost-view.js) | Local recordings, split times, translucent Pip and jump trails |
 | [game/intro.js](game/intro.js), [game/intro-music.js](game/intro-music.js), [game/title-music.js](game/title-music.js) | Opening movie, its score and the title screen theme |
 | [game/ending.js](game/ending.js), [game/ending-scene.js](game/ending-scene.js), [game/ending-music.js](game/ending-music.js) | Homecoming, credits, bonus scene and synchronized soundtrack |

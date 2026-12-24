@@ -1,4 +1,5 @@
 import {preload} from './web-bank.js';
+import {connectedPads,createGamepads} from './gamepad.js';
 
 const stage=new URLSearchParams(location.search).get('stage');
 if (/^([1-9]|1[0-6])$/.test(stage)) document.body.dataset.stage=stage;
@@ -15,4 +16,14 @@ try {
   const retry=document.querySelector('#retry');
   retry.hidden=false;
   retry.onclick=()=>location.reload();
+  retry.focus();
+  // The normal input loop hasn't started if the preload failed.
+  const pads=createGamepads();
+  pads.poll(connectedPads(),performance.now());
+  function checkRetry(now){
+    const pad=pads.poll(connectedPads(),now);
+    if(pad.connected && (pad.button(0) || pad.button(9)))retry.click();
+    else requestAnimationFrame(checkRetry);
+  }
+  requestAnimationFrame(checkRetry);
 }

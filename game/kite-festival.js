@@ -128,7 +128,6 @@ function islandFlight(group,button,number){
   function setCollection(collected,previewFestival){
     const owned=ids.filter(id=>collected.has(id));
     button.dataset.kites=owned.join(' ');
-    button.setAttribute('aria-description',owned.length+' of '+ids.length+' kites collected');
     flight.visible=previewFestival || owned.length>0;
     for(const sail of sails){
       const present=previewFestival || collected.has(sail.id);

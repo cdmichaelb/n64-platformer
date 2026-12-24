@@ -1,0 +1,35 @@
+#results strong,#totalScore{font-variant-numeric:tabular-nums;white-space:nowrap}
+#totalScore{display:inline-block}
+#record[data-new]{width:fit-content;margin-inline:auto;padding-inline:.78em;border-radius:1em;background:#c7f4df;color:#07645f}
+#highScore[data-new]::before,#record[data-new]::before{
+ content:"";display:inline-block;width:.94em;height:.94em;margin-right:.32em;background:currentColor;
+ clip-path:polygon(50% 0,64% 33%,100% 38%,73% 63%,81% 100%,50% 81%,19% 100%,27% 63%,0 38%,36% 33%)
+}
+#mapReward:not(:empty){margin-left:.24em;color:#08756d}
+
+/* Keep the controls in place and usable throughout the tally. */
+#victory[data-animate] #totalScore{animation:scoreLands .34s var(--tally-time) ease-out}
+#victory[data-animate] :is(#highScore,#record)[data-new]{
+ animation:recordStamp .38s calc(var(--tally-time) + 50ms) ease-out backwards
+}
+#victory[data-animate] #record[data-new]{animation-delay:calc(var(--tally-time) + 160ms)}
+#victory[data-animate] #resultPatches[data-earned] svg,
+#victory[data-animate] #resultPatches[data-earned] small,
+#victory[data-animate] #resultWardrobe[data-earned] span,
+#victory[data-animate] #mapReward[data-earned]{
+ animation:rewardPop .42s calc(var(--tally-time) + 240ms) ease-out
+}
+#victory[data-animate] #resultPatches svg:nth-child(2){animation-delay:calc(var(--tally-time) + 300ms)}
+#victory[data-animate] #resultPatches svg:nth-child(3){animation-delay:calc(var(--tally-time) + 360ms)}
+#victory[data-animate] #resultPatches svg:nth-child(4){animation-delay:calc(var(--tally-time) + 420ms)}
+#victory[data-animate] #resultWardrobe[data-earned] span{animation-delay:calc(var(--tally-time) + 460ms)}
+#victory[data-animate] #mapReward[data-earned]{animation-delay:calc(var(--tally-time) + 560ms)}
+@keyframes scoreLands{40%{color:#ffde49;transform:scale(1.1)}}
+@keyframes recordStamp{
+ from{transform:scale(.68) rotate(-6deg);opacity:0}
+ 62%{transform:scale(1.08) rotate(2deg);opacity:1}
+}
+@keyframes rewardPop{
+ 36%{transform:translateY(-.16em) scale(1.12)}
+ 70%{transform:translateY(.04em) scale(.97)}
+}

@@ -53,6 +53,45 @@ const courses=[
   ...voyageCourses.map(([stage,driver,name])=>[stage,driver,name,stage.finish/8.55+15]),
 ];
 
+test('frequency changes the space between calls without replaying expired cues',()=>{
+  const run=new Run(()=>{});
+  for(const [frequency,heard] of [
+    ['off',[]],['low',['spring']],['normal',['kite','spring']],['high',['dash','kite','spring']],
+  ]){
+    const d=new Dispatch();
+    d.setFrequency(frequency);
+    d.reset();
+    d.lastEnd=1;
+    const calls=[];
+    for(const [time,event] of [[3,'dash'],[7,'kite'],[14,'spring']]){
+      d.event(event,run,time);
+      const line=d.next(run,time+.4);
+      if(line)calls.push(line);
+    }
+    assert.deepEqual(calls,heard,frequency);
+    d.event('win',run,16);
+    assert.equal(d.next(run,18),frequency==='off'?undefined:'finishBay');
+  }
+});
+
+test('off cancels queued replies, idle and Gale Mode, and invalid saves use normal pacing',()=>{
+  const d=new Dispatch(), run=new Run(()=>{});
+  d.event('start',run,0);
+  d.lastEnd=2;
+  d.planReply('bay',clips.bay[0]);
+  d.setFrequency('off');
+  assert.equal(d.takeReply(run,2.4),undefined);
+  assert.equal(d.pending,null);
+  for(const t of [4,15,15.4])assert.equal(d.next(run,t),undefined);
+  run.cheats.apply({enabled:new Set(['gale'])});
+  d.event('jump',run,16);
+  assert.equal(d.next(run,16.1),undefined);
+  d.setFrequency('unknown');
+  assert.equal(d.frequency,'normal');
+  d.event('jump',run,17);
+  assert.equal(d.next(run,17.1),'live-jump');
+});
+
 test('Gale covers each play, gets winded, and starts fresh with a new run',()=>{
   const run=new Run(()=>{}), d=new Dispatch();
   run.cheats.apply({enabled:new Set(['gale'])});

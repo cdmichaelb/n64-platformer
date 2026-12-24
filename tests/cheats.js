@@ -45,7 +45,7 @@ try{
     }));
     await state('won');
   };
-  await page.goto(pathToFileURL('output/Kitewake.html').href,{timeout:90000});
+  await page.goto(pathToFileURL('output/Kitewake.html').href+'?debug=1',{timeout:90000});
   await state('title');
   const locked=async()=>{
     for(const id of ['openCheats','menuCheats','mapCheats'])assert.equal(await page.getAttribute('#'+id,'hidden'),'');
@@ -61,10 +61,12 @@ try{
     await state('title');
   };
   // Neither a sequence nor opening the debug map grants the reward.
-  for(const k of ['ArrowLeft','ArrowRight','ArrowRight','ArrowUp','ArrowDown','ArrowUp'])await key(k);
+  for(const k of ['ArrowLeft','ArrowRight','ArrowRight','ArrowUp','ArrowDown','ArrowUp','ArrowDown','ArrowRight'])await key(k);
   assert.equal(await focus(),'titleSettings');
   await locked();
+  await page.click('#titleExtras');
   assert.ok(!await page.isVisible('#replayEnding'));
+  await key('Escape');
   await page.click('#titleSettings');
   await locked();
   await page.click('#resume');
@@ -81,6 +83,10 @@ try{
   assert.equal(await page.getAttribute('body','data-cheats'),null);
   await key('ArrowUp');
   await key('ArrowUp');
+  assert.equal(await focus(),'titleExtras');
+  await key('Enter');
+  // In landscape the first row holds both films, with Cheats below Replay Intro.
+  await key('ArrowDown');
   assert.equal(await focus(),'openCheats');
   await key('Enter');
   assert.ok(await page.isVisible('#cheatMenu'));
@@ -102,6 +108,8 @@ try{
   }
   assert.equal((await saved()).codes,undefined);
   await key('Escape');
+  assert.ok(await page.isVisible('#extras'));
+  await key('Escape');
   await pad(8);
   assert.ok(await page.isVisible('#cheatMenu'));
   await pad(15);
@@ -115,6 +123,7 @@ try{
   await pad(1);
   assert.ok(!await page.isVisible('#cheatMenu'));
   await page.setViewportSize({width:360,height:640});
+  await page.tap('#titleExtras');
   await page.tap('#openCheats');
   await page.tap(selector('disco'));
   assert.ok(await active('disco'));
@@ -134,6 +143,8 @@ try{
   assert.ok(!await page.isChecked('#landingShadow'));
   assert.ok(!await active('invisible'));
   await key('Escape');
+  await key('ArrowDown');
+  assert.equal(await focus(),'startGame');
   await key('Enter');
   await state('map');
   await page.tap('#playStage');
@@ -172,9 +183,11 @@ try{
   assert.equal((await trails()).length,1);
   await page.tap('#home');
   await page.tap('#backToTitle');
+  await page.tap('#titleExtras');
   await page.tap('#openCheats');
   await page.tap(selector('chaos'));
   await page.tap('#closeCheats');
+  await page.tap('#closeExtras');
   await page.tap('#startGame');
   assert.ok(await page.isVisible('#mapCheats'));
   await page.tap('#playStage');
@@ -192,9 +205,11 @@ try{
   assert.ok(!await page.isVisible('#mapCheats'));
   await page.tap('#backToTitle');
   await locked();
+  await page.tap('#titleExtras');
   assert.ok(!await page.isVisible('#replayEnding'));
   await loadComplete();
   await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('Full','QuotaExceededError');};});
+  await page.tap('#titleExtras');
   await page.tap('#openCheats');
   await page.tap(selector('moon'));
   await page.tap(selector('invisible'));
