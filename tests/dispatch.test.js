@@ -9,22 +9,7 @@ import {desert} from '../game/desert-stage.js';
 import {route as desertRoute} from './desert-route.js';
 import {cake} from '../game/cake-stage.js';
 import {route as cakeRoute} from './cake-route.js';
-import {haunt} from '../game/haunt-stage.js';
-import {route as hauntRoute} from './haunt-route.js';
-import {orbit} from '../game/orbit-stage.js';
-import {route as orbitRoute} from './orbit-route.js';
-import {ridge} from '../game/ridge-stage.js';
-import {route as ridgeRoute} from './ridge-route.js';
-import {lantern} from '../game/lantern-stage.js';
-import {route as lanternRoute} from './lantern-route.js';
-import {reef} from '../game/reef-stage.js';
-import {route as reefRoute} from './reef-route.js';
 import {clock} from '../game/clock-stage.js';
-import {route as clockRoute} from './clock-route.js';
-import {dragon} from '../game/dragon-stage.js';
-import {route as dragonRoute} from './dragon-route.js';
-import {picnic} from '../game/picnic-stage.js';
-import {route as picnicRoute} from './picnic-route.js';
 import {jungle} from '../game/jungle-stage.js';
 import {route as jungleRoute} from './jungle-route.js';
 import {cinder} from '../game/cinder-stage.js';
@@ -35,22 +20,24 @@ import {neon} from '../game/neon-stage.js';
 import {route as neonRoute} from './neon-route.js';
 import {route} from './route.js';
 import {route as hollowRoute} from './hollow-route.js';
+import {acts} from '../game/acts.js';
+import {actRoute} from './act-route.js';
 
 const original=JSON.parse(readFileSync('bank/dispatch.json'));
 const voyage=JSON.parse(readFileSync('bank/voyage.json'));
 const {commentary}=JSON.parse(readFileSync('bank/secrets.json'));
 const {clips}=original;
 const bankFor=stage=>stage.id>=11?voyage:original;
-const voyageCourses=[
-  [ridge,ridgeRoute,'ridge'],[lantern,lanternRoute,'lantern'],[reef,reefRoute,'reef'],
-  [clock,clockRoute,'clock'],[dragon,dragonRoute,'dragon'],[picnic,picnicRoute,'picnic'],
-];
+const actNames=['haunt','orbit','ridge','lantern','reef','clock','dragon','picnic'];
 const courses=[
   [bay,route,'bay',54],[hollow,hollowRoute,'hollow',54],[neon,neonRoute,'neon',61],
   [frost,frostRoute,'frost',77],[cinder,cinderRoute,'cinder',100],
   [desert,desertRoute,'desert',125],[jungle,jungleRoute,'jungle',150],[cake,cakeRoute,'cake',175],
-  [haunt,hauntRoute,'haunt',225],[orbit,orbitRoute,'orbit',265],
-  ...voyageCourses.map(([stage,driver,name])=>[stage,driver,name,stage.finish/8.55+15]),
+  // Pacing limits apply to a playable run. Each act starts fresh at its
+  // own opening, including the separate second course on Little-Big Picnic.
+  ...acts.flat().map(stage=>[
+    stage,options=>actRoute(stage,options),actNames[stage.id-9],stage.finish/8.55+15,
+  ]),
 ];
 
 test('frequency changes the space between calls without replaying expired cues',()=>{
@@ -72,6 +59,62 @@ test('frequency changes the space between calls without replaying expired cues',
     d.event('win',run,16);
     assert.equal(d.next(run,18),frequency==='off'?undefined:'finishBay');
   }
+});
+
+test('a repeated reaction needs a fresh event, a topic cooldown and a quiet channel',()=>{
+  for(const [frequency,cooldown,quiet] of [['high',30,4],['normal',60,20],['low',90,30]]){
+    const run=new Run(()=>{},jungle), d=new Dispatch();
+    run.player.vx=8.55;
+    d.setFrequency(frequency);
+    d.event('spring',run,0);
+    assert.equal(d.next(run,.3),'jungleSpring');
+    d.lastEnd=2;
+    d.event('spring',run,cooldown);
+    assert.equal(d.next(run,cooldown+.4),undefined,'measure from playback, not the event');
+    d.lastEnd=cooldown+2;
+    d.event('spring',run,d.lastEnd+quiet-1);
+    assert.equal(d.next(run,d.lastEnd+quiet),undefined);
+    d.event('spring',run,d.lastEnd+quiet);
+    assert.equal(d.next(run,d.lastEnd+quiet+.3),'jungleSpring');
+    assert.equal(d.next(run,300),undefined);
+  }
+});
+
+test('a new topic beats a repeat at equal priority and an expired offer cannot block either',()=>{
+  const run=new Run(()=>{},jungle), d=new Dispatch();
+  run.player.vx=8.55;
+  d.setFrequency('high');
+  d.event('spring',run,0);
+  assert.equal(d.next(run,.3),'jungleSpring');
+  d.event('spring',run,35);
+  d.event('impact',run,35.05);
+  assert.equal(d.next(run,35.5),'jungleNut');
+  d.event('kite',run,46);
+  d.event('spring',run,48);
+  assert.equal(d.next(run,48.3),'jungleSpring');
+  d.event('kite',run,56);
+  assert.equal(d.next(run,56.4),'jungleKite','expired calls do not consume a topic');
+});
+
+test('High keeps greetings, first-lift jokes and sustained idle remarks to one per run',()=>{
+  const run=new Run(()=>{},acts[1][0]), d=new Dispatch();
+  d.setFrequency('high');
+  d.event('start',run,0);
+  assert.equal(d.next(run,.5),'orbit');
+  d.next(run,11);
+  assert.equal(d.next(run,11.4),'orbitIdle');
+  d.event('start',run,50);
+  assert.equal(d.next(run,50.5),undefined);
+  assert.equal(d.next(run,51),undefined);
+  run.player.grounded=false;
+  run.spentSpores.add(run.stage.spores[0]);
+  for(const t of [60,120]){
+    d.event('bloom',run,t);
+    assert.equal(d.next(run,t+.4),t===60?'orbitLift':undefined);
+  }
+  d.reset();
+  d.event('bloom',run,121);
+  assert.equal(d.next(run,121.4),'orbitLift');
 });
 
 test('off cancels queued replies, idle and Gale Mode, and invalid saves use normal pacing',()=>{
@@ -222,8 +265,18 @@ test('finish has priority and waits for the active line',()=>{
   }
 });
 
-for(const [stage,,name] of voyageCourses){
-  test(stage.name+' uses its own impact, terrain and fall calls alongside shared reactions',()=>{
+function liftChains(stage){
+  const chains=[];
+  for(const lift of stage.spores){
+    if(!chains.length || lift.x-chains.at(-1).at(-1).x>7)chains.push([]);
+    chains.at(-1).push(lift);
+  }
+  return chains;
+}
+
+for(const [stage,,name] of courses.filter(([stage])=>stage.id>=11)){
+  const title=stage.name+' Act '+stage.act;
+  test(title+' uses its own impact, terrain and fall calls alongside shared reactions',()=>{
     const run=new Run(()=>{},stage);
     const d=new Dispatch();
     const check=(time,expected)=>{
@@ -256,15 +309,10 @@ for(const [stage,,name] of voyageCourses){
     check(time,'voyageBack');
   });
 
-  test(stage.name+' leaves lift chains clear until the last link',()=>{
-    const chains=[];
-    for(const lift of stage.spores){
-      if(!chains.length || lift.x-chains.at(-1).at(-1).x>7)chains.push([]);
-      chains.at(-1).push(lift);
-    }
+  test(title+' leaves lift chains clear until the last link',()=>{
     const run=new Run(()=>{},stage);
     run.player.grounded=false;
-    for(const chain of chains){
+    for(const chain of liftChains(stage)){
       const d=new Dispatch();
       run.spentSpores.clear();
       for(const [i,lift] of chain.entries()){
@@ -283,7 +331,7 @@ for(const [stage,,name] of voyageCourses){
 // Drive ordinary inputs, varying clip lengths and using the actual bank.
 // Check that sparse timing survives both a speed run and a slower playthrough.
 for(const [stage,driver,name,seconds] of courses){
-  test(stage.name+' commentary leaves gaps and recognises full collections',()=>{
+  test(stage.name+(stage.act?' Act '+stage.act:'')+' commentary leaves gaps and recognises full collections',()=>{
     const {clips,rate}=bankFor(stage);
     const takes=stage.id>=11?2:4;
     for(const splash of [false,true]) for(let take=0;take<takes;take++){
@@ -313,12 +361,13 @@ for(const [stage,driver,name,seconds] of courses){
       assert.ok(lines.length>=3 && lines.length<=limit,lines);
       if(stage.id>=11){
         assert.ok(lines.every(k=>k.startsWith(name)||k.startsWith('voyage')),lines);
-        assert.ok(lines.includes(name+'Long') && lines.includes(name+'Impact'),lines);
+        assert.ok(lines.includes(name+'Impact'),lines);
+        assert.equal(lines.includes(name+'Long'),liftChains(stage).some(chain=>chain.length>=4),lines);
       }
-      if(stage===haunt || stage===orbit){
+      if(stage.id===9 || stage.id===10){
         assert.ok(lines.every(k=>k.startsWith(name)),lines);
-        assert.ok(lines.includes(stage===haunt?'hauntFive':'orbitSix'),lines);
-        assert.ok(lines.includes(stage===haunt?'hauntPumpkin':'orbitBoost'),lines);
+        if(stage.act===2)assert.ok(lines.includes(stage.id===9?'hauntFive':'orbitSix'),lines);
+        assert.ok(lines.includes(stage.id===9?'hauntPumpkin':'orbitBoost'),lines);
       }
       if(stage===hollow)assert.ok(lines.includes('chain'),lines);
       if(stage===cake) {
@@ -347,6 +396,52 @@ for(const [stage,driver,name,seconds] of courses){
       }
       if(stage===bay && splash)assert.ok(lines.includes('tide'),lines);
     }
+  });
+}
+
+// An opening and a perfect finish can mask a silent second half. Drive
+// normal inputs all the way to the bell, counting only in-run dialogue.
+for(const [stage,driver] of courses){
+  const title=stage.name+(stage.act?' Act '+stage.act:'');
+  test(title+' keeps High commentary going between the opening and the bell',()=>{
+    const {clips,rate}=bankFor(stage);
+    const d=new Dispatch(()=>.5);
+    d.setFrequency('high');
+    const drive=driver(), variants=new Map();
+    let now=0;
+    const run=new Run(type=>d.event(type,run,now),stage);
+    d.event('start',run,now);
+    let last='start',end=0;
+    function checkGap(until,cue){
+      // Allow room for a quiet stretch without prescribing a line count.
+      assert.ok(until-end<25,
+        `${(until-end).toFixed(1)}s of silence between ${last} and ${cue}`);
+    }
+    // Poll on the mixer's clock. Each reply occupies the channel for
+    // its real recorded duration, including the lead for ducking.
+    while(!run.player.won && now<300){
+      run.advance(1/30,drive);
+      now+=1/30;
+      if(now>=d.lastEnd)d.active=null;
+      const reply=d.takeReply(run,now);
+      const cue=reply?.cue??d.next(run,now);
+      if(!cue)continue;
+      assert.equal(d.active,null);
+      checkGap(now+.055,cue);
+      const choices=reply?.choices??clips[cue];
+      assert.ok(choices?.length,'Missing recording for '+cue);
+      const index=variants.get(choices)??0;
+      const clip=choices[index];
+      variants.set(choices,(index+1)%choices.length);
+      d.active={cue};
+      d.lastEnd=now+.055+clip.frames/rate;
+      last=cue;
+      end=d.lastEnd;
+      if(!reply)d.planReply(cue,clip);
+      else if(cue==='pip')d.planComeback(clip);
+    }
+    assert.ok(run.player.won);
+    checkGap(now,'bell');
   });
 }
 

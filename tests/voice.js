@@ -164,6 +164,7 @@ try {
   await page.evaluate(()=>{
     const prefs=JSON.parse(localStorage.getItem('kitewake.1'));
     (prefs.acts??={})['16-2']={time:170};
+    delete prefs._save; // Re-seed as a legacy profile after editing the fixture.
     localStorage.setItem('kitewake.1',JSON.stringify(prefs));
   });
   await page.reload();

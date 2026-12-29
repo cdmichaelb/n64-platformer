@@ -142,6 +142,7 @@ try{
     const prefs=JSON.parse(localStorage.getItem('kitewake.1'));
     prefs.collectedKites=Array.from({length:71},(_,i)=>i+2);
     prefs.equippedKite=60;
+    delete prefs._save; // Re-seed as a legacy profile after editing the fixture.
     localStorage.setItem('kitewake.1',JSON.stringify(prefs));
   });
   await page.reload({timeout:90000});

@@ -11,7 +11,7 @@ const credits=[
   ['Starring','Pip','Kite chaser · Occasional swimmer'],
   ['On the radio','Gale','Guide · Weather forecaster · Cook'],
   ['With','The islanders','From Bay gulls to Picnic bees'],
-  ['Voices','Pip & Gale','Performed with Kokoro'],
+  ['Voices','Pip & Gale','Generated with VibeVoice'],
   ['Music','Two Blasts for Home','The First Gust · Sails at Sunrise'],
   ['Made with','Three.js','Lettering in Fredoka and Nunito'],
   ['Special thanks','You','For bringing Pip home.'],
@@ -101,11 +101,8 @@ export function createEnding({stages,courses,renderer,audio,state,leave,save}){
     $('creditIslands').style.opacity=log.reduced?1:Math.max(0,Math.min(1,(Math.min(u,4-u)-.42)*4));
     $('creditCard').style.transform=log.reduced?'':`translateY(${(1-alpha)*(u<2?28:-28)}%)`;
   }
-  function draw(now,dt,device){
+  function draw(now,dt){
     if(document.hidden)return;
-    const key=skip.querySelector('kbd');
-    const shortcut=device!=='pad'?'Esc':document.activeElement===pause || document.activeElement===$('sound')?'Start':'A';
-    if(key.textContent!==shortcut)key.textContent=shortcut;
     if(done){
       if(!stop && audio.ctx?.state==='running')stop=playHarbour(audio);
       elapsed+=dt;

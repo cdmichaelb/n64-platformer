@@ -3,4 +3,5 @@
 *.pcm binary
 *.mp3 binary
 *.png binary
+*.ico binary
 *.woff2 binary

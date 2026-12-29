@@ -19,9 +19,9 @@ const trails=store=>Object.keys(store).filter(key=>key.startsWith('kitewake.ghos
 const dt=1/TICKS_PER_SECOND;
 const idle=()=>({axis:0,held:true});
 
-function attempt(store,{stage=bay,difficulty='normal',scarf,emit=()=>{}}={}){
+function attempt(store,{stage=bay,difficulty='normal',scarf,emit=()=>{},syncedBest}={}){
   const run=new Run(emit,stage,difficulty);
-  const race=store.start(run,difficulty,scarf);
+  const race=store.start(run,difficulty,scarf,syncedBest);
   return {run,race};
 }
 
@@ -125,6 +125,51 @@ test('abandoned runs and corrupt trails cannot create a ghost',()=>{
   }
   attempt(ghosts).run.advance(35,route());
   assert.ok(attempt(ghosts).race.target);
+});
+
+test('desktop account, guest and browser ghosts are isolated on the same machine',()=>{
+  const storage=memory();
+  const [first,second,guest,web]=['100','1001','guest',undefined].map(id=>createGhostStore(()=>storage,id));
+  for(const ghosts of [first,second,guest,web]){
+    assert.equal(attempt(ghosts).race.target,undefined);
+    attempt(ghosts).run.advance(35,route());
+  }
+  first.clear();
+  assert.equal(attempt(first).race.target,undefined);
+  for(const ghosts of [second,guest,web])assert.ok(attempt(ghosts).race.target);
+  web.clear();
+  assert.ok(attempt(second).race.target);
+});
+
+test('desktop sync hides stale trails and only rebuilds at the synced time or faster',()=>{
+  for(const difficulty of Object.keys(difficulties)){
+    const storage=memory(),ghosts=createGhostStore(()=>storage,'123');
+    const old=attempt(ghosts,{difficulty,scarf:'gull',syncedBest:{}});
+    old.run.advance(35,route({splash:true}));
+    const [key]=trails(storage),trail=storage[key];
+    const other=attempt(createGhostStore(()=>memory()),{difficulty});
+    other.run.advance(35,route());
+    const syncedBest={time:other.run.elapsed};
+    assert.ok(syncedBest.time<old.run.elapsed);
+    const stale=attempt(ghosts,{difficulty,syncedBest});
+    assert.equal(stale.race.target,undefined);
+    assert.equal(stale.race.time,null);
+    assert.equal(stale.race.split(stale.run),null);
+    stale.run.advance(35,route({splash:true}));
+    assert.equal(stale.race.saved,undefined);
+    assert.equal(storage[key],trail);
+
+    const tie=attempt(ghosts,{difficulty,syncedBest,scarf:'sunset'});
+    tie.run.advance(35,route());
+    assert.equal(tie.race.saved,'local');
+    assert.equal(attempt(ghosts,{difficulty,syncedBest}).race.target.scarf,'sunset');
+    const slower={time:syncedBest.time+dt/tie.run.speed};
+    assert.equal(attempt(ghosts,{difficulty,syncedBest:slower}).race.target,undefined);
+    const reset=attempt(ghosts,{difficulty,syncedBest:{}});
+    assert.equal(reset.race.target,undefined);
+    reset.run.advance(35,route({splash:true}));
+    assert.equal(reset.race.saved,'local');
+  }
 });
 
 test('blocked storage still supports racing, improving and resetting within a session',()=>{

@@ -10,7 +10,23 @@ import {resetAll} from './map-controls.js';
 import {difficulties} from '../game/difficulty.js';
 import {recordWin} from '../game/progress.js';
 import {duration,clock} from '../game/voyage-log.js';
-import {creditsAt,festivalAt,curtain,dialogue} from '../game/ending-music.js';
+import {creditsAt,festivalAt,curtain,dialogue,hornTimes} from '../game/ending-music.js';
+
+// Locate speech, the pause after “Wait.” and the next syllable in the
+// recording, independently of the game's mouth animation and mixer.
+function pipBeats({start,clip}){
+  const {rate}=JSON.parse(readFileSync('bank/secrets.json'));
+  const pcm=readFileSync('bank/secrets.pcm');
+  const beats=[],radius=rate*.05;
+  for(let i=radius;i+radius<clip.frames;i+=rate*.01){
+    let sum=0;
+    for(let j=i-radius;j<i+radius;j++)sum+=(pcm.readInt16LE(2*(clip.offset+j))/32768)**2;
+    const rms=Math.sqrt(sum/(2*radius));
+    if(beats.length===1?rms<.007:rms>.08)beats.push(start+i/rate);
+    if(beats.length===3)return beats;
+  }
+  assert.fail(`Expected a pause and more speech in “${clip.text}”`);
+}
 
 const local=process.argv.includes('--local');
 const profile={introSeen:true,playSeconds:7235.4,audio:{captions:false,score:.8,voice:1},
@@ -127,7 +143,13 @@ try{
   assert.equal(await part(),'home');
   assert.ok(await visible('Last storm'));
   assert.equal(await page.evaluate(()=>qa.scene.children.filter(c=>c.isGroup && c.name).length),16);
-  await step(4.25);
+  let homeTime=0;
+  const homeAt=async time=>{
+    assert.ok(time>homeTime);
+    await step(time-homeTime);
+    homeTime=time;
+  };
+  await homeAt(dialogue[0].start+.5);
   assert.equal(await text('subtitle'),'');
   await key('p');
   await step(50);
@@ -141,7 +163,7 @@ try{
   await pad(2);
   await voice(true);
   await key('m');
-  await step(2.6);
+  await homeAt(6.85); // the storm has cleared and the beacon is lit
   assert.equal(await text('subtitle'),'','Muting respects disabled captions');
   await page.evaluate(()=>{qa.audio.config.captions=true;});
   await step(0);
@@ -166,7 +188,7 @@ try{
     });
     assert.equal(framed,16,`Islands in view at ${width} × ${height}`);
   }
-  await step(2.4);
+  await homeAt(dialogue[1].start+.5);
   assert.ok(await visible('Pip'));
   assert.equal(await text('speaker'),'Pip');
   // The picture and audio must resume from the same line after a tab switch.
@@ -180,15 +202,18 @@ try{
   });
   assert.equal(await text('subtitle'),dialogue[1].clip.text);
   assert.equal(await part(),'home');
-  await step(6.82);
+  await homeAt(hornTimes[0]+.15);
   assert.equal(await text('subtitle'),'[Ferry horn]');
-  await step(6.4);
+  const [wait,pause,question]=pipBeats(dialogue[5]);
+  await homeAt(wait);
   assert.ok(await visible('Gale'));
   assert.equal(await text('subtitle'),dialogue[5].clip.text);
-  assert.ok(!await visible('Pip speaking')); // the gap after “Wait.”
-  await step(.3);
   assert.ok(await visible('Pip speaking'));
-  await step(creditsAt+2-22.77);
+  await homeAt(pause);
+  assert.ok(!await visible('Pip speaking'));
+  await homeAt(question);
+  assert.ok(await visible('Pip speaking'));
+  await homeAt(creditsAt+2);
   const names=[];
   for(let i=0;i<8;i++){
     if(i)await step(4);
@@ -257,12 +282,13 @@ try{
   const full=await saved();
   assert.equal(full.collectedKites.length,72);
   assert.ok(full.patches.earned.includes('sky') && full.encoreSeen);
-  await step(10.6);
+  const lastLine=dialogue.at(-1).start+.5;
+  await step(lastLine-festivalAt);
   assert.ok(await visible('Prismatic Butterfly'));
   assert.equal(await page.evaluate(()=>qa.scene.getObjectByName('Kite parade').children
     .filter(c=>c.visible && c.name.startsWith('Sky kite ')).length),72);
   assert.equal(await text('subtitle'),dialogue.at(-1).clip.text);
-  await step(curtain-festivalAt-10.5);
+  await step(curtain-lastLine+.1);
   await state('summary');
   assert.equal(await text('allKites'),'72 / 72');
   assert.equal(await text('showResults'),'Stage results');

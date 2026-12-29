@@ -58,6 +58,13 @@ const ambientCues=[
   ...voyage.map(course=>[course+'Zone','voyageBack','voyageIdle']),
 ];
 
+// Idle and backtracking are sustained conditions. The two lift groups
+// below also have lines about Pip's first star or jellyfish.
+const oncePerRun=new Set([
+  ...openings, ...ambientCues.flatMap(([,back,idle])=>[back,idle]),
+  'orbitLift','reefLift','recovery',
+]);
+
 // Gale Mode uses short solo calls. Footsteps keep the channel clear,
 // and a big play can displace a coin or landing in the same breath.
 const playPriority={ring:0,land:1,return:1,crack:1,impact:1,
@@ -65,11 +72,12 @@ const playPriority={ring:0,land:1,return:1,crack:1,impact:1,
   flag:3,kite:3,start:3,splash:4,hit:4,win:5};
 
 // Minimum silence after a line, by event priority. Keep the bell available
-// at every frequency. A reaction that misses its window is still discarded.
+// at every frequency. Revisiting a topic needs both a cooldown since its
+// last call and some quiet since the end of the most recent exchange.
 const pacing={
-  low:    {rest:[14,11,9,7,.4], reply:26, comeback:48, live:3.5},
-  normal: {rest:[4.55,3.55,1.75,.95,.4], reply:11.5, comeback:24, live:.075},
-  high:   {rest:[2,1.5,.9,.55,.4], reply:6, comeback:14, live:.035},
+  low:    {rest:[14,11,9,7,.4], reply:26, comeback:48, live:3.5, revisit:90, quiet:30},
+  normal: {rest:[4.55,3.55,1.75,.95,.4], reply:11.5, comeback:24, live:.075, revisit:60, quiet:20},
+  high:   {rest:[2,1.5,.9,.55,.4], reply:6, comeback:14, live:.035, revisit:30, quiet:4},
 };
 
 // Gameplay offers a topic. Only one short-lived reaction can be waiting, so
@@ -96,7 +104,7 @@ export class Dispatch {
   reset() {
     this.pending = this.reply = null;
     this.unanswered = 0;
-    this.used = new Set();
+    this.lastPlayed = new Map();
     this.idleSince = null;
     this.turnFrom = null;
     this.inZone = false;
@@ -175,7 +183,19 @@ export class Dispatch {
     return reply;
   }
   offer(cue, now, delay=.22, priority=0) {
-    if (this.used.has(cue) || this.pending?.priority >= priority) return;
+    // Only a new event can bring a topic back. Leave room for new material
+    // and never replay a remark just because its cooldown elapsed.
+    const last=this.lastPlayed.get(cue);
+    if (last!==undefined) {
+      if (oncePerRun.has(cue) || now-last<this.pace.revisit) return;
+      if (now-this.lastEnd<this.pace.quiet) return;
+    }
+    const waiting=this.pending;
+    if (waiting && waiting.expires>=now) {
+      if (waiting.priority>priority) return;
+      const preferNew=last===undefined && this.lastPlayed.has(waiting.cue);
+      if (waiting.priority===priority && !preferNew) return;
+    }
     // A finish can wait for speech to end. A routine observation has just
     // a fraction of a second to make sense. Most events pass in silence.
     const rest = this.pace.rest[priority];
@@ -335,7 +355,7 @@ export class Dispatch {
     if (openings.includes(cue)) this.lastIntro = now;
     const repeat = cue==='again' || cue.endsWith('Again');
     if (repeat || cue.endsWith('Fall') || ['sea','pond','tide','neonCrash'].includes(cue)) this.fallLines++;
-    if (!repeat) this.used.add(cue);
+    if (!repeat) this.lastPlayed.set(cue,now);
     return cue;
   }
 }

@@ -135,6 +135,7 @@ try{
     const prefs=JSON.parse(localStorage.getItem('kitewake.1'));
     prefs.best=27;
     prefs.patches={earned,spores:5,pinned:['flight','perfect','sky']};
+    delete prefs._save; // Re-seed as a legacy profile after editing the fixture.
     localStorage.setItem('kitewake.1',JSON.stringify(prefs));
   },patchList.map(p=>p.id).filter(id=>!['mushroom','legend'].includes(id)));
   await page.reload({timeout:90000});

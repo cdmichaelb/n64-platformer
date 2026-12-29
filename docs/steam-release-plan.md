@@ -1,5 +1,28 @@
 # Kitewake · Steam release plan
 
+## Current release checklist
+
+Updated 27 December 2026. The current desktop targets are Windows x64 using WebView2 and an experimental Linux x64 build using Electron. Both share the game's save format. The Linux preview uses a local guest account only.
+
+| Area | Prepared locally | Before shipping |
+| --- | --- | --- |
+| [Windows](windows.md) | Executable, app icon, guest saves and backup recovery. Local smoke test covers play, display changes, interruptions and closing. | Supply the redistributable WebView2 SDK, install or detect the Evergreen Runtime and verify a clean PC install, update, rollback and offline launch. |
+| [Steam Deck](steam-deck.md) | Native Linux packaging, browser test edition, gamepad-first UI, automatic scaling and simulated 800p/720p tests. | Run the real Linux runtime on SteamOS. Check [hardware controls, suspend and frame pacing](deck-testing.md). Test Proton separately if offering Windows on Deck. |
+| [Gameplay](campaign-testing.md) | All 24 courses and 72 kites have scripted coverage. | Repeat on the release build with a fresh profile, real displays and [physical controllers](controller-qa.md). Check difficulty and accessibility with first-time players. |
+| [Steam integration](windows.md#steamworks-setup) | Windows adapter, retry queue and definitions for 49 achievements, account-specific files and Cloud rules. | Obtain the App ID and SDK, import and verify achievements, check overlay, offline catch-up, user changes and two-device saves. Connect the Linux host before offering equivalent features there. |
+| [Store](store/README.md) | English copy, art, eight screenshots, trailer and [Content Survey draft](store/rights.md). | Confirm publishing identity, support contact, rights, survey answers, system requirements, price and launch window. Verify the final media in Steamworks. |
+| [Delivery](steam-depot.md) | Local file validation and preview-only SteamPipe script generation. | Configure depots, packages, prerequisites and launch options. Test a private branch and submit the store page and final default-branch build for review. |
+
+### Order of work
+
+1. Preserve the complete source, local marketing masters and a known-good test build. Run `npm test`, `npm run build`, `npm run test:deck`, `npm run browser`, `npm run test:campaign`, `npm run pages`, `npm run test:pages -- --local` and `npm run test:desktop`.
+2. Run `npm run deck` for the test kit or `npm run desktop:linux` on a connected build machine for the complete runtime. Record actual build hashes, hardware, inputs and issues. Keep Steam Deck claims pending. Validate the Windows executable separately.
+3. Resolve commercial and rights decisions. Complete [Steam Direct](https://partner.steamgames.com/steamdirect/) onboarding and check the release eligibility dates in the partner dashboard. Prepare [Coming Soon](https://partner.steamgames.com/doc/store/coming_soon) and allow at least two weeks of public visibility.
+4. Follow the linked Steam setup and private-branch checks. Confirm the exact advertised features on the shipping build. Obtain [Valve approval](https://partner.steamgames.com/doc/store/review_process) and a separate release decision. Ask for a [hardware review](https://partner.steamgames.com/doc/steamhardware/compat) when eligible.
+
+<details>
+<summary>Original 21 December planning snapshot, superseded by the checklist above</summary>
+
 **Start with a Windows x64, English, single-player release of the existing game.** Keep the browser edition available. First prove that someone can install Kitewake on a clean PC, play with a controller, quit, and return to their progress offline. Make that work before adding islands or promising Steam features.
 
 > **Planning only · 21 December 2026**
@@ -44,7 +67,7 @@ The [course guide](../README.md#courses) lists **16 islands, 24 courses, 72 kite
 Start rights checks alongside the prototype. Capture final media once the interface and visual quality are stable. These items can be prepared privately.
 
 - [ ] **Rights and credits.** Document the source, owner, terms and commercial permissions for the title, code, character art, writing, music, effects, voices and promotional materials. Preserve the Three.js and Fredoka/Nunito notices already in the build. Add the desktop runtime and any redistributed libraries. Replace or clear any asset whose rights remain uncertain.
-- [ ] **Content Survey.** The [audio notes](audio.md#regenerating-the-voice) identify Kokoro, voice styles and checksums. Verify permissions for those specific materials and rendered output. Document Pip and Gale's speech as pre-generated AI audio. The game plays rendered clips offline. Audit other player-facing AI-assisted work and complete the [survey and rating questions](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) before submission.
+- [ ] **Content Survey.** The [audio notes](audio.md#regenerating-the-voice) identify VibeVoice, the inference code and the earlier synthetic Kokoro references. Verify permissions for those specific materials and rendered output. Document Pip and Gale's speech as pre-generated AI audio. The game plays rendered clips offline. Audit other player-facing AI-assisted work and complete the [survey and rating questions](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) before submission.
 - [ ] **Store copy.** Lead with the scarf dash and kite hunt. Describe ghosts as races against your own best runs and coins as earned in play. Prepare short and long descriptions, tags, English language options, support contact, accessibility details, tested requirements and release window. Mark spoken dialogue as subtitles. Valve's [Captions available](https://partner.steamgames.com/doc/store/review_process) also covers non-verbal sounds.
 - [ ] **Gameplay.** The three PNGs in this folder and the [capture tool](../tests/capture.js) are 1280×720. Recapture at least [five gameplay screenshots](https://partner.steamgames.com/doc/store/assets/standard) at 1920×1080 or larger, 16:9. Show the Bay kite jump, Neon boost chain, Cinderfall escape, a snowy ghost race and the Picnic bees. Record the whole game window to include the HUD. Cut a 45–60 second trailer opening on play and ending at the Festival. Mark it as gameplay and verify visibility after processing.
 - [ ] **Artwork.** Give Pip and the wind scarf a recognizable silhouette at thumbnail size. Use [Valve's templates](https://partner.steamgames.com/doc/store/assets) and [capsule rules](https://partner.steamgames.com/doc/store/assets/rules). Prepare store header 920×430, small 462×174, main 1232×706 and vertical 748×896. Prepare library capsule 600×900, header 920×430, text-free hero 3840×1240, transparent logo 1280 wide or 720 tall, shortcut icon 256×256 and app icon 184×184.
@@ -83,3 +106,5 @@ Keep a results sheet with build ID, source revision, machine, input device, expe
 - [ ] Benchmark integrated and discrete GPUs. Target smooth 60 fps at 1080p on the recommended PC. Measure cold boot, frame times, memory and loading across a continuous tour and repeat visits. [Scenes are cached by course](../game/view.js). Stress weather, ghosts, wardrobe and Festival together where applicable. Publish minimum specs from measured results.
 - [ ] **Hold release** for crashes, lost progress, broken routes, missing launch content, unresolved rights or inaccurate store claims. Retest the exact Steam build after fixes. Keep a known-good build and confirm it can safely read existing saves before rolling back.
 - [ ] **After a separate launch decision**, verify a customer install, play through the first bell, relaunch and check progress. Monitor support and community reports closely for the first 48 hours. Prioritize launch failures and save issues. Test hotfixes privately before promoting them.
+
+</details>

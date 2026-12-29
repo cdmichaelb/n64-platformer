@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitewake Radio · Voice library</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Fredoka;src:url(data:font/woff2;base64,FREDOKA);font-weight:700}
+@font-face{font-family:Nunito;src:url(data:font/woff2;base64,NUNITO);font-weight:800}
+:root{--ink:#112e4d;--cream:#fffae6;--gold:#ffda43;--mint:#72f6e1;--gap:clamp(12px,2.2vw,28px)}
+*{box-sizing:border-box}
+html{background:linear-gradient(#47c5f2,#a6effd 72%,#ffface);color:var(--ink)}
+body{margin:auto;padding:0 var(--gap) calc(var(--gap) + 6px);max-width:1220px;height:100dvh;min-height:560px;
+ display:grid;grid-template: auto minmax(0,1fr) / minmax(0,1fr);font:800 16px/1.3 Nunito,sans-serif}
+header,main,.row,button,.label{display:flex;align-items:center;gap:12px}
+header{padding:clamp(12px,3vh,30px) 0;gap:var(--gap)}
+header svg{width:clamp(155px,21vw,245px);height:auto}
+h1,h2{font:700 clamp(28px,3.1vw,44px)/1 Fredoka,sans-serif;margin:0}
+header p{margin:4px 0 0}
+header aside{margin-left:auto;text-align:right;font-size:14px}
+kbd{padding:1px 6px;border:1px solid;border-bottom-width:3px;background:#ffffff9e;border-radius:6px;font:inherit}
+main{align-items:stretch;gap:var(--gap)}
+section{display:flex;flex-direction:column;min-width:0;background:var(--cream);border:3px solid var(--ink);
+ border-radius:26px;box-shadow:0 5px #112e4d,0 14px 28px #00668632;overflow:hidden}
+#library{flex:4}
+#studio{flex:5;background:var(--ink);color:var(--cream);padding:clamp(16px,2.2vw,30px);gap:18px}
+button,select,input{font:inherit;color:inherit;border:0;background:none;min-width:0}
+button,select{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button{padding:0}
+button svg{width:20px;height:20px}
+button:hover:not(:disabled){filter:brightness(1.08)}
+:focus-visible{outline:3px solid #e84718;outline-offset:-3px}
+#filters{padding:18px 18px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+input,select{border:2px solid var(--ink);background:white;border-radius:13px;padding:9px;font-size:15px}
+input{grid-column:1/-1;width:100%;padding:12px 14px}
+#count{font-size:14px;padding:0 20px 10px;color:#3d5e6f}
+#list,#turns{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#list{border-top:2px solid #122d4d24;flex:1;scrollbar-color:#97bcca transparent}
+#list button{width:100%;min-height:74px;padding:10px 18px;text-align:left;border-bottom:1px solid #102e4e25;
+ content-visibility:auto;contain-intrinsic-size:auto 56px}
+#list button:hover{background:#d6f9f7;filter:none}
+#list [aria-current=true]{background:#adf8ec;box-shadow:inset 6px 0 #008b87}
+.round{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--cream);background:var(--ink)}
+.round svg{width:16px;height:16px}
+.copy{min-width:0;flex:1}
+small{display:block;color:#46677a;font-size:13px;margin-bottom:3px}
+#list time{font-size:13px;color:#48637a}
+.label{letter-spacing:1.2px;text-transform:uppercase;font-size:13px;color:var(--mint);margin-bottom:6px}
+#cue{font-size:13px;color:#bfe2ee;letter-spacing:0;margin-left:auto;text-transform:none}
+#turns{display:flex;flex-direction:column;gap:12px;scrollbar-color:#597797 transparent;flex:1}
+.turn{--accent:var(--mint);padding:14px 16px;background:#204668;border:2px solid transparent;border-radius:18px}
+.turn.pip{--accent:#ffc17a}
+.turn.selected{border-color:var(--accent)}
+.turn.speaking{background:#335a76;border-color:var(--gold)}
+.row{color:var(--accent);gap:8px;font-size:15px}
+.row b{font:700 21px/1 Fredoka,sans-serif}
+.row>svg{width:32px;height:29px}
+.row span{margin-left:auto}
+.row button{font-size:24px;line-height:1;background:#112e4d;width:34px;height:34px;border-radius:10px;justify-content:center}
+.quote{font-size:clamp(17px,1.55vw,21px);width:100%;text-align:left;margin-top:8px}
+.quote .round{background:var(--accent);color:var(--ink)}
+.speaking .round{background:var(--gold)}
+#transport{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+#wave{position:relative;height:44px;color:#7094a8}
+#wave svg{position:absolute;width:100%;height:100%}
+#elapsed{clip-path:inset(0 100% 0 0);color:var(--mint)}
+#time{font-variant-numeric:tabular-nums;color:#c9e6f4;font-size:14px}
+#transport button{min-height:48px;justify-content:center;border-radius:16px;padding:0 18px;font:700 19px Fredoka,sans-serif;
+ background:var(--gold);color:var(--ink);box-shadow:0 4px #de8b1e}
+#transport #stop{background:#345777;box-shadow:0 4px #071b32;color:white}
+#transport:has(#all:disabled){display:none}
+@media(min-width:701px) and (max-width:960px){
+ #filters{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:800px){
+ header aside{display:none}
+ #filters{padding:12px;gap:6px}
+ #list button{padding:10px;gap:8px}
+ #studio{padding:14px;gap:12px}
+ .turn{padding:10px}
+}
+@media(max-width:700px){
+ body{min-height:715px;padding:0 10px 15px}
+ header{padding:10px 2px}
+ header svg{width:35%}
+ h1,h2{font-size:23px}
+ header p,.label,#cue{font-size:11px;letter-spacing:0}
+ main{flex-direction:column;gap:14px}
+ section{border-radius:18px}
+ #library{flex:0 0 37%}
+ #list button{font-size:14px;min-height:56px}
+ #filters{padding:8px 10px 4px}
+ input,select{font-size:16px;padding:6px}
+ #count{font-size:12px;padding:0 12px 4px}
+ #studio{padding:12px;gap:10px}
+ #turns{gap:8px}
+ .row b{font-size:17px}
+ .row>svg{height:24px;width:26px}
+ .row button{height:29px}
+ .quote{font-size:16px;margin-top:5px}
+ #transport{gap:8px}
+ #transport button{font-size:16px;min-height:40px;padding:0 12px}
+ #wave{height:28px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs><!--ART--><path id="peaks" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></defs>
+</svg>
+<header>
+ <!--LOGO-->
+ <div><h1>Voice library</h1><p id="summary"></p></div>
+ <aside><kbd>/</kbd> Search &nbsp; <kbd>↑</kbd> <kbd>↓</kbd> Play lines &nbsp; <kbd>Esc</kbd> Stop</aside>
+</header>
+<main>
+ <section id="library" aria-label="Recordings">
+  <div id="filters">
+   <input id="search" type="search" aria-label="Search dialogue or cues" placeholder="Search dialogue or cues…" autocomplete="off">
+   <select id="place" aria-label="Island or category"><option value="">All recordings</option></select>
+   <select id="voice" aria-label="Speaker"><option value="">Both voices</option><option>Gale</option><option>Pip</option></select>
+  </div>
+  <div id="count" role="status"></div>
+  <div id="list"></div>
+ </section>
+ <section id="studio" aria-label="Listen">
+  <div><div class="label"><span id="location"></span><span id="cue"></span></div><h2 id="event"></h2></div>
+  <div id="turns"></div>
+  <div id="transport">
+   <div id="wave" aria-hidden="true">
+    <svg viewBox="0 0 500 100" preserveAspectRatio="none"><use href="#peaks"/></svg>
+    <svg id="elapsed" viewBox="0 0 500 100" preserveAspectRatio="none"><use href="#peaks"/></svg>
+   </div>
+   <span id="time"></span>
+   <button id="all"></button>
+   <button id="stop" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2" fill="currentColor"/></svg>Stop</button>
+  </div>
+ </section>
+</main>
+<script type="text/plain"><!--LICENSES--></script>
+<!--AUDIO-->
+<script>
+'use strict';
+const {rate,groups,lines,islands,categories}=/*DATA*/;
+const $=id=>document.getElementById(id);
+const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+const play='<span class="round">'+icon('play')+'</span>';
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;');
+const normalize=s=>s.toLowerCase().replaceAll('’',"'");
+const count=n=>n.toLocaleString('en-US');
+$('summary').textContent='VibeVoice · '+count(lines.length)+' recordings';
+for(const [id,name] of Object.entries(categories))$('place').add(new Option(name,id));
+islands.forEach((name,i)=>$('place').add(new Option((i+1)+' · '+name,i+1)));
+
+// Each parent owns its own set of replies. Preserve the last choice for each branch.
+const children=new Map(),choices=new Map();
+const parentKey=line=>line.parent??'group'+line.group;
+lines.forEach((line,id)=>{
+  const key=parentKey(line),g=groups[line.group];
+  if(!children.has(key))children.set(key,[]);
+  children.get(key).push(id);
+  line.search=normalize([line.text,line.role,line.speaker,g.title,g.place,g.key,...g.tags.map(t=>islands[t-1])].join(' '));
+});
+let matches=[],selected,exchange=[],context,source,frame,active;
+function filter(){
+  const term=normalize($('search').value.trim()),tag=$('place').value,voice=$('voice').value;
+  matches=[];
+  lines.forEach((line,id)=>{
+    if((!tag||groups[line.group].tags.includes(tag))&&(!voice||voice===line.speaker)&&line.search.includes(term))matches.push(id);
+  });
+  // A shared line can occur before this island's opening in the source bank.
+  if(islands[tag-1]){
+    const shared=id=>groups[lines[id].group].tags.length>1;
+    matches.sort((a,b)=>shared(a)-shared(b));
+  }
+  $('count').textContent=matches.length?count(matches.length)+(matches.length===1?' line':' lines')+' · Select a line to listen':'No matching lines. Try a different search or filter.';
+  $('list').innerHTML=matches.map(id=>{
+    const line=lines[id],group=groups[line.group];
+    return '<button id="line'+id+'" data-id="'+id+'">'+play+'<span class="copy"><small>'+line.speaker+' · '+group.place+
+      '</small>'+escapeText(line.text)+'</span><time>'+(line.frames/rate).toFixed(1)+'s</time></button>';
+  }).join('');
+  $('list').scrollTop=0;
+  if(matches.length)select(matches[0],false);
+  else{
+    stop();
+    $('location').textContent=$('cue').textContent='';
+    $('turns').replaceChildren();
+    $('event').textContent='No recordings found';
+    $('all').disabled=true;
+  }
+}
+function select(id,listen=true){
+  stop();
+  $('line'+selected)?.removeAttribute('aria-current');
+  selected=id;
+  const item=$('line'+id);
+  item?.setAttribute('aria-current','true');
+  item?.scrollIntoView({block:'nearest'});
+  const g=groups[lines[id].group];
+  $('location').textContent=g.place;
+  $('cue').textContent=g.key;
+  $('event').textContent=g.title;
+  for(let i=id;i!==null;i=lines[i].parent)choices.set(parentKey(lines[i]),i);
+  exchange=[];
+  for(let key='group'+lines[id].group;children.has(key);){
+    key=choices.get(key)??children.get(key)[0];
+    exchange.push(key);
+  }
+  $('turns').innerHTML=exchange.map(i=>{
+    const line=lines[i],options=children.get(parentKey(line)),n=options.length,p=options.indexOf(i);
+    const step=(delta,name,label)=>'<button data-id="'+options[(p+delta+n)%n]+'" aria-label="'+name+' '+line.role.toLowerCase()+'">'+label+'</button>';
+    return '<div id="turn'+i+'" class="turn '+(i===id?'selected ':'')+line.speaker.toLowerCase()+'">'+
+      '<div class="row">'+icon(line.speaker==='Pip'?'fox':'receiver')+'<b>'+line.speaker+'</b><span>'+line.role+'</span>'+
+      (n>1?step(-1,'Previous','‹')+(p+1)+' / '+n+step(1,'Next','›'):'')+'</div>'+
+      '<button class="quote" data-id="'+i+'">'+play+escapeText(line.text)+'</button></div>';
+  }).join('');
+  $('turn'+id).scrollIntoView({block:'nearest'});
+  $('all').disabled=false;
+  $('all').innerHTML=icon('play')+(exchange.length>1?'Play exchange':'Play line');
+  preview(listen?[id]:exchange,listen);
+}
+function stop(){
+  cancelAnimationFrame(frame);
+  source?.stop();
+  source=null;
+  $('turn'+active)?.classList.remove('speaking');
+  active=null;
+  $('stop').disabled=true;
+}
+function preview(ids,listen){
+  stop();
+  const starts=[];
+  let frames=0;
+  for(const id of ids){
+    if(frames)frames+=Math.round(lines[id].gap*rate);
+    starts.push(frames);
+    frames+=lines[id].frames;
+  }
+  const buffer=new AudioBuffer({length:frames,sampleRate:rate,numberOfChannels:1}),samples=buffer.getChannelData(0);
+  ids.forEach((id,i)=>{
+    const pcm=atob($('pcm'+id).textContent);
+    for(let j=0;j<pcm.length;j+=2){
+      const value=pcm.charCodeAt(j)|(pcm.charCodeAt(j+1)<<8);
+      samples[starts[i]+j/2]=(value<32768?value:value-65536)/32768;
+    }
+  });
+  let path='';
+  for(let i=0;i<100;i++){
+    let peak=0;
+    for(let j=Math.floor(frames*i/100);j<frames*(i+1)/100;j++)peak=Math.max(peak,Math.abs(samples[j]));
+    const h=1+Math.round(46*Math.sqrt(peak));
+    path+='M'+(5*i+2)+' '+(50-h)+'v'+(2*h);
+  }
+  $('peaks').setAttribute('d',path);
+  function progress(t){
+    $('time').textContent=t.toFixed(1)+' / '+buffer.duration.toFixed(1)+'s';
+    $('elapsed').style.clipPath='inset(0 '+(100-100*t/buffer.duration)+'% 0 0)';
+  }
+  progress(0);
+  if(!listen)return;
+  context??=new AudioContext();
+  context.resume();
+  source=context.createBufferSource();
+  source.buffer=buffer;
+  source.connect(context.destination);
+  const start=context.currentTime;
+  source.start(start);
+  $('stop').disabled=false;
+  function tick(){
+    const t=Math.min(buffer.duration,context.currentTime-start);
+    progress(t);
+    if(t>=buffer.duration)return stop();
+    const id=ids[starts.findLastIndex(s=>s<=t*rate)];
+    if(id!==active){
+      $('turn'+active)?.classList.remove('speaking');
+      active=id;
+      $('turn'+id).classList.add('speaking');
+      $('turn'+id).scrollIntoView({block:'nearest'});
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  tick();
+}
+for(const id of ['search','place','voice'])$(id).oninput=filter;
+for(const id of ['turns','list'])$(id).onclick=e=>{
+  const button=e.target.closest('button');
+  if(button)select(Number(button.dataset.id));
+};
+$('all').onclick=()=>preview(exchange,true);
+$('stop').onclick=stop;
+document.onkeydown=e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key==='Escape')stop();
+  if(e.target===$('search')&&matches.length&&(e.key==='Enter'||e.key==='ArrowDown')){
+    e.preventDefault();
+    $('line'+matches[0]).focus();
+    select(matches[0]);
+    return;
+  }
+  if(e.target.matches('input,select'))return;
+  if(e.key==='/'){e.preventDefault();$('search').focus();}
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+    e.preventDefault();
+    const id=matches[matches.indexOf(selected)+(e.key==='ArrowUp'?-1:1)];
+    if(id!==undefined){
+      select(id);
+      $('line'+id).focus({preventScroll:true});
+    }
+  }
+};
+filter();
+</script>
+</body>
+</html>

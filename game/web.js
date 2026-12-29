@@ -12,7 +12,9 @@ try {
 } catch (error) {
   console.error(error);
   progress.remove();
-  loader.querySelector('label').textContent='Kitewake couldn’t load. Check your connection and WebGL support.';
+  loader.querySelector('label').textContent=window.kitewakeDesktop
+    ? "Kitewake could not load. Check the game files and graphics driver."
+    : 'Kitewake couldn’t load. Check your connection and WebGL support.';
   const retry=document.querySelector('#retry');
   retry.hidden=false;
   retry.onclick=()=>location.reload();

@@ -7,8 +7,8 @@ const cue=(scene,starts)=>script.ending[scene].map((clip,i)=>({
   clip,start:starts[i],end:starts[i]+clip.frames/script.rate,
 }));
 export const dialogue=[
-  ...cue('home',[3.74,8.65,11.14,13.69,17.63,21.87,24.53]),
-  ...cue('festival',[60.8,63.56,67.72,70.18]),
+  ...cue('home',[3.37,8.65,11.14,13.61,17.63,21.87,24.77]),
+  ...cue('festival',[61.18,63.56,67.72,70.03]),
 ];
 export const hornTimes=[15.94,16.64,20.92];
 

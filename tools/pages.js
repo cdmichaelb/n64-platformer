@@ -5,7 +5,11 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {build} from 'esbuild';
 
-const out='output/pages';
+let out;
+export function desktopPage(template){
+  const policy="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
+  return template.replace('<title>', '<meta http-equiv="Content-Security-Policy" content="'+policy+'"><title>');
+}
 function asset(name,ext,bytes) {
   const hash=createHash('sha256').update(bytes).digest('hex').slice(0,12);
   const url=name+'-'+hash+'.'+ext;
@@ -36,7 +40,8 @@ function bank(name,kbps) {
   return {...asset(name,'mp3',encode(name,rate,kbps)),rate,frames:pcm.length/2,stereo};
 }
 
-export async function buildPages(template) {
+export async function buildPages(template,desktopDir) {
+  out=desktopDir??'output/pages';
   mkdirSync(out,{recursive:true});
   const media={bay:bank('bay',128),dispatch:bank('dispatch',64),voyage:bank('voyage',64),secrets:bank('secrets',64),
     victory:asset('victory','mp3',encode('victory')),
@@ -48,7 +53,7 @@ export async function buildPages(template) {
       ['picnic','scurry'],
     ].map(pair=>pair.map(name=>asset(name,'mp3',encode(name))))};
   const bundle=await build({
-    entryPoints:['game/web.js'],format:'esm',target:'es2022',bundle:true,minify:true,write:false,
+    entryPoints:[desktopDir?'desktop/entry.js':'game/web.js'],format:'esm',target:'es2022',bundle:true,minify:true,write:false,
     define:{WEB_AUDIO:JSON.stringify(media)},
     plugins:[{name:'hosted-audio',setup(builder){
       builder.onResolve({filter:/^\.\/bank\.js$/},()=>({path:resolve('game/web-bank.js')}));

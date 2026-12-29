@@ -6,6 +6,10 @@ Chase sky kites across 16 islands with Pip the fox. Double jump over the waves, 
 
 ![Pip crossing a crumbling shelf in Cinderfall Caldera](docs/cinder-crust.png)
 
+For the **Steam Deck test kit**, run `npm run deck`. See [Linux and Deck setup](docs/steam-deck.md) for the native Linux x64 build, controller defaults and hardware checks. This preview uses local saves. SteamOS compatibility and Valve's rating are pending.
+
+Release resources include the [Steam checklist](docs/steam-release-plan.md), [store listing and art](docs/store/README.md) and [offline depot checks](docs/steam-depot.md).
+
 ## Playing
 
 The 30-second opening movie plays automatically on the first launch unless **Reduced motion** is on. To skip it, click or tap **Skip intro**, press **Esc**, **Space** or **Enter**, or use **A** or **Start** on a controller. When local storage is available, later launches go straight to the title screen even if you skipped the movie or reset your progress.
@@ -18,7 +22,9 @@ The title has its own looping theme, *Sails at Sunrise*. Adjust it with the **Mu
 
 For offline play, extract **Kitewake-Stages-1-16.zip** and open **Kitewake.html** in a WebGL 2 browser. The single HTML file contains all 16 stages, artwork, fonts, effects, music and dialogue. It works from disk without an internet connection or any installed game tools. To build your own copy, see [Offline build and development](#offline-build-and-development).
 
-Start at **Stage 1, Bellwind Bay**. Follow the dotted trail as it zigzags across three pages of islands. The pages cover **Stages 1–6**, **7–12** and **13–16**. Select a range under the logo to revisit an unlocked page, or move one island at a time.
+For the **Windows x64 development build**, run `npm run desktop` and start `Kitewake.exe` in the output directory printed by the build. Keep the folder together. The desktop edition has a separate save from the browser. See [Windows and Steam setup](docs/windows.md) for prerequisites and release checks.
+
+Start at **Stage 1, Bellwind Bay**. Follow the dotted trail as it zigzags across three pages of islands. The pages cover **Stages 1-6**, **7-12** and **13-16**. Select a range under the logo to revisit an unlocked page, or move one island at a time.
 
 Storm clouds cover unexplored water. Clear a stage and return to the map to see the clouds lift along the route. After Stage 6 and Stage 12 Act 2, the storm clears from the entire page before Pip hops to the next one. Finishing Little-Big Picnic Act 2 clears the last page and starts [Pip’s homecoming](#homecoming). You can also continue straight to the next stage from the results screen.
 
@@ -104,9 +110,13 @@ Open **Settings** from the title, map or pause menu. **Done** returns you to tha
 
 - **Audio** adjusts the five volume levels and commentary frequency.
 - **Accessibility** controls captions, reduced motion and Gale’s tips.
-- **Graphics** switches between windowed and fullscreen, sets shadows and shows the current render resolution. **Low** reduces the GPU load, **Auto** keeps the original scaling and **High** renders up to 4K. Resolution and shadow settings persist. Fullscreen lasts for the current browser session when supported.
+- **Graphics** switches between windowed and fullscreen, sets shadows and shows the current render resolution. **Low** reduces GPU load, **Auto** adjusts resolution during play to target 60 FPS and **High** renders up to 4K. **Alt+Enter** and **F11** toggle fullscreen. Windows remembers borderless fullscreen and window size. Browsers require permission each session.
 - **Gameplay** controls ghost racing and replay weather. Both are also available directly on pause.
 - **Controls** lets you rebind keyboard and controller inputs.
+
+If the active controller disconnects, the window loses focus or the system sleeps during play, the game pauses. Release held controls, then choose **Resume** with a keyboard or controller.
+
+**Automatic backups** keep the latest save and a previous distinct version. Kitewake checks the files on startup and restores a good copy if the main save is damaged. A banner reports recovery, failed writes and conflicts. Reopen the game if a newer save in another tab blocks changes. Clearing browser site data removes both the save and its backups. Back up the [Windows profile folder](docs/windows.md#save-files) separately to protect against drive failure.
 
 Choose **Extras → Reset progress** on the title screen and confirm **Reset all** to erase your patch book, pins, kites, wallet, wardrobe, foghorn, radio calls, playtime, unlocks, ghosts and records across all three difficulties. This also locks the ending and Cheats. Your settings and control bindings stay intact.
 
@@ -299,7 +309,7 @@ Install Node.js 22 and FFmpeg with libmp3lame. Run `npm ci` and `npm run build` 
 
 Run `python tools/package.py` after building to create **output/Kitewake-Stages-1-16.zip** with the game, play guide, stage plan, soundtrack and listening reels. The archive needs only one HTML file for all 16 islands and their acts.
 
-The supplied audio bank is ready to use. Regenerating music or effects needs Python and NumPy. Run `python tools/island_scores.py` to regenerate just the six latest scores. To rebuild the 132 radio exchanges for Stages 11–16, edit [tools/voyage_dialogue.py](tools/voyage_dialogue.py), then run `python tools/dispatch.py --voyage` with the [local speech tools](docs/audio.md#regenerating-the-voice). The test and capture commands below also use Chrome. Run only the captures you need.
+The supplied audio bank is ready to use. Regenerating music or effects needs Python and NumPy. Run `python tools/island_scores.py` to regenerate just the six latest scores. Pip and Gale have 1,524 prerecorded VibeVoice lines. Run `node tools/voice-library.js` and open [Kitewake Radio](output/Kitewake-Radio.html) to listen to any line or exchange. See the [local voice tools](docs/audio.md#regenerating-the-voice) to record or replace a take. The test and capture commands below also use Chrome. Run only the captures you need.
 
 ```powershell
 npm.cmd ci
@@ -392,10 +402,10 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | [game/voyage.js](game/voyage.js), [game/voyage-models.js](game/voyage-models.js), [game/map-voyage.js](game/map-voyage.js) | Shared scenery, models and map islands for Stages 11–16 |
 | [tools/island_scores.py](tools/island_scores.py), [tools/island_instruments.py](tools/island_instruments.py), [tools/voyage_dialogue.py](tools/voyage_dialogue.py) | Six two-layer scores and the new radio script |
 | [tools/foley.py](tools/foley.py), [tools/score.py](tools/score.py), [tools/hollow_score.py](tools/hollow_score.py), [tools/neon_score.py](tools/neon_score.py), [tools/frost_score.py](tools/frost_score.py), [tools/cinder_score.py](tools/cinder_score.py), [tools/desert_score.py](tools/desert_score.py), [tools/jungle_score.py](tools/jungle_score.py), [tools/cake_score.py](tools/cake_score.py), [tools/haunt_score.py](tools/haunt_score.py), [tools/orbit_score.py](tools/orbit_score.py) | Deterministic synthesis and offline rendering |
-| [tools/dispatch.py](tools/dispatch.py), [tools/neon_dialogue.py](tools/neon_dialogue.py), [tools/frost_dialogue.py](tools/frost_dialogue.py), [tools/cinder_dialogue.py](tools/cinder_dialogue.py), [tools/desert_dialogue.py](tools/desert_dialogue.py), [tools/jungle_dialogue.py](tools/jungle_dialogue.py), [tools/cake_dialogue.py](tools/cake_dialogue.py), [tools/haunt_dialogue.py](tools/haunt_dialogue.py), [tools/orbit_dialogue.py](tools/orbit_dialogue.py), [tools/prosody.py](tools/prosody.py), [game/dispatch.js](game/dispatch.js) | Script, local speech rendering, reactions and timing |
+| [tools/vibe_pickup.py](tools/vibe_pickup.py), [tools/voice_bank.py](tools/voice_bank.py), [tools/voice-library.js](tools/voice-library.js), [game/dispatch.js](game/dispatch.js) | VibeVoice recording, bank assembly, dialogue review, reactions and timing |
 | [game/sound.js](game/sound.js) | Web Audio voices, filters, spatial mix and two synchronized music layers per stage |
 | [tools/build.js](tools/build.js) | Self-contained HTML build with bundled dependency notices |
 
 ## Scope
 
-Clear times depend on how you play. Desktop checks use Chrome, emulated touch and synthetic gamepad input. Physical mobile devices and controllers have not been tested. Some browsers may require a click or key press to enable sound before using a controller.
+Clear times depend on how you play. See the [continuous campaign results](docs/campaign-testing.md) and [physical controller test route](docs/controller-qa.md). Automated gamepad tests use simulated input. Some browsers may require a click or key press to enable sound before using a controller.

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {courseCache} from './course-cache.js';
 import {createHero} from './hero.js';
 import {createFollowCamera} from './follow-camera.js';
 import {createGhostView} from './ghost-view.js';
@@ -43,7 +44,6 @@ export function view() {
   const canvas=document.querySelector('#bay');
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   const camera=new T.PerspectiveCamera(36,1,.2,300);
-  const scenes=new Map();
   const actors=new T.Group();
   const hemi=new T.HemisphereLight(0xfff9ef,0xb5c5ee,1.85);
   const sun=new T.DirectionalLight(0xfff0cc,2.05);
@@ -55,7 +55,7 @@ export function view() {
   sun.shadow.normalBias=.019;
   sun.shadow.bias=-.00026;
   // Each course owns its environment. Cache it across retries and replays.
-  function world(stage){
+  const world=courseCache(stage=>{
     const scene=new T.Scene();
     const props=stage.id===6?createRuins(scene,stage):stage.id===5?createBasalt(scene,stage):stage.id===4?createIce(scene,stage):stage.id===3?createCircuit(scene,stage):createProps(scene,stage);
     const coins=createPickups(scene,stage.items,stage.id>=5);
@@ -92,11 +92,9 @@ export function view() {
         plants(t,run,reduced);
       };
     }
-    const course={scene,backdrop,terrain,props,coins,lifts,
+    return {scene,backdrop,terrain,props,coins,lifts,
       weather:createWeather(scene,stage),wildlife:createWildlife(scene,stage)};
-    scenes.set(stage,course);
-    return course;
-  }
+  });
   const fx=particles(actors);
   const projectile=createProjectile(actors);
   const hero=createHero();
@@ -138,7 +136,7 @@ export function view() {
   function draw(dt,run,reduced,ghost) {
     const {player:p,stage,cheats}=run;
     const invisible=cheats.active('invisible'),bigHead=cheats.active('bigHead');
-    const {scene,backdrop,terrain,props,coins,lifts,weather,wildlife}=scenes.get(stage)??world(stage);
+    const {scene,backdrop,terrain,props,coins,lifts,weather,wildlife}=world(stage);
     const forest=stage.id===2,city=stage.id===3,winter=stage.id===4,volcano=stage.id===5,desert=stage.id===6;
     const changed=actors.parent!==scene;
     if(changed){

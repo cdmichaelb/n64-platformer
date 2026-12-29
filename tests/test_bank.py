@@ -1,4 +1,6 @@
 """Check the locally rendered audio for every stage with python tests/test_bank.py."""
+from collections import Counter
+from hashlib import sha256
 import json
 from pathlib import Path
 import unittest
@@ -66,6 +68,40 @@ class BankTests(unittest.TestCase):
 
     def test_voyage(self):
         self.check_speech("voyage")
+
+    def test_voice_coverage(self):
+        # Count every alternate reply, retort, radio story and ending turn.
+        # A repeated line may reuse a take, but a different line must never
+        # get the same samples, even when packed at a different offset.
+        expected = {
+            "dispatch": {"Gale": 694, "Pip": 344},
+            "voyage": {"Gale": 264, "Pip": 132},
+            "secrets": {"Gale": 76, "Pip": 14},
+        }
+
+        def turns(node):
+            if isinstance(node, dict):
+                if "offset" in node:
+                    yield node
+                for child in node.values():
+                    yield from turns(child)
+            elif isinstance(node, list):
+                for child in node:
+                    yield from turns(child)
+
+        recordings = {}
+        for name, counts in expected.items():
+            cast = Counter()
+            manifest = json.loads((BANK / f"{name}.json").read_text(encoding="utf-8"))
+            pcm = np.fromfile(BANK / f"{name}.pcm", "<i2")
+            for line in turns(manifest):
+                speaker = line.get("speaker", "Pip" if "comebacks" in line else "Gale")
+                cast[speaker] += 1
+                start = line["offset"]
+                digest = sha256(pcm[start:start+line["frames"]]).digest()
+                role = (speaker, line["text"])
+                self.assertEqual(recordings.setdefault(digest, role), role, name)
+            self.assertEqual(cast, counts, name)
 
     def test_victory(self):
         with wave.open(str(BANK / "victory.wav")) as audio:

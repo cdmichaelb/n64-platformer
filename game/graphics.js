@@ -1,14 +1,16 @@
-// Keep Auto identical to the original renderer. High supersamples smaller
-// windows and caps large displays at a 4K pixel budget, including portrait.
-function pixelRatio(resolution,width,height,coarse){
-  const auto=Math.min(coarse?1.25:1.7,devicePixelRatio,1920/width);
+import {frameBudget} from './frame-budget.js';
+
+// Scale the canvas, leaving text and menus at the display's resolution.
+function pixelRatio(resolution,width,height,coarse,scale){
+  const auto=Math.min(coarse?1.25:1.7,devicePixelRatio,1920/Math.max(width,height),
+    Math.sqrt(1920*1080/(width*height)));
   if(resolution==='low')return auto*2/3;
   if(resolution==='high')return Math.min(2,devicePixelRatio*1.5,3840/Math.max(width,height),
     Math.sqrt(3840*2160/(width*height)));
-  return auto;
+  return Math.min(auto,Math.max(auto*scale,640/Math.max(width,height)));
 }
 
-export function createGraphics(prefs,save,scene){
+export function createGraphics(prefs,save,scene,handheld=false){
   const panel=document.getElementById('graphics');
   panel.innerHTML=`
     <div id="displayModes" class="options" role="group" aria-label="Display">
@@ -46,41 +48,54 @@ export function createGraphics(prefs,save,scene){
   const notice=document.getElementById('displayNotice');
   const [windowed,fullscreen]=display;
   const root=document.documentElement;
-  fullscreen.disabled=!document.fullscreenEnabled || !root.requestFullscreen;
+  const desktop=window.kitewakeDesktop;
+  const isFullscreen=()=>desktop?desktop.fullscreen:!!document.fullscreenElement;
+  fullscreen.disabled=!desktop && (!document.fullscreenEnabled || !root.requestFullscreen);
   function syncDisplay(message=''){
-    select(display,document.fullscreenElement?fullscreen:windowed);
+    select(display,isFullscreen()?fullscreen:windowed);
     notice.textContent=fullscreen.disabled?'Fullscreen unavailable here.':message;
     notice.hidden=!notice.textContent;
   }
-  for(const button of display)button.onclick=async event=>{
-    const enter=button===fullscreen;
-    if(enter===!!document.fullscreenElement)return syncDisplay();
+  async function changeDisplay(enter,event){
+    if(enter===isFullscreen())return syncDisplay();
     try{
-      if(enter)await root.requestFullscreen();
+      if(desktop)desktop.setFullscreen(enter);
+      else if(enter)await root.requestFullscreen();
       else await document.exitFullscreen();
       syncDisplay();
     }catch{
       syncDisplay(!event.isTrusted && enter?'Click or tap Fullscreen to allow it.':
         'Your browser blocked the display change.');
     }
-  };
+  }
+  for(const button of display)button.onclick=event=>changeDisplay(button===fullscreen,event);
+  addEventListener('keydown',event=>{
+    if(event.ctrlKey || event.metaKey || event.shiftKey || fullscreen.disabled)return;
+    if(event.code!=='F11' && !(event.altKey && event.code==='Enter'))return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(!event.repeat)changeDisplay(!isFullscreen(),event);
+  },true);
+  desktop?.onDisplayChanged?.(()=>syncDisplay());
   document.addEventListener('fullscreenchange',()=>syncDisplay());
   syncDisplay();
 
   const coarse=matchMedia('(pointer: coarse)').matches;
   const options={
     resolution:resolutions.find(button=>button.value===prefs.graphics?.resolution)?.value??'auto',
-    shadows:typeof prefs.graphics?.shadows==='boolean'?prefs.graphics.shadows:!coarse,
+    // A docked handheld may report a mouse as its primary pointer.
+    shadows:typeof prefs.graphics?.shadows==='boolean'?prefs.graphics.shadows:!coarse && !handheld,
   };
-  let dirty=false;
+  let dirty=false,budget=frameBudget(handheld);
   function resize(){
     const w=Math.max(innerWidth,1),h=Math.max(innerHeight,1);
-    scene.setGraphics(w,h,pixelRatio(options.resolution,w,h,coarse),options.shadows);
+    scene.setGraphics(w,h,pixelRatio(options.resolution,w,h,coarse,budget.scale()),options.shadows);
     const canvas=scene.renderer.domElement;
     document.getElementById('renderSize').textContent='Rendering at '+canvas.width+' × '+canvas.height;
     dirty=true;
   }
   function apply(){
+    budget=frameBudget(handheld);
     select(resolutions,resolutions.find(button=>button.value===options.resolution));
     select(shadows,shadows[Number(options.shadows)]);
     resize();
@@ -94,9 +109,12 @@ export function createGraphics(prefs,save,scene){
     save();
   };
   addEventListener('resize',resize);
+  scene.renderer.domElement.addEventListener('webglcontextrestored',resize);
   apply();
   // A resized canvas needs a fresh frame even behind a paused menu.
-  return {rows,changed(){
+  return {rows,sample(dt){
+    if(options.resolution==='auto' && budget.sample(dt))resize();
+  },changed(){
     const refresh=dirty;
     dirty=false;
     return refresh;

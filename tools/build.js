@@ -13,7 +13,13 @@ const template=read('game/index.html')
   .replace('</body>',()=>'<script type="text/plain" id="notices">'+notices+'</script></body>');
 
 mkdirSync('output',{recursive:true});
-if (process.argv.includes('--pages')) {
+if (process.argv.includes('--deck')) {
+  const {buildDeck}=await import('./deck.js');
+  await buildDeck(template);
+} else if (process.argv.includes('--desktop')) {
+  const {buildDesktop}=await import('./desktop.js');
+  await buildDesktop(template);
+} else if (process.argv.includes('--pages')) {
   await buildPages(template);
 } else {
   const result=await build({
@@ -30,6 +36,8 @@ if (process.argv.includes('--pages')) {
   });
   const page=template.replace('/*GAME*/',()=>result.outputFiles[0].text);
   writeFileSync('output/Kitewake.html',page);
+  // Same game and local media, with controller prompts before the first input.
+  writeFileSync('output/Kitewake-Deck.html',page.replace('<body data-mode=', '<body data-handheld data-mode='));
   for (let id=2;id<=16;id++) {
     writeFileSync('output/Kitewake-Stage-'+id+'.html',page.replace('data-stage="1">','data-stage="'+id+'">'));
   }

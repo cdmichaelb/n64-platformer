@@ -117,6 +117,10 @@ export function createControls(prefs,save,pads){
     pads.suppress();
     focusItem(slot);
   }
+  function interrupt(){
+    // Losing focus mid-capture is not a tap of B or a new binding.
+    if(capture.open)cancel();
+  }
   function change(button,code){
     if(capture.open)cancel();
     const {action,index}=button.dataset;
@@ -199,7 +203,7 @@ export function createControls(prefs,save,pads){
       if(dialog.open)help.textContent=message();
     }
     if(!dialog.open)return;
-    if(pad.disconnected && capture.open)return cancel();
+    if(pad.disconnected && device==='pad')return interrupt();
     if(!connected)return;
     const {x,y,button}=pad;
     if(!usingPad && (pad.capture || x || y)){
@@ -218,5 +222,5 @@ export function createControls(prefs,save,pads){
     }
     control({x,y,confirm:button(0),back:button(1)||button(9),clear:button(2),switchTab:button(4)||button(5)});
   }
-  return {profiles,hints,open,gamepad,keydown};
+  return {profiles,hints,open,gamepad,keydown,interrupt};
 }

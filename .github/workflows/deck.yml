@@ -1,0 +1,57 @@
+name: Build and test Kitewake for Linux x64
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install build and headless display dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libgtk-3-0t64 libnss3 libasound2t64 xvfb xauth openbox
+          npm ci
+      - name: Test profiles, rendering and packaging
+        run: |
+          node --test tests/*.test.js
+          python3 tests/test_linux.py
+      - name: Build and verify the Linux depot
+        run: |
+          export KITEWAKE_ELECTRON_CACHE="$RUNNER_TEMP/runtime"
+          mkdir -p "$KITEWAKE_ELECTRON_CACHE"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from tools.linux import fetch, RUNTIME
+          cache = Path(os.environ.pop('KITEWAKE_ELECTRON_CACHE'))
+          fetch('SHASUMS256.txt', cache)
+          fetch(RUNTIME, cache)
+          PY
+          npm run desktop:linux
+          unzip -q "$KITEWAKE_ELECTRON_CACHE"/electron-*-linux-x64.zip -d "$RUNNER_TEMP/qa"
+      - name: Test the shipped app using the verified runtime
+        run: |
+          export KITEWAKE_ELECTRON="$RUNNER_TEMP/qa/electron"
+          xvfb-run -a -s "-screen 0 1280x800x24" bash -ec '
+            openbox &
+            npm run test:electron -- output/deck-*/linux-x64/resources/app
+          '
+      - name: Preserve the offline archive for private testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kitewake-Linux-x64
+          path: output/deck-*/Kitewake-Linux-x64.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

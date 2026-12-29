@@ -1,6 +1,5 @@
 import {TICKS_PER_SECOND} from './run.js';
 
-const prefix='kitewake.ghost.1.';
 const ground=1,left=2,dashing=4,ice=8,waiting=16,jumpShift=5;
 const tickOf=run=>Math.round(run.raceClock*TICKS_PER_SECOND);
 const poseOf=(p,wait)=>(p.grounded?ground:0) | (p.facing<0?left:0) |
@@ -94,11 +93,14 @@ function playback(target,tick){
     jump:pose>>jumpShift,floor:pose & ice?{mat:'ice'}:null,opacity,scarf,segment};
 }
 
-export function createGhostStore(storage=()=>localStorage){
+export function createGhostStore(storage=()=>localStorage,profileId){
+  // Replay trails stay local, scoped to the same account as the profile.
+  // Keep the original unscoped key for existing browser saves.
+  const prefix=profileId===undefined?'kitewake.ghost.1.':'kitewake.ghost.desktop.'+profileId+'.';
   // Keep trails out of the progress save. Blocked storage and quota errors
   // still allow instant rematches for the rest of this session.
   const session=new Map();
-  function start(run,difficulty,scarf){
+  function start(run,difficulty,scarf,syncedBest){
     const {stage}=run;
     const key=prefix+stage.id+'.'+(stage.act??0)+'.'+difficulty;
     let target;
@@ -106,6 +108,13 @@ export function createGhostStore(storage=()=>localStorage){
       const raw=session.get(key)??storage().getItem(key);
       if(raw)target=decode(raw,stage);
     }catch{} // Missing, unreadable or damaged trails start fresh.
+    // Cloud sync can replace a record or reset progress without touching the
+    // local trail. Compare at physics tick precision, including faster modes.
+    const time=syncedBest?.time;
+    const bestTicks=Number.isFinite(time) && time>0?Math.round(time*run.speed*TICKS_PER_SECOND):undefined;
+    if(syncedBest && target?.ticks!==bestTicks)target=undefined;
+    // A tie can rebuild a missing trail. Preserve an existing matching ghost.
+    const limit=target?target.ticks-1:bestTicks??Infinity;
     let previous=snapshot(run,0);
     const frames=[previous],flags=[];
     const race={
@@ -116,7 +125,7 @@ export function createGhostStore(storage=()=>localStorage){
     };
     run.onStep=r=>{
       const ticks=tickOf(r);
-      if(r.cheats?.used || (target && ticks>=target.ticks) || frames.length>=maxFrames-1){
+      if(r.cheats?.used || ticks>limit || frames.length>=maxFrames-1){
         r.onStep=null;
         return;
       }

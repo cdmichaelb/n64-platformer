@@ -42,6 +42,10 @@ try{
   await pressed('shadowsOn');
   await display(true);
   await display(false);
+  await page.keyboard.press('Alt+Enter');
+  await pressed('displayFullscreen');
+  await page.keyboard.press('F11');
+  await pressed('displayWindowed');
   await display(true);
   await page.evaluate(()=>document.exitFullscreen());
   await pressed('displayWindowed');

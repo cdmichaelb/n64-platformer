@@ -8,6 +8,9 @@ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--ena
 try {
   const page=await browser.newPage({viewport:{width:1152,height:648}});
   page.setDefaultTimeout(8500);
+  // The entire offline bank loads before the dialogue test can start.
+  // Keep the shorter cue deadlines independent of document load time.
+  page.setDefaultNavigationTimeout(90000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
