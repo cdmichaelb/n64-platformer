@@ -28,7 +28,7 @@ def reel(filename, selections, turns=1):
         return bytes(round(rate*seconds)*2)
 
     # Use the nominal mixer timings for the featured takes (no random jitter).
-    beats = {('bay', 1): (.34, .31), ('mushroom', 1): (.25, .52),
+    beats = {('bay', 1): (.315, .295), ('mushroom', 1): (.25, .52),
              ('chain', 1): (.205, .455), ('tide', 0): (.34, .26), ('finishBay', 1): (.28, .31),
              ('neon', 1): (.33, .31), ('neonCrash', 0): (.39, .50),
              ('neonPair', 0): (.27, .31), ('neonTriple', 1): (.25, .46),
@@ -37,11 +37,11 @@ def reel(filename, selections, turns=1):
              ('cinder', 1): (.33, .46), ('cinderBreak', 0): (.30, .51),
              ('cinderFall', 0): (.39, .39), ('cinderWin', 0): (.33, .48),
              ('hauntTimber', 0): (.28, .39), ('hauntPumpkin', 1): (.33, .39),
-             ('hauntFive', 1): (.33, .39), ('orbit', 1): (.28, .39),
+             ('hauntFive', 1): (.33, .39), ('orbit', 1): (.265, .375),
              ('orbitSaucer', 0): (.33, .31), ('orbitSix', 1): (.33, .31),
              ('orbitPerfect', 1): (.33, .31),
              ('desertStorm', 0): (.265, .375), ('cakeCocoa', 0): (.315, .295),
-             ('picnic', 1): (.315, .295)}
+             ('reef', 0): (.315, .295), ('picnic', 1): (.315, .295)}
     for cue, index in selections:
         meta, pcm = bank_for_cue[cue]
         assert meta['rate'] == rate
@@ -64,8 +64,7 @@ reel('voice-reel.wav', [('bay', 0), ('dash', 2), ('sea', 0), ('tide', 0),
 reel('pip-reel.wav', [('bay', 1), ('mushroom', 1), ('tide', 0), ('finishBay', 1)], turns=2)
 reel('banter.wav', [('bay', 2), ('bloom', 1), ('cinderWin', 0), ('ridgeWin', 0),
                     ('dragonPerfect', 1), ('picnicKite', 0)], turns=3)
-reel('Kitewake-VibeVoice.wav', [('chain', 1), ('desertStorm', 0),
-                              ('cakeCocoa', 0), ('picnic', 1)], turns=3)
+reel('Kitewake-Kokoro.wav', [('bay', 1), ('chain', 1), ('reef', 0), ('orbit', 1)], turns=3)
 
 reel('neon-banter.wav', [('neon', 1), ('neonCrash', 0), ('neonPair', 0),
                          ('neonTriple', 1)], turns=3)
@@ -149,7 +148,7 @@ files = {
     'output/voice-reel.wav': 'Audio/Gale on the radio.wav',
     'output/pip-reel.wav': 'Audio/Pip and Gale.wav',
     'output/banter.wav': 'Audio/The last word.wav',
-    'output/Kitewake-VibeVoice.wav': 'Audio/VibeVoice preview.wav',
+    'output/Kitewake-Kokoro.wav': 'Audio/Kokoro preview.wav',
 }
 for key, layer, stage, track, lines in islands:
     reel(f'{key}-banter.wav', [(key+suffix, index) for suffix, index in lines], turns=3)
@@ -415,8 +414,8 @@ Start to pause. Landscape works best with touch controls.
 The Audio folder contains all 16 stage themes, the extra layers that build
 with speed, 16 completion jingles and reels of game sounds and dialogue.
 The jingles were made with Sound. We generated Pip and Gale's dialogue
-locally with Microsoft VibeVoice using the game's earlier synthetic
-Kokoro voices as references.
+locally with Kokoro. Listen to Audio/Kokoro preview.wav for four short
+exchanges, starting in Bellwind Bay.
 Everything needed to play is already inside the HTML file.
 """)
 with ZipFile(name) as z:

@@ -150,7 +150,7 @@ const play='<span class="round">'+icon('play')+'</span>';
 const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;');
 const normalize=s=>s.toLowerCase().replaceAll('’',"'");
 const count=n=>n.toLocaleString('en-US');
-$('summary').textContent='VibeVoice · '+count(lines.length)+' recordings';
+$('summary').textContent='Kokoro · '+count(lines.length)+' recordings';
 for(const [id,name] of Object.entries(categories))$('place').add(new Option(name,id));
 islands.forEach((name,i)=>$('place').add(new Option((i+1)+' · '+name,i+1)));
 

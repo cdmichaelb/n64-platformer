@@ -10,7 +10,9 @@ Sound generated the 16 instrumental takes. They were level-matched to about −1
 
 ## Dialogue review
 
-All 1,524 spoken lines use Microsoft VibeVoice-1.5B, including alternate replies, cottage calls, patch reactions, live commentary and both endings. The 194 recordings from the Bellwind Bay audition are included unchanged. The three banks hold about 40 minutes of speech. No speech model runs during play.
+Pip and Gale have 1,524 prerecorded lines from Kokoro v1.0. The three banks cover all 16 islands, alternate replies, cottage calls, patch reactions, Gale Mode and both endings. They contain about 44 minutes of speech. The game plays the recordings offline.
+
+Start with the [four-exchange preview](../output/Kitewake-Kokoro.wav). Listen for the pause before Gale admits losing a bet, Pip's incredulous reply, the hushed exchange at Coral Cathedral and the welcome to orbit.
 
 Run `node tools/voice-library.js` from the project root and open [Kitewake Radio](../output/Kitewake-Radio.html) to audition the installed recordings offline. Filter by island or speaker, search for a word, and choose a branch to hear its full exchange. The archive includes ending spoilers.
 
@@ -48,7 +50,7 @@ The [secret conversations](../tools/secret_dialogue.py) use a fixed order for ea
 
 Three first-time patch discoveries play a short exchange between Gale and Pip. A newly discovered cottage call takes priority. Players can read the two lines again by selecting the earned patch in the book, including when Voice is off.
 
-The voice references come from the game's previous synthetic recordings. Gale has a dry British delivery. Pip's responses are lighter and usually quicker. The new takes use a spoken lead-in and follow-up to draw out conversational stresses, including in very short replies. Those surrounding phrases are cut before playback.
+Gale has a dry British delivery, with a blend of 72% `bm_george` and 28% `bm_daniel`. Pip uses 58% `am_fenrir` and 42% `bm_fable`. His voice is a little lighter and quicker. Both use the original Kokoro styles throughout the game.
 
 The index pairs each call from Gale with its possible replies. The opening lines in the Bay and Hollow each have two possible replies. With **Normal** commentary, Pip usually answers on the first run. After that, he leaves at least 11.5 seconds between replies and skips intervening calls. Pip waits for the source to end. His reaction to a lost bet comes quickly, while a retort about resting takes longer. A new fall, a finish, a high-priority reaction or an interruption can cancel a pending comeback.
 
@@ -72,57 +74,58 @@ Greetings, idle and backtracking remarks, recovery encouragement and the first-s
 
 ## Directing the performances
 
-Generate each line as a complete thought. Check the first consonant, the character's accent, the pause before a punchline and the end of the final word. Listen to the exchange with both speakers. When a reading rushes a phrase or changes the meaning, try a different context or seed. Preserve the natural syllable lengths. The cave echo gets quieter on its second phrase.
+The [offline renderer](../tools/prosody.py) separates Kokoro's predictions for duration and pitch from its waveform generator. It adjusts the timing and melody before the model renders the voice. A stressed word gets a little longer and louder, with a short dip in pitch before its accent. A question can turn up on the last voiced syllable. The turn adapts to the vowel length so the lift in "Did the clock stop?" comes later than the lift in "Oh, you mean the ocean?" Gale's cheers have a stronger final accent, and he eases off for an aside.
 
-During the full render, local [Wav2Vec2](https://huggingface.co/facebook/wav2vec2-base-960h) alignment located words within each take and flagged possible mismatches. Check edits by ear because the recognizer can confuse names, homophones and contractions. The [bank tests](../tests/test_bank.py) also check the silence before Gale admits he owes someone a fiver and the pitch lift on Pip's “You bet against me?” The two [ending scenes](../game/ending-music.js) use fixed cues. Leave enough space between dialogue, horns and credits when changing a take.
+The island scripts give 907 calls, replies and comebacks individual direction. Each `DIRECTION` table uses the caption as the key. The entries are `Reading(rate, focus, beat, rise, aside)`. Pip stresses "bet" in "You bet against me?" and lets "me" rise, while Gale stresses "gran" in his answer and lets the line fall.
+
+| Setting | What it changes |
+| --- | --- |
+| `rate` | Tempo relative to Kokoro. Values above 1 are faster. |
+| `focus` | Word to stress, counting from 1 at the start or -1 at the end. Check the phonemes because adjacent weak words can merge. |
+| `beat` | Extra milliseconds of quiet at internal punctuation. The renderer skips a break if the words run together. |
+| `rise` | Target pitch in Hz for the questioning turn, before Pip's resampling. Leave it at zero for a natural fall. |
+| `aside` | Relative level of a quieter follow-up phrase. Zero keeps normal volume. |
+
+Keep the on-screen script unchanged for pronunciation experiments. Use `READINGS` for spoken variants. Three short lines use an extra sentence in `CONTEXT` to clarify the vowel in “Cheeky” and “keys”. The renderer cuts each take in the pause before that sentence.
+
+The [final edits](../tools/voice_edits.py) include sample-specific consonant releases, same-speaker pronunciation repairs and quieter lines for Gale in Coral Cathedral. If you change an edited line or its donor, check the edit times again. Listen to both speakers in sequence. Check the first consonant, the pause before a joke and the end of the last word.
 
 ## Regenerating the voice
 
-The checked-in PCM and JSON files are the production masters. Ordinary builds, playback and listening reels use those files directly. [voice_bank.py](../tools/voice_bank.py) lists the cues and can replace one take or assemble all three banks. Cue names use the bank, section, event and zero-based call, reply and comeback positions. Offsets are recalculated whenever durations change.
-
-For a new take use [vibe_pickup.py](../tools/vibe_pickup.py). The local setup used Python 3.12, CUDA, bfloat16, SDPA, ten diffusion steps and guidance of 1.20 or 1.29. Set up the following files under `.voice-tools/vibe-test/` or supply the location with `--home`.
-
-| Directory | Source |
-| --- | --- |
-| `src/vibevoice` | Python package from [VibeVoice community](https://github.com/vibevoice-community/VibeVoice/tree/7ee64ab809760e08344ef7eca3ce056553152198/vibevoice) |
-| `model` | Configuration, preprocessor and safetensors from [Microsoft VibeVoice-1.5B](https://huggingface.co/microsoft/VibeVoice-1.5B/tree/c00898d257e6b46004e3e2866a47534085fb685a) |
-| `Qwen/Qwen2.5-1.5B` | `merges.txt`, `vocab.json`, `tokenizer.json` and `tokenizer_config.json` from the [Qwen tokenizer](https://huggingface.co/Qwen/Qwen2.5-1.5B/tree/8faed761d45a263340a0528343f099c05c9a4323) |
-
-```powershell
-# One-time CUDA environment
-uv venv .voice-tools/vibe-test/env --python 3.12
-$py = ".voice-tools/vibe-test/env/Scripts/python.exe"
-uv pip install --python $py --index https://download.pytorch.org/whl/cu128 "torch==2.8.0+cu128" "transformers==4.51.3" "diffusers==0.34.0" "accelerate==1.6.0" "numpy<2.3" scipy librosa soundfile ml-collections absl-py "huggingface-hub<1"
-
-# Look up a cue, then record three candidate performances
-python tools/voice_bank.py | Select-String "fiver"
-& $py tools/vibe_pickup.py dispatch/clips-chain-1
-```
-
-Raw takes go to `.voice-tools/pickups/<cue>/` and include spoken context on both sides. Use `--reading` for a pronunciation change. The tool uses the [Gale and Pip reference WAVs](../tools/voice-references) and local model files. Individual renders can differ from the original batched session.
-
-Trim the chosen take, apply short edge fades to zero and export mono PCM16 at 24 kHz. Aim for about 0.12 whole-clip RMS with peak below 0.91. Save the edited WAV under the cue name, e.g. `.voice-tools/edits/dispatch/clips-chain-1.wav`. Keep only intended edits in that folder. The packer rejects unknown cues, incorrect formats, out-of-range lengths and unsuitable levels. Listen to the staged takes before copying the new audio and indexes together.
-
-```powershell
-python tools/voice_bank.py --takes .voice-tools/edits
-Copy-Item -Path .voice-tools/staged/*.pcm,.voice-tools/staged/*.json -Destination bank
-node tools/voice-library.js
-npm.cmd run build
-npm.cmd test
-npm.cmd run browser
-python tools/package.py
-```
-
-### Earlier recordings
-
-The supplied references were assembled from the previous Kokoro v1.0 recordings with 160 ms gaps. Gale used 72% `bm_george` and 28% `bm_daniel`. Pip used 58% `am_fenrir` and 42% `bm_fable`. The historical [dispatch](../tools/dispatch.py), [voyage](../tools/voyage_dialogue.py) and [secret dialogue](../tools/secret_dialogue.py) scripts retain the original text and direction. Running those legacy renderers overwrites the corresponding production banks. The old [sample edits](../tools/voice_edits.py) depend on the former timings and should stay with those recordings.
-
-### Legacy Kokoro file checksums
+The checked-in PCM and JSON files are the production masters. Normal builds, tests and playback need no speech model. For a new performance, put [kokoro-v1.0.int8.onnx](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx) and [voices-v1.0.bin](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin) under `.voice-tools/`. The pitch and timing controls expect this graph. The local renderer uses Python 3.12, CPU inference and FFmpeg on PATH.
 
 | Asset | SHA-256 |
 | --- | --- |
 | kokoro-v1.0.int8.onnx | `6E742170D309016E5891A994E1CE1559C702A2CCD0075E67EF7157974F6406CB` |
 | voices-v1.0.bin | `BCA610B8308E8D99F32E6FE4197E7EC01679264EFED0CAC9140FE9C29F1FBF7D` |
+
+```powershell
+# One-time setup
+uv venv .voice-tools/venv --python 3.12
+$py = ".voice-tools/venv/Scripts/python.exe"
+uv pip install --python $py kokoro-onnx==0.6.1 onnx==1.23.2 onnxruntime==1.32.0 numpy==2.5.5
+
+# Each command replaces the corresponding PCM and JSON in bank/
+& $py tools/dispatch.py           # Islands 1-10
+& $py tools/dispatch.py --voyage  # Islands 11-16
+& $py tools/secret_dialogue.py    # Radio stories, patches, Gale Mode and endings
+```
+
+[Dispatch](../tools/dispatch.py) contains the first two islands and imports the next eight scripts. [Voyage](../tools/voyage_dialogue.py) contains the remaining six. [Secret dialogue](../tools/secret_dialogue.py) also sets Gale's delivery as he runs out of breath. Raw takes in `.voice-tools/takes/` are keyed by spoken text, character, direction and renderer code. Changing one line leaves unrelated takes in the cache.
+
+For an external edit, use [voice_bank.py](../tools/voice_bank.py) to find the cue name. Save the replacement as mono 24 kHz PCM16 with short fades to zero, e.g. `.voice-tools/edits/dispatch/clips-chain-1.wav`. Aim for whole-clip RMS near 0.12 and peak below 0.91. Run `python tools/voice_bank.py --takes .voice-tools/edits` to stage the banks. After listening, copy the three matching PCM and JSON pairs from `.voice-tools/staged/` into `bank/`. A later full render replaces external edits.
+
+The [bank tests](../tests/test_bank.py) check levels, duration, coverage and delivery. The [ending scenes](../game/ending-music.js) use fixed cues, so check that any new takes clear the ferry horns and credits. Rebuild the offline game, listening library and ZIP after editing the banks.
+
+```powershell
+npm.cmd test
+npm.cmd run build
+node tools/voice-library.js
+node tests/voice.js
+node tests/pip.js
+node tests/ending.js
+python tools/package.py
+```
 
 ## Music playback and builds
 

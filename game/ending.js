@@ -11,7 +11,7 @@ const credits=[
   ['Starring','Pip','Kite chaser · Occasional swimmer'],
   ['On the radio','Gale','Guide · Weather forecaster · Cook'],
   ['With','The islanders','From Bay gulls to Picnic bees'],
-  ['Voices','Pip & Gale','Generated with VibeVoice'],
+  ['Voices','Pip & Gale','Generated with Kokoro'],
   ['Music','Two Blasts for Home','The First Gust · Sails at Sunrise'],
   ['Made with','Three.js','Lettering in Fredoka and Nunito'],
   ['Special thanks','You','For bringing Pip home.'],

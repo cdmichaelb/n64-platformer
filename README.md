@@ -309,7 +309,11 @@ Install Node.js 22 and FFmpeg with libmp3lame. Run `npm ci` and `npm run build` 
 
 Run `python tools/package.py` after building to create **output/Kitewake-Stages-1-16.zip** with the game, play guide, stage plan, soundtrack and listening reels. The archive needs only one HTML file for all 16 islands and their acts.
 
-The supplied audio bank is ready to use. Regenerating music or effects needs Python and NumPy. Run `python tools/island_scores.py` to regenerate just the six latest scores. Pip and Gale have 1,524 prerecorded VibeVoice lines. Run `node tools/voice-library.js` and open [Kitewake Radio](output/Kitewake-Radio.html) to listen to any line or exchange. See the [local voice tools](docs/audio.md#regenerating-the-voice) to record or replace a take. The test and capture commands below also use Chrome. Run only the captures you need.
+The supplied audio bank is ready to use. Regenerating music or effects needs Python and NumPy. Run `python tools/island_scores.py` to regenerate just the six latest scores.
+
+Pip and Gale have 1,524 prerecorded lines generated locally with Kokoro. The packaging script also creates a [four-exchange preview](output/Kitewake-Kokoro.wav) that starts with Gale’s morning greeting. Listen for the pause before he admits losing a bet and the rise in Pip’s voice when he hears it. Run `node tools/voice-library.js` and open [Kitewake Radio](output/Kitewake-Radio.html) to listen to any line or exchange. See the [local voice tools](docs/audio.md#regenerating-the-voice) to direct or replace a take.
+
+The test and capture commands below also use Chrome. Run only the captures you need.
 
 ```powershell
 npm.cmd ci
@@ -402,7 +406,7 @@ Skip `npm.cmd run audio` when using the supplied bank. On other shells use `npm`
 | [game/voyage.js](game/voyage.js), [game/voyage-models.js](game/voyage-models.js), [game/map-voyage.js](game/map-voyage.js) | Shared scenery, models and map islands for Stages 11–16 |
 | [tools/island_scores.py](tools/island_scores.py), [tools/island_instruments.py](tools/island_instruments.py), [tools/voyage_dialogue.py](tools/voyage_dialogue.py) | Six two-layer scores and the new radio script |
 | [tools/foley.py](tools/foley.py), [tools/score.py](tools/score.py), [tools/hollow_score.py](tools/hollow_score.py), [tools/neon_score.py](tools/neon_score.py), [tools/frost_score.py](tools/frost_score.py), [tools/cinder_score.py](tools/cinder_score.py), [tools/desert_score.py](tools/desert_score.py), [tools/jungle_score.py](tools/jungle_score.py), [tools/cake_score.py](tools/cake_score.py), [tools/haunt_score.py](tools/haunt_score.py), [tools/orbit_score.py](tools/orbit_score.py) | Deterministic synthesis and offline rendering |
-| [tools/vibe_pickup.py](tools/vibe_pickup.py), [tools/voice_bank.py](tools/voice_bank.py), [tools/voice-library.js](tools/voice-library.js), [game/dispatch.js](game/dispatch.js) | VibeVoice recording, bank assembly, dialogue review, reactions and timing |
+| [tools/dispatch.py](tools/dispatch.py), [tools/prosody.py](tools/prosody.py), [tools/voice_bank.py](tools/voice_bank.py), [tools/voice-library.js](tools/voice-library.js), [game/dispatch.js](game/dispatch.js) | Kokoro rendering, word stress and intonation, bank assembly, dialogue review, reactions and timing |
 | [game/sound.js](game/sound.js) | Web Audio voices, filters, spatial mix and two synchronized music layers per stage |
 | [tools/build.js](tools/build.js) | Self-contained HTML build with bundled dependency notices |
 

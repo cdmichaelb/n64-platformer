@@ -188,6 +188,21 @@ class BankTests(unittest.TestCase):
                     cursor = self.check_voice_take(line, pcm, cursor, meta["rate"], 3.1 if pip else 4.2)
         self.assertEqual(cursor, len(pcm))
 
+    def final_pitch_ratio(self, y, rate):
+        # Walk back from the last voiced sound, ignoring pauses and
+        # unvoiced consonants such as the 'p' at the end of "stop".
+        voiced = []
+        for i in range(len(y)-1200, 0, -240):
+            frame = y[i:i+1200] * np.hanning(1200)
+            corr = np.correlate(frame, frame, mode="full")[1199:]
+            lag = np.argmax(corr[80:320])+80
+            if corr[0] > .12 and corr[lag] > .48*corr[0]:
+                voiced.append(rate/lag)
+            if len(voiced) == 20:
+                break
+        self.assertEqual(len(voiced), 20)
+        return np.median(voiced[:6]) / np.median(voiced[-6:])
+
     def test_dialogue_delivery(self):
         # Measure the final audio, including post-processing. In the bet
         # exchange the radio goes quiet before the confession, and Pip's
@@ -203,18 +218,21 @@ class BankTests(unittest.TestCase):
         energy = np.mean(x[:len(x)//120*120].reshape(-1, 120)**2, axis=1)
         gap = np.max(np.diff(np.flatnonzero(energy > .008**2))-1)*.005
         self.assertTrue(.26 < gap < .5, gap)
-        y = samples(call["replies"][0])
-        voiced = []
-        for i in range(len(y)-1200, 0, -240):
-            frame = y[i:i+1200] * np.hanning(1200)
-            corr = np.correlate(frame, frame, mode="full")[1199:]
-            lag = np.argmax(corr[80:320])+80
-            if corr[0] > .12 and corr[lag] > .48*corr[0]:
-                voiced.append(meta["rate"]/lag)
-            if len(voiced) == 20:
-                break
-        self.assertEqual(len(voiced), 20)
-        self.assertGreater(np.median(voiced[:6]), 1.18*np.median(voiced[-6:]))
+        self.assertGreater(self.final_pitch_ratio(samples(call["replies"][0]), meta["rate"]), 1.18)
+
+    def test_question_and_deadpan_answer(self):
+        meta = json.loads((BANK / "voyage.json").read_text())
+        pcm = np.fromfile(BANK / "voyage.pcm", "<i2").astype(float) / 32768
+
+        def turn(line):
+            start = line["offset"]
+            return self.final_pitch_ratio(pcm[start:start+line["frames"]], meta["rate"])
+
+        # Pip's alarm turns up. Gale's "Just my heart." falls away.
+        reply = next(reply for call in meta["clips"]["clockFall"] for reply in call["replies"]
+                     if reply["text"] == "Did the clock stop?")
+        self.assertGreater(turn(reply), 1.18)
+        self.assertLess(turn(reply["comebacks"][0]), .95)
 
     def check_music(self, theme, layer):
         mix = np.zeros((60 * 32000, 2))

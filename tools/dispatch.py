@@ -202,6 +202,15 @@ READINGS = {
     "Sporelight Hollow. Wide awake after dark.": "Spore Light Hollow. Wide awake after dark.",
 }
 
+# Extra spoken context keeps the long E clear in short lines. Stop in
+# the pause before the next sentence. Times are in milliseconds.
+CONTEXT = {
+    "Cheeky.": (" I heard that.", 660),
+    "Your keys.": (" Right here.", 820),
+    "Did you see my keys?": (" I need them.", 1280),
+}
+READINGS.update({text: text + tail for text, (tail, _) in CONTEXT.items()})
+
 
 class Reading(NamedTuple):
     rate: float = 1.03    # Tempo relative to the model's natural reading
@@ -218,14 +227,23 @@ DIRECTION = {
     "We did. At low tide.": Reading(1.04, -2, 145, aside=.82),
     "Right. I'll grow wings.": Reading(.99, -1, 140, aside=.91),
     "Morning, Pip. Mind the gaps.": Reading(1.05, 3, 100),
-    "Oh, you mean the ocean?": Reading(.99, -1, 45, 206),
+    "Oh, you mean the ocean?": Reading(.99, -1, 70, 221),
     "It's a gap with fish.": Reading(1.02, 3),
     "I was aiming for those.": Reading(1.01, 3),
     "Lovely day for kites. Terrible day for bridges.": Reading(1.09, 5, 135, aside=.85),
     "Gale, where's the rest of this one?": Reading(1.025, 4, 55, 178),
     "Great. I'll just walk on water.": Reading(1.02, -3, 175, aside=.84),
+    "It was one before the storm.": Reading(1.035, 3),
+    "Try flapping those ears.": Reading(1.06, 2),
+    "The gulls will be thrilled.": Reading(1.02, -1),
+    "It's smaller on the map.": Reading(1.045, 2),
+    "Do try to miss.": Reading(1.00, 2),
+    "Floating past the lighthouse.": Reading(1.04, 1),
+    "Splendid. I'll cancel the ferry.": Reading(1.07, 3, 155, aside=.89),
     "Sporelight Hollow. Wide awake after dark.": Reading(1.08, -1, 105, aside=.95),
     "Nobody told my eyelids.": Reading(.985, -1),
+    "They were closed when I called.": Reading(1.06, 3),
+    "I left them a note.": Reading(1.02, -1),
     "Perfect. I was sick of sleeping.": Reading(1.01, -3, 150, aside=.83),
     "Lights up, Pip. The mushrooms are expecting you.": Reading(1.09, -4, 130),
     "Did they save me a seat?": Reading(1.025, 3, rise=204),
@@ -234,19 +252,27 @@ DIRECTION = {
     "Follow the lights. Most of them are friendly.": Reading(1.08, 4, 145, aside=.89),
     "Sorry. Most of them?": Reading(.98, 2, 105, 195),
     "Love those odds.": Reading(.96, 1),
+    "So do the lights.": Reading(1.025, -1),
+    "I've backed the mushrooms.": Reading(1.02, 2),
     "One's a train.": Reading(.985, -1),
     "Avoid the one with teeth.": Reading(1.065, -1),
+    "You just outran your shadow!": Reading(1.12, 3),
+    "Should I wait for it?": Reading(1.03, 3, rise=192),
+    "It knows the way.": Reading(1.025, 2),
     "What a dash! We flew over that gap!": Reading(1.08, -2, 25),
     "Wow. You sound exhausted.": Reading(1.02, -1, 120, aside=.85),
     "I've just lost my hat.": Reading(1.09, 3),
     "Your hat's winning.": Reading(.985, -1),
+    "It's got a head start.": Reading(1.075, -2),
     "Ah, branching out, are we?": Reading(1.035, 2, 65, 162),
     "Been saving that one all night?": Reading(1.045, -2, rise=174),
     "That's a stick with ambitions.": Reading(.99, 3),
     "I'm the whole line!": Reading(1.02, -2),
+    "Ah. The scenic route.": Reading(1.015, -2, 145, aside=.86),
     "Sure. If I open my eyes.": Reading(1.005, -3, 150, aside=.88),
     "How's the view from up there?": Reading(1.055, 3, rise=158),
     "Hey, there's my house!": Reading(1.005, -2),
+    "That's my house.": Reading(.985, 2),
     "A mushroom with a fine sense of timing.": Reading(1.055, 2),
     "How does it know when to jump?": Reading(1.05, 4, rise=178),
     "Our third-best mushroom. Usually.": Reading(1.075, 2, 175, aside=.76),
@@ -254,10 +280,12 @@ DIRECTION = {
     "A rather good risotto.": Reading(1.04, 3),
     "I ordered a lift. They sent a fungus.": Reading(1.06, 4, 105, aside=.87),
     "Does it stop at my floor?": Reading(1.045, -2, rise=193),
+    "Briefly. On the way down.": Reading(1.035, -1, 165, aside=.82),
     "Your connecting flight, sir.": Reading(1.05, 2, 30),
     "I booked a window seat.": Reading(1.02, -2),
     "We upgraded you to outside.": Reading(1.03, -1),
     "So who's holding the string?": Reading(1.015, 2, rise=175),
+    "I was hoping you were.": Reading(1.01, -2),
     "Oh, good. The air's working.": Reading(1.05, -2, 85, aside=.91),
     "Two connections. Both on time. Extraordinary.": Reading(1.09, 3, 105, aside=.94),
     "Try to hide your shock.": Reading(.99, 3),
@@ -266,6 +294,10 @@ DIRECTION = {
     "You bet against me?": Reading(.985, 2, rise=226),
     "Your gran set the odds.": Reading(1.025, 2),
     "Could you run it instead?": Reading(1.015, 2, rise=197),
+    "My headset won't reach.": Reading(1.025, -1),
+    "Right. I've put a pin in it.": Reading(1.06, -3, 92),
+    "Pointy end down, please.": Reading(1.00, 3, 64),
+    "Now you tell me.": Reading(1.01, 1),
     "Safe landing. More or less.": Reading(1.055, -1, 180, aside=.75),
     "Well, that's reassuring.": Reading(.99, -1, 90),
     "Think it'll carry me?": Reading(1.02, -2, rise=199),
@@ -274,8 +306,12 @@ DIRECTION = {
     "Sure. What's the bounty?": Reading(1.02, -1, 105),
     "That kite was getting away from you.": Reading(1.065, -2, 100, aside=.92),
     "It put up a good fight.": Reading(1.04, -1),
+    "A perfect dive, Pip.": Reading(1.01, 2, 55),
+    "How many points?": Reading(1.01, 2, rise=176),
     "Nine. The crab gave you six.": Reading(1.035, 3, 175, aside=.88),
     "Hilarious. Towel, please.": Reading(.975, 2, 170, aside=.85),
+    "Ah. The wet shortcut.": Reading(1.035, -2, 137, aside=.87),
+    "I'll throw it from here.": Reading(1.04, -1),
     "Love the advance warning.": Reading(1.015, 3),
     "Pip, that's the shallow end.": Reading(1.06, -1),
     "Then where did my feet go?": Reading(1.045, -2, rise=170),
@@ -289,17 +325,27 @@ DIRECTION = {
     "Jump sooner. Their words.": Reading(1.03, -1, 185),
     "It calls me Bob.": Reading(.98, -1),
     "Back so soon? The fish will be delighted.": Reading(1.08, 3, 100, aside=.95),
+    "I'm huge with the fish.": Reading(1.015, 2),
+    "I've only got one kettle.": Reading(1.015, -2),
     "How are they doing?": Reading(1.02, -1, rise=192),
+    "There we are. I'll stand down the lifeboat.": Reading(1.085, -1, 120, aside=.90),
+    "You did it! I'll give the fish your regards.": Reading(1.095, 2, 146, aside=.86),
+    "Leave the engine running.": Reading(1.015, -1),
+    "I'll tell the man rowing.": Reading(1.04, -1),
     "I knew you'd make it. Eventually.": Reading(1.06, 2, 210, aside=.70),
     "You almost made that sound nice.": Reading(.99, 2),
     "I'll try again. Eventually.": Reading(1.045, 3, 210, aside=.71),
     "Take five. The wind could use a rest.": Reading(1.025, -1, 115),
     "I can still hear it.": Reading(1.0, -2),
+    "That's me breathing.": Reading(.99, 2),
+    "What are we waiting for?": Reading(1.025, -2),
     "Try wagging it.": Reading(1.025, 2),
     "Was he a snail?": Reading(.985, -1, rise=202),
     "Forgotten something?": Reading(1.005, -1, rise=156),
     "Any of them heading forwards?": Reading(1.07, -2, rise=157),
     "Did we leave the iron on?": Reading(1.05, -2, rise=177),
+    "Bold of you to assume I iron.": Reading(1.02, -3),
+    "I've seen your scarf. Fair.": Reading(1.025, -2, 210, aside=.79),
     "Lovely acoustics. Dreadful parking.": Reading(1.055, 3, 150, aside=.83),
     "Wait. You drove here?": Reading(.985, 3, 130, 215),
     "Yes. There's a road.": Reading(1.025, -1, 165, aside=.93),
@@ -307,6 +353,8 @@ DIRECTION = {
     "Very convincing. Convincing.": Reading(1.01, 2, 195, aside=.63),
     "Make that two. Two.": Reading(1.025, 3, 175, aside=.60),
     "Three kites. And every single coin.": Reading(1.04, -1, 155),
+    "Did you count them twice?": Reading(1.02, -1, rise=209),
+    "I had to. You were flying.": Reading(1.06, -1, 136),
     "Every last one. You've made the rest of us look bad.": Reading(1.105, 2, 125, aside=.92),
     "Want me to trip?": Reading(1.03, -1, rise=202),
     "All present and correct. Slightly damp.": Reading(1.05, -2, 195, aside=.82),
@@ -321,6 +369,7 @@ DIRECTION = {
     "Just in time for breakfast.": Reading(1.045, -1),
     "Pancakes, please.": Reading(1.02, 1),
     "Perfect. They owe me a lift.": Reading(1.01, 3, 120),
+    "Cheeky.": Reading(1.015, 1, 145),
 }
 
 
@@ -343,11 +392,13 @@ def render(studio, text, pip):
             # Short interjections are separate reactions. Avoid joining a
             # final consonant ("Wait.") to the start of the next sentence.
             pickup, rest = words.split('. ', 1)
-            focus = reading.focus
-            if focus > 0:
-                focus -= len(pickup.split())
-            a = studio.deliver(pickup+'.', True, Reading(reading.rate))
-            b = studio.deliver(rest, True, Reading(reading.rate, focus, rise=reading.rise))
+            # A positive focus can belong to the interjection itself.
+            # Keep negative indices relative to the end of the response.
+            n = len(pickup.split())
+            first = reading.focus if 0 < reading.focus <= n else 0
+            second = max(0, reading.focus-n) if reading.focus > 0 else reading.focus
+            a = studio.deliver(pickup+'.', True, Reading(reading.rate, first))
+            b = studio.deliver(rest, True, Reading(reading.rate, second, rise=reading.rise))
             end = np.flatnonzero(abs(a) > .002)[-1] + 480
             start = max(0, np.flatnonzero(abs(b) > .002)[0] - 320)
             gap = np.zeros(24*reading.beat, 'f')
@@ -401,6 +452,8 @@ def main(lines, name):
 
     def take(text, is_pip):
         a = jobs[text].result()
+        if text in CONTEXT:
+            a = a[:CONTEXT[text][1]*RATE//1000]
         assert 0.45 < len(a)/RATE < (3.1 if is_pip else 4.2), text
         assert len(text) <= (40 if is_pip else 58), text
         info = dict(offset=len(samples)//2, frames=len(a), text=text)

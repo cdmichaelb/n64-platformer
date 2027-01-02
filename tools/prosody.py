@@ -64,6 +64,10 @@ class Studio:
 
     def prepare(self, words, pip):
         phones = self.tokenizer.phonemize(words, 'en-us' if pip else 'en-gb')
+        if 'used to' in words.lower():
+            phones = phones.replace('jˈuːzd t', 'jˈuːs t')
+        if words == 'Please use the other entrance.':
+            phones = phones.replace('jˈuːs ', 'jˈuːz ')
         ids = self.tokenizer.tokenize(phones)
         inputs = dict(tokens=np.array([[0, *ids, 0]], 'int64'),
                       style=self.voices[pip][len(ids)-1], speed=np.ones(1, 'f'))
@@ -110,10 +114,25 @@ class Studio:
         gain = np.ones(len(pitch))
         shift = np.zeros(len(pitch))
         if reading.focus:
-            centre = edges[accent] + 4
-            stress = np.exp(-.5*((frame-centre)/6.5)**2)
-            shift += (2.3 if pip else 1.65) * stress
-            gain += .11 * stress
+            # Approach a stressed vowel from below, then relax after it.
+            # Centre the gesture on the vowel, not the start of its consonant.
+            centre = edges[accent] + 5
+            x = frame - centre
+            stress = np.exp(-.5*(x/6.5)**2)
+            approach = np.exp(-.5*((x+10)/5)**2)
+            shift += (3.3 if pip else 2.55)*stress - 1.2*approach
+            gain += .15*stress
+        # Give a cheer a second wind. Let a following deadpan phrase
+        # return to the speaker's ordinary register after the break.
+        for match in re.finditer('!', phones):
+            i = match.start()
+            if i and phones[i-1] == '?':
+                continue
+            last = next(g for g in reversed(groups) if g.end() <= i)
+            centre = edges[nucleus(last)] + 6
+            shape = np.exp(-.5*((frame-centre)/11)**2)
+            shift += (3.5 if pip else 2.75) * shape
+            gain += .10 * shape
         if stops and reading.aside:
             tail = np.interp(frame-edges[stops[0]+1], [-3, 4], [0, 1])
             shift -= 1.4 * tail
@@ -125,14 +144,16 @@ class Studio:
             # consonants. Never turn a breath, sibilant or silence into a note.
             voiced = pitch > 65
             end = np.flatnonzero(voiced)[-1]
-            x = frame-end
-            amount = np.interp(x, [-26, -20, -14, -8, -3, 1],
-                               [0, .11, .55, .95, .96, .74])
-            peak = reading.rise
-            curve = np.interp(x, [-23, -14, -10, -4, 1],
-                              [130, .69*peak, .78*peak, peak, .945*peak])
+            # Fit the turn to the vowel. A short "stop?" should turn
+            # quicker than "ocean?", without lifting the previous word.
+            span = np.clip(end - edges[start] + 3, 13, 28)
+            phase = (frame - end) / span
+            amount = np.interp(phase, [-1.25, -.75, -.25, 0], [0, .52, .95, .90])
+            curve = np.interp(phase, [-1, -.65, -.38, -.13, 0],
+                              [123, .67*reading.rise, .91*reading.rise,
+                               1.05*reading.rise, 1.02*reading.rise])
             melody[voiced] += (amount*(curve-melody))[voiced]
-            gain *= np.interp(x, [-24, -7, 2, 8], [1, 1.48, 1.42, 1])
+            gain *= np.interp(phase, [-1, -.35, 0, .25], [1, 1.48, 1.42, 1])
 
         audio = self.decode(inputs, melody)
         audio *= np.interp(np.arange(len(audio))/300, frame, gain).astype('f')
